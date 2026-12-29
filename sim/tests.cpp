@@ -145,6 +145,12 @@ struct Run {
     }
 };
 
+void lookTo(float x, float y, float z) {
+    const float s = std::sqrt(x * x + y * y + z * z);
+    float* const a = &world().var<float>(Fact::CameraAhead);
+    a[0] = x / s, a[1] = y / s, a[2] = z / s;
+}
+
 // ---------------------------------------------------------------- the way in and out
 
 void waysIn() {
@@ -1531,12 +1537,11 @@ void movingThings() {
 }
 
 // What an older build kept is shorter, and stays.
-void olderSettings() {
+void olderSettingsOf(uint32_t size) {
     Run r;
     chancla::Saved s;
     std::memcpy(&s, r.disk.data(), sizeof s);
     s.option[1] = 3, s.car[2].model = 0x1111111111111111, s.favourite[0][0] = 77;
-    const auto size = static_cast<uint32_t>(offsetof(chancla::Saved, build));
     s.bytes = size, s.check = s.sum(size);
     r.disk.assign(reinterpret_cast<uint8_t*>(&s), reinterpret_cast<uint8_t*>(&s) + size);
     r.play([&] {
@@ -1545,7 +1550,42 @@ void olderSettings() {
         r.to({"Vehicles"}), r.back(); // anything
     });
     const chancla::Saved now = r.kept();
-    CHECK(now.option[1] == 3 && now.car[2].model == 0x1111111111111111 && now.favourite[0][0] == 77 && now.build[0].count == 0);
+    CHECK(now.option[1] == 3 && now.car[2].model == 0x1111111111111111 && now.favourite[0][0] == 77 && now.build[0].count == 0 && now.look[0].model == 0);
+}
+void olderSettings() {
+    olderSettingsOf(offsetof(chancla::Saved, build)), olderSettingsOf(offsetof(chancla::Saved, moveFavourite));
+}
+
+void otherBodies() {
+    Run r;
+    r.play([&] {
+        world().setPlace(world().player, {100, 200, World::ground + 1}), lookTo(0, 14, -2);
+        const Handle me = world().player, dog = world().make(3, 0x3333333333333333, {100, 210, World::ground + 1}, 0, 3), poor = world().make(3, 0x3333333333333333, {106, 210, World::ground + 1}, 0, 3);
+        r.frames(10), r.open();
+        r.to({"People", "Animations", "By kind"}), r.press(cross), r.frames(20), r.press(cross), r.frames(60);
+        CHECK(r.me().clips == 1);
+        world().stick[1] = 0, r.frames(60), world().stick[1] = 128;
+        CHECK(world().calls[Fact::TasksStop] >= 1);
+        r.back(3);
+        r.to({"Take over a body"});
+        r.to({"Be who I look at"});
+        CHECK(world().player == dog && world().extra(me).isFrozen && world().extra(me).isInvincible);
+        const float before = world().place(dog).z;
+        r.press(cross), r.frames(150), r.find("Leap"), r.press(cross), r.frames(25);
+        CHECK(world().place(dog).z > before + 2);
+        r.frames(150), lookTo(-3, 9, -2);
+        world().setPlace(dog, {100, 210, World::ground + 1}), world().setPlace(poor, {97, 215, World::ground + 1});
+        r.to({"Attack who I look at"});
+        CHECK(world().extra(dog).fights == poor);
+        r.frames(600);
+        CHECK(!world().extra(dog).fights.low);
+        r.to({"Back to myself"}), r.frames(80);
+        CHECK(world().player == me && !world().extra(me).isFrozen && !world().extra(me).isInvincible && world().memory(dog)); // the dog lives on
+        r.back();
+        // Clothes that were put on can be kept.
+        r.to({"Kept outfits", "Outfit 1"});
+        CHECK(r.shows("put something on"));
+    });
 }
 
 void yourVehicles() {
@@ -2339,12 +2379,6 @@ void flyingCar() {
     });
 }
 
-void lookTo(float x, float y, float z) {
-    const float s = std::sqrt(x * x + y * y + z * z);
-    float* const a = &world().var<float>(Fact::CameraAhead);
-    a[0] = x / s, a[1] = y / s, a[2] = z / s;
-}
-
 void superpowers() {
     Run r;
     r.play([&] {
@@ -2658,7 +2692,7 @@ std::vector<Test> tests() {
         {"another tool after us", anotherToolComesAfterUs}, {"closed during a power", closedDuringAPower}};
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
-        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
+        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
         {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});

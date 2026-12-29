@@ -1,3 +1,4 @@
+#include "aim.h"
 #include "cast.h"
 
 #include "catalog.h"
@@ -47,7 +48,7 @@ public:
             hasOutfit_ = true, step_ = 2;
         } else if (step_ == 2 && native<bool>(Fact::OutfitLoaded, outfit_.id, static_cast<int>(outfit_.variant))) {
             native(Fact::Wear, other_ ? other_ : n.player, outfit_.id, static_cast<int>(outfit_.variant), false);
-            if (!other_) wearing = model_, say(name_, "that is you now");
+            if (!other_) wearing = model_, wornModel = model_, wornOutfit = outfit_.variant, say(name_, "that is you now");
             end();
         }
     }
@@ -57,6 +58,8 @@ public:
         hasOutfit_ = hasModel_ = false, step_ = 0;
     }
     uint64_t wearing = 0; // 0: one's own
+    uint64_t wornModel = 0; // the last clothes from here, 0: none
+    uint32_t wornOutfit = 0;
 
 private:
     void fail(const char* why) { problem("P2", name_, why), end(); }
@@ -71,30 +74,42 @@ private:
 constinit Change change = {}, tailor = {};
 
 // Living in the body of an animal. The own one waits, and must not get lost.
-Handle ownBody, borrowed, leaving;
-uint64_t switchedAt;
+Handle ownBody, borrowed, leaving, biting;
+uint64_t switchedAt, biteUntil;
+bool isBorrowedOurs, isLeavingOurs; // whoever is from the street, or one of our people, lives on
 
-void becomeAnimal(Handle h, int) {
-    if (!h) return; // the maker has told why
+void sayGoodbye() {
+    if (!leaving) return;
+    if (isLeavingOurs) remove(leaving);
+    else if (exists(leaving) && !cast::isOurs(leaving)) native(Fact::Wander, leaving, -1000.0f, 0);
+    leaving = {};
+}
+bool become(Handle h, bool isOurs, const char* name) {
     const Now& n = powers::now();
     keep(h), keep(n.player);
     const Handle me = ownBody ? ownBody : n.player;
-    if (!native<bool>(Fact::Become, 0, h, false, false, false)) return remove(h), problem("P3", "Animal", "the game does not let you be it");
-    if (leaving) remove(leaving);
-    leaving = borrowed; // everything else in this frame still thinks that it is the player
-    ownBody = me, borrowed = h, switchedAt = n.ms;
-    hold(ownBody, true);
+    if (!native<bool>(Fact::Become, 0, h, false, false, false)) return false;
+    sayGoodbye();
+    leaving = borrowed, isLeavingOurs = isBorrowedOurs; // everything else in this frame still thinks that it is the player
+    ownBody = me, borrowed = h, isBorrowedOurs = isOurs, switchedAt = n.ms;
+    hold(ownBody, true), native(Fact::SetInvincible, ownBody, true);
     native(Fact::TasksStop, h, 0, 0, 1, 1, 0);
-    say("Animal", "that is you now");
+    say(name, "that is you now");
+    return true;
+}
+
+void becomeAnimal(Handle h, int) {
+    if (!h) return; // the maker has told why
+    if (!become(h, true, "Animal")) remove(h), problem("P3", "Animal", "the game does not let you be it");
 }
 
 void backFromAnimal() {
     if (!ownBody) return;
-    hold(ownBody, false);
+    hold(ownBody, false), native(Fact::SetInvincible, ownBody, false);
     setPlace(ownBody, powers::now().place + Vec{0, 0, 0.6f});
     native(Fact::Become, 0, ownBody, false, false, false);
-    if (leaving) remove(leaving);
-    leaving = borrowed, switchedAt = nowMs();
+    sayGoodbye();
+    leaving = borrowed, isLeavingOurs = isBorrowedOurs, switchedAt = nowMs();
     ownBody = borrowed = {};
 }
 
@@ -155,12 +170,16 @@ void arrivedPerson(Handle h, int as) {
     cast::welcome(h, as == 1 ? cast::follows : as == 2 ? cast::guards : cast::walks);
 }
 
-bool isOn() { return change.isBusy() || tailor.isBusy() || search.who || ownBody || leaving || nowMs() < wardrobeUntil || wearAt; }
+bool isOn() { return change.isBusy() || tailor.isBusy() || search.who || ownBody || leaving || biting || nowMs() < wardrobeUntil || wearAt; }
 
 void frame(const Now& n) {
     change.frame(n), tailor.frame(n);
     if (search.who) exists(search.who) ? lookForClothes() : void(search.who = {});
-    if (leaving && n.ms - switchedAt > 700) remove(leaving), leaving = {};
+    if (leaving && n.ms - switchedAt > 700) sayGoodbye();
+    if (biting && (n.ms > biteUntil || !exists(biting) || native<bool>(Fact::IsDead, biting, true))) {
+        biting = {};
+        native(Fact::TasksStop, n.player, 0, 0, 1, 1, 0);
+    }
     if (ownBody && n.isDead) backFromAnimal();
     if (ownBody && !exists(ownBody)) ownBody = {};
     if (n.ms < wardrobeUntil) wardrobe.look(myModel());
@@ -176,7 +195,8 @@ bool stop() {
     change.end(), tailor.end(), search.who = {};
     wearAt = wardrobeUntil = 0;
     if (ownBody) backFromAnimal();
-    if (leaving && nowMs() - switchedAt > 700) remove(leaving), leaving = {};
+    if (leaving && nowMs() - switchedAt > 700) sayGoodbye();
+    if (biting) native(Fact::TasksStop, powers::now().player, 0, 0, 1, 1, 0), biting = {};
     return !leaving;
 }
 
@@ -208,6 +228,48 @@ void cast::backToMyself() {
     const bool isJason = native<uint32_t>(Fact::CharacterNow, 0) == jasonName;
     change.begin(isJason ? jason : lucia, 0, isJason ? "Jason" : "Lucia");
     change.wearing = 0;
+}
+
+void cast::becomeLooked() {
+    const Now& n = powers::now();
+    if (n.inMission) return say("Be them", "not during a mission");
+    if (n.car || n.ms - switchedAt < 2000) return say("Be them", n.car ? "get out of the vehicle first" : "a moment");
+    const Handle h = lookedAt(n, Kind::Person);
+    if (!h || h == ownBody) return say("Be them", "look at somebody");
+    if (native<bool>(Fact::IsDead, h, true)) return say("Be them", "too late for that one");
+    if (native<Handle>(Fact::CarOf, h, false)) return say("Be them", "they have to be on foot");
+    const int row = people.find(thingOf(h).model());
+    if (!become(h, false, row < 0 ? "Somebody" : people.name(row))) problem("P3", "Be them", "the game does not let you");
+}
+void cast::biteLooked() {
+    const Now& n = powers::now();
+    const Handle h = lookedAt(n, Kind::Person, 40);
+    if (n.car || !h) return say("Attack", n.car ? "on foot only" : "look at somebody");
+    native(Fact::Attack, n.player, h, 0, 0, 0, 0);
+    biting = h, biteUntil = n.ms + 8000;
+    say("Attack", "for 8 seconds, or until it is over");
+}
+
+// Clothes that were put on with the menu. What the game's own shops sell is not known here.
+void cast::keepLook(int slot) {
+    if (!change.wornModel) return say("Outfit", "put something on here first");
+    const Saving saving;
+    saved().look[slot] = {change.wornModel, change.wornOutfit, 0};
+    say("Outfit", "kept");
+}
+void cast::useLook(int slot) {
+    const SavedLook& l = saved().look[slot];
+    if (!l.model) return keepLook(slot);
+    if (powers::now().car || ownBody || change.isBusy()) return say("Outfit", powers::now().car ? "get out of the vehicle first" : "not right now");
+    change.begin(l.model, l.outfit, "Outfit");
+}
+void cast::tellLook(int slot, Text& out) {
+    const SavedLook& l = saved().look[slot];
+    if (!l.model) return void(out << "Free");
+    for (const auto& o : tables::outfitRows)
+        if (l.outfit && o.key == l.outfit) return void(out << tables::pool + o.name);
+    const int row = people.find(l.model);
+    out << (row < 0 ? "Kept" : people.name(row));
 }
 
 void cast::spinOutfit(int, int by) {

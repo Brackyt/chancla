@@ -1,0 +1,236 @@
+clips	key	name	group
+ambient@scenarios@lean@wall@back@male_a@average@base	0xf610c427	Back	At a wall
+ambient@scenarios@lean@wall@back@clipboard@male_a@average@base	0xdcd0cde0	Back clipboard	At a wall
+ambient@scenarios@lean@wall@back@drink@male_a@average@base	0x4310c223	Back drink	At a wall
+ambient@scenarios@lean@wall@back@drink@drunk@male_a@average@base	0x3639787d	Back drink drunk	At a wall
+ambient@scenarios@lean@wall@back@drink@gangvibe@male_a@average@base	0x99ce19f1	Back drink gang style	At a wall
+ambient@scenarios@lean@wall@back@eat@handheldfood@male_a@average@base	0xa7b3f6ac	Back eat	At a wall
+ambient@scenarios@lean@wall@back@gangvibe@male_a@average@base	0xd0a69613	Back gang style	At a wall
+ambient@scenarios@lean@wall@back@interested@male_a@average@base	0xb5021fd6	Back interested	At a wall
+ambient@scenarios@lean@wall@back@cellphone@male_a@average@base	0xccf9187b	Back phone	At a wall
+ambient@scenarios@lean@wall@back@smoke@male_a@average@base	0x1c510ddb	Back smoke	At a wall
+ambient@scenarios@lean@wall@back@smoke@drunk@male_a@average@base	0x24f93dc0	Back smoke drunk	At a wall
+ambient@scenarios@lean@wall@back@smoke@cellphone@male_a@average@base	0x4829c4d2	Back smoke phone	At a wall
+ambient@scenarios@lean@wall@front@drunk@male_a@average@base	0x23109576	Front drunk	At a wall
+ambient@scenarios@lean@wall@onleft@male_a@average@base	0x259bed1a	On the left	At a wall
+ambient@scenarios@lean@wall@onleft@drink@male_a@average@base	0xeb32a17e	On the left drink	At a wall
+ambient@scenarios@lean@wall@onleft@cellphone@male_a@average@base	0x8af5e0c8	On the left phone	At a wall
+ambient@scenarios@lean@wall@onleft@smoke@male_a@average@base	0xda7fc4a1	On the left smoke	At a wall
+ambient@scenarios@lean@wall@onright@male_a@average@base	0xf02d4cf1	On the right	At a wall
+ambient@scenarios@lean@wall@onright@drink@male_a@average@base	0x8729185f	On the right drink	At a wall
+ambient@scenarios@lean@wall@onright@cellphone@male_a@average@base	0xd607afa2	On the right phone	At a wall
+ambient@scenarios@lean@wall@onright@smoke@male_a@average@base	0x714c3068	On the right smoke	At a wall
+ambient@scenarios@stand@browse@armscrossed@male_a@average@base	0x10933049	Browse arms crossed	At work
+ambient@scenarios@stand@browse@lowshelf@male_a@average@base	0xce9e727f	Browse low shelf	At work
+ambient@scenarios@stand@browse@medshelf@male_a@average@base	0x2f475f28	Browse shelf	At work
+ambient@scenarios@stand@browse@table@male_a@average@base	0xd17be8de	Browse table	At work
+ambient@scenarios@stand@browse@window@male_a@average@base	0xb510798d	Browse window	At work
+ambient@scenarios@stand@clean@bar@male_a@average@base	0x02b042d2	Clean bar	At work
+ambient@scenarios@stand@clean@counter@male_a@average@base	0xf419f133	Clean counter	At work
+ambient@scenarios@stand@clean@counter@spraybottle@male_a@average@base	0x723b9783	Clean counter with spray	At work
+ambient@scenarios@stand@clean@glass@male_a@average@base	0xec61d743	Clean glass	At work
+ambient@scenarios@stand@clean@table@male_a@average@base	0x678d7a50	Clean table	At work
+ambient@scenarios@stand@clean@table@spraybottle@male_a@average@base	0xf3500fa9	Clean table with spray	At work
+ambient@scenarios@stand@clean@window@male_a@average@base	0xecf64da2	Clean window	At work
+ambient@scenarios@stand@clipboard@inventory@male_a@average@base	0x58a0a04f	Clipboard inventory	At work
+ambient@scenarios@stand@construction@flagger@male_a@average@base	0xb1bd28e4	Construction flagger	At work
+ambient@scenarios@stand@counter@browse@glasscase@male_a@average@base	0x1033a588	Counter browse glass case	At work
+ambient@scenarios@stand@counter@chop@veggies@male_a@average@base	0x88410dd1	Counter chop veggies	At work
+ambient@scenarios@stand@counter@computer@male_a@average@base	0xc3574391	Counter computer	At work
+ambient@scenarios@stand@counter@laptop@male_a@average@base	0x7adb6142	Counter laptop	At work
+ambient@scenarios@stand@counter@shopkeeper@male_a@average@base	0x7c17cee2	Counter shopkeeper	At work
+ambient@scenarios@stand@drill@wall@male_a@average@base	0x3db846d5	Drill wall	At work
+ambient@scenarios@stand@weedwacker@ground@male_a@average@base	0xd4e4b241	Grass trimmer ground	At work
+ambient@scenarios@stand@guard@rifle@male_a@average@base	0x1fb41187	Guard rifle	At work
+ambient@scenarios@stand@guard@rifle@bored@male_a@average@base	0xc0899557	Guard rifle bored	At work
+ambient@scenarios@stand@guard@unarmed@male_a@average@base	0x76b0ef4e	Guard unarmed	At work
+ambient@scenarios@stand@hammer@wall@male_a@average@base	0xe4c4eded	Hammer wall	At work
+ambient@scenarios@stand@hedgeclippers@male_a@average@base	0x6a922dd1	Hedge clippers	At work
+ambient@scenarios@stand@hedgetrimmer@male_a@average@base	0x0bed354e	Hedge trimmer	At work
+ambient@scenarios@stand@hose@driveway@male_a@average@base	0x3f14c420	Hose driveway	At work
+ambient@scenarios@stand@hose@lawn@male_a@average@base	0xf3a4c042	Hose lawn	At work
+ambient@scenarios@kneel@anglegrinder@ground@male_a@average@base	0xecc6a15e	Kneel angle grinder ground	At work
+ambient@scenarios@kneel@browse@box@male_a@average@base	0x85d3260a	Kneel browse box	At work
+ambient@scenarios@kneel@browse@garbage@male_a@average@base	0xd9b3e278	Kneel browse garbage	At work
+ambient@scenarios@kneel@hammer@ground@male_a@average@base	0x16f8930e	Kneel hammer ground	At work
+ambient@scenarios@kneel@hammer@wall@male_a@average@base	0x28233a37	Kneel hammer wall	At work
+ambient@scenarios@kneel@scan@box@warehouseshelf@male_a@average@base	0xbcf61dc7	Kneel scan box at a shelf	At work
+ambient@scenarios@kneel@weed@male_a@average@base	0x34219a32	Kneel weed	At work
+ambient@scenarios@kneel@weld@ground@male_a@average@base	0x0fd8a175	Kneel weld ground	At work
+ambient@scenarios@kneel@weld@wall@male_a@average@base	0x23e5cc80	Kneel weld wall	At work
+ambient@scenarios@stand@leafblower@male_a@average@base	0x94251023	Leaf blower	At work
+ambient@scenarios@stand@mop@floor@bucket@work@male_a@average@base	0xd449acba	Mop floor bucket work	At work
+ambient@scenarios@stand@patrol@military@male_a@average@base	0x2ef8e96f	Patrol military	At work
+ambient@scenarios@stand@grabberarm@pickup@trash@female_a@average@base	0xd3901b1e	Picks up pickup trash	At work
+ambient@scenarios@stand@police@guard@male_a@average@base	0x53ccd58e	Police guard	At work
+ambient@scenarios@stand@rake@male_a@average@base	0xf2466911	Rake	At work
+ambient@scenarios@stand@scan@box@warehouseshelf@male_a@average@base	0x296c3d87	Scan box at a shelf	At work
+ambient@scenarios@stand@shopkeeper@male_a@average@base	0x02d04ace	Shopkeeper	At work
+ambient@scenarios@stand@surveyconstruction@male_a@average@base	0xd06d8a83	Site survey	At work
+ambient@scenarios@squat@browse@toolbox@male_a@average@base	0xca21c803	Squat browse toolbox	At work
+ambient@scenarios@stand@sweep@withpushbroom@male_a@average@base	0x1c8bd7f0	Sweep with a broom	At work
+ambient@scenarios@stand@sweep@withdustpan@male_a@average@base	0x4d159d69	Sweep with a dustpan	At work
+ambient@scenarios@stand@sweep@withstrawbroom@male_a@average@base	0x70ac1fd2	Sweep with a straw broom	At work
+ambient@scenarios@stand@tablet@male_a@average@base	0x1697fbb2	Tablet	At work
+ambient@scenarios@stand@till@soil@male_a@average@base	0xbc790ac1	Till soil	At work
+ambient@scenarios@stand@wateringcan@planters@female_a@average@base	0xd8e6d49e	Watering can	At work
+ambient@scenarios@stand@weld@counter@male_a@average@base	0xe96813a3	Weld counter	At work
+ambient@scenarios@stand@workbench@clean@carpart@male_a@average@base	0x2eea2442	Workbench clean carpart	At work
+ambient@scenarios@stand@dance@drunk@med@female_a@average@base	0xecc06fb9	Drunk medium	Dances
+ambient@scenarios@stand@dance@hiphop@cringe@med@male_a@average@base	0x5f0ca9b2	Hiphop badly medium	Dances
+ambient@scenarios@stand@dance@hiphop@high@male_a@average@base	0x2cebb2a8	Hiphop high	Dances
+ambient@scenarios@stand@dance@hiphop@low@male_a@average@base	0x00bc82d7	Hiphop low	Dances
+ambient@scenarios@stand@dance@hiphop@med@male_a@average@base	0x2d1e34c3	Hiphop medium	Dances
+ambient@scenarios@stand@dance@hiphop@smoke@male_a@average@base	0xbaca79c6	Hiphop smoke	Dances
+ambient@scenarios@stand@dance@hiphop@withproprhand@low@male_a@average@base	0xa3d3aea2	Hiphop with a glass low	Dances
+ambient@scenarios@stand@dance@hiphop@withproprhand@med@male_a@average@base	0x39ab9736	Hiphop with a glass medium	Dances
+ambient@scenarios@stand@dance@latin@drink@low@female_a@average@base	0x4bb5a41d	Latin drink low	Dances
+ambient@scenarios@stand@dance@latin@drink@med@female_a@average@base	0xe153af1d	Latin drink medium	Dances
+ambient@scenarios@stand@dance@latin@high@female_a@average@base	0xc5ab6f52	Latin high	Dances
+ambient@scenarios@stand@dance@latin@low@male_a@average@base	0x7bd69aed	Latin low	Dances
+ambient@scenarios@stand@dance@latin@med@male_a@average@base	0x3b963227	Latin medium	Dances
+ambient@scenarios@stand@dance@latin@cellphone@low@female_a@average@base	0xf176ecae	Latin phone low	Dances
+ambient@scenarios@stand@dance@rock@drink@high@male_a@average@base	0xa82e4642	Rock drink high	Dances
+ambient@scenarios@stand@dance@rock@drink@low@male_a@average@base	0x4d2b0fc3	Rock drink low	Dances
+ambient@scenarios@stand@dance@rock@drink@med@male_a@average@base	0xe65a36b8	Rock drink medium	Dances
+ambient@scenarios@stand@dance@rock@drink@max@male_a@average@base	0x1105e3fa	Rock drink wild	Dances
+ambient@scenarios@stand@dance@rock@high@male_a@average@base	0x5c8e85a1	Rock high	Dances
+ambient@scenarios@stand@dance@rock@low@male_a@average@base	0x2e3454a5	Rock low	Dances
+ambient@scenarios@stand@dance@rock@med@male_a@average@base	0xd5649287	Rock medium	Dances
+ambient@scenarios@stand@dance@rock@max@male_a@average@base	0xad267991	Rock wild	Dances
+ambient@scenarios@stand@dance@techno@cringe@high@male_a@average@base	0x84e75610	Techno badly high	Dances
+ambient@scenarios@stand@dance@techno@cringe@med@male_a@average@base	0x8412bc87	Techno badly medium	Dances
+ambient@scenarios@stand@dance@techno@cringe@max@male_a@average@base	0x7d5533fd	Techno badly wild	Dances
+ambient@scenarios@stand@dance@techno@handsinair@high@male_a@average@base	0xa50afacd	Techno hands in the air high	Dances
+ambient@scenarios@stand@dance@techno@handsinair@low@male_a@average@base	0xa7eaac65	Techno hands in the air low	Dances
+ambient@scenarios@stand@dance@techno@handsinair@med@male_a@average@base	0x9ca3a64b	Techno hands in the air medium	Dances
+ambient@scenarios@stand@dance@techno@handsinair@max@male_a@average@base	0xa724ca12	Techno hands in the air wild	Dances
+ambient@scenarios@stand@dance@techno@high@male_a@average@base	0xfede5fb8	Techno high	Dances
+ambient@scenarios@stand@dance@techno@low@male_a@average@base	0x8f71c720	Techno low	Dances
+ambient@scenarios@stand@dance@techno@med@male_a@average@base	0xe194ddb7	Techno medium	Dances
+ambient@scenarios@stand@dance@techno@max@male_a@average@base	0x5689abc2	Techno wild	Dances
+ambient@scenarios@stand@dance@twerk@female_a@average@base	0x2bab5202	Twerk	Dances
+ambient@scenarios@lying@ground@bicyclecrunches@male_a@average@base	0x7d60f5fb	Bicycle crunches	Lying
+ambient@scenarios@lying@ground@facedown@laptop@male_a@average@base	0x544114e8	Face down laptop	Lying
+ambient@scenarios@lying@ground@facedown@cellphone@male_a@average@base	0x69f91a39	Face down phone	Lying
+ambient@scenarios@lying@ground@facedown@read@book@male_a@average@base	0xc323d1e9	Face down read book	Lying
+ambient@scenarios@lying@ground@facedown@sleep@male_a@average@base	0x61ae4f67	Face down sleep	Lying
+ambient@scenarios@lying@ground@high@male_a@average@base	0x17c9ad4a	High	Lying
+ambient@scenarios@lying@ground@hipthrusts@female_a@average@base	0xbe75f495	Hip thrusts	Lying
+ambient@scenarios@lying@ground@homeless@male_a@average@base	0x92268681	Homeless	Lying
+ambient@scenarios@lying@ground@onback@male_a@average@base	0x1f53cb29	On the back	Lying
+ambient@scenarios@lying@ground@onback@exhausted@male_a@average@base	0x4d5a5a27	On the back exhausted	Lying
+ambient@scenarios@lying@ground@onback@cellphone@male_a@average@base	0xd6d2d7f3	On the back phone	Lying
+ambient@scenarios@lying@ground@onback@read@male_a@average@base	0xcda96bf2	On the back read	Lying
+ambient@scenarios@lying@ground@onleft@male_a@average@base	0x5621fe7f	On the left	Lying
+ambient@scenarios@lying@ground@onleft@cellphone@male_a@average@base	0xbbc78492	On the left phone	Lying
+ambient@scenarios@lying@ground@onleft@read@male_a@average@base	0x1bcc59aa	On the left read	Lying
+ambient@scenarios@lying@ground@onright@male_a@average@base	0xe447b17f	On the right	Lying
+ambient@scenarios@lying@ground@onright@cellphone@male_a@average@base	0xfe3cea14	On the right phone	Lying
+ambient@scenarios@lying@ground@onright@read@male_a@average@base	0x31f32423	On the right read	Lying
+ambient@scenarios@lying@ground@passedout@male_a@average@base	0x6f2de9f7	Passed out	Lying
+ambient@scenarios@lying@ground@situps@male_a@average@base	0x4fd35842	Sit-ups	Lying
+ambient@scenarios@lying@ground@sleep@pillow@male_a@average@base	0x5c6e80b3	Sleep pillow	Lying
+ambient@scenarios@lying@ground@sunbathe@facedown@male_a@average@base	0x82858837	Sunbathe face down	Lying
+ambient@scenarios@lying@ground@sunbathe@faceup@male_a@average@base	0x1517d28d	Sunbathe face up	Lying
+ambient@scenarios@sit@ground@backonwall@beg@male_a@average@base	0x65778f3c	Back to the wall beg	Sitting
+ambient@scenarios@sit@ground@backonwall@depressed@male_a@average@base	0x92eaf6f6	Back to the wall depressed	Sitting
+ambient@scenarios@sit@ground@backonwall@drink@male_a@average@base	0x830ca21b	Back to the wall drink	Sitting
+ambient@scenarios@sit@ground@backonwall@drunk@male_a@average@base	0xe5e43a1c	Back to the wall drunk	Sitting
+ambient@scenarios@sit@ground@backonwall@generic@male_a@average@base	0x29290fd3	Back to the wall generic	Sitting
+ambient@scenarios@sit@ground@backonwall@homeless@male_a@average@base	0xc63b2389	Back to the wall homeless	Sitting
+ambient@scenarios@sit@ground@backonwall@passedout@male_a@average@base	0x1e31de0a	Back to the wall passed out	Sitting
+ambient@scenarios@sit@ground@backonwall@cellphone@male_a@average@base	0xc8767c94	Back to the wall phone	Sitting
+ambient@scenarios@sit@ground@backonwall@smoke@male_a@average@base	0x0f1de187	Back to the wall smoke	Sitting
+ambient@scenarios@sit@ground@bored@male_a@average@base	0x653f309a	Bored	Sitting
+ambient@scenarios@sit@ground@depressed@male_a@average@base	0x463ed44a	Depressed	Sitting
+ambient@scenarios@sit@ground@drink@male_a@average@base	0xc0a8ff19	Drink	Sitting
+ambient@scenarios@sit@ground@eat@handheldfood@sandwich@male_a@average@base	0x258451b3	Eat sandwich	Sitting
+ambient@scenarios@sit@ground@exhausted@male_a@average@base	0xf546f417	Exhausted	Sitting
+ambient@scenarios@sit@ground@homeless@male_a@average@base	0x898d9c8b	Homeless	Sitting
+ambient@scenarios@sit@ground@meditate@male_a@average@base	0x5da5bfaf	Meditate	Sitting
+ambient@scenarios@sit@ground@male_a@average@base	0xa7e5dae7	On the ground	Sitting
+ambient@scenarios@sit@ground@ondrugs@flakka@male_a@average@base	0xb76613cd	Out of it	Sitting
+ambient@scenarios@sit@ground@ondrugs@paranoid@male_a@average@base	0x10b592dc	Paranoid	Sitting
+ambient@scenarios@sit@ground@cellphone@male_a@average@base	0x52101815	Phone	Sitting
+ambient@scenarios@sit@ground@read@book@male_a@average@base	0x25f433d0	Read book	Sitting
+ambient@scenarios@sit@ground@ondrugs@jonesing@male_a@average@base	0xb2970210	Shaking	Sitting
+ambient@scenarios@sit@ground@smoke@male_a@average@base	0xe7f77d6e	Smoke	Sitting
+ambient@scenarios@sit@ground@smoke@pipe@male_a@average@base	0xeb432620	Smoke pipe	Sitting
+ambient@scenarios@sit@ground@ondrugs@stoned@male_a@average@base	0xbd18e0a0	Stoned	Sitting
+ambient@scenarios@sit@ground@suitcase@rummage@male_a@average@base	0x935d489a	Suitcase rummage	Sitting
+ambient@scenarios@sit@ground@applysuntanlotion@male_a@average@base	0x289fcd8e	Sun lotion	Sitting
+ambient@scenarios@sit@ground@yoga@male_a@average@base	0x5c625387	Yoga	Sitting
+ambient@scenarios@stand@barbell@bicepcurls@male_a@average@base	0x482d4887	Barbell biceps curls	Sport
+ambient@scenarios@stand@barbell@deadlift@grab@male_a@average@base	0xddcd2ab4	Barbell deadlift grab	Sport
+ambient@scenarios@stand@barbell@deadlift@lift@male_a@average@base	0xe8ecb984	Barbell deadlift lift	Sport
+ambient@scenarios@stand@barbell@deadlift@rest@male_a@average@base	0x2fdcb7b8	Barbell deadlift rest	Sport
+ambient@scenarios@stand@basketball@hold@male_a@average@base	0x0885e69a	Basketball hold	Sport
+ambient@scenarios@stand@burpee@male_a@average@base	0xa4a092a1	Burpee	Sport
+ambient@scenarios@stand@curls@botharmsalternating@male_a@average@base	0x8cd368a2	Curls	Sport
+ambient@scenarios@stand@dumbbell@frontraises@male_a@average@base	0x961187dc	Dumbbell front raises	Sport
+ambient@scenarios@stand@dumbbell@shrug@male_a@average@base	0xc837cb90	Dumbbell shrug	Sport
+ambient@scenarios@stand@fishing@male_a@average@base	0xd343fbaf	Fishing	Sport
+ambient@scenarios@stand@golf@driver@male_a@afterswing@base	0xaf429de0	Golf driver after the swing	Sport
+ambient@scenarios@stand@golf@driver@male_a@beforeswing@base	0x68ba4325	Golf driver before the swing	Sport
+ambient@scenarios@stand@golf@longiron@male_a@average@afterswing@base	0x64596145	Golf long iron after the swing	Sport
+ambient@scenarios@stand@golf@longiron@male_a@average@beforeswing@base	0xb43671db	Golf long iron before the swing	Sport
+ambient@scenarios@stand@golf@scorecard@male_a@average@base	0x8f15ac87	Golf scorecard	Sport
+ambient@scenarios@stand@golf@shortiron@male_a@afterswing@base	0x85f6c2e6	Golf short iron after the swing	Sport
+ambient@scenarios@stand@golf@shortiron@male_a@beforeswing@base	0xb1502129	Golf short iron before the swing	Sport
+ambient@scenarios@kneel@pushups@ground@male_a@average@base	0x02957f12	Kneel push-ups ground	Sport
+ambient@scenarios@stand@lateralraises@male_a@average@base	0xa003cb33	Lateral raises	Sport
+ambient@scenarios@stand@proteinshake@male_a@average@base	0x7d95f1ad	Protein shake	Sport
+ambient@scenarios@stand@squats@male_a@average@base	0x4dc0ae35	Squats	Sport
+ambient@scenarios@stand@stretch@female_a@average@base	0xf2af81af	Stretch	Sport
+ambient@scenarios@stand@stretch@arms@male_a@average@base	0xed922f5c	Stretch arms	Sport
+ambient@scenarios@stand@armscrossed@male_a@average@base	0xd8423eb3	Arms crossed	Standing around
+ambient@scenarios@stand@armscrossed@gangvibe@male_a@average@base	0x933b6bfe	Arms crossed gang style	Standing around
+ambient@scenarios@stand@armscrossed@gangvibe@smoke@male_a@average@base	0x31f471f9	Arms crossed gang style smoke	Standing around
+ambient@scenarios@stand@binoculars@male_a@average@base	0x6da7f9e9	Binoculars	Standing around
+ambient@scenarios@stand@camera@takephoto@male_a@average@base	0x29404a83	Camera takes a photo	Standing around
+ambient@scenarios@stand@cheer@male_a@average@base	0x3fd80558	Cheer	Standing around
+ambient@scenarios@stand@cheer@drink@male_a@average@base	0x87d32656	Cheer drink	Standing around
+ambient@scenarios@stand@cheer@smoke@male_a@average@base	0x135503c6	Cheer smoke	Standing around
+ambient@scenarios@stand@drink@male_a@average@base	0xefa36f1d	Drink	Standing around
+ambient@scenarios@stand@drink@drunk@male_a@average@base	0xc6903bcc	Drink drunk	Standing around
+ambient@scenarios@stand@drink@gangvibe@male_a@average@base	0xb65c65a8	Drink gang style	Standing around
+ambient@scenarios@stand@drink@cellphone@male_a@average@base	0x3b7df4bb	Drink phone	Standing around
+ambient@scenarios@stand@eat@handheldfood@sandwich@male_a@average@base	0x877ff6cc	Eat sandwich	Standing around
+ambient@scenarios@stand@exhausted@male_a@average@base	0xedef1e91	Exhausted	Standing around
+ambient@scenarios@stand@ill@male_a@average@base	0xb1aa07b6	Feels ill	Standing around
+ambient@scenarios@stand@flirty@female_a@average@base	0x4fe82f68	Flirty	Standing around
+ambient@scenarios@stand@generic@male_a@average@base	0xf30f0ebb	Generic	Standing around
+ambient@scenarios@stand@generic@gangvibe@male_a@average@base	0xf6fe48ca	Generic gang style	Standing around
+ambient@scenarios@stand@inpool@male_a@average@base	0x302051e9	In a pool	Standing around
+ambient@scenarios@stand@inwater@edgeofpool@male_a@average@base	0x4f3c7c88	In water at the pool	Standing around
+ambient@scenarios@stand@inspect@male_a@average@base	0xd14a1c14	Inspect	Standing around
+ambient@scenarios@stand@inspect@caronlift@undercarriage@male_a@average@base	0x00f81130	Inspect under a car	Standing around
+ambient@scenarios@kneel@inspect@male_a@average@base	0x097f1a0f	Kneel inspect	Standing around
+ambient@scenarios@kneel@inspect@ground@male_a@average@base	0x6b4db6f4	Kneel inspect ground	Standing around
+ambient@scenarios@kneel@cellphone@camera@male_a@average@base	0x31dc0141	Kneel phone camera	Standing around
+ambient@scenarios@kneel@cellphone@camera@selfie@male_a@average@base	0x6cd7dcac	Kneel phone camera selfie	Standing around
+ambient@scenarios@kneel@photograph@male_a@average@base	0xa62a28c3	Kneel photograph	Standing around
+ambient@scenarios@kneel@vomit@drunk@male_a@average@base	0xeacd2b51	Kneel vomit drunk	Standing around
+ambient@scenarios@stand@mirror@oversink@female_a@average@base	0x404ebb77	Mirror at a sink	Standing around
+ambient@scenarios@stand@mirror@selfie@male_a@average@base	0x913921b9	Mirror selfie	Standing around
+ambient@scenarios@stand@mirror@tall@male_a@average@base	0x0dbcd947	Mirror tall	Standing around
+ambient@scenarios@stand@tweak@male_a@average@base	0x961e75c2	Nervous	Standing around
+ambient@scenarios@stand@cellphone@male_a@average@base	0xa2fcb936	Phone	Standing around
+ambient@scenarios@stand@cellphone@camera@male_a@average@base	0x7d779529	Phone camera	Standing around
+ambient@scenarios@stand@cellphone@camera@overhead@male_a@average@base	0x7d937d99	Phone camera overhead	Standing around
+ambient@scenarios@stand@cellphone@camera@selfie@male_a@average@base	0x01f6e475	Phone camera selfie	Standing around
+ambient@scenarios@stand@cellphone@gangvibe@male_a@average@base	0xf532b206	Phone gang style	Standing around
+ambient@scenarios@stand@cellphone@payterminal@male_a@average@base	0x6a49ba08	Phone pays	Standing around
+ambient@scenarios@stand@read@magazine@male_a@average@base	0xcdf3fff3	Read magazine	Standing around
+ambient@scenarios@stand@smoke@male_a@average@base	0x1706a9df	Smoke	Standing around
+ambient@scenarios@stand@smoke@blunt@hiphop@male_a@average@base	0x4aecf02f	Smoke blunt hiphop	Standing around
+ambient@scenarios@stand@smoke@drunk@male_a@average@base	0x4c1addd4	Smoke drunk	Standing around
+ambient@scenarios@stand@smoke@gangvibe@male_a@average@base	0x813096c1	Smoke gang style	Standing around
+ambient@scenarios@stand@smoke@pipe@male_a@average@base	0x7d1b4833	Smoke pipe	Standing around
+ambient@scenarios@squat@ground@male_a@average@base	0x9bcc26b1	Squat ground	Standing around
+ambient@scenarios@stand@stressed@male_a@average@base	0x87268e21	Stressed	Standing around
+ambient@scenarios@stand@applysuntanlotion@male_a@average@base	0x5e53469d	Sun lotion	Standing around
+ambient@scenarios@stand@wait@male_a@average@base	0x78332777	Wait	Standing around
+ambient@scenarios@stand@checkmap@male_a@average@base	0x436cd126	With a map	Standing around
+ambient@scenarios@stand@write@notebook@male_a@average@base	0x06369e20	Write notebook	Standing around

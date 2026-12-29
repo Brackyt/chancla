@@ -20,10 +20,10 @@ using namespace cast;
 constexpr uint64_t lookKeys[] = {0x416be529f9324d33, 0x4c526f3bba2d8444, 0xe30935864a8fdb5a, 0xf3de794c9bfd8990, 0x0cf7d6e42b585a9f, 0x15f5fcd02a72293b, 0x93dc85e366c863a5};
 constexpr uint32_t gunKeys[] = {0, 0x362c337e, 0x78f78bad, 0xf238661c, 0x298d4e30, 0xd1882243}, bareHands = 0xa2719263, emptyHands = 0x5595784f;
 constexpr const char* jobNames[] = {"Follows me", "Bodyguard", "Stays there", "Walks around"};
-constexpr const char* actNames[] = {"Nothing", "Techno", "Hip hop", "Cheer", "Hands up"};
+constexpr const char* actNames[] = {"Nothing", "Techno", "Hip hop", "Cheer", "Hands up", "An animation"};
 constexpr uint32_t clips[] = {0, joaat("ambient@scenarios@stand@dance@techno@high@male_a@average@base"), joaat("ambient@scenarios@stand@dance@hiphop@high@female_a@average@base"),
                               joaat("ambient@scenarios@stand@cheer@female_a@average@base")};
-constexpr int mostOnes = 24, mostInCrew = 7, handsUp = 4;
+constexpr int mostOnes = 24, mostInCrew = 7, handsUp = 4, chosenAct = 5;
 static_assert(size(guardLooks) == size(lookKeys) + 1 && size(guardGuns) == size(gunKeys) + 1);
 
 struct One {
@@ -31,6 +31,7 @@ struct One {
     uint64_t model;
     int row; // in the list of people, -1: a copy of the player
     int job, act, outfit;
+    uint32_t clip; // of the chosen animation
     uint32_t weapon;
     bool isHuman, isInCrew, isSafe, isDown, isFromStreet, wantsWeapon, wantsAct, wantsClothes, needsPlace;
     int clothesBy;
@@ -292,20 +293,13 @@ void goAlong(const Now& n) {
 }
 
 // ---------------------------------------------------------------- dances
-void playClip(Handle who, uint32_t dictionary) {
-    alignas(16) static uint8_t p[0xa0];
-    __builtin_memset(p, 0, sizeof p);
-    const auto put = [](uint32_t place, auto v) { __builtin_memcpy(p + place, &v, sizeof v); };
-    put(0x08, dictionary), put(0x0c, joaat("base")), put(0x14, 1.0f), put(0x18, 1.0f), put(0x20, 0.4f), put(0x24, 0.4f), put(0x28, -1), put(0x38, uint64_t{1}), put(0x50, 0.4f);
-    native(Fact::ClipPlay, who, &p[0]);
-}
 void startActs() {
     for (int i = 0; i < count; i++) {
         One& o = ones[i];
         if (!o.wantsAct || o.isDown) continue;
         if (o.act == handsUp) native(Fact::HandsUp, o.who, -1, Handle{}, -1, 0);
-        else if (!native<bool>(Fact::ClipLoaded, clips[o.act])) { native(Fact::ClipAsk, clips[o.act]); continue; }
-        else playClip(o.who, clips[o.act]);
+        else if (const uint32_t clip = o.act == chosenAct ? o.clip : clips[o.act]; clipReady(clip)) playClip(o.who, clip);
+        else continue;
         o.wantsAct = false;
     }
 }
@@ -484,7 +478,8 @@ void cast::spinSafe(int, int) {
 void cast::tellSafe(int, Text& out) { out << (!count ? "-" : first().isSafe ? "On" : "Off"); }
 void cast::spinAct(int, int by) {
     if (!hasAny()) return;
-    const int act = (first().act + by + size(actNames)) % size(actNames);
+    constexpr int known_ = chosenAct;
+    const int act = (first().act + by + known_) % known_;
     each([&](One& o) {
         if (!o.isHuman || o.isDown) return;
         stopTasks(o);
@@ -492,6 +487,16 @@ void cast::spinAct(int, int by) {
         if (!act && o.job >= stays) setJob(o, o.job);
     });
 }
+void cast::actThem(int row) {
+    if (!hasAny()) return;
+    each([&](One& o) {
+        if (!o.isHuman || o.isDown) return;
+        stopTasks(o);
+        o.act = chosenAct, o.clip = static_cast<uint32_t>(moves.rows[row].key), o.wantsAct = true, o.target = {};
+    });
+    sayTo(moves.name(row));
+}
+bool cast::isOurs(Handle h) { return indexOf(h) >= 0; }
 void cast::tellAct(int, Text& out) { out << (count ? actNames[first().act] : "-"); }
 void cast::spinClothes(int, int by) {
     if (hasAny()) each([&](One& o) { o.wantsClothes = !o.isDown, o.clothesBy = by; });
@@ -587,5 +592,7 @@ void cast::takeAway() {
 
 constexpr Catalog cast::armoury = {"A weapon for them", tables::weaponRows, size(tables::weaponRows), tables::weaponGroups, size(tables::weaponGroups), tables::weaponMakes, 0,
                                    Icon::Gun, 1, "Give it", cast::arm};
+constexpr Catalog cast::theirMoves = {"What they do", tables::moveRows, size(tables::moveRows), tables::moveGroups, size(tables::moveGroups), tables::moveMakes, 0,
+                                      Icon::Play, 5, "Do it", cast::actThem};
 
 }

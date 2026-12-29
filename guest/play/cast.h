@@ -15,9 +15,16 @@ void spinOutfit(int, int by);
 void tellOutfit(int, Text& out);
 extern int asFriend;
 extern const char* const asNames[4];
+void becomeLooked();
+void biteLooked(); // the body that is ours right now attacks
+void useLook(int slot), keepLook(int slot), tellLook(int slot, Text& out);
 // Puts the next clothes that fit on somebody, from this row of the list (-1: anywhere). false: still busy with the last one
 bool dressSomebody(Handle who, uint64_t model, int by, int from);
 
+// ---- acts.cpp: animations
+void act(int row), stopAct();
+void playClip(Handle who, uint32_t dictionary); // has to be loaded
+bool clipReady(uint32_t dictionary); // asks for it
 // ---- crew.cpp: the people we brought, one by one or all of them
 enum Job : int { follows, guards, stays, walks, jobCount };
 void welcome(Handle person, int job); // one of ours from now on
@@ -31,13 +38,15 @@ void spinAct(int, int by), tellAct(int, Text& out);
 void spinClothes(int, int by), tellClothes(int, Text& out);
 void arm(int row), armLikeMe(), armAll(int row), disarm();
 void comeHere(), getUp(), attackLooked(), standDown(), intoCar(), outOfCar(), copyThem(), letGo(), takeAway();
+void actThem(int row);
+bool isOurs(Handle person);
 void callGuards();
 extern int fights, fightsPolice, guardCount, guardLook, guardGun, guardSafe, guardForm;
 extern const char* const fightNames[3];
 extern const char* const guardLooks[8];
 extern const char* const guardGuns[7];
 extern const char* const formNames[4];
-extern const Catalog armoury;
+extern const Catalog armoury, theirMoves;
 
 // ---- editor.cpp: the things we put down
 void useObject(int row);

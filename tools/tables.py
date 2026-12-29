@@ -85,11 +85,15 @@ out, spots = table("place", spots, PLACES, lambda d: d["group"])
 body += out
 body.append("inline constexpr float placeAt[][3] = {" + ",".join("{" + ",".join(f"{float(v)}f" for v in d["at"]) + "}" for d in spots) + "};")
 
+MOVES = ["Dances", "Standing around", "At a wall", "Sitting", "Lying", "Sport", "At work"]
+acts = [dict(key=number(r["key"]), picture=0, name=r["name"], second=r["group"], group=r["group"]) for r in rows("moves")]
+body += table("move", acts, MOVES, lambda d: d["group"])[0]
+
 wear = [(number(r["key"]), text(r["name"])) for r in sorted(rows("outfits"), key=lambda r: r["name"].lower())]
 body.append("struct Outfit { uint32_t key, name; };")
 body.append("inline constexpr Outfit outfitRows[] = {" + ",".join(f"{{{k:#x},{n}}}" for k, n in wear) + "};")
 
-for data in (cars, guns, people, things, spots):
+for data in (cars, guns, people, things, spots, acts):
     keys = [d["key"] for d in data]
     if len(set(keys)) != len(keys):
         sys.exit("tables: a key is there twice")
@@ -98,4 +102,4 @@ numbers = ",".join(map(str, pool))
 target.write_text("// Made by tools/tables.py. Do not edit.\n#pragma once\n#include <stdint.h>\nnamespace chancla::tables {\n"
                   "struct Entry { uint64_t key, picture; uint32_t name, second; uint16_t group, make; };\n"
                   + "\n".join(body) + f"\ninline constexpr char pool[] = {{{numbers}}};\n}}\n")
-print(f"tables: {len(cars)} vehicles, {len(guns)} weapons, {len(people)} people, {len(things)} objects, {len(spots)} places, {len(wear)} outfits, {len(pool) // 1024} KB of names")
+print(f"tables: {len(cars)} vehicles, {len(guns)} weapons, {len(people)} people, {len(things)} objects, {len(spots)} places, {len(wear)} outfits, {len(acts)} animations, {len(pool) // 1024} KB of names")

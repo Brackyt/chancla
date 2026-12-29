@@ -9,6 +9,9 @@ namespace {
 using namespace tables;
 char query[40];
 
+uint64_t* favourites(const Catalog& c) { return c.store < Saved::lists ? saved().favourite[c.store] : saved().moveFavourite; }
+uint64_t* recents(const Catalog& c) { return c.store < Saved::lists ? saved().recent[c.store] : saved().moveRecent; }
+
 bool contains(const char* text, const char* word, int size) {
     for (; *text; text++) {
         int i = 0;
@@ -43,7 +46,7 @@ void View::fill(const Catalog& c, Way way, int which) {
     count = 0;
     const auto add = [&](int r) { if (r >= 0 && count < most) row[count++] = static_cast<uint16_t>(r); };
     if (way == wayFavourites || way == wayRecent) {
-        const uint64_t* keys = way == wayFavourites ? saved().favourite[c.store] : saved().recent[c.store];
+        const uint64_t* keys = way == wayFavourites ? favourites(c) : recents(c);
         const int n = way == wayFavourites ? Saved::mostStars : Saved::mostRecent;
         for (int i = 0; i < n; i++)
             if (keys[i]) add(c.find(keys[i]));
@@ -56,7 +59,7 @@ void View::fill(const Catalog& c, Way way, int which) {
 int countOf(const Catalog& c, Way way, int which) {
     int n = 0;
     if (way == wayFavourites || way == wayRecent) {
-        const uint64_t* keys = way == wayFavourites ? saved().favourite[c.store] : saved().recent[c.store];
+        const uint64_t* keys = way == wayFavourites ? favourites(c) : recents(c);
         for (int i = 0; i < (way == wayFavourites ? Saved::mostStars : Saved::mostRecent); i++) n += keys[i] != 0;
         return n;
     }
@@ -65,13 +68,13 @@ int countOf(const Catalog& c, Way way, int which) {
 }
 
 bool isFavourite(const Catalog& c, int row) {
-    for (const uint64_t key : saved().favourite[c.store])
-        if (key == c.rows[row].key) return true;
+    for (int i = 0; i < Saved::mostStars; i++)
+        if (favourites(c)[i] == c.rows[row].key) return true;
     return false;
 }
 
 bool toggleFavourite(const Catalog& c, int row) {
-    uint64_t(&keys)[Saved::mostStars] = saved().favourite[c.store];
+    uint64_t* const keys = favourites(c);
     const uint64_t key = c.rows[row].key;
     const Saving saving;
     for (int i = 0; i < Saved::mostStars; i++)
@@ -80,13 +83,13 @@ bool toggleFavourite(const Catalog& c, int row) {
             keys[Saved::mostStars - 1] = 0;
             return false;
         }
-    for (uint64_t& k : keys)
-        if (!k) return k = key, true;
+    for (int i = 0; i < Saved::mostStars; i++)
+        if (!keys[i]) return keys[i] = key, true;
     return false; // full
 }
 
 void remember(const Catalog& c, int row) {
-    uint64_t(&keys)[Saved::mostRecent] = saved().recent[c.store];
+    uint64_t* const keys = recents(c);
     const uint64_t key = c.rows[row].key;
     const Saving saving;
     int i = 0;

@@ -14,6 +14,7 @@ void starsChanged(), watchStars(const Now& now);
 void cash();
 // ---- moves.cpp
 extern int jump, run, noFallDamage, airJumps, slam, swim;
+void leap(); // one jump from where they stand, for a body that has none of its own
 // ---- hero.cpp: what no human can do
 extern int noClip, clipSpeed, flight, flightSpeed, flightPose, jetpack, glide, wallRun, punch, heat;
 extern const char* const poseNames[2];

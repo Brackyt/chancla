@@ -23,7 +23,7 @@ struct Catalog {
     int find(uint64_t key) const; // -1: none
 };
 
-extern const Catalog vehicles, weapons, people, objects, places;
+extern const Catalog vehicles, weapons, people, objects, places, moves;
 
 // What of a catalog is shown right now: the numbers of its rows, in order.
 class View {

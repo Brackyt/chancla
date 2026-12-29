@@ -40,6 +40,6 @@ bool isStory(const Now& now); // offline.cpp
 // The powers, each in its own file.
 extern const Power shieldPower, pardonPower, bodyPower, movesPower, spawnPower, garagePower, driverPower, lookPower, armsPower, castPower, crewPower, travelPower, worldPower,
     streetPower, cameraPower, funPower, rampPower, momentsPower, rewindPower, tailPower, timeStopPower, echoPower, dominoPower, partingPower, stonePower,
-    leadPower, launchPower, picturePower, moneyPower, loopPower, grabPower, stormPower, bowlPower, flyPower, meteorPower, editorPower, fleetPower, heroPower;
+    leadPower, launchPower, picturePower, moneyPower, loopPower, grabPower, stormPower, bowlPower, flyPower, meteorPower, editorPower, fleetPower, heroPower, actsPower;
 
 }

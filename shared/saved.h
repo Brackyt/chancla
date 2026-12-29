@@ -33,6 +33,15 @@ struct SavedThing {
     float x, y, z, pitch, roll, heading;
     uint32_t flags; // 1: stays put, 2: solid
 };
+struct SavedLook {
+    uint64_t model; // 0: free
+    uint32_t outfit, unused;
+};
+struct SavedGuns {
+    static constexpr int most = 62;
+    uint32_t count, inHand; // 0: free
+    uint32_t id[most];
+};
 struct Build {
     static constexpr int most = 100;
     uint32_t count, unused; // 0: free
@@ -60,6 +69,11 @@ struct Saved {
     // ---- since build 10. The file of an older build ends here, and is taken as it is.
     static constexpr int builds = 6;
     Build build[builds];
+    // ---- since build 11
+    static constexpr int looks = 6, guns = 4;
+    uint64_t moveFavourite[mostStars], moveRecent[mostRecent]; // the sixth list
+    SavedLook look[looks];
+    SavedGuns gun[guns];
 
     uint32_t sum(uint32_t size) const {
         uint32_t s = 2166136261u;
@@ -70,9 +84,9 @@ struct Saved {
     void seal() { magic = goodMagic, bytes = sizeof(Saved), check = sum(sizeof(Saved)); }
     bool isGood(uint64_t size) const; // as it was read from the disk
 };
-static_assert(offsetof(Saved, build) == 25400, "what older builds wrote has to stay where it is");
+static_assert(offsetof(Saved, build) == 25400 && offsetof(Saved, moveFavourite) == 49448, "what older builds wrote has to stay where it is");
 inline bool Saved::isGood(uint64_t size) const {
-    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
+    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
 }
 
 }

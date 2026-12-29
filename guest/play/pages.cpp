@@ -341,6 +341,7 @@ constexpr Row manageRows[] = {
     act("Out of the vehicle", Icon::Person, cast::outOfCar, "").needs(with<Fact::CarLeave>),
     spin("Clothes", Icon::Shirt, cast::spinClothes, cast::tellClothes, 0, "The next ones that fit. Many people have only their own").needs(bodiesReady),
     spin("They do", Icon::Play, cast::spinAct, cast::tellAct, 0, "Dance, cheer, hands up").needs(with<Fact::ClipPlay>),
+    browse("Any animation", Icon::Play, cast::theirMoves, wayGroups, "235 of them.").needs(with<Fact::ClipPlay>),
     act("Copy them", Icon::Ghost, cast::copyThem, "One more of the same, with clothes and weapon").needs(with<Fact::PersonClone>),
     act("Let them go", Icon::Paw, cast::letGo, "They walk away and live on"),
     act("Take them away", Icon::Box, cast::takeAway, "Whoever is from the street only walks away"),
@@ -359,6 +360,30 @@ constexpr Row guardRows[] = {
 };
 constexpr Page guardPage("Bodyguards", Icon::Shield, guardRows);
 
+#define LOOK_SLOT(n, i) slot(n, Icon::Shirt, cast::useLook, cast::tellLook, i, "Free: keeps what you put on with this menu. Kept: puts it on")
+#define LOOK_OVER(n, i) slot(n, Icon::Plus, cast::keepLook, cast::tellLook, i, "Keeps what you wear over the old one")
+constexpr Row lookSlotRows[] = {LOOK_SLOT("Outfit 1", 0), LOOK_SLOT("Outfit 2", 1), LOOK_SLOT("Outfit 3", 2), LOOK_SLOT("Outfit 4", 3), LOOK_SLOT("Outfit 5", 4), LOOK_SLOT("Outfit 6", 5),
+                                LOOK_OVER("Replace 1", 0), LOOK_OVER("Replace 2", 1), LOOK_OVER("Replace 3", 2)};
+constexpr Page lookSlotPage("Kept outfits", Icon::Shirt, lookSlotRows);
+
+constexpr auto clipsReady = with<Fact::ClipPlay, Fact::ClipAsk, Fact::ClipLoaded>;
+constexpr Row actRows[] = {
+    browse("By kind", Icon::Folder, moves, wayGroups, "Dances, sport, sitting, working").needs(clipsReady),
+    browse("Search", Icon::Search, moves, waySearch, "Among 235 animations").needs(clipsReady),
+    browse("Favourites", Icon::Star, moves, wayFavourites, "Hold the button on one to add it").needs(clipsReady),
+    browse("Last used", Icon::Clock, moves, wayRecent, "").needs(clipsReady),
+    act("Stop", Icon::Box, cast::stopAct, "The left stick does it too"),
+};
+constexpr Page actPage("Animations", Icon::Play, actRows);
+
+constexpr Row bodyRows[] = {
+    act("Be who I look at", Icon::Eye, cast::becomeLooked, "Anybody on foot, animals too. Your own body waits").needs(with<Fact::Become, Fact::CameraAhead, Fact::Ray>),
+    act("Attack who I look at", Icon::Paw, cast::biteLooked, "Your body does it by itself. Made for animals").needs(with<Fact::Attack, Fact::CameraAhead, Fact::Ray>),
+    act("Leap", Icon::Up, player::leap, "Also for a body that cannot jump. As high as Super jump says, or 6 m").needs(with<Fact::SetPlace, Fact::SetVelocity>),
+    act("Back to myself", Icon::Person, cast::backToMyself, "Jason or Lucia again").needs(bodiesReady),
+};
+constexpr Page bodyPage("Take over a body", Icon::Paw, bodyRows);
+
 constexpr Row castRows[] = {
     pick("Choosing means", Icon::Gear, cast::asFriend, cast::asNames, "Turn into them, or have them at your side. All but the first are under Your people"),
     browse("By kind", Icon::Folder, people, wayGroups, "Story, beach, police, animals and more").needs(bodiesReady),
@@ -371,6 +396,9 @@ constexpr Row castRows[] = {
     act("Everybody goes home", Icon::Paw, cast::sendAway, "Takes all of your people away"),
     act("Back to myself", Icon::Person, cast::backToMyself, "Jason or Lucia again").needs(bodiesReady),
     spin("Clothes", Icon::Shirt, cast::spinOutfit, cast::tellOutfit, 0, "What the game has for you. The first change looks them up").needs(bodiesReady),
+    folder("Kept outfits", Icon::Shirt, lookSlotPage, "Six of them"),
+    folder("Animations", Icon::Play, actPage, "Dance, sit, work, train: 235 things to do"),
+    folder("Take over a body", Icon::Paw, bodyPage, "Be anybody on the street, or the dog"),
     act("Clean up", Icon::Drop, player::wash, "Blood, dirt and water off"),
 };
 constexpr Page castPage("People", Icon::Crowd, castRows);

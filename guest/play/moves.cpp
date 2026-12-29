@@ -156,4 +156,10 @@ bool stop() {
 
 const Power movesPower = {"Moves", isOn, frame, stop};
 
+void player::leap() {
+    const Now& n = powers::now();
+    if (n.car || n.isDead) return say("Leap", "on foot only");
+    rise.start(n, static_cast<float>(jump ? jump : 6), "Leap");
+}
+
 }
