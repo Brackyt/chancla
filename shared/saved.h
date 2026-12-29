@@ -1,0 +1,59 @@
+// What stays on the console's disk between two evenings. Our code in the game changes it in place, the loader writes it.
+#pragma once
+#include <stdint.h>
+
+namespace chancla {
+
+struct Place {
+    float x, y, z, heading;
+};
+
+// A vehicle with everything that it wears.
+struct SavedCar {
+    static constexpr uint32_t mostParts = 200;
+    uint64_t model; // 0: free
+    uint32_t parts;
+    uint32_t part[mostParts];
+    float dirt;
+};
+
+struct Moment {
+    uint32_t isUsed, stars;
+    Place place;
+    int32_t hour, minute;
+    uint32_t weather;
+    float speed;
+    SavedCar car;
+};
+
+struct Saved {
+    static constexpr uint64_t goodMagic = 0x3130304445564153; // SAVED001
+    static constexpr int lists = 5, mostStars = 64, mostRecent = 16, moments = 8, cars = 16, options = 64;
+
+    uint64_t magic;
+    uint32_t bytes, check; // sum over everything behind these two
+    int32_t option[options];
+    uint64_t favourite[lists][mostStars]; // 0: free
+    uint64_t recent[lists][mostRecent];   // newest first
+    Moment moment[moments];
+    SavedCar car[cars];
+    float record[16];
+    uint32_t blocked[8]; // one bit for each power that was at work when the game closed by itself
+    static constexpr int lines = 10, lineSize = 96;
+    uint32_t problems;                // how many there ever were. The newest is at (problems - 1) % lines
+    uint32_t isNews;                  // the game closed by itself, and nobody was told yet
+    char problem[lines][lineSize];    // what did not work, each with its code
+    char lastLog[lines][lineSize];    // the last lines of the log before the menu ended, oldest first
+
+    uint32_t sum(uint32_t size) const {
+        uint32_t s = 2166136261u;
+        const auto* p = reinterpret_cast<const uint8_t*>(option);
+        for (uint32_t i = 0; i < size - 16; i++) s = (s ^ p[i]) * 16777619u;
+        return s;
+    }
+    void seal() { magic = goodMagic, bytes = sizeof(Saved), check = sum(sizeof(Saved)); }
+    bool isGood(uint64_t size) const; // as it was read from the disk
+};
+inline bool Saved::isGood(uint64_t size) const { return magic == goodMagic && size == sizeof(Saved) && bytes == size && check == sum(bytes); }
+
+}

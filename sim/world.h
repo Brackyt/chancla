@@ -1,0 +1,250 @@
+// A pretended game, in the memory of the test itself, at the addresses of the real one. The loader's own logic runs
+// against it, and the very bytes that go to the console run inside it.
+#pragma once
+#include <array>
+#include <atomic>
+#include <functional>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "console.h"
+#include "link.h"
+#include "saved.h"
+#include "version.h"
+
+namespace sim {
+
+using chancla::Fact;
+
+struct V {
+    float x = 0, y = 0, z = 0, w = 0;
+};
+struct Handle {
+    uint64_t low = 0, high = 0;
+    bool operator<(const Handle& o) const { return low < o.low; }
+    bool operator==(const Handle&) const = default;
+};
+
+// The user interface engine: objects with properties, children and drawn figures.
+struct Object {
+    std::string type;
+    std::map<std::string, double> numbers;
+    std::map<std::string, std::string> texts;
+    std::vector<Object*> children;
+    std::vector<double> list; // of an Array or a Matrix
+    Object* pen = nullptr;
+    struct Figure { std::string path, fill; double alpha; double x, y, w, h; };
+    std::vector<Figure> figures;
+    std::string defs;
+    Figure now = {};
+    bool isVisible() const { auto v = numbers.find("visible"); return v == numbers.end() || v->second != 0; }
+};
+
+// A movie as the game's renderer has it: a chain of structures.
+struct Movie {
+    Movie(const char* path, int children);
+    alignas(8) uint8_t holder[0x100] = {}, movie[0x100] = {}, definition[0x100] = {}, stage[0x100] = {}, slot[0x10] = {}, rootNode[0x100] = {};
+    std::string path;
+    Object root;
+    std::vector<std::unique_ptr<Object>> objects;
+    std::set<const void*> linked; // where the engine believes its objects are kept
+    uint64_t at() const { return reinterpret_cast<uint64_t>(holder); }
+};
+
+// One thing in the world. The first part lies in memory exactly as the game has it.
+struct Shape {
+    alignas(16) uint8_t bytes[0x270];
+};
+struct Entity {
+    alignas(16) uint8_t bytes[0x100];
+};
+constexpr int entitySize = 0x100;
+
+struct Extra {
+    V velocity, spin, angles; // pitch, roll, heading
+    bool isFrozen = false, hasCollision = true, isKept = false, isInvincible = false, isDead = false, isVisible = true, isAwake = true;
+    int proofs = 0, alpha = 255, health = 80, engine = 0;
+    std::map<int, float> scale;
+    std::map<int, bool> flags;
+    std::set<uint32_t> parts;
+    bool isSolidWhenAttached = false, isFleeing = false;
+    Handle attachedTo, car, driver, crew;
+    V offset, turned;
+    V goal;
+    float pace = 0, jumpLeft = 0;
+    int clips = 0;
+};
+
+class World {
+public:
+    static constexpr uint64_t base = 0x6543c000; // where the game says that it is
+#ifdef SIM_NATIVE
+    // This computer cannot have anything there. The loader never notices: it only asks the console.
+    static constexpr uint64_t memory_ = 0x500000000;
+#else
+    static constexpr uint64_t memory_ = base;
+#endif
+    static uint64_t real(uint64_t place) { return place - base + memory_; }
+    static constexpr uint64_t dataSize = 0x6660000;
+    static constexpr int pid = 77, mostPads = 2, slotsEach[5] = {0, 0, 96, 96, 160};
+    static constexpr float ground = 10, sea = 5, seaFrom = 4000;
+
+    World();
+    void reset();
+    uint64_t live(Fact fact) const { return version.live(version.rows[static_cast<int>(fact)], base); }
+    template <class T> T& var(Fact fact) { return *reinterpret_cast<T*>(real(live(fact))); }
+    void writeTable(bool isThere);
+    void restoreCode();
+
+    void frame();              // one frame of the game, on this thread
+    void scripts();
+    void renders();
+    void physics(float dt);
+    uint32_t readPad(int handle, uint32_t buttons); // what the game gets to see
+    uint64_t routineAt(Fact slot);
+    void newHud();             // as after a save was loaded
+    std::string svg(const std::string& back = "") const;
+    std::vector<std::string> shownTexts() const;
+    std::string chosenRow() const;
+    size_t shownFigures() const;
+    size_t rootChildren() const { return hud->root.children.size(); }
+
+    // ---- the world
+    Handle make(int kind, uint64_t model, V at, float heading, int origin = 3);
+    void destroy(Handle h);
+    uint8_t* memory(Handle h) const; // nullptr when it is gone
+    V place(Handle h) const;
+    void setPlace(Handle h, V at);
+    void setAngles(Handle h, V angles);
+    Extra& extra(Handle h) { return extras[h]; }
+    int count(int kind) const;
+    Handle carOf(Handle person) { return extras[person].car; }
+    void sit(Handle person, Handle car);
+    uint32_t idOf(Handle h) const;
+    uint64_t modelOf(Handle h) const;
+    std::vector<Handle> all(int kind) const;
+
+    const chancla::Version& version;
+    bool isPlaying = true, isPaused = false;
+    int frameCount = 0;
+    uint32_t buttons = 0, seenByGame = 0, wasSeen = 0, jumpButton = 0x4000;
+    uint8_t stick[6] = {128, 128, 128, 128, 0, 0}, seenStick[6] = {};
+    struct { int count = 0, x = 0, y = 0, id = 1; } finger;
+    std::unique_ptr<Movie> hud, map;
+    Handle player, lucia;
+    std::map<Handle, Extra> extras;
+    std::set<uint64_t> noModel;
+    uint32_t running = 0; // the script that is at work: 0 means we have to stand in for one
+    // The law: the game never lowers stars when it is asked for fewer, does not go above
+    // what it allows right now, and sends police only while they know where the player is.
+    int stars = 0, starsNeed = 0, starsAllowed = 5, policeKnow = 0, police = 0;
+    bool starsForbidden = false, searchGoesOn = false, starsOff = false, tellsJumps = true;
+    bool chaseEnded = false, crimesForgotten = false, policeCleared = false;
+    int scoreMost = 17010; // six stars begin at 17011
+    // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
+    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true;
+    std::set<std::pair<Handle, Handle>> passes;
+    std::set<Handle> pushed; // who got a speed from us
+    bool rampAt(V at, float& height, Handle& which) const;
+    bool isOnline = false, isOnlineAlways = false;
+    int refuseObjects = 0;
+    std::vector<std::string> broken; // rules of the game that were broken
+    std::map<Fact, int> calls;
+    std::map<Fact, std::vector<uint64_t>> last;
+    uint64_t guestStart = 0, guestEnd = 0;
+    bool reenters = true, isInScene = false;
+    float gameSpeed = 1;
+    std::atomic<int> originalLocks{0}, originalScripts{0}, originalRenders{0}, originalPads{0};
+    std::map<uint64_t, int> askedModels, askedOutfits, askedPictures;
+    int pictures = 0, spritesShown = 0;
+    std::vector<std::array<float, 4>> spritePlaces;
+    uint64_t* threadSlot = nullptr;
+    std::map<uint32_t, uint64_t> idAt; // where each native carries its id
+    std::string typed; // what comes out of the keyboard, next time
+
+private:
+    void stub(uint64_t address, const void* function, uint32_t number = 0);
+    struct Pending { int frame, kind; uint64_t model; V at; float heading; Handle handle; };
+
+public:
+    std::vector<Pending> pending;
+};
+
+World& world();
+
+// Memory that is in two places, once for the loader and once for the game.
+class SimConsole final : public chancla::Console {
+public:
+    SimConsole();
+    ~SimConsole() override;
+
+    enum class Fault { None, Refuse, GameDies };
+    // Something goes wrong at the operation with this number.
+    void breakAt(int operation, Fault fault) { faultAt_ = operation, fault_ = fault; }
+    void at(uint64_t ms, std::function<void()> what) { events_[ms].push_back(std::move(what)); }
+    void die() { isDead = true; }
+    // Another console on the same game, as when a second file is sent.
+    void takeOver(const SimConsole& before) { now = before.now; }
+
+    std::optional<chancla::Running> findGame() override;
+    bool isAlive(int pid) override;
+    uint64_t base(int pid) override;
+    std::vector<chancla::Range> map(int pid) override;
+    bool read(int pid, uint64_t from, void* to, size_t size) override;
+    bool write(int pid, uint64_t to, uint64_t value) override;
+    bool writeCode(int pid, uint64_t to, const void* from, size_t size) override;
+    uint64_t systemFunction(int pid, const char* name) override;
+    bool hasKstuff() override { return step() && kstuff; }
+    chancla::Answer remote(int pid, chancla::Remote call, const uint64_t (&arguments)[6]) override;
+    chancla::Shared share(size_t size) override;
+    void unname(const chancla::Shared&) override { named = false; }
+    bool allowRunning(int pid, uint64_t start, size_t size) override;
+    bool takeLock() override { return !isLocked; }
+    void askLeave() override { askedOther++; }
+    size_t readSaved(void* to, size_t size) override;
+    bool writeSaved(const void* from, size_t size) override;
+    bool wantsLeave() override { return leaveAsked; }
+    void forgetLeave() override { leaveAsked = false; }
+    uint64_t nowMs() override { return now; }
+    void sleep(int ms) override;
+    uint64_t cyclesPerMs() override { return 1000000; }
+    uint64_t testClock() override { return reinterpret_cast<uint64_t>(&now); }
+    void log(const std::string& line) override { lines.push_back(line); }
+    void notify(const std::string& text) override { notices.push_back(text); }
+
+    bool logHas(const std::string& text) const;
+    bool noticeHas(const std::string& text) const;
+
+    alignas(16) uint64_t now = 1000;
+    uint64_t threadSlot = 0; // right behind the clock: the game's variable of the thread
+    bool isStarted = true, isDead = false, kstuff = true, isLocked = false, leaveAsked = false, named = false, runsFrames = true;
+    uint64_t codeSize;
+    bool isHidden = false, runAllowed = true, gameMaps = true, codeWritable = true;
+    int writes = 0, writesWhenDead = 0, operations = 0, askedOther = 0;
+    std::string title = "PPSA38500";
+    std::vector<std::string> lines, notices;
+    std::vector<uint8_t>* disk = nullptr;
+
+    bool openForGame(uint64_t place, size_t size);
+    uint64_t systemCall(uint64_t function, const char* name, uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t f);
+    void tell(uint64_t place, uint64_t value);
+    uint64_t realOurs(uint64_t place, size_t size) const; // memory of ours that the game has there
+    static const std::vector<uint8_t>* guestFile;
+    chancla::Link& linkForTests(uint32_t at) const { return *reinterpret_cast<chancla::Link*>(mine_ + at); }
+    static SimConsole* current;
+
+private:
+    bool step();
+    int faultAt_ = -1;
+    Fault fault_ = Fault::None;
+    std::map<uint64_t, std::vector<std::function<void()>>> events_;
+    uint64_t mine_ = 0, games_ = 0;
+    size_t size_ = 0;
+    int protection_ = 3;
+    std::string name_;
+};
+
+}

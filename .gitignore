@@ -1,0 +1,7 @@
+build/
+out/
+dumps/
+sdk
+sdk-source/
+__pycache__/
+.DS_Store

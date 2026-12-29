@@ -1,0 +1,398 @@
+group	name	x	y	z	heading
+Landmarks	Abismo Key State Park	-4804.9	-7302.8	4.0	0
+Landmarks	Emerald Springs Store	-3993.4	2124.1	6.1	0
+Landmarks	Father Scrumpy's Orchard	-6134.1	5277.6	28.9	0
+Landmarks	Galina Opera House	-491.7	700.7	4.2	0
+Landmarks	Grassrivers Visitor Center, west	-2682.0	-4732.4	3.1	0
+Landmarks	Grassrivers Visitor Center, east	-2531.3	-4598.6	2.7	0
+Landmarks	Paradise Wines	-3732.8	5583.1	76.1	0
+Landmarks	Pelican Valley Visitor Center	-3815.3	-2650.4	14.0	0
+Landmarks	Sixth & Harper	1564.5	216.9	3.1	0
+Landmarks	Sloppy Molly's	-5272.5	-2969.1	3.6	0
+Landmarks	Swampy Sal's Safari	-3303.3	1402.7	4.7	0
+Landmarks	Switchback Point	-2674.2	6286.9	195.6	0
+Landmarks	Three Needles	-4761.0	5469.4	100.0	0
+Landmarks	Vice Civic Center	-915.0	90.0	2.9	0
+Landmarks	Ambrosia Raceway Park	-2978.9	4638.7	25.7	0
+Landmarks	Boone Speedway	-3178.5	-3364.0	10.6	0
+Landmarks	King Gator Adventure Golf	-3886.6	698.7	5.2	0
+Landmarks	Kingpin Bowling	-6414.8	3215.6	5.5	0
+Landmarks	Yard Wrestling Ring	-2827.8	-3349.4	5.5	0
+Landmarks	Dino golf	-4481.2	3848.4	20.3	0
+Landmarks	Anglin Courthouse, upper floor	-709.0	800.6	101.9	0
+Landmarks	Vice City Casino	-107.5	3136.7	3.0	0
+Landmarks	Xero Draper Refinery	-7501.5	5389.5	6.3	0
+Landmarks	Stone Hills Sawmill	-4049.7	6901.4	98.9	0
+Landmarks	Mount Hailes Club	-1147.3	5338.4	35.5	0
+Landmarks	Aqua Stadium	597.2	-1856.6	2.3	0
+Landmarks	Spire Theatre	-1212.8	73.5	1.1	0
+Landmarks	Skunk Ape statue	-4242.7	-3695.4	1.6	0
+Landmarks	Billy Bullseye statue	-307.1	1767.8	2.1	0
+Landmarks	Bayside mermaid	597.7	1402.1	1.6	0
+Landmarks	Capri mermaid	-7011.7	599.1	1.3	0
+Landmarks	Watson Bay mermaid	-4570.2	-3112.0	4.9	0
+Landmarks	Permit Keys mermaid	-2261.4	-2380.0	3.0	0
+Landmarks	Stockyard sculptures	-221.2	1713.6	2.8	0
+Landmarks	Sculptures by the Sumerian	-210.9	789.1	2.1	0
+Landmarks	Starfish Island sculpture	538.6	398.5	3.4	0
+Landmarks	Outdoor movie screen, Starfish Island	605.0	381.8	7.8	0
+Landmarks	Giant peach sign	-6562.0	3618.7	12.9	0
+Landmarks	Big orange sign	-5577.9	901.9	53.8	0
+Landmarks	Giant skull	-6645.2	42.1	16.5	0
+Beaches	Beach Club Cafe	1656.8	-1646.6	3.6	0
+Beaches	Chicky's Tiki Bar	-6331.8	-6537.6	3.8	0
+Beaches	Crystal Beach Club	2026.9	52.2	7.1	0
+Beaches	Mojito Mae's	402.0	-1938.1	4.6	0
+Beaches	Romeo Cole beach bar	2016.3	-56.3	3.7	0
+Beaches	Tipsy Palms Beach Bar	589.0	-2109.2	4.6	0
+Beaches	The Atoll	2089.1	1151.6	7.0	0
+Beaches	Wildland Zoo beach bar	110.8	576.2	3.8	0
+Beaches	Barra Rosa drinks stand	2044.5	-262.2	4.7	0
+Beaches	Golden Sands pool bar	2093.5	1043.1	5.4	0
+Beaches	La Sombrilla lake beach	-1928.2	7135.6	32.9	0
+Beaches	La Cabine	2042.6	2025.6	3.8	0
+Beaches	Muscle Sands	2016.3	403.8	4.8	0
+Beaches	Sand cars, Ocean Beach	2021.6	332.8	2.4	0
+Beaches	Vinewood Beach	1064.8	3218.9	8.4	0
+Beaches	Boardwalk Hotel, Ocean Beach	1915.8	574.8	3.5	0
+Airports	VCIA central terminal	-2337.4	-763.5	10.1	0
+Airports	VCIA north terminal	-2260.0	-654.2	10.1	0
+Airports	VCIA north terminal, gate D3	-2380.8	-509.3	5.0	0
+Airports	VCIA north terminal, gate D6	-2493.5	-508.4	5.0	0
+Airports	VCIA south terminal	-2280.1	-871.8	10.1	0
+Airports	VCIA walkway	-2254.1	-831.7	24.1	0
+Airports	VCIA Allied Air hangar	-2056.1	-482.4	5.8	0
+Airports	VCIA hangar services	-1929.0	-348.5	3.4	0
+Airports	VCIA north side	-1927.5	-502.6	3.2	0
+Airports	VCIA east	-1628.1	-1280.5	2.7	0
+Airports	VCIA Gator parking	-2181.1	-889.4	4.5	0
+Airports	Autograph Aviation, west	-2707.4	-56.4	4.1	0
+Airports	Autograph Aviation, east	-2494.9	-108.1	4.3	0
+Airports	H J Edwards Airport, north	-5918.5	-2384.3	2.7	0
+Airports	H J Edwards Airport, south	-5894.4	-2456.2	2.8	0
+Airports	McKittrick Farm airfield	-4042.1	4068.9	38.4	0
+Airports	Mile Zero Air Station, north-west	-7357.4	-6384.1	3.6	0
+Airports	Mile Zero Air Station, middle	-7212.5	-7011.0	4.1	0
+Airports	Mile Zero Air Station, hangar	-7160.4	-6921.7	4.1	0
+Airports	Mile Zero Air Station, south	-7143.0	-7174.4	4.7	0
+Airports	Mile Zero Air Station, east	-6976.9	-6599.2	3.9	0
+Airports	Flying Whale seaplanes	-6557.1	-439.0	2.4	0
+Stations	Capri line station	-4370.6	-1884.1	22.7	0
+Stations	Grayson station	-7298.3	4858.5	8.0	0
+Stations	Manatees Stadium station	-1563.5	-194.2	16.7	0
+Stations	Port Gellhorn line station	-6526.6	510.4	15.7	0
+Stations	VCIA metro station	-2163.0	-772.0	16.3	0
+Stations	Airport Central, Rockridge	-1540.5	1195.4	19.7	0
+Stations	Airport Central, north of VCIA	-2208.1	149.9	15.1	0
+Stations	Civic Center station	-1554.7	-216.7	21.9	0
+Nature	Forest phone, Featherstone 1	-3705.8	6426.1	301.9	0
+Nature	Forest phone, Featherstone 2	-3241.4	6650.7	239.7	0
+Nature	Forest phone, Featherstone 3	-3176.8	6375.7	258.2	0
+Nature	Forest phone, North Leonard	-3112.2	6100.7	276.8	0
+Nature	Fallen satellite, Featherstone north	-3660.4	8221.8	70.1	0
+Nature	Fallen satellite, Featherstone east	-2531.9	7716.0	55.6	0
+Nature	Fallen satellite, North Kelly	-5404.2	4599.4	2.8	0
+Nature	Lovers' log	-2680.8	6541.5	174.8	0
+Nature	Human sphere	-2761.3	6464.5	137.8	0
+Nature	Sofa swing, North Kelly swamp	-5065.3	3904.0	0.5	0
+Nature	Sofa swing, Featherstone	-2760.6	6871.0	136.1	0
+Nature	East Big Pine wetlands	-4132.6	-3951.2	0.3	0
+Nature	East Big Pine swamp, east	-2848.0	-3723.3	0.4	0
+Nature	Paraglider, Mariana coast	-7335.8	-719.9	8.5	0
+Nature	Mangrove camp, Permit Keys	-4795.9	-4254.1	0.3	0
+Nature	Rushwood logging	-1416.9	7056.3	98.7	0
+Nature	Mountain graves, Featherstone	-3517.6	8065.4	93.4	0
+Nature	Hill graves, Moreau	-4083.9	8042.7	60.6	0
+Nature	Graves by the shed	-3995.7	8453.9	9.3	0
+Nature	Millport graves	-1279.3	6601.5	28.6	0
+Nature	Bridge graves	-2249.0	-2252.8	3.3	0
+Nature	Crystal grid	-5613.1	6861.9	7.4	0
+Nature	Wreck in the mountains	-7487.5	6513.3	129.8	0
+Nature	Broken Oak Ranch	-1700.0	5923.5	52.3	0
+Nature	Abandoned barn	-2206.0	6019.7	71.5	0
+Nature	Shellard Farm	-5115.4	480.5	15.2	0
+Nature	Ranger station, Mariana	-8004.2	-529.4	3.7	0
+Nature	Lakeside Bar	-1928.0	7215.4	29.1	0
+Nature	Paradise Wines vineyard	-3347.5	5344.0	45.4	0
+Nature	Land of Plenty Farms	-2432.9	6480.8	176.3	0
+Nature	Ambrosia Farms	-3757.0	4214.1	48.8	0
+Nature	Sweet Taylor Farms	-3598.6	3632.0	31.7	0
+Nature	Camp Moonflower	-4205.1	1920.3	12.5	0
+Nature	Dock Coal Company	-3499.4	7599.4	73.2	0
+Heights and jumps	Aichi roof, 126 m	1493.5	2633.7	126.0	0
+Heights and jumps	Aurum Condos roof, 122 m	-601.7	-777.7	122.0	0
+Heights and jumps	Condatis roof, 86 m	1604.6	-182.1	85.7	0
+Heights and jumps	Fircroft Capital roof, 93 m	-1119.5	-1178.5	92.5	0
+Heights and jumps	Harrison Harbor roof, 66 m	1362.3	254.8	66.0	0
+Heights and jumps	Hotel Sapphire roof, 61 m	1655.3	1830.5	61.4	0
+Heights and jumps	International roof, 123 m	-997.0	-1360.0	122.7	0
+Heights and jumps	La Villette roof, 107 m	1874.2	1937.7	106.7	0
+Heights and jumps	Lombank roof, 85 m	-1108.6	-1458.3	84.6	0
+Heights and jumps	Luxx Artemis Heights roof, 135 m	1459.2	113.1	135.2	0
+Heights and jumps	Meridian Apts roof, 104 m	-559.0	34.9	104.1	0
+Heights and jumps	New Quay Plaza roof, 88 m	-474.3	-151.2	87.5	0
+Heights and jumps	Peacock Bay condos roof A, 89 m	-1352.2	-2112.5	88.8	0
+Heights and jumps	Peacock Bay condos roof B, 90 m	-1366.6	-2031.3	89.9	0
+Heights and jumps	Peacock Bay condos roof C, 90 m	-1361.2	-2181.1	89.9	0
+Heights and jumps	Peacock Bay North roof, 88 m	-1149.0	-1970.2	87.8	0
+Heights and jumps	Peacock Bay South roof, 89 m	-1130.1	-2053.0	88.8	0
+Heights and jumps	Penny Haus roof, 93 m	-748.8	-1259.1	92.7	0
+Heights and jumps	Penthouse tower roof, 198 m	-10.5	-952.9	198.4	0
+Heights and jumps	Piker Financial Center roof, 244 m	-489.1	-464.5	243.8	0
+Heights and jumps	Rico Huxley Hotels roof, 182 m	-579.2	-588.7	182.2	0
+Heights and jumps	ShoreFront HQ roof, 147 m	-410.0	-505.3	147.4	0
+Heights and jumps	Downtown tower roof, 179 m	-458.9	-879.5	178.9	0
+Heights and jumps	Tequesta Tides roof, 158 m	-520.5	-802.8	158.0	0
+Heights and jumps	The Baker's Rack roof, 104 m	-519.2	36.9	104.1	0
+Heights and jumps	The Borough roof, 117 m	-856.5	-1555.8	116.6	0
+Heights and jumps	Vice Seven roof, 116 m	-1050.3	-1039.9	115.6	0
+Heights and jumps	Crimson Palms, 196 m	1602.7	2543.0	195.6	0
+Heights and jumps	Wash Haus roof, 74 m	1675.2	2319.6	74.1	0
+Heights and jumps	Acai Dreams rooftop, 133 m	1963.9	-330.8	132.7	0
+Heights and jumps	Ocean Bay rooftop, 57 m	2073.5	968.8	56.5	0
+Heights and jumps	Vesper rooftop, 47 m	-757.3	-1060.5	46.9	0
+Heights and jumps	Rico Huxley pool deck, 55 m	-517.7	-581.5	55.4	0
+Heights and jumps	Tides Bar, 160 m	-505.0	-812.7	159.6	0
+Heights and jumps	Sky Garage, 165 m	-18.3	-900.1	164.9	0
+Heights and jumps	ShoreFront HQ upper floor, 193 m	-425.0	-496.8	192.9	0
+Heights and jumps	BAWSAQ, 186 m	-744.0	-1013.8	186.0	0
+Heights and jumps	VCIA Concourse E, 113 m	-2619.7	-770.9	113.2	0
+Heights and jumps	AudaCity stunt 1	-522.9	1581.3	3.5	0
+Heights and jumps	AudaCity stunt 2	-1054.2	-881.7	4.2	0
+Heights and jumps	AudaCity stunt 3	1897.7	-1475.6	11.8	0
+Heights and jumps	AudaCity stunt 4	1833.0	787.1	26.6	0
+Heights and jumps	AudaCity stunt 5	1154.5	1912.1	26.9	0
+Heights and jumps	AudaCity stunt, Downtown	-510.0	-458.5	4.5	0
+Heights and jumps	AudaCity stunt, VCIA	-3764.1	-421.5	9.3	0
+Water	Brian's Marina	-2519.2	-5888.1	3.7	0
+Water	Brooks Boatworks	-6541.9	4324.9	3.0	0
+Water	Cpt. O'Malley Marina	-2390.4	3957.0	23.5	0
+Water	Overkeel Boatyard	-1166.2	7614.0	4.0	0
+Water	Royal Bay Marina	-4582.9	-3290.2	2.7	0
+Water	Forbes Marine	386.1	3145.0	2.4	0
+Water	Versal Marine	743.9	-1771.0	3.0	0
+Water	Shoreman Ships Co.	-6394.2	-6263.7	2.8	0
+Water	Caruso Quay	-6680.7	600.3	2.5	0
+Water	Harrison Harbor	1338.4	278.6	4.2	0
+Water	Key Lento canoes	-2312.9	-5732.0	4.2	0
+Water	Island Dreams boat charter	-2012.6	-5711.2	2.3	0
+Water	Port Vice City office	335.5	-441.9	6.4	0
+Water	Vice Rowing Club	703.4	-1790.3	8.2	0
+Water	Buoy, north-east	853.2	5491.9	1.3	0
+Water	Buoy, south keys	-1444.6	-6873.5	1.0	0
+Water	Buoy, Wild Hog Point	-9679.9	3352.9	1.0	0
+Water	Buoy, far south-west	-8771.5	-6746.5	2.5	0
+Water	Beached wreck, Elm Row	-178.2	-2306.0	0.5	0
+Water	Beached wreck, Port Gellhorn	-6934.5	3898.3	1.1	0
+Water	Beached wreck, near the bunker	295.7	5611.8	0.1	0
+Under water	Wreck, 22 m deep, Mariana	-7355.3	-1708.1	-22.3	0
+Under water	Wreck, 26 m deep, ranger coast	-7641.1	-860.8	-25.8	0
+Under water	Wreck, 40 m deep, Abismo	-4357.6	-8102.6	-40.2	0
+Under water	Wreck, 23 m deep, Key Lento	-1873.4	-6382.5	-23.4	0
+Under water	Wreck, 22 m deep, Key Lento south	-1819.3	-6461.9	-21.8	0
+Under water	Wreck, 26 m deep, Key Lento south	-1803.4	-6492.1	-25.6	0
+Under water	Wreck, 3 m deep, Grayson	-5921.9	7745.3	-2.8	0
+Under water	Wreck, 8 m deep, Featherstone north	-2156.0	9079.3	-7.9	0
+Under water	Wreck, north coast	-4367.6	9334.2	-1.0	0
+Under water	Gold coin, 29 m deep	-493.0	-5266.5	-28.8	0
+Under water	Coral field, 7 m deep	-3887.5	-7544.5	-6.8	0
+Under water	Hatch, 9 m deep	-3622.0	-6623.2	-9.2	0
+Under water	Acid boat, 13 m deep	-124.9	-3482.2	-12.6	0
+Ships	Atlantide	-7880.6	4633.2	13.4	0
+Ships	Bakunawa	-7623.6	4557.8	13.6	0
+Ships	Calypso Yacht	1286.7	-24.8	2.4	0
+Ships	Gabriella	-6500.6	-4390.1	34.5	0
+Ships	Jetsam Arielle	559.3	-850.0	16.2	0
+Ships	Jetsam Iskra	-7385.2	-6196.9	10.1	0
+Ships	Cruise ship Lazaretto	340.5	-289.5	37.9	0
+Ships	Mula de Los Mares	1122.3	-808.6	33.8	0
+Ships	Navio de Lixo	1474.4	-538.8	34.2	0
+Ships	Otaria	352.5	1682.1	3.0	0
+Ships	Platypus IV	-719.9	6925.8	34.3	0
+Ships	Podreira	-7806.5	4217.4	10.1	0
+Ships	Swaffelaar	4705.3	-3719.1	26.8	0
+Ships	Tantaroba	-7084.4	4622.3	10.6	0
+Towns	Hamlet, police	-2644.8	-3518.2	11.0	0
+Towns	Hamlet, centre	-2573.3	-3046.1	11.3	0
+Towns	Port Gellhorn, outfitters	-6747.2	4041.3	4.1	0
+Towns	Port Gellhorn, pawn shop	-6340.0	3365.4	6.1	0
+Towns	Richardson Hunting Supplies	-5563.4	-1442.3	40.7	0
+Towns	Rodgers Ranch	-5960.0	4544.0	10.6	0
+Towns	Rusty Willis Jr. Hunting Supplies	-3156.6	6956.8	140.0	0
+Towns	Ambrosia	-2704.5	4012.1	25.1	0
+Towns	Grayson	-5746.2	6638.9	15.5	0
+Towns	Key Lento	-2484.5	-6042.4	5.9	0
+Towns	Millport	-1086.0	6522.2	29.7	0
+Towns	Southwind	-6427.5	-6280.6	3.5	0
+Towns	Watson Bay	-4980.0	-3442.7	3.9	0
+Towns	Waning Sands	312.3	3756.9	3.4	0
+Towns	Waxman Island	129.9	290.6	3.7	0
+Towns	Salton	-1572.0	-1631.7	4.5	0
+Towns	Stockyard	-443.8	1744.8	3.9	0
+Towns	Balsero	-1828.3	358.4	4.0	0
+Towns	La Perle	-1134.4	1209.2	6.0	0
+Towns	Washington Beach	1483.7	2146.7	6.5	0
+Towns	Ocean Beach	1826.7	917.1	4.8	0
+Towns	Downtown	-632.0	-253.6	3.7	0
+Towns	Grassrivers	-6303.1	-666.2	8.5	0
+Towns	Peacock Bay	-1263.4	-1698.0	4.2	0
+Towns	Tequesta	-942.4	-1103.6	2.9	0
+Towns	Rockridge	-1353.6	801.2	4.9	0
+Towns	Bayside	-347.9	1612.2	3.2	0
+Towns	Capri	-6934.5	271.2	14.6	0
+Towns	Sunlite Motel	1914.7	415.5	7.7	0
+Towns	Manatee Motel	-3018.1	-4118.7	2.9	0
+Towns	Big Day Motel	-2787.2	4520.0	24.2	0
+Towns	Starlet Motel	-5339.3	3441.4	67.0	0
+Towns	Easy Inn	-6105.1	4371.6	17.0	0
+Towns	Sweetbay Inn	-6794.7	144.0	15.9	0
+Towns	Kowaachobee Hotel	-4059.4	740.8	3.6	0
+Towns	Plaza Island Motel	-5151.7	-3125.2	3.9	0
+Towns	Leonida truck stop	-3275.1	-2962.3	8.9	0
+Towns	Wild Hog Point, fuel	-8463.5	1992.3	2.7	0
+Shops	Barrage Gun Supply	-6422.3	-6346.1	3.0	0
+Shops	Biff's Gun Supply	-3298.3	4248.8	32.0	0
+Shops	Big Shots	-2313.9	-3403.4	9.5	0
+Shops	Black Eagle	-2566.8	1374.7	9.3	0
+Shops	Chuck's Tackle & Shot	-2136.9	-5535.7	5.3	0
+Shops	Griffin Range	-2320.4	1240.5	6.4	0
+Shops	Guns Aplenty!	-4833.0	-3372.6	3.4	0
+Shops	Jackson Firearms	-1712.3	420.1	4.8	0
+Shops	Phil's Ammu-Nation	-1788.8	-2474.6	5.7	0
+Shops	Quickscope	-661.6	216.7	3.7	0
+Shops	Tactical Outlet Guns	-2015.8	2811.2	23.5	0
+Shops	Tequesta Guns & Ammo	-1176.6	-1199.8	3.8	0
+Shops	Vice City Firearms	-1358.0	-597.7	4.2	0
+Shops	Vice City Gun & Pawn	-1252.8	648.6	3.9	0
+Shops	Dirt Merchants	-6406.5	2787.9	11.0	0
+Shops	Ledford Motorcycle Workshop	-5518.4	6948.7	5.5	0
+Shops	Lowballers Customs	-2248.0	296.7	5.0	0
+Shops	Mud Club Auto Repair	-3971.0	5010.4	19.2	0
+Shops	One-Eyed Willie's Auto Shop	-1850.2	5654.5	28.7	0
+Shops	Stockyard Speedshop	-252.9	1947.7	4.0	0
+Shops	Two Wheel Fury Motorsports	-2062.4	-2107.2	6.0	0
+Shops	Vice Auto Customs	-1610.9	385.4	4.1	0
+Shops	Wasteland Off-Road	-6305.4	4225.6	24.6	0
+Shops	Whisler Motorsport	-6422.9	2604.5	19.3	0
+Shops	Marlin Motors	-1646.2	-1745.4	5.5	0
+Shops	Sunrise Autos	-1638.5	-1787.7	5.6	0
+Shops	Übermacht Dealers	-1625.1	-1876.8	5.3	0
+Shops	Leonida Auto World	-2642.0	826.1	3.5	0
+Bars and clubs	NINE1NINE	-669.6	472.7	4.5	0
+Bars and clubs	The Vault	-785.2	489.1	3.4	0
+Bars and clubs	Doigt d'Or	1969.8	1121.9	7.2	0
+Bars and clubs	The Rusty Anchor	-2245.1	-5274.3	4.2	0
+Bars and clubs	The Thirsty Wolf	-2021.4	3899.4	26.3	0
+Bars and clubs	Jacob's Tavern	-1106.4	6478.6	30.8	0
+Bars and clubs	Skeeter's	-2603.3	-3889.0	3.0	0
+Bars and clubs	Nate's Bar	-4989.0	-3596.2	3.7	0
+Bars and clubs	Tiki Touchdown	-2476.7	-5653.3	4.0	0
+Bars and clubs	The Cheeky Mutineer	-2530.1	-5715.6	3.5	0
+Bars and clubs	The Hog House Bar	-5394.4	1158.3	59.2	0
+Bars and clubs	The Steel Drop	-1882.2	7995.7	3.4	0
+Bars and clubs	Thrillbilly Mud Club Bar	-3855.9	4975.3	18.7	0
+Bars and clubs	Manatee's Rest	-1900.6	-5500.2	3.5	0
+Bars and clubs	Anakala Sam's	-2454.7	4217.3	24.0	0
+Bars and clubs	The Banana Hole	1934.0	484.5	7.7	0
+Restricted	Abandoned research site	-2652.1	-4174.6	2.6	0
+Restricted	IAA black site	-5708.4	-1637.0	5.3	0
+Restricted	Coast guard, Wild Hog Point	-7556.7	1984.6	2.9	0
+Restricted	Presidential bunker	132.4	5294.0	3.5	0
+Restricted	Research facility	-3956.6	-4101.0	3.5	0
+Restricted	State prison, west	-5345.6	1645.8	24.4	0
+Restricted	State prison, north	-5157.5	1865.6	29.0	0
+Restricted	State prison, south	-5247.2	1445.9	24.4	0
+Restricted	Department of Corrections	-2775.4	-2902.2	13.1	0
+Restricted	Vice City Police Department	-1276.3	-1414.8	4.0	0
+Restricted	Vice-Dale police	-793.5	804.2	5.6	0
+Restricted	Fire Station 9	-800.8	1746.1	5.9	0
+Restricted	Fire Station 35	551.4	-578.1	5.9	0
+Restricted	Vice City Hospital	-1100.2	947.0	6.6	0
+Restricted	St. Vitus Medical	1026.8	2078.6	3.2	0
+Restricted	Radar base	-4931.6	-2544.3	3.0	0
+Restricted	Cougar's Cave	-3344.6	856.5	7.0	0
+Restricted	Highway Patrol	-2529.1	7934.0	25.1	0
+Interiors	Abandoned site, underground	-2658.2	-4197.8	-8.9	0
+Interiors	IAA laboratory 1	-5733.8	-1553.0	-18.4	0
+Interiors	IAA laboratory 2	-5711.3	-1527.0	-18.4	0
+Interiors	Presidential bunker, inside	144.4	5278.9	0.0	0
+Interiors	Forgotten bunker 1	-2546.3	5449.3	33.4	0
+Interiors	Forgotten bunker 2	-1763.6	8536.2	-2.6	0
+Interiors	Research laboratory	-3972.6	-4096.3	1.6	0
+Interiors	Underwater laboratory 1	-8773.2	-6754.1	-44.0	0
+Interiors	Underwater laboratory 2	-7625.4	-4805.3	-25.2	0
+Interiors	Underwater laboratory 3	-9680.5	3352.9	-30.2	0
+Interiors	Underwater laboratory 4	-1445.2	-6873.4	-38.5	0
+Interiors	Underwater laboratory 5	839.4	5490.3	-29.0	0
+Interiors	Vice-Dale police, inside	-805.5	800.9	11.1	0
+Interiors	Hamlet police, inside	-2654.5	-3530.5	9.4	0
+Interiors	Hamlet jail	-2775.2	-2915.8	11.3	0
+Interiors	State prison block 1	-4971.0	1741.3	25.9	0
+Interiors	State prison block 2	-5020.5	1739.1	29.0	0
+Interiors	State prison block 3	-5134.9	1641.9	24.3	0
+Interiors	Prison guard tower	-5185.3	1768.2	25.3	0
+Interiors	Coast guard hangar	-7552.9	1961.6	1.7	0
+Interiors	Coast guard recovery center	-7539.7	2018.9	1.7	0
+Interiors	Coast guard warehouse	1087.1	-24.6	4.0	0
+Interiors	Fire station 9, inside	-788.3	1743.1	4.8	0
+Interiors	Fire station 35, inside	559.0	-566.9	4.5	0
+Interiors	Vice City Hospital, wing 1	-1085.8	940.9	5.4	0
+Interiors	Vice City Hospital, wing 2	-1052.6	898.9	4.9	0
+Interiors	St. Vitus Medical, inside	1027.4	2101.3	2.0	0
+Interiors	Galina Opera House, inside	-512.9	698.6	2.0	0
+Interiors	Lawton Theater & gym	1428.3	1746.7	6.2	0
+Interiors	Vice City Oceanarium	75.9	-1619.3	6.4	0
+Interiors	Grassrivers center, inside	-2690.1	-4802.3	1.7	0
+Interiors	Cellerica Center	-1300.0	2689.9	9.8	0
+Interiors	Airport arrivals	-2327.0	-772.0	2.0	0
+Interiors	Airport security & shops	-2363.4	-772.0	9.9	0
+Interiors	Airport gates	-2465.8	-772.0	8.0	0
+Interiors	Airport basement	-2359.3	-771.9	-2.7	0
+Interiors	Private jet terminal	-2696.1	-78.5	3.4	0
+Interiors	Cruise terminal	349.7	-355.0	3.8	0
+Interiors	Cruise ship, lower deck	404.6	-308.6	9.3	0
+Interiors	Cruise ship, upper deck	413.7	-309.0	38.2	0
+Interiors	Civic Center station, inside	-1534.8	-205.3	18.7	0
+Interiors	Key Lento airfield hangar	-7193.0	-6932.4	2.9	0
+Interiors	Edwards airport hangar	-5935.3	-2395.4	1.5	0
+Interiors	Sinfrontera bank hall	-965.4	-1240.4	4.6	0
+Interiors	Sinfrontera bank vault	-967.3	-1239.4	-0.1	0
+Interiors	ShoreFront head office	-404.0	-493.1	2.9	0
+Interiors	Lombank head office	-1111.8	-1460.3	3.0	0
+Interiors	Druthers State Bank	-1393.2	2793.0	9.8	0
+Interiors	Harrelson Building	-887.2	316.0	2.0	0
+Interiors	Limit Tower	-886.2	-133.9	2.0	0
+Interiors	Kensinger Tower	-743.9	303.2	6.4	0
+Interiors	Megamundo lobby	-472.5	-294.3	2.9	0
+Interiors	Megamundo top floor	-471.9	-293.7	88.4	0
+Interiors	Newspaper printing works	-1021.0	2938.1	11.0	0
+Interiors	Recycling plant	-2368.0	2674.1	23.2	0
+Interiors	VYB, inside	2009.8	1167.9	1.0	0
+Interiors	The Vault, inside	-772.1	473.8	3.4	0
+Interiors	Acai Dreams upstairs	1976.6	-324.8	131.0	0
+Interiors	The Thirsty Wolf, inside	-2025.0	3905.7	25.0	0
+Interiors	Kingpin Bowling, inside	-6387.1	3219.7	4.0	0
+Interiors	Raceway control room	-2978.3	4646.5	30.0	0
+Interiors	Recording studio	-397.6	1915.4	2.4	0
+Interiors	Pronto Art	-332.8	1669.8	2.1	0
+Interiors	Ocean Beach mall	1612.1	266.1	1.9	0
+Interiors	Downtown mall	-876.0	95.4	2.0	0
+Interiors	Waning Sands mall	-192.5	3995.4	5.6	0
+Interiors	Dynamix Fitness	-357.8	1508.4	2.1	0
+Interiors	Cecilia's Mansion	-1421.9	3365.2	32.7	0
+Interiors	Island mansion	576.1	378.0	3.7	0
+Interiors	Villa by the water	487.5	1211.6	5.9	0
+Interiors	Evergreen Cabin	-1875.5	7021.0	53.2	0
+Interiors	Stilt house	77.2	-3040.8	4.8	0
+Interiors	Y Hotel lobby	1968.2	1580.6	3.5	0
+Interiors	Grand Majestic	-1068.2	-1307.2	2.7	0
+Interiors	Aichi, inside	1488.7	2635.0	2.0	0
+Interiors	Capri Country Club	-7232.5	162.5	5.8	0
+Interiors	Flooded cave 1 (you dive)	-4524.7	2700.4	2.1	0
+Interiors	Flooded cave 2 (you dive)	-4463.9	2792.3	-1.8	0
+Interiors	Flooded cave 3 (you dive)	-4476.6	2763.3	3.9	0
+Interiors	MacAlister Gold Mine	-3346.1	7634.9	57.7	0
+Interiors	Tunnel at Mount Kalaga	-3234.7	7190.7	56.9	0
+Interiors	Abandoned radio station, inside	-7490.4	3262.0	36.0	0
+Interiors	Abandoned radar base, inside	-4955.3	-2554.5	1.9	0
+Interiors	Carter Mining works	-3891.1	8592.3	3.2	0

@@ -1,0 +1,197 @@
+#include "cars.h"
+#include "menu.h"
+#include "parts.h"
+
+namespace chancla {
+
+int cars::safe, cars::clean, cars::fuel, cars::tyres, cars::topSpeed, cars::enginePower = 100, cars::grip = 100, cars::drift, cars::brakes = 100, cars::hop, cars::boost, cars::onWater,
+    cars::glue, cars::pull, cars::rainbow, cars::autopilot;
+constexpr const char* const cars::pullNames[] = {"Earth", "Moon", "Mars", "Feather", "Heavy"};
+
+namespace {
+
+using namespace cars;
+
+// Numbers in the game's description of how a vehicle drives. All of one model may share them, so the old ones come back
+// as soon as the player leaves it. When the game writes one again itself, that is the new normal one.
+class Handling {
+public:
+    void frame(Handle car) {
+        const Thing t = thingOf(car);
+        const uint32_t id = t ? t.id() : 0;
+        if (id != id_) restore(), id_ = id, find(t);
+        for (int i = 0; i < count_; i++) {
+            Value& v = value_[i];
+            const float now = at<float>(v.place);
+            if (now != v.written) v.normal = now;
+            const float want = v.normal * factor(v.what);
+            if (want != now) putAt(v.place, want);
+            v.written = want;
+        }
+    }
+    void restore() {
+        for (int i = 0; i < count_; i++)
+            if (at<float>(value_[i].place) == value_[i].written) putAt(value_[i].place, value_[i].normal);
+        count_ = 0, id_ = 0;
+    }
+    static bool isWanted() { return enginePower != 100 || grip != 100 || drift || brakes != 100; }
+
+private:
+    enum What : uint8_t { Power, Brake, Handbrake, Grip, SlideGrip };
+    struct Value {
+        uint64_t place;
+        float normal, written;
+        What what;
+    };
+
+    static float factor(What w) {
+        const float g = static_cast<float>(grip) / 100;
+        switch (w) {
+        case Power: return static_cast<float>(enginePower) / 100;
+        case Brake: case Handbrake: return static_cast<float>(brakes) / 100;
+        case Grip: return g * (drift ? 0.6f : 1);
+        case SlideGrip: return g * (drift ? 0.4f : 1);
+        }
+        return 1;
+    }
+    void add(uint64_t place, What what) {
+        const float now = at<float>(place);
+        if (count_ < size(value_) && now > 0.0001f && now < 100000) value_[count_++] = {place, now, now, what};
+    }
+    void find(Thing car) {
+        if (!car || !known(Fact::Handling)) return;
+        const uint64_t h = routine<uint64_t(uint32_t)>(Fact::Handling)(car.id());
+        if (!isPointer(h)) return;
+        const uint32_t sections = at<uint32_t>(h + 0x24);
+        const uint64_t list = at<uint64_t>(h + 0x28);
+        if (sections > 64 || !isPointer(list)) return;
+        for (uint32_t i = 0; i < sections; i++) {
+            const uint64_t s = at<uint64_t>(list + 8ull * i);
+            if (!isPointer(s)) continue;
+            const uint64_t kind = at<uint64_t>(s);
+            if (kind == live(Fact::EngineSection)) add(s + 0x20, Power);
+            if (kind != live(Fact::WheelSection)) continue;
+            add(s + 0xb4, Brake), add(s + 0xcc, Handbrake);
+            const uint64_t axles = at<uint64_t>(s + 0x1f8);
+            const uint16_t n = at<uint16_t>(s + 0x200);
+            for (uint64_t a = 0; isPointer(axles) && a < n && a < 4; a++) add(axles + 0x34 * a + 0x24, Grip), add(axles + 0x34 * a + 0x28, SlideGrip);
+        }
+    }
+
+    Value value_[16];
+    int count_ = 0;
+    uint32_t id_ = 0;
+};
+constinit Handling handling = {};
+
+Handle last;
+bool wasSafe, hadSpeed, wasTyres;
+uint64_t again, hopAt, rainbowAt;
+int rainbowStep, autopilotNow;
+bool wasL3;
+
+bool isOn() {
+    return safe || clean || fuel || tyres || topSpeed || hop || boost || onWater || glue || pull || rainbow || autopilotNow || Handling::isWanted();
+}
+
+void giveBack(Handle car) {
+    if (!exists(car)) return;
+    if (wasSafe) native(Fact::SetInvincible, car, false), native(Fact::CarDents, car, true), native(Fact::CarBreak, car, true);
+    if (hadSpeed) native(Fact::CarTopSpeed, car, 0.0f);
+    if (wasTyres) native(Fact::CarTyresBurst, car, true);
+    wasSafe = hadSpeed = wasTyres = false;
+}
+
+void repeatNow(Handle car) {
+    if (safe) native(Fact::SetInvincible, car, true), native(Fact::CarDents, car, false), native(Fact::CarBreak, car, false), wasSafe = true;
+    if (tyres || safe) native(Fact::CarTyresBurst, car, false), wasTyres = true;
+    if (clean) native(Fact::CarWash, car), native(Fact::CarDirt, car, 0.0f);
+    if (fuel) native(Fact::CarFuel, car, 1.0f);
+    if (topSpeed) native(Fact::CarTopSpeed, car, static_cast<float>(topSpeed)), hadSpeed = true;
+}
+
+void move(const Now& n) {
+    const bool l3 = (pad::held() & button::l3) != 0, isTap = l3 && !wasL3;
+    wasL3 = l3;
+    Vec v = n.velocity;
+    bool isChanged = false;
+    const Vec forward = n.carThing.forward();
+    const float height = native<float>(Fact::HeightAbove, n.car, false), dt = n.gameSeconds;
+    if (hop && isTap && height < 1.8f && n.ms - hopAt > 500) v.z += static_cast<float>(hop), isChanged = true, hopAt = n.ms;
+    if (boost && l3) v += forward * (static_cast<float>(boost) * dt), isChanged = true;
+    if (glue && height > 1.2f && height < 5) v.z -= 25 * dt, isChanged = true;
+    if (pull && height > 1.2f) {
+        static constexpr float factor[] = {1, 0.165f, 0.378f, 0.06f, 2.2f};
+        v.z += (1 - factor[pull]) * gravity * dt, isChanged = true;
+    }
+    if (onWater) {
+        float water;
+        const Vec p = n.carThing.place();
+        if (waterAt(p, water) && p.z < water + 1.2f) v.z = clamp(2.5f * (water + 0.7f - p.z), -3, 6), isChanged = true;
+    }
+    if (isChanged) setVelocity(n.car, v);
+}
+
+void frame(const Now& n) {
+    if (last && last != n.car) giveBack(last), handling.restore();
+    last = n.car;
+    if (!n.car) return void(autopilotNow = 0);
+    if (n.ms >= again) again = n.ms + 250, repeatNow(n.car);
+    if ((wasSafe && !safe) || (hadSpeed && !topSpeed) || (wasTyres && !tyres && !safe)) giveBack(n.car), again = 0;
+    Handling::isWanted() ? handling.frame(n.car) : handling.restore();
+    if (n.isDriving) move(n);
+    if (rainbow && n.ms > rainbowAt) rainbowAt = n.ms + 600, paint(n.car, 3, rainbowStep++ % 12);
+    if (autopilotNow && n.isDriving) {
+        const Sticks s = pad::sticks();
+        if (size(s.leftX) > 0.6f || s.l2 > 0.5f) { // the player takes the wheel
+            native(Fact::TasksStop, n.player, 0, 0, 1, 1, 0);
+            autopilotNow = 0;
+            say("Autopilot", "off, you drive");
+        }
+    }
+}
+
+bool stop() {
+    safe = clean = fuel = tyres = topSpeed = drift = hop = boost = onWater = glue = pull = rainbow = 0;
+    enginePower = grip = brakes = 100;
+    if (autopilotNow) native(Fact::TasksStop, powers::now().player, 0, 0, 1, 1, 0);
+    autopilotNow = 0;
+    handling.restore();
+    giveBack(last);
+    last = {};
+    return true;
+}
+
+constexpr int hurried = 0x10003c, orderly = 0x104087;
+
+bool canDrive() {
+    if (powers::now().isDriving) return true;
+    say("Autopilot", "sit at the wheel first");
+    return false;
+}
+
+}
+
+const Power driverPower = {"Driving", isOn, frame, stop};
+
+void cars::driveToWaypoint() {
+    const Now& n = powers::now();
+    if (!canDrive()) return;
+    const uint64_t mark = game<uint64_t>(Fact::Waypoint);
+    const Vec to = isPointer(mark) && !at<uint8_t>(mark + 0x14a) ? Vec{at<float>(mark + 0xd0), at<float>(mark + 0xd4), n.place.z + 1} : Vec{};
+    if (to.x == 0 && to.y == 0) return say("Autopilot", "set a waypoint first");
+    native(Fact::DriveSkill, n.player, 1.0f);
+    native(Fact::DriveTo, n.player, n.car, to, autopilot ? 45.0f : 22.0f, autopilot ? hurried : orderly, 1, 10.0f, 10.0f, 0, 0);
+    autopilotNow = 1;
+    say("Autopilot", "to the waypoint. Steer to take over");
+}
+
+void cars::driveAround() {
+    const Now& n = powers::now();
+    if (!canDrive()) return;
+    native(Fact::DriveAround, n.player, n.car, autopilot ? 40.0f : 18.0f, autopilot ? hurried : orderly, 0);
+    autopilotNow = 1;
+    say("Autopilot", "just driving. Steer to take over");
+}
+
+}

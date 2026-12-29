@@ -1,0 +1,27 @@
+# Codes on the screen
+
+Settings, Last problems keeps the last ten, also after a restart. Settings, Before the last end shows the last lines before the menu or the game ended.
+
+| Code | Means | What to do |
+|---|---|---|
+| **C1** closed in "X" | the game closed while the chosen row X was at work, and in which routine | do not use X again, and report the whole line |
+| **C2** closed in power n | the same for something that was switched on. It starts switched off the next time | report the whole line |
+| **C3** closed in y | in a routine of the game that we called | report the whole line |
+| **C4** closed n s after "X" | nothing of ours was at work, X was only the last thing chosen | may have nothing to do with us |
+| **S1** | the story allows no stars right now | try later |
+| **S2** | the game gave no stars | try at another place |
+| **S3** | another number than asked for | report both numbers |
+| **S4** | Never wanted: stars or the search stay for more than 3 s | report which |
+| **J2** | a jump went up less than half as far as it should | report where you were |
+| **M1**, **M2** | the wallet was not found or makes no sense. Nothing was written | report it |
+| **M3**, **M4** | the game refused the money, or it did not arrive | report it |
+| **G1** | a weapon did not come | which one? |
+| **V1**, **P1**, **O1** | a vehicle, person or object did not come, with the reason | which one? |
+| **P2**, **P3** | clothes or another body did not work | which one? |
+| **R1** | Ramp car: four cars in a row met the ramp and stayed on the road, and a line from above does not find anything solid | switch Ramp physics, then Angle. Report which one you had |
+| **R2** | the same, although the ramp is seen as solid | the same |
+| **W1** | Everybody runs: people were told, and after 5 s none of them runs | report where you were |
+| **T1** | took too long in a frame again and again, switched off | report it |
+| **T2** | no ground found at the end of a trip, back again | where to? |
+| **H1** | full health is not known | report it |
+| **N1** | not in this game version, or not right now (such as a vehicle row on foot) | |

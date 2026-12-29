@@ -1,0 +1,124 @@
+#include "menu.h"
+#include "player.h"
+
+namespace chancla {
+
+int player::godMode, player::stamina, player::lungs, player::standing, player::unseen, player::ignoredByAll, player::drunk,
+    player::clean;
+
+namespace {
+
+using namespace player;
+
+// Being invincible does not cover every kind of damage. Proofs and the scale of each kind do the rest.
+class Shield {
+public:
+    void frame(Handle me, uint64_t now) {
+        if (wearer_ && (!godMode || wearer_ != me)) take();
+        if (!godMode || (wearer_ && now < again_)) return;
+        if (!wearer_) {
+            wearer_ = me;
+            proofs_ = native<int>(Fact::GetProofs, me);
+            report("god mode: on");
+        }
+        put(true, 0xff);
+        again_ = now + 250; // the game forgets it now and then
+    }
+
+    void take() {
+        if (!wearer_) return;
+        if (exists(wearer_)) put(false, proofs_);
+        wearer_ = {};
+        report("god mode: off, as it was before");
+    }
+    bool isWorn() const { return static_cast<bool>(wearer_); }
+
+private:
+    void put(bool on, int proofs) const {
+        native(Fact::SetInvincible, wearer_, on);
+        native(Fact::SetProofs, wearer_, proofs, false);
+        native(Fact::StaySeated, wearer_, on ? 1 : 0);
+        static constexpr int kinds[] = {1, 2, 4, 7, 8, 10, 11, 12, 17};
+        for (const int kind : kinds) native(Fact::DamageScale, wearer_, kind, on ? 0.0f : 1.0f);
+    }
+
+    Handle wearer_;
+    int proofs_ = 0;
+    uint64_t again_ = 0;
+};
+
+constinit Shield shield = {};
+
+// Everything else that stays on the body. Each line: what it is, how it starts, how it ends.
+Handle body;
+struct Was { bool stamina, lungs, standing, unseen, ignored, drunk; } was;
+uint64_t bodyAgain;
+
+void undo(Handle b) {
+    if (!exists(b)) return void(was = {});
+    if (was.stamina) native(Fact::PersonFlag, b, 540, false);
+    if (was.lungs) native(Fact::Breath, b, -1.0f), native(Fact::PersonFlag, b, 211, true);
+    if (was.standing) native(Fact::MayFall, b, true), native(Fact::FallCauses, b, 0);
+    if (was.unseen) native(Fact::AlphaEnd, b), native(Fact::Visible, b, true);
+    if (was.ignored) native(Fact::Ignored, b, false);
+    if (was.drunk) native(Fact::Drunk, b, false, 0.0f);
+    was = {};
+}
+
+bool bodyIsOn() { return stamina || lungs || standing || unseen || ignoredByAll || drunk || clean; }
+
+void bodyFrame(const Now& n) {
+    const Was want = {stamina != 0, lungs != 0, standing != 0, unseen != 0, ignoredByAll != 0, drunk != 0};
+    const bool isLess = (was.stamina && !want.stamina) || (was.lungs && !want.lungs) || (was.standing && !want.standing) || (was.unseen && !want.unseen) ||
+                        (was.ignored && !want.ignored) || (was.drunk && !want.drunk);
+    if (body && (body != n.player || isLess)) undo(body), bodyAgain = 0;
+    body = n.player;
+    if (ignoredByAll) native(Fact::NoAlarmNow), native(Fact::NoAngerNow);
+    if (n.ms < bodyAgain) return;
+    bodyAgain = n.ms + 400;
+    if (stamina) native(Fact::PersonFlag, body, 540, true);
+    if (lungs) native(Fact::Breath, body, 100000.0f), native(Fact::PersonFlag, body, 211, false);
+    if (standing) native(Fact::MayFall, body, false), native(Fact::FallCauses, body, 0x7ff);
+    if (unseen) native(Fact::Alpha, body, unseen == 1 ? 60 : 0, false);
+    if (ignoredByAll) native(Fact::Ignored, body, true);
+    if (drunk && !was.drunk) native(Fact::Drunk, body, true, 1.0f);
+    if (clean) native(Fact::BloodOff, body), native(Fact::MarksOff, body, 17, 0), native(Fact::DirtOff, body), native(Fact::WetOff, body);
+    was = want;
+}
+
+}
+
+const Power shieldPower = {"God mode", [] { return godMode || shield.isWorn(); }, [](const Now& n) { shield.frame(n.player, n.ms); }, [] { return godMode = 0, shield.take(), true; }};
+const Power bodyPower = {"Body", bodyIsOn, bodyFrame, [] {
+                             stamina = lungs = standing = unseen = ignoredByAll = drunk = clean = 0;
+                             if (body) undo(body);
+                             return true;
+                         }};
+
+void player::heal() {
+    const Handle me = powers::now().player;
+    const int full = native<int>(Fact::MostHealth, me);
+    if (full <= 0) return problem("H1", "Health", "the game does not say how much is full");
+    native(Fact::SetHealth, me, full, Handle(), 0, 0);
+    native(Fact::Stamina, me, 1.0f);
+    native(Fact::FocusMeter, me, 0, 1.0f), native(Fact::FocusMeter, me, 1, 1.0f);
+    say("Health", "full");
+}
+
+void player::armour() {
+    const Handle me = powers::now().player;
+    bool hasVest = false;
+    for (int plate = 0; plate < 6; plate++) {
+        const float full = native<float>(Fact::PlateMost, me, plate);
+        if (full > 0) native(Fact::PlateSet, me, full, plate), hasVest = true;
+    }
+    say("Armour", hasVest ? "full" : "put on a vest first");
+}
+
+void player::wash() {
+    const Handle me = powers::now().player;
+    native(Fact::BloodOff, me), native(Fact::MarksOff, me, 17, 0), native(Fact::DirtOff, me), native(Fact::WetOff, me);
+    say("Clean", "blood, dirt and water off");
+}
+
+}

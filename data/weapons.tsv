@@ -1,0 +1,118 @@
+id	name	class	kind	weaponspec	ammo	sources	picture	shape
+0x7f0243fe	Arcade Pistol	Pistols	Pistol	0xdf1f5308	0x743d4f54	both	0xf608ba391808452d	square
+0xcecd88ab	Arras Flasher	Pistols	Pistol	0xbd241ca3	0x171f0cf9	both	0x875c789bc2a45658	square
+0xf591e1d5	Coil Shocker	Pistols	Pistol	0x4b741db7	0x7ee6caa1	both	0x3b613984b5a78faf	square
+0x63701876	Duke 1922	Pistols	Pistol	0x62fda717	0x743d4f54	both	0xa065cbb863a2a541	square
+0x29eb8ae0	Fairview Kalinga .50	Pistols	Pistol	0xdf1f5308	0x743d4f54	both	0xf608ba391808452d	square
+0xb46f4efe	Girardi ES18	Pistols	Pistol	0xd5dc4865	0x743d4f54	both	0xe6a4bdc58455201e	square
+0x362c337e	Girardi ES9	Pistols	Pistol	0xd5dc4865	0x743d4f54	both	0x29f45d1ca0261d0d	square
+0x5875b5dc	Klose K17	Pistols	Pistol	0x63573cfa	0x743d4f54	both	0xd4088950dc370e89	square
+0x58a6daa2	Klose K17 MCD	Pistols	Pistol	0x63573cfa	0x743d4f54	both	0x7d16612a59dc78c1	square
+0x9fcad864	Schlamm DRX	Pistols	Pistol	0x20bee50f	0x743d4f54	both	0xc52cba11016da743	square
+0xa0f6d6a7	Scorpio Nipper .38	Pistols	Pistol	0x809294a5	0x743d4f54	both	0x3cdb1bd346bbf5d1	square
+0x63900e61	Duke Mustang .357	Pistols	Revolver	0x02d20b5c	0x64356159	both	0xd8e16398d7a2a2e9	square
+0xb0942fb7	Hawk & Little .38	Pistols	Revolver	0xf1c1575a	0x64356159	both	0x03245bac152460e1	square
+0x796a1f2a	Hawk & Little Morgan	Pistols	Revolver	0xa5dbc466	0x64356159	both	0x2e77f6f96a29ade1	square
+0xa96d4140	Scorpio Akulus	Pistols	Revolver	0xdf7bba8c	0x64356159	both	0xf35f6d13097b50d3	square
+0x40c2bfb8	Wortham WCR1	Pistols	Revolver	0x904e93c4	0x64356159	both	0x5a8828d4de5b20c0	square
+0x78f78bad	AdB PD-90	SMGs	SubmachineGun	0x3841e9ae	0x6c7d23b8	both	0x5a449e40013e8227	wide
+0x5ea6e528	BZI Vatra	SMGs	SubmachineGun	0xe0f3baf0	0x6c7d23b8	both	0xc2f28d82ad38abdc	wide
+0x3b209582	Deever Tech DSG	SMGs	SubmachineGun	0x25c3e55b	0x6c7d23b8	both	0x3b4b26e757c11c38	wide
+0x42a2194a	Schlamm DW-9	SMGs	SubmachineGun	0xe0c9bf6c	0x6c7d23b8	both	0x86abb31fd9dfdb9a	wide
+0x9b877501	Vom Feuer VF5	SMGs	SubmachineGun	0x2600a487	0x6c7d23b8	both	0x806f4ae05a557b93	wide
+0xedda1bf8	Vom Feuer VF5C	SMGs	SubmachineGun	0x2600a487	0x6c7d23b8	both	0xe5994ab68c0d5c4b	wide
+0x241c85a2	Wortham W-10	SMGs	SubmachineGun	0x19849d5c	0x6c7d23b8	both	0x3049c80da0ce7e14	wide
+0x817f229b	Zhang Wu Type 9	SMGs	SubmachineGun	0x1808b7e2	0x6c7d23b8	both	0x8743c86cda6ad42e	wide
+0xe33bf980	Arcade Shotgun	Shotguns	Shotgun	0x69cba836	0x90083d3b	both	0x1e27bec08c5be4ec	wide
+0x73c0e6bd	Fortune & Son Gorse 425	Shotguns	Shotgun	0x24690baa	0x90083d3b	both	0x055171cfaf03bf02	wide
+0xf238661c	Fortune & Son Moreland 850	Shotguns	Shotgun	0x24690baa	0x90083d3b	both	-	-
+0x2e40179c	Girardi AZ1200	Shotguns	Shotgun	0x6d9bb970	0x90083d3b	both	0x448c1ada49161f3f	wide
+0xa4c51aae	Girardi Super400	Shotguns	Shotgun	0x78fc1023	0x90083d3b	both	0x319e627b8bab7b85	wide
+0x218cbd7d	Girardi Verro	Shotguns	Shotgun	0x6d9bb970	0x90083d3b	both	0x6e858db58f5a2bed	wide
+0x8a47693c	Goodwin Comshot 12	Shotguns	Shotgun	0x69cba836	0x90083d3b	both	0x1e27bec08c5be4ec	wide
+0x62315124	Kozlov KVGA-12	Shotguns	Shotgun	0xc619b3f6	0x90083d3b	both	0x2e7f9e0200d7712f	wide
+0x6ee185ac	Mason & Keen Longshot	Shotguns	Shotgun	0x77710c3e	0x90083d3b	both	0xf94efa1f1fcf19c9	wide
+0xdd26fa33	Mason & Keen Shortstraw	Shotguns	Shotgun	0x77710c3e	0x90083d3b	both	0xea117c62dba42440	wide
+0x3a7f4de1	Shrewsbury Drifter	Shotguns	Shotgun	0x3d2b5e55	0x90083d3b	both	0x1c0632d580f7cd0a	wide
+0xf6a49c8c	Shrewsbury Hobo	Shotguns	Shotgun	0x3d2b5e55	0x90083d3b	both	0x3386bbca0273b2d2	wide
+0xd20c3144	AdB FRA	Rifles	AssaultRifle	0x2dc278d6	0x0d05319f	both	0xd2384d96d1bcce0d	wide
+0xa13bcf8e	Arcade Assault Rifle	Rifles	AssaultRifle	0x99099ecd	0x0d05319f	both	0xb3e52eb86c1ce4b4	wide
+0x298d4e30	Duke 556	Rifles	AssaultRifle	0x90b5d44c	0x0d05319f	both	0xa214196a68dba913	wide
+0x1cdd313e	Hillinger Heathen	Rifles	AssaultRifle	0x9fdf45fc	0x0d05319f	both	0xb4ffa0a94152fa55	wide
+0x01b42dd9	Kozlov Hind	Rifles	AssaultRifle	0x77cb0c4d	0x0d05319f	both	0x0484a1db4af846df	wide
+0x5dd5e66d	Kozlov KZ-59	Rifles	AssaultRifle	0x77cb0c4d	0x0d05319f	both	0x1594e53ea8ac7d61	wide
+0xb371b958	Vom Feuer VF-G1	Rifles	AssaultRifle	0x99099ecd	0x0d05319f	both	0xb3e52eb86c1ce4b4	wide
+0xe685e32f	Hawk & Little Mediator	Rifles	TacticalRifle	0xabaab924	0x7bcb8955	both	-	-
+0xacbf3e81	Hillinger M306	Rifles	TacticalRifle	0x26ce0483	0x7bcb8955	both	0xde55216be51cac80	wide
+0xcf339c0d	Hillinger M306 TMR	Rifles	TacticalRifle	0x26ce0483	0x7bcb8955	both	0xc0bfd40f313bca08	wide
+0x77080f3e	Wortham W-14	Rifles	TacticalRifle	0xda6ea1dd	0x7bcb8955	both	0xeaec6451d9e57175	wide
+0x5694b416	Wortham W-22	Rifles	TacticalRifle	0x1ef1556b	0x0fbfda6f	both	0x40ea16fc1e663a24	wide
+0xf6f083a9	Fairview FF-50	Snipers	SniperRifle	0xa1af081f	0x4c98087b	both	0x4705f9a4f47d3414	wide
+0x2f824957	Fairview FF-SR	Snipers	SniperRifle	0x681af4ee	0x4c98087b	both	0x553321006931913b	wide
+0x13a8dc79	Fortune & Son Laird 350	Snipers	SniperRifle	0x785b75a9	0x4c98087b	both	0x36f17a57a308011e	wide
+0x3db03763	Shrewsbury SM-69	Snipers	SniperRifle	0xfe6c6c73	0x4c98087b	both	0x2174427a56ff6bca	wide
+0xc4e9d4ed	Shrewsbury SMS-01	Snipers	SniperRifle	0xfe6c6c73	0x4c98087b	both	0xee33e7bd9aa5ef8d	wide
+0xd1882243	AdB M350	Heavy	MachineGun	0x65dcf7a5	0x6aa1343f	both	0x405eb52eb289f993	wide
+0xf2fb85f4	Goodwin LMG 6	Heavy	MachineGun	0x13b12163	0x6aa1343f	both	0x2fceffb2310f5bad	wide
+0x9c7767fe	Arras Bullhead	Heavy	Launcher	0xc2053771	0x785b097b	both	0x45bdb927943642cb	wide
+0x7115d13a	Deever Tech GLR40	Heavy	Launcher	0xcce1ea26	0x57bd498f	both	0x9417c3fd560c702e	wide
+0x1fef3cbd	Hauners H-AT	Heavy	Launcher	0x81f9d8a3	0x96a68870	both	0xa3f4506d4b50ce39	wide
+0x5ddf8e20	Hauners H-AT Homing	Heavy	Launcher	0x81f9d8a3	0x96a68870	both	0xa3f4506d4b50ce39	wide
+0x9a605b86	Hillinger Boomer	Heavy	Launcher	0x75086b75	0x57bd498f	both	0xb2d6997eba7d0625	wide
+0x82ace2d4	Flash Grenade	Thrown	Thrown	0x19cce48b	0x9aaa64ac	both	0xa263f3d7b0fc30fd	square
+0xc24e18bf	Frag Grenade	Thrown	Thrown	0xe973717c	0x2144350e	both	0x5db88ed5a78fce29	square
+0x517ab3f0	Molotov	Thrown	Thrown	0x7067e7a7	0x5633f9d5	both	0x9fd46b264fa6fa8d	square
+0x25eae03c	Sticky Bomb	Thrown	Thrown	0xcf9294b8	0xf84b15c2	both	0xc3699cb10f752c89	square
+0xa856495a	Aluminum Bat	Melee	Melee	0x9f870712	-	both	0x7f3120fbe6c17119	wide
+0x29e48687	Baseball Bat	Melee	Melee	0x9f870712	-	both	0xfb03b9530fe97961	wide
+0x304358ed	Baton	Melee	Melee	0x42e64e68	-	both	0x25f7e15bb92e4f4a	wide
+0xe9578d10	Brass Knuckles	Melee	Melee	0xa219cc0b	-	both	0xb18fed5d509cf737	square
+0x8d6185fc	Bushcraft Knife	Melee	Melee	0xdb21ac8c	-	both	0x56403e51fc305fd9	square
+0x98e79c22	Chef's Knife	Melee	Melee	0xdb21ac8c	-	both	0x5981500be7a16af6	square
+0xf59f9d17	Claw Hammer	Melee	Melee	0xee655336	-	both	0x51dae9904314692f	square
+0x573fe73a	Claw Hammer 2	Melee	Melee	-	-	OL	0x380182e26de9be69	square
+0x3bb4edf6	Claw Hammer 3	Melee	Melee	-	-	OL	0x51dae9904314692f	square
+0xd5b28de0	Cleaver	Melee	Melee	-	-	both	0x4ecf58387faf1ea2	square
+0x92b24a47	Club Hammer	Melee	Melee	-	-	both	0x89b4defc20766852	square
+0x4969611c	Combat Knife	Melee	Melee	0xdb21ac8c	-	both	0x7843979d3ac0517f	square
+0xd39bacd9	Crowbar	Melee	Melee	0x0365e128	-	both	0xaa8c63a1d6f91095	wide
+0xec26da4a	Diving Knife	Melee	Melee	0xdb21ac8c	-	both	0xff98980774fe9c63	square
+0xbb98e9a9	EDC Knife	Melee	Melee	0xdcb2c88f	-	both	0x58035b3fa0d36b6c	square
+0x1f1a340c	Fillet Knife	Melee	Melee	0xdb21ac8c	-	both	0xb1bf96a705d2544d	square
+0x6b992eee	Hunting Knife	Melee	Melee	0xdb21ac8c	-	both	0x8628420cd1ce12ae	square
+0xed6e6008	Machete	Melee	Melee	0x28950c71	-	both	0x35033db14f5a016e	wide
+0x72e7b75c	Mallet	Melee	Melee	-	-	both	0x2afce452b69ff5c2	square
+0x2edafb4b	Pipe	Melee	Melee	-	-	both	0xa72bf84090cfa2fc	wide
+0xdc972f17	Pipe Wrench	Melee	Melee	-	-	both	0x109eaa8bd63bf1b6	square
+0x2ada4ba0	Pipe Wrench 2	Melee	Melee	-	-	OL	0x987928894d1e2d2e	square
+0x25dcbacc	Pool Cue	Melee	Melee	0x252aa32c	-	both	0x0fffd4b6d3a371d3	wide
+0xfb1f3128	Shovel	Melee	Melee	-	-	both	0x7875c7574e1f90a3	wide
+0x57df654f	Shovel 2	Melee	Melee	-	-	OL	0x00c5f554f797fb25	wide
+0x027df103	Sledgehammer	Melee	Melee	0xe5a93a13	-	both	0xc7ea9bc5d7eee228	wide
+0x44b3e022	Spade	Melee	Melee	-	-	both	0x05fa1544347f2d21	wide
+0xcd41efd4	Spade 2	Melee	Melee	-	-	OL	0x6ad5630e805de3e2	wide
+0xa17b7528	Survival Knife	Melee	Melee	0xdb21ac8c	-	both	0x2a18033e9b69b874	square
+0x3def9f33	Switchblade	Melee	Melee	0x69f8257c	-	both	0x77ac16ef09d0a08d	square
+0xc64cc482	Torque Wrench	Melee	Melee	-	-	both	0x7cc39510df651868	square
+0x8a545ec9	Vegetable Knife	Melee	Melee	0xdb21ac8c	-	both	0x6df98f68818dcab7	square
+0x6531e559	Wrench	Melee	Melee	-	-	both	0x0a2d92079c66b02c	square
+0x535741a4	Wrench 2	Melee	Melee	-	-	OL	0x5d83d63f24bac900	square
+0x665a20b5	Basketball	Gear	Sports	0x2cb4fdbe	-	both	0xa35cf169267ca5ec	square
+0xb77a8708	Easter Egg	Gear	Sports	0x056ab8bd	-	both	0x5a6e9c96bf3db89b	square
+0xccca787d	Fishing Rod	Gear	Sports	0xf71eaf88	-	both	0x457d00b6159906d2	wide
+0x300aea9f	Football	Gear	Sports	0x056ab8bd	-	both	0x3ac59655b6ae8fe2	square
+0x0208ac5f	Golf Club (Driver)	Gear	Sports	0x0b7318b4	0x6d3194f3	both	0x7b5d1ecce954bb67	wide
+0x2b14d923	Golf Club (Iron)	Gear	Sports	0x0b7318b4	0x6d3194f3	both	0xddf9fcaab86696a1	wide
+0x74fbf8d2	Golf Club (Mini Putter)	Gear	Sports	0x0b7318b4	0x6d3194f3	both	0x8881f24b3ac9fec8	wide
+0x1d1eabbb	Golf Club (Putter)	Gear	Sports	0x0b7318b4	0x6d3194f3	both	0x3a99760567d08b64	wide
+0x6d3c24f6	Golf Club (Wedge)	Gear	Sports	0x0b7318b4	0x6d3194f3	both	0x64c592969cd36da9	wide
+0x9bfbea47	Mini Football	Gear	Sports	0x056ab8bd	-	both	0x430623630d00d0d1	square
+0x7b806ace	Tennis Racket	Gear	Sports	0x359273ab	0x03b11851	both	0x006ddff2bb2b41f2	wide
+0xc35c9bf1	Volleyball	Gear	Sports	0xd5ac2328	-	both	0x898ed811d69dca6c	square
+0x48281305	Wheee Disc	Gear	Sports	0x19b78236	-	both	0x1f3b3ea39307fd58	square
+0x9b1c613c	Binoculars	Gear	Tool	0x39e0c0cd	-	both	0x0c1172252ab59c12	square
+0xa6023444	Camera	Gear	Tool	0xd0f2f2e7	-	both	0x97e2f0503a9f91de	square
+0xeba4bbde	Flashlight	Gear	Tool	0xe7085172	-	both	0xc4bd3e5e103c3920	square
+0xa2fb1cae	Gas Can	Gear	Tool	0x018f98f8	0x7e2caa45	both	0xc195488543e5143a	square
+0xa120af7b	High-Tech Binoculars	Gear	Tool	0x39e0c0cd	-	both	0x0c1172252ab59c12	wide
+0xd17e2826	Metal Detector	Gear	Tool	0x0a79c7cc	-	both	0x5a431e2067ca6d95	wide

@@ -1,0 +1,52 @@
+// What the parts of our code in the game know about each other.
+#pragma once
+#include "base.h"
+
+namespace chancla {
+
+class Sheet;
+
+// True when no script ran for a while: the pause menu, or a loading screen. Then nothing is shown and no button taken.
+bool isPaused();
+
+namespace button {
+inline constexpr uint32_t l3 = 0x2, r3 = 0x4, options = 0x8, up = 0x10, right = 0x20, down = 0x40, left = 0x80, l2 = 0x100, r2 = 0x200,
+                          l1 = 0x400, r1 = 0x800, triangle = 0x1000, circle = 0x2000, cross = 0x4000, square = 0x8000, touchpad = 0x100000,
+                          arrows = up | right | down | left;
+}
+
+struct Sticks {
+    float leftX = 0, leftY = 0, rightX = 0, rightY = 0, l2 = 0, r2 = 0; // -1 to 1, up is -1
+};
+
+namespace pad {
+uint32_t held();
+// What was pressed since the last time somebody asked.
+uint32_t takePressed();
+Sticks sticks();
+// How far a finger slid on the touch pad to the right and down since the last time, in widths of the pad.
+void takeSlide(float& x, float& y);
+// Those that the game does not get to see right now.
+uint32_t kept();
+// The game does not see these from now on.
+void keepFromGame(uint32_t buttons);
+// Nor these, until each of them has been let go.
+void keepUntilReleased(uint32_t buttons);
+// The game does not see the sticks and triggers either, as for a camera that flies.
+void keepSticks(bool on);
+}
+
+namespace menu {
+void frame(Sheet& sheet);
+bool isOpen();
+}
+
+// The console's keyboard.
+namespace keyboard {
+bool isOpen();
+bool open(const char* title); // false when the console does not want to right now
+bool take(char* text, int size); // true once, when something was typed in
+void frame();
+}
+
+}

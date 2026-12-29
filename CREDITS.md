@@ -1,0 +1,90 @@
+# Credits
+
+| What | Used for | Licence |
+|---|---|---|
+| [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk), John Törnblom | toolchain, start code and system library, linked into every `.elf` | GPL-3.0-or-later. Whoever gets an `.elf` from us must be able to get the source |
+| LLVM libc++, part of the SDK | the loader's standard library | Apache-2.0 with LLVM exception |
+| [OpenLeonidaMenu](https://github.com/jamesst20/OpenLeonidaMenu), James St-Pierre | most addresses in `facts/`, for both versions; lists in `data/`: places, vehicles, people, outfits, weapons and names of their pictures | MIT, below |
+| [ViceHook](https://github.com/0x000NULL/vicehook), Ethan Aldrich | names of objects and some places in `data/`; how stars and police work | MIT, below |
+| [VISE](https://github.com/letilav0/vise), letilav0 | makes and names in `data/vehicles.tsv`; how attaching, collision and fleeing take their values | MIT, below |
+| [GTAVI-Native-Database](https://github.com/RAGEngineer/GTAVI-Native-Database) and the NativeDB of ScriptHook VI | what natives do | MIT, and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [VIModLoader](https://github.com/flashierpeak/VIModLoader), flashierpeak | two addresses, and the table that all natives in `facts/` were compared with | GPL-3.0 |
+
+No code of somebody else is in here. What is known about the game was learned from the work of others, as facts only: the projects above, OpenLeonidaLoader (bizkut) after LeonidaLoader (AlexZero), gta6-menu-base (OnlyMoisties), Leonida Enhanced Edition, and kstuff-ng (EchoStretch and others). Thank you.
+
+The names of vehicles, people, weapons, places, outfits and objects are the game's own. They and the keys next to them are all that comes from the game: no code, pictures, sounds, texts or other files of it are in here. The icons are drawn for Chancla. The pictures in `pictures/` show the menu in front of a drawn scene, not the game.
+
+## OpenLeonidaMenu
+```
+MIT License
+
+Copyright (c) 2026 James St-Pierre
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## ViceHook
+```
+MIT License
+
+Copyright (c) 2026 Ethan Aldrich
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## VISE
+```
+MIT License
+
+Copyright (c) 2026 letilav0
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

@@ -1,0 +1,302 @@
+# What we know about this version of the game.
+# Addresses are for an image at `image`; the loader moves them to where the game really is.
+version 01.003.001
+titles  PPSA38500 PPSA01547 PPSA29660
+image   0x400000
+code    0x8ecc000
+# room: the start of 0xa0 bytes at the unused end of the code, for the way in. Zeros, and in no list of what other tools use
+room    0x92cac00
+# tried: whether somebody ran this menu on a real console with this version
+tried   yes
+
+# call: a call instruction, and the routine that it calls
+call    frame_call       core  0x6f98edb  0x401040
+
+# slot: a pointer in the data that must hold the routine named behind it
+slot    script_slot      core  0xa70cb90  0x710f2d0
+slot    render_slot      core  0xa626ec0  0x1d4fbf0
+# import: a pointer to a system function, used by the jump named behind it
+import  pad_slot         core  0xa746878  0x92c7380
+
+# routine: must be the start of a function
+routine ui_new           core  0x227b2b0
+routine ui_set           core  0x226a0c0
+routine ui_variable      core  0x9143eb0
+routine ui_get           core  0x735fd0
+routine ui_call          core  0x279d040
+routine lock_take        core  0x401040
+routine lock_drop        core  0x400ff0
+routine script_number    core  0x541750
+routine thing_handle     core  0xb40400
+routine handle_thing     core  0x9c6ca0
+routine car_make         option 0x70f8d50
+routine car_delete       option 0x2b07b70
+routine thing_delete     option 0x2efe530
+routine thing_make       option 0x1ba1cb0
+routine outfit_find      option 0x3442620
+routine outfit_load      option 0x229ac40
+routine outfit_free      option 0x303cbc0
+routine person_make      option 0x5689fe0
+routine person_place     option 0xc999b0
+routine picture_ask      option 0x708cda0
+routine picture_free     option 0x43e8f00
+routine keyboard_open    option 0x7270140
+routine worn_parts       option 0xa0ff90
+routine handling         option 0x990170
+routine inventory        option 0x1e43bc0
+routine weapon_give      option 0x3d28d20
+routine money_give       option 0x247f930
+routine money_count      option 0x1e477c0
+
+# datum: a variable
+datum   player_pointer   core  0xdff8000
+datum   loading          core  0xb307180
+datum   focus            core  0xdb3c1b0
+datum   warp             core  0xc682420
+datum   frame_flip       core  0xe9d36e8
+datum   game_lock        core  0xe9d3610
+datum   script_list      option 0xe8629e0
+datum   script_class     option 0xa70cb70
+datum   script_owner     option 0xa70ccf0
+datum   things           core  0xeab5c20
+datum   handles_a        option 0xea74808
+datum   handles_b        option 0xe956dc0
+datum   mission          option 0xcf78580
+datum   clock            option 0xe008a30
+datum   camera_ahead     option 0xdb427c0
+datum   waypoint         option 0xb2ec338
+datum   thing_queue      option 0xda1ba00
+datum   model_places     option 0xe87df04
+datum   outside_room     option 0xdabb928
+datum   sprites          option 0xc6a6a40
+datum   frame_shown      option 0xe9d36ec
+datum   keyboard_state   option 0xc6d961c
+datum   keyboard_busy    option 0xc6d9621
+datum   keyboard_text    option 0xc6d9630
+datum   console_window   option 0xe382648
+datum   part_table       option 0xcf80940
+datum   kit_table        option 0xe009128
+datum   asset_base       option 0xe99a1c0
+datum   give_failed      option 0xdab1ca0
+datum   money_class      option 0xa5a3f10
+datum   engine_section   option 0xa60e630
+datum   wheel_section    option 0xa60e5b0
+datum   recoil           option 0xdab2385
+datum   people_limit     option 0xeab5d28
+datum   car_factor       option 0xdad6e5c
+
+# number: not a place, only a number that differs between versions
+number  cash_worth       option 1
+
+# native: must hold its own 64-bit id. Behind it what it takes and gives back: h somebody or something (2 places),
+# v vector (2 places), i whole number or 32-bit name, k 64-bit name, f number, b yes or no, p address
+native  frame_count      core   0x6ee65e0 0x030eff3e882056a7 >i
+native  player_handle    core   0x6f98eb0 0x6471f11ff69d8a77 >h
+native  entity_exists    core   0x6e7ea70 0xd1f0e9882bd42914 h>b
+native  set_invincible   option 0x6e85440 0x3bd903475a3c78c9 hb
+native  get_proofs       option 0x6e7f770 0x05ef7715930f2528 h>i
+native  set_proofs       option 0x6e802d0 0x9076f4470511f663 hib
+native  damage_scale     option 0x6f72670 0x3e81cfc1c0233e07 hif
+native  wanted_level     option 0x6edb5f0 0xf6740262543acd06 h>i
+native  wanted_clear     option 0x6edcc50 0x6d738559b1b46693 h
+native  crimes_forget    option 0x6ee3b90 0x26c0fed09e467c98 h
+native  chase_end        option 0x6eb5f80 0xa69a47ff7face4e7 hiii
+native  police_clear     option 0x6ee1ec0 0x0e31a388b1913533 hi
+native  wanted_set       option 0x6edba10 0x88c97e5e37d82c5f hi
+native  wanted_most      option 0x6edd9b0 0x1d4867b52fb3052e >i
+native  stay_seated      option 0x6e171c0 0xe4b883b7859aca96 hi
+native  health           option 0x6e7ec30 0x158c3f087dc97878 h>i
+native  set_health       option 0x6e7fed0 0x742054ea53d89812 hihii
+native  most_health      option 0x6f59890 0x17cdb10cb8ff5be9 h>i
+native  is_dead          option 0x6f5aef0 0x7736afc7cce82124 hb>b
+native  place            option 0x6e7eb20 0x6c660bb25792a0f9 hb>v
+native  set_place        option 0x6e8b640 0x53e25c7adc65ccae hvbbbf
+native  rotation         option 0x6e81d70 0x3cd34b701f635079 hi>v
+native  set_rotation     option 0x6e829d0 0x0121bbe16337ceb2 hvib
+native  heading          option 0x6e80330 0x91d0aaf83dcf226a h>f
+native  set_heading      option 0x6e812a0 0xba3b9ae430d463f9 hf
+native  velocity         option 0x6e85d00 0x95be623a0d24f67e hb>v
+native  set_velocity     option 0x6e82dd0 0x91692e90e3664484 hv
+native  spin             option 0x6e8d820 0x9749c5ea51f1fb46 h>v
+native  set_spin         option 0x6e86420 0x6c024422f1cac1ea hv
+native  freeze           option 0x6e85ba0 0x294e68ab82610485 hb
+native  collision        option 0x6e843e0 0xf6bac47309907df6 hbbb
+native  pass_through     option 0x6e8f0f0 0x7ddc3c721fc840f9 hhb
+native  pass_end         option 0x6e91fb0 0xfb9cdd3093f62e7c h
+native  visible          option 0x6e81950 0x37b27ed0e86b4b03 hb
+native  alpha            option 0x6e7e140 0xe2618458f20896d4 hib
+native  alpha_end        option 0x6e810a0 0xb88626548bb4610b h
+native  attach           option 0x6e85580 0x54f86920946442c7 hhivvbbbbi
+native  detach           option 0x6e7cae0 0x4071352c9b321629 hbb
+native  keep_entity      option 0x6e8cf50 0xf7d1a79123e63d77 hbb
+native  wake             option 0x6faba00 0x0f1df8cf8efcee52 h
+native  height_above     option 0x6e8e620 0x5f709c16f2c4a451 hb>f
+native  model_exists     option 0x6feca20 0xf848f103c6d37271 k>b
+native  model_ask        option 0x6fecba0 0x9db903cf05d701c5 kb
+native  model_loaded     option 0x6feb4f0 0x622a2e49ed7c4747 k>b
+native  model_free       option 0x6ff1680 0xd742b065b5269106 kb
+native  model_size       option 0x6ee9710 0x2fab58182347222a kpp
+native  outfit_loaded    option 0x6ecff50 0xfcb8dfe9665755db ki>b
+native  wear             option 0x6ecee10 0x33e80177b03da5b6 hkib
+native  become           option 0x6f99480 0x0ab768c90340657c ihbbb>b
+native  weapon_has       option 0x7094d60 0x770bd74372134fd0 hiii>b
+native  weapon_held      option 0x70993e0 0x465fe2abc5781bb4 hpii>b
+native  weapon_equip_a   option 0x709d730 0x9827464987fcf387 hi
+native  weapon_equip_b   option 0x709a7c0 0xab6883f352096d4d hiiiiii
+native  ammo_endless     option 0x70987c0 0xb97496400434a90c hb
+native  clip_endless     option 0x709f1c0 0x494358be0455e1f9 hb
+native  is_shooting      option 0x6f56250 0x32f80e5ecb9e97d7 h>b
+native  ray              option 0x6feadf0 0x5ce1aa79c886f927 vvihi>i
+native  ray_result       option 0x6fe9460 0xaef704e212175383 ippppi>i
+native  camera_place     option 0x6e3b860 0x13d4be90acad1fda >v
+native  camera_turn      option 0x6e3aec0 0x7a22d9359fd97a42 i>v
+native  explode          option 0x6e775a0 0xc5985661ac45da60 viifbbf
+native  explode_by       option 0x6e763a0 0x9b2b2fe927b56e85 hvifbbf
+native  stamina          option 0x6f5e8a0 0x76405de098a97f2f hf
+native  person_flag      option 0x6f5be00 0x40be3b9ce6ec01b3 hib
+native  breath           option 0x6f70550 0xd7261add945bd73a hf
+native  focus_meter      option 0x6fa4a50 0x74c5d2daf356c98e hif
+native  plate_most       option 0x6f68510 0x9b2b5774602469a3 hi>f
+native  plate_set        option 0x6f60ad0 0xc3357af4a6e5dec9 hfi
+native  may_fall         option 0x6f5bcc0 0xa95ab1d54ed7c88f hb
+native  is_falling       option 0x6f54440 0xa7e3a4aab81b1688 h>b
+native  fall_causes      option 0x6f72a90 0x988d727bd996a138 hi
+native  is_jumping       option 0x6f54360 0xff5f4068312543a6 h>b
+native  is_swimming      option 0x6f56320 0xed6a4b3d621cd89c h>b
+native  ignored          option 0x6eddbd0 0x76da47adcb9cf589 hb
+native  alarms           option 0x6e79290 0xd546f23b2b85e973 b
+native  no_alarm_now     option 0x6e7b200 0xb1b1b1967b66b052 -
+native  no_anger_now     option 0x6e7a540 0xac6dfa7d490b7dae -
+native  all_flee_now     option 0x6ee2210 0xd0e214f52a3e6759 h
+native  blood_off        option 0x6f60c50 0x5a5ba7e8701dd98a h
+native  marks_off        option 0x6f73060 0x1033b5d5adc38651 hii
+native  dirt_off         option 0x6f59210 0x597bad5a9a7a26aa h
+native  wet_off          option 0x6f59330 0x255bc181638df889 h
+native  drunk            option 0x6f538c0 0xa4fb052cbf9330aa hbf
+native  go_to            option 0x704a400 0xe2890029cd45bc3a hvfi
+native  attack           option 0x7036a30 0xf8453b7b0e991b7b hhiiii
+native  flee             option 0x70372f0 0x9202831602bae8a5 hhii
+native  wander           option 0x70491b0 0x503859e25f493741 hfi
+native  tasks_stop       option 0x70442a0 0x73b08edd443f0130 hiiiii
+native  calm_person      option 0x6f81500 0x9268240b607556b2 hb
+native  keep_task        option 0x6f588d0 0xf043fd1068e2c789 hb
+native  seat_in          option 0x6e0f2b0 0x61e3f9c208a4f29d hhi
+native  crew             option 0x6f5abf0 0x4b18598a0e9d1ecc h>h
+native  crew_join        option 0x6f629a0 0x9a24ce4a60cb7f01 hh
+native  crew_leave       option 0x6f5fff0 0x04eb943d128bff80 h
+native  side             option 0x6f796b0 0x9d26a0fb82422fb7 h>i
+native  side_set         option 0x6f7afd0 0x7d62226d37f58b53 hii
+native  clip_ask         option 0x6febd40 0xcde06b4b579d5d52 i
+native  clip_loaded      option 0x6fec560 0xff64bf35d8009017 i>b
+native  clip_play        option 0x7059390 0xb818030e885e113a hp
+native  people_now       option 0x6f82f60 0x20e10293d13add21 f
+native  walkers_now      option 0x6f87490 0x1df591da54f2aac0 f
+native  idlers_now       option 0x6f87e40 0x5e3fc76785aa9ebc f
+native  cars_now         option 0x70dfc10 0x03d84ecc9f9c8b14 f
+native  random_cars_now  option 0x70e4810 0x6f1e15f3e06e2bbb f
+native  parked_cars_now  option 0x70e4790 0xc729e2b501205689 f
+native  people_fill      option 0x6f77510 0xf06b837eb8a6338c -
+native  car_of           option 0x6e10cc0 0xe5d157829f6b52fe hb>h
+native  car_last         option 0x70bab40 0x4696a1e656b0c1f5 >h
+native  car_seat         option 0x70b8560 0x8f49ac9944bf22dd hi>h
+native  car_ground       option 0x70ce300 0xfe1f80ad8d9cccda hiii>b
+native  car_engine       option 0x70b6720 0x3465d18749b305eb hbbb
+native  car_engine_keep  option 0x70def80 0x17c5dc7ceab64580 hb
+native  car_fix          option 0x70b0e90 0x562e51a9867eed7d h
+native  car_body         option 0x70bcf40 0x0d73985faa33551b hf
+native  car_motor        option 0x70c2450 0x74b9ab107423a466 hf
+native  car_tank         option 0x70ce370 0x1c4136b3954d6e71 hf
+native  car_tyre_fix     option 0x70ba520 0xe96df8fd94b93678 hi
+native  car_dead         option 0x70bfc70 0x8ec5d56b9177b454 hb
+native  car_wash         option 0x70ace10 0x64f3f1110638a77e h
+native  car_dirt         option 0x70b9db0 0x116ea2f58a73cb9f hf
+native  car_explode      option 0x70ae400 0x13a896288a231261 hbbh
+native  car_fuel         option 0x70b6370 0x27af2b2cb362ac7b hf
+native  car_tyres_burst  option 0x70c6250 0xcaef901a142f5b16 hb
+native  car_dents        option 0x70d6890 0x17eeabe3b407ece5 hb
+native  car_strong       option 0x70b2980 0x36077fc254ceaaea hb
+native  car_break        option 0x70b64a0 0x4b9b99ee3a1262a6 hb
+native  car_door_open    option 0x70b6580 0x5b98dbedaaf31c6d hibb
+native  car_door_shut    option 0x70b6660 0xe02f15f695c3db46 hib
+native  car_lock         option 0x70bf8f0 0xf8a2aa2669087595 hi
+native  car_windows_down option 0x70b0540 0x96baa334b9ddfc73 h
+native  car_window_up    option 0x70adab0 0xda11ea31d6b94ba3 hi
+native  car_indicator    option 0x70cc3d0 0x1561a233a564614a hbbb
+native  car_siren        option 0x70b0f40 0x1b9107b9a2ddff65 hb
+native  car_horn         option 0x70c5020 0x73018455ac002583 hi
+native  car_horn_stop    option 0x70b1020 0xf11e7ccd193a47cc h
+native  car_plate_new    option 0x70d19f0 0x627be048d91df1c7 h
+native  car_part_on      option 0x70af590 0xf8d9720ab9633c40 hi
+native  car_part_off     option 0x70bc280 0xbaf45734dd937c4e hi
+native  car_top_speed    option 0x70bf030 0x8b353295ca526c73 hf
+native  car_slippery     option 0x70bd210 0x119635536cc86d8e hb
+native  light_now        option 0x6ea2100 0xf206d80b2d261fb3 viiiff
+native  drive_to         option 0x705f6f0 0xebcaba7c80dbe5f2 hhvfiiffii
+native  drive_around     option 0x704edc0 0x62cc82ffb7febd6a hhfii
+native  drive_skill      option 0x6f5bbd0 0xfbd03a3c4e6a0057 hf
+native  load_around      option 0x6fec880 0x99babf1dda091077 vv
+native  load_around_end  option 0x6feb230 0x1b6c104179335083 -
+native  load_ball        option 0x6ff02c0 0x40d0e830aec0755a vfi>b
+native  load_ball_end    option 0x6fed340 0x63c1863ca574fee6 -
+native  surface          option 0x708f880 0xe1cebd1dd4cbae05 vip>i
+native  water_height     option 0x708ef40 0xd77ec09603574dc0 vp>b
+native  water_level      option 0x708f6d0 0x0e6ab09603f21411 f
+native  clock_set        option 0x6e35f90 0x04d21127c5ad3a60 iiib
+native  clock_speed      option 0x6e37e30 0xb7253097fb1124c7 i
+native  weather_set      option 0x6ee6dc0 0x01f6a4a5a6e8b0e5 ibbbfbb
+native  weather_free     option 0x6eed660 0xece1b51627a201a3 -
+native  wind             option 0x6ee6500 0x23fb56602ff3d27d f
+native  wetness          option 0x6eea160 0xa0a82dd5d52bbf6e f
+native  wetness_end      option 0x6eeb180 0xa117af47cf2c2e11 -
+native  puddles          option 0x6ee9450 0x6a9f030d8d984d25 f
+native  puddles_end      option 0x6eea260 0x3a56d3fe817ff82f -
+native  flash            option 0x6eea490 0xaef05f7fc9624a4d -
+native  city_lights_off  option 0x6ea1920 0x953d811632d7b1d0 b
+native  game_speed       option 0x6ee6420 0xaf7ab7a9697d509f f
+native  frame_seconds    option 0x6ee6130 0xeb31c3c7a18dfdd6 >f
+native  cam_make         option 0x6e3bdf0 0x15b993b9a8320786 ib>i
+native  cam_place        option 0x6e39f00 0x611b6219061182be ivb
+native  cam_turn         option 0x6e3a580 0xf52878e69c20597e ivib
+native  cam_angle        option 0x6e39c20 0x77262bd6d89991a6 if
+native  cam_on           option 0x6e3a120 0x9ec7ff3778d6a435 ib
+native  cam_show         option 0x6e3aae0 0x1b6bd1b0ccd7ee98 bbibbi
+native  cam_destroy      option 0x6e39c70 0x2802aebab1981f49 ib
+native  cam_look         option 0x6e3aa80 0xf8b2c59e03d79819 ihvb
+native  cam_player_shown option 0x6e3ca90 0xb7cb1bed799f158e >b
+native  cam_first        option 0x6e39f60 0xf800dcff50a3ec2b b
+native  cam_shake        option 0x6e3ac70 0xafadfad6264ce4b9 if
+native  cam_shaking      option 0x6e3c2b0 0x5f5b241015b3a0b5 >b
+native  cam_shake_end    option 0x6e3cc50 0x6f049a061f21bc2d b
+native  effect_on        option 0x6ea9110 0xdf6b189febc2f881 i
+native  effect_strength  option 0x6ea99f0 0x3ab3c0c80248b363 f
+native  effect_off       option 0x6ea5810 0x29cb6e04f1c0b50d -
+native  slider_on        option 0x6eaa000 0x4750a74c6472a2b3 i
+native  slider_off       option 0x6eaa330 0x0a91ec79125a3413 i
+native  slider_strength  option 0x6eacec0 0xe923ad9f068d0f54 iif
+native  in_scene         option 0x6e1aac0 0x5729033625eda6f2 >b
+native  fx_loaded        option 0x6fed4e0 0x6ec70a299a448d0d i>b
+native  fx_load          option 0x6fecf60 0x43f2b1700d4dcac4 i
+native  fx_choose        option 0x6e710b0 0x3dcb22ed5ef24f80 i
+native  fx_at            option 0x6e70f60 0xaef262dad70a4ba1 ivvfiiiii
+native  fx_on            option 0x6e72850 0x57ce79c1e5d77da6 ihivvfiiiii
+native  sprite           option 0x6ea6090 0x8d4db9b0a2ce7065 kkfffffiiiiffff
+native  picture_loaded   option 0x7081a50 0xcbefb608075b7a5b k>b
+native  burn             option 0x6e75c70 0x5bb297dd3b238be7 hfii
+native  character_now    option 0x6f995b0 0x6bb683fc651cce47 i>i
+native  patrols          option 0x6f62580 0xfdb2ac92efd1974d b
+# the law, as tests in the running game show it: wanted_set only ever raises
+native  wanted_limit     option 0x6eddd30 0x11dc91e6d75b42d3 i
+native  wanted_off       option 0x6ee0f60 0xc6e004e4798b2ec7 hb
+native  wanted_is_off    option 0x6edd290 0x607bec74a4846816 h>b
+native  law_active       option 0x6edd0c0 0xea75345552bfe39c hib>b
+native  police_ignore    option 0x6edc8c0 0x3cdc5451252f7504 hb
+native  police_saw       option 0x6ede8e0 0x05963394343308c0 hi
+native  in_air           option 0x6e7d4d0 0xb68dff497791c813 h>b
+# six stars: the stars follow a score. 6 begins at 17011 and the game stops at 17010, so this comes before the limit
+native  score_most       option 0x6eddd90 0xea51341d15921f32 i
+native  is_fleeing       option 0x6f54070 0xc7e07b7d44331ff4 h>b
+native  collision_is_off option 0x6e8e400 0xf0ba562555d0522c h>b
+native  is_attached      option 0x6e80a70 0x40a63f48119529c5 h>b
+# story mode only: both say 0 there. If that ever changes while we are in, the menu takes itself out
+native  body_is_online   option 0x6f42340 0xb8623387387d86a6 h>i
+native  script_is_online option 0x6f422f0 0x9616aca1d6ef9966 >i

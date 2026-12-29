@@ -1,0 +1,1405 @@
+variant	key	name	check
+ft_bbncru_00	0xcd850a57	A Favor for Shirley 00	name
+accomplice	0x09cae121	Accomplice	name
+accomplice01	0x6702d4c1	Accomplice 01	name
+accomplice02	0x43db8e73	Accomplice 02	name
+actress01	0xfd4409e2	Actress 01	name
+actress02	0x0f79ae4d	Actress 02	name
+css_mmghh_00	0x1352f193	Advanced Skunk Apeonomics 00	name
+mny_escrt_00	0x0c65adc9	Adventures in Babysitting 00	name
+mny_escrt_000	0x9b0f3d1b	Adventures in Babysitting 000	name
+mny_escrt_001	0x303d6779	Adventures in Babysitting 001	name
+mny_escrt_01	0x5a1fc93c	Adventures in Babysitting 01	name
+mny_escrt_02	0xc4471d8d	Adventures in Babysitting 02	name
+mny_escrt_03	0xd210b920	Adventures in Babysitting 03	name
+mny_escrt_03a	0x7bb68d36	Adventures in Babysitting 03a	name
+mtl_cont_00	0xc9754acf	Afternoon Delight 00	name
+mtl_cont_001	0x990fde26	Afternoon Delight 001	name
+mtl_cont_002	0xc71dba3d	Afternoon Delight 002	name
+mtl_cont_003	0xb63f1880	Afternoon Delight 003	name
+mtl_cont_01	0xb714260d	Afternoon Delight 01	name
+mtl_cont_01a	0xfda6a632	Afternoon Delight 01a	name
+mtl_cont_02	0x22d3fd8f	Afternoon Delight 02	name
+air_date_00	0x866a055f	Air Date 00	name
+com_add_rival_00	0x1b267add	Air Fgmrvb 00	name
+-	0xbcc6904f	Airport Heist - Training Setup 00	key-only
+alien	0x24738f2c	Alien	name
+amateur01	0x2820f6ed	Amateur 01	name
+amateur02	0xd9fe5ab1	Amateur 02	name
+air_bus_00	0xed3f7e83	Amateur Hour 00	name
+air_bus_000	0x708009d8	Amateur Hour 000	name
+ambient_ped15	0xf468947a	Ambient Ped 15	name
+ambient_ped4	0x4e54d43f	Ambient Ped 4	name
+ambient_ped7	0x5c8570a0	Ambient Ped 7	name
+ambient_ped8	0x158962a5	Ambient Ped 8	name
+mtl_ambul_00	0xfa5cf801	Ambulance Chaser 00	name
+mtl_ambul_000	0x93ae49e2	Ambulance Chaser 000	name
+sws_annped_1_000	0x7851aa9f	Annoying Ped 000	name
+sfh_taxi_00	0xd8b8c801	Another Life 00	name
+sfh_taxi_01	0xc8ba2804	Another Life 01	name
+ant_save_00	0x02d5b149	Ant Save 00	name
+armor_light_000	0x3bd2f571	Armor Light 000	name
+art_fin1_00	0x8838ce5c	Art Fin 1 00	name
+art_tour_00	0x343a277d	Art Tour 00	name
+assassin	0x628a58f7	Assassin	name
+assassin_01	0x534bc627	Assassin 01	name
+assassin_02	0x86312bf1	Assassin 02	name
+assassin_03	0x77ee8f6c	Assassin 03	name
+assistant	0x691e30d9	Assistant	name
+com_rob_kill_00	0x04252b43	Bad Driver! 00	name
+bagman	0x4353a46e	Bagman	name
+banter1	0xd939cc7a	Banter 1	name
+banter2	0x8af6302c	Banter 2	name
+barber	0x973f529a	Barber	name
+bartender	0xaca7e593	Bartender	name
+beachlady	0x9ed8e0f6	Beach Lady	name
+beachgoer	0x8e904f93	Beachgoer	name
+beachgoer01	0xbefe29fd	Beachgoer 01	name
+beachgoer02	0x90ab4d58	Beachgoer 02	name
+biker	0xe4a72c17	Biker	name
+biker01	0x8b3daac6	Biker 01	name
+biker02	0xe09d5580	Biker 02	name
+biker1	0x0deda215	Biker 1	name
+biker2	0x8e6322fe	Biker 2	name
+biker3	0xb99a796c	Biker 3	name
+biker4	0x4792955e	Biker 4	name
+biker_hangout000	0xe79a964d	Biker Hangout 000	name
+biker_hangout001	0x59ec7aef	Biker Hangout 001	name
+biker_hangout002	0x4c35df82	Biker Hangout 002	name
+csc_drt_jboff_00	0x3971698b	Billy - Job Offer 00	name
+coa_helis_00	0xc5509bf4	Bird in the Hand 00	name
+coa_helis_000	0xcb3500b6	Bird in the Hand 000	name
+coa_helis_001	0x00eb6c22	Bird in the Hand 001	name
+coa_helis_002	0xcd780540	Bird in the Hand 002	name
+coa_helis_01	0xb69ffe93	Bird in the Hand 01	name
+coa_helis_02	0x4ea7aea0	Bird in the Hand 02	name
+coa_helis_03	0x37e88122	Bird in the Hand 03	name
+ie_bodis_00	0xd1d8c8e1	Boat Disaster 00	name
+boatowner	0x9afa6cc2	Boat Owner	name
+body1	0xd66b9ae0	Body 1	name
+body2	0xe4a2b74e	Body 2	name
+body3	0xf2f953fb	Body 3	name
+body4	0x6c93c736	Body 4	name
+com_cbo_cbint_00	0xff08a216	Boobie Time 00	name
+boss	0x5eb579b4	Boss	name
+boss_goon01	0x76d8fbf9	Boss Goon 01	name
+boss_goon02	0x4caea7a5	Boss Goon 02	name
+boss_goon03	0x97143c6f	Boss Goon 03	name
+boss_goon04	0x854c98e0	Boss Goon 04	name
+boss_goon05	0xad686917	Boss Goon 05	name
+bouncer	0xb2bddcfc	Bouncer	name
+bouncer01	0x415afdf0	Bouncer 01	name
+boyfriend	0x4b7e51d9	Boyfriend	name
+mtl_mont_00	0xb30dd3b8	Breakfast Run 00	name
+mtl_mont_000	0x1cfcded7	Breakfast Run 000	name
+mtl_mont_001	0xdf956409	Breakfast Run 001	name
+mtl_mont_002	0xadb98052	Breakfast Run 002	name
+mtl_mont_003	0x063fb15d	Breakfast Run 003	name
+mtl_mont_004	0x64086ced	Breakfast Run 004	name
+mtl_mont_005	0x2aa47a26	Breakfast Run 005	name
+mtl_mont_006	0xf8531584	Breakfast Run 006	name
+mtl_mont_007	0x9161c797	Breakfast Run 007	name
+mtl_mont_008	0x9f1262f8	Breakfast Run 008	name
+mtl_mont_009	0x31bf885c	Breakfast Run 009	name
+mtl_mont_01	0xc4b276e5	Breakfast Run 01	name
+mtl_mont_010	0xb2ae9f18	Breakfast Run 010	name
+mtl_mont_011	0x0aebcf95	Breakfast Run 011	name
+mtl_mont_012	0x1325e009	Breakfast Run 012	name
+mtl_mont_013	0xed67148c	Breakfast Run 013	name
+mtl_mont_014	0xf7ba2932	Breakfast Run 014	name
+mtl_mont_015	0x4fb35923	Breakfast Run 015	name
+mtl_mont_016	0x6200fdbe	Breakfast Run 016	name
+mtl_mont_017	0x96456646	Breakfast Run 017	name
+css_surcrd_00	0xb3ed61a7	Breaking and Entering Vol II 00	name
+css_surcrd_000	0xb96bc4a8	Breaking and Entering Vol II 000	name
+clb_tower_00	0x216b50cb	Bricked Up 00	name
+clb_tower_001	0x224f332f	Bricked Up 001	name
+clb_tower_01	0x0c42a67a	Bricked Up 01	name
+clb_tower_02	0xfe0089f6	Bricked Up 02	name
+csc_eco_monk_00	0x966936e4	Bring Out the Chimp 00	name
+csc_eco_monk_01	0x85ce95af	Bring Out the Chimp 01	name
+ie_bdcr_00	0xcf6a0f75	Broken-Down Racer 00	name
+csc_srs_bybst_00	0x9c20687a	Brother to Brother 00	name
+csc_srs_bybst_01	0x8a5544e4	Brother to Brother 01	name
+csc_srs_bybst_02	0x78a3a181	Brother to Brother 02	name
+int_bank_000	0x056229af	Buck Me 000	name
+int_bank_001	0xf39c0623	Buck Me 001	name
+css_farmtr_000	0x4d17729a	Buddy...? 000	name
+com_sfh_fltpk_000	0x74045429	Building a Life 000	name
+com_sfh_fltpk_001	0xf6d259c7	Building a Life 001	name
+com_sfh_fltpk_002	0x088bfd3a	Building a Life 002	name
+com_sfh_fltpk_003	0xdb6ba2fa	Building a Life 003	name
+com_sfh_fltpk_004	0xad2dc67f	Building a Life 004	name
+com_sfh_fltpk_005	0xefaf4b89	Building a Life 005	name
+com_sfh_fltpk_006	0x017cef24	Building a Life 006	name
+com_sfh_fltpk_007	0xd44294b0	Building a Life 007	name
+com_sfh_fltpk_008	0xe618b85c	Building a Life 008	name
+com_sfh_fltpk_009	0x686f3d03	Building a Life 009	name
+com_sfh_fltpk_010	0xa32a3598	Building a Life 010	name
+com_sfh_fltpk_011	0x924093c5	Building a Life 011	name
+com_sfh_fltpk_012	0x86897c53	Building a Life 012	name
+ie_bprfd_00	0x32e363c6	Bulletproof Demo 00	name
+ie_bprfd_01	0xadfdd9fd	Bulletproof Demo 01	name
+csc_srs_ropes_00	0x62b26749	Bumper to Bumper 00	name
+csc_srs_ropes_01	0x9073c303	Bumper to Bumper 01	name
+businessman01	0xe723f7de	Businessman 01	name
+businessman02	0x70880aa8	Businessman 02	name
+buyer	0x32d525cd	Buyer	name
+buyer01	0x0bfc6cc9	Buyer 01	name
+buyer02	0x4e33f123	Buyer 02	name
+buyer03	0x208215c0	Buyer 03	name
+css_rmdppk_00	0x1c5b9c73	By Invitation Only 00	name
+css_rmdppk_01	0xd1b3071b	By Invitation Only 01	name
+bystander	0x3ffb75a2	Bystander	name
+bystander01	0x6fd3d691	Bystander 01	name
+bystander02	0x5e0d3304	Bystander 02	name
+cadeno	0xe5ca79f8	Cadeno	name
+cameraman	0xa208f232	Cameraman	name
+com_rob_driveprep_00	0x77d66812	Car Service 00	name
+air_beach_00	0xdb838ece	Cash Injections 00	name
+cashier	0xf998ec46	Cashier	name
+-	0x612225c1	Catching a Whale	key-only
+csc_stu_plane_00	0xedaf08ad	Catching a Whale 00	name
+csc_stu_plane_000	0x345a3f57	Catching a Whale 000	name
+csc_stu_plane_01	0xd3f6d53d	Catching a Whale 01	name
+csc_mlm_dlvr1_00	0x215c9bba	Cellerichain 1 00	name
+csc_mlm_dlvr2_00	0x7e8c32f1	Cellerichain 2 00	name
+ceo	0x39278d39	CEO	name
+chainsawman	0x17468159	Chainsaw Man	name
+challenger	0x6474041d	Challenger	name
+bil_motel_00	0x79468438	Checking Out 00	name
+checkpoint_guard	0xc541d10d	Checkpoint Guard	name
+checkpoint_guard01	0x4975c1dd	Checkpoint Guard 01	name
+checkpoint_guard02	0x38a6a03f	Checkpoint Guard 02	name
+checkpoint_guard03	0xdcdbe8af	Checkpoint Guard 03	name
+mny_kidnp_00	0x50288f82	Child's Play 00	name
+mny_kidnp_000	0x7c07b4c7	Child's Play 000	name
+mny_kidnp_001	0xa1c08038	Child's Play 001	name
+mny_kidnp_01	0x5c7e282d	Child's Play 01	name
+mny_kidnp_02	0x6ac444b9	Child's Play 02	name
+mny_kidnp_03	0x79cce2ca	Child's Play 03	name
+chronos	0x07302fe9	Chronos	name
+ci_up_blfgdpr_00	0x5715e7b7	Ci Up Blfgdpr 00	name
+ci_up_cldand_00	0x4ddf8cf3	Ci Up Cldand 00	name
+ci_up_gholcof_00	0xb2ce3b26	Ci Up Gholcof 00	name
+ci_up_gholrec_00	0x748ddd4a	Ci Up Gholrec 00	name
+ci_up_gholrnt_00	0xd9dece51	Ci Up Gholrnt 00	name
+ci_up_gholrnt_01	0x8883abf4	Ci Up Gholrnt 01	name
+ci_up_hotpbph_00	0x7e0b2bec	Ci Up Hotpbph 00	name
+ci_up_hotpbsl_00	0x2c6d6d97	Ci Up Hotpbsl 00	name
+ci_up_hotwdpl_00	0x492f5d67	Ci Up Hotwdpl 00	name
+clb_catch_00	0xcc7d6915	Clb Catch 00	name
+clb_setup_00	0xda0c176f	Clb Setup 00	name
+clb_setup_01	0x0848f3e8	Clb Setup 01	name
+clean1	0xf9740bb7	Clean 1	name
+clean2	0x3d9f940d	Clean 2	name
+clean3	0x4bf230b2	Clean 3	name
+clean4	0x23d96081	Clean 4	name
+int_plnsh_00	0xe6df9cbb	Clear Skies 00	name
+int_plnsh_000	0x86ae010f	Clear Skies 000	name
+int_plnsh_01	0x417551e5	Clear Skies 01	name
+clerk	0x26838e13	Clerk	name
+clerk0	0x039e6c61	Clerk 0	name
+clerk01	0x4ba33e98	Clerk 01	name
+clerk02	0x39619a15	Clerk 02	name
+ho_par_dtowk_000	0xe94b4e62	Clock In 000	name
+ho_par_cfrwk_000	0xc54a4fab	Clock Out 000	name
+air_drone_00	0xa89a206c	Close Surveillance 00	name
+air_drone_01	0x99a78287	Close Surveillance 01	name
+air_drone_02	0x8ce76903	Close Surveillance 02	name
+club_bouncer	0xa1b230ae	Club Bouncer	name
+coastguard01	0x64ad9551	Coastguard 01	name
+coastguard02	0x9dd2879a	Coastguard 02	name
+coastguard_guard1	0x72591583	Coastguard Guard 1	name
+coastguard_guard2	0x1c966a0b	Coastguard Guard 2	name
+ho_par_frint_00	0xb353bb86	Coffee Break 00	name
+com_deal_cook_00	0x25b8b488	Com Deal Cook 00	name
+com_kmodshp_00	0xb3edd7d5	Com Kmodshp 00	name
+com_sfh_fpf_000	0x09294cb2	Com Sfh Fpf 000	name
+com_sfh_fpf_001	0xb7c329d7	Com Sfh Fpf 001	name
+combat_open14	0x4dc967a5	Combat Open 14	name
+combat_open15	0x3a0ac028	Combat Open 15	name
+combat_open16	0x68891d28	Combat Open 16	name
+combat_open17	0xe4961540	Combat Open 17	name
+combat_open18	0x12bff193	Combat Open 18	name
+combat_open19	0x0305521e	Combat Open 19	name
+combat_open20	0xe3189101	Combat Open 20	name
+int_priso_00	0x20e55b83	Coming Home 00	name
+int_priso_000	0x900469e6	Coming Home 000	name
+int_priso_001	0x1d1b8412	Coming Home 001	name
+int_priso_002	0x181d7a16	Coming Home 002	name
+int_priso_003	0xa66496a2	Coming Home 003	name
+int_priso_004	0xdc7d82d7	Coming Home 004	name
+int_priso_005	0xebe721aa	Coming Home 005	name
+int_priso_006	0xcfdfe998	Coming Home 006	name
+int_priso_01	0x32e2ff7e	Coming Home 01	name
+mny_car_00	0x836fc70b	Company Cars 00	name
+ban_explo_00	0x7257e0f5	Company Property 00	name
+ban_explo_000	0x438fea2e	Company Property 000	name
+ban_explo_01	0xd926ae95	Company Property 01	name
+compound_gang_2	0x16daca03	Compound Gang 2	name
+compound_gang_3	0x4985af58	Compound Gang 3	name
+compound_gang_4	0x36940975	Compound Gang 4	name
+compound_gang_5	0x685aed02	Compound Gang 5	name
+compound_gang_6	0x5230c0ae	Compound Gang 6	name
+compound_gang_7	0x83dca40d	Compound Gang 7	name
+compound_gang_8	0xb14dfeef	Compound Gang 8	name
+concierge	0x7cb780e1	Concierge	name
+constructionworker_00	0x5cec2863	Construction Worker 00	name
+cook	0x5673232d	Cook	name
+clb_video_00	0x10854d33	Cooties 00	name
+clb_video_001	0xa9fc7b7a	Cooties 001	name
+clb_video_00a	0x2349ee47	Cooties 00a	name
+clb_video_01	0x3e352896	Cooties 01	name
+clb_video_02	0xbef9aa1d	Cooties 02	name
+cop	0xa49e591c	Cop	name
+cop_01	0x18223c60	Cop 01	name
+cop01	0x4e616660	Cop 01	name
+cop_02	0x07d99bcf	Cop 02	name
+cop02	0x3cafc2fd	Cop 02	name
+cop_03	0x359ff75b	Cop 03	name
+cop03	0xc2edcf77	Cop 03	name
+cop04	0xb1132bc2	Cop 04	name
+cop05	0xa3a310e2	Cop 05	name
+cop06	0x19ddfd56	Cop 06	name
+cop07	0x982a79ed	Cop 07	name
+cop08	0x6e7b268f	Cop 08	name
+cop_1	0x0a4a4895	Cop 1	name
+cop1	0x7b0ced90	Cop 1	name
+cop2	0x04460004	Cop 2	name
+cop_2	0xb7f7a3f1	Cop 2	name
+cop3	0x4e8b148d	Cop 3	name
+cop4	0x5fc4b700	Cop 4	name
+cop7	0x17a3a6bf	Cop 7	name
+corpse01	0x82a0936e	Corpse 01	name
+corpse02	0x73b5f599	Corpse 02	name
+corpse03	0x65ebda05	Corpse 03	name
+corpse04	0xe6d15bd2	Corpse 04	name
+crazyhair	0x8a4501a5	Crazy Hair	name
+rob_bank_00	0xd0e42614	Credit Check 00	name
+rob_bank_001	0x1c8b4dfe	Credit Check 001	name
+rob_bank_002	0x735d7ba1	Credit Check 002	name
+criminal01	0xfb55b9a1	Criminal 01	name
+criminal02	0xa1e406bf	Criminal 02	name
+criminal03	0xd00ee314	Criminal 03	name
+criminal04	0x86504f98	Criminal 04	name
+criminal1	0x8104dd3e	Criminal 1	name
+criminal2	0x245023d6	Criminal 2	name
+criminal3	0x15fa872b	Criminal 3	name
+criminal4	0x47dbeaed	Criminal 4	name
+crosstown	0x5569e6ec	Crosstown	name
+rob_boat_00	0xced00127	Crosstown Traffic 00	name
+crowd_crowd1	0x3600af1a	Crowd Crowd 1	name
+crowd_crowd2	0x0452cbbf	Crowd Crowd 2	name
+crowd_crowd3	0x160b6f30	Crowd Crowd 3	name
+crowd_crowd4	0xe4458ba5	Crowd Crowd 4	name
+crowd_crowd5	0xf18aa62f	Crowd Crowd 5	name
+crowd_crowd6	0xbfe7c2ea	Crowd Crowd 6	name
+ie_gloce_00	0x05ddab4b	Crypto Nut 00	name
+ie_gloce_01	0x1b57d63f	Crypto Nut 01	name
+csc_trh_rvsea_00	0xf65f5358	CSC Trh Rvsea 00	name
+css_skunk_00	0x29d8720a	CSS Skunk 00	name
+css_skunk_000	0x9300d273	CSS Skunk 000	name
+css_ufoaes_000	0x2c78a553	CSS UFO Aes 000	name
+cts_stu_dealergoon1	0xfd4362c5	Cts Stu Dealer Goon 1	name
+cts_stu_dealergoon2	0x8f7f073e	Cts Stu Dealer Goon 2	name
+customer	0x392ab77b	Customer	name
+customer0	0xae255346	Customer 0	name
+cyclist1	0x09ac42f0	Cyclist 1	name
+cyclist2	0xb3401611	Cyclist 2	name
+cyclist3	0xc185b29c	Cyclist 3	name
+cyclist4	0xd692dcb6	Cyclist 4	name
+cyclist5	0xe5cd7b2b	Cyclist 5	name
+dancer	0xd5d73112	Dancer	name
+dancer01	0x343ddd84	Dancer 01	name
+dancer02	0xe203b911	Dancer 02	name
+dancer_1	0x5efe5515	Dancer 1	name
+dancer_2	0x8988aa2d	Dancer 2	name
+daughter	0xb8c62762	Daughter	name
+bil_fun_00	0x4e8b3364	Day Release 00	name
+bil_fun_000	0x5f0e514b	Day Release 000	name
+bil_fun_001	0xb53dfda5	Day Release 001	name
+bil_fun_002	0x82cb18c0	Day Release 002	name
+bil_fun_003	0xc8bfa4a8	Day Release 003	name
+bil_fun_004	0x9859c3dd	Day Release 004	name
+bil_fun_005	0xea14e752	Day Release 005	name
+bil_fun_006	0xb86703f7	Day Release 006	name
+bil_fun_007	0x00be94a9	Day Release 007	name
+bil_fun_01	0x3db691bb	Day Release 01	name
+bil_fun_02	0xb1f17a2f	Day Release 02	name
+bil_fun_03	0xa0efd82c	Day Release 03	name
+dcrl_cook	0xb9a172be	Dcrl Cook	name
+deadhunter01	0xf4c212a6	Dead Hunter 01	name
+deadhunter02	0x0753b7c9	Dead Hunter 02	name
+deadped01	0x9449abbd	Dead Ped 01	name
+deadped02	0x4df29f10	Dead Ped 02	name
+deadped03	0x6ee5e0f6	Dead Ped 03	name
+deadped04	0x292dd587	Dead Ped 04	name
+deadpilot	0x6d4291ea	Dead Pilot	name
+deadscientist	0x9955bbb0	Dead Scientist	name
+deadseasharker	0xa9fae822	Dead Sea Sharker	name
+dealer	0x8296713e	Dealer	name
+dealer1	0xaf393456	Dealer 1	name
+dealer2	0x655e209d	Dealer 2	name
+clb_deal_00	0x7f94152f	Dealer's Choice 00	name
+clb_deal_000	0x327fbae7	Dealer's Choice 000	name
+clb_deal_001	0x0f0173e7	Dealer's Choice 001	name
+clb_deal_01	0x8ebdb382	Dealer's Choice 01	name
+dealership_salesperson	0x90103c24	Dealership Salesperson	name
+com_show_trailer_00	0x2e9a4c9b	Delivery Day 00	name
+air_hack_00	0xf02a0836	Delivery Method 00	name
+air_hack_000	0x8d5b350e	Delivery Method 000	name
+dig_data_00	0xf6bdd640	Dig Data 00	name
+diggercorpse	0x41a5a04c	Digger Corpse	name
+director	0x1c989167	Director	name
+air_gang_00	0xf82d26c9	Dirty Work 00	name
+air_gang_000	0xaf2bb6cd	Dirty Work 000	name
+air_gang_01	0x226e7b4b	Dirty Work 01	name
+air_gang_02	0x9ea1f3a4	Dirty Work 02	name
+bil_wheel_00	0x4d781bc0	Discharge Time 00	name
+bil_wheel_000	0x0db5a16a	Discharge Time 000	name
+bil_wheel_001	0xc5b39167	Discharge Time 001	name
+bil_wheel_01	0x5b36373c	Discharge Time 01	name
+dj	0x08dba0f8	DJ	name
+dockworker1	0x255a14bb	Dockworker 1	name
+dockworker2	0x5714782f	Dockworker 2	name
+dockworker3	0x49a2dd4c	Dockworker 3	name
+csc_eco_finale_00	0x3a86a0d0	Dodo, Rise! 00	name
+csc_eco_finale_01	0x68aefd20	Dodo, Rise! 01	name
+csc_eco_finale_02	0x9da6671a	Dodo, Rise! 02	name
+coa_dog_00	0x74426e41	Doggie Bag 00	name
+coa_dog_000	0x61f576f2	Doggie Bag 000	name
+coa_dog_01	0xee9e62fb	Doggie Bag 01	name
+dominatrix	0xff4bd6c6	Dominatrix	name
+dominos01	0x83d21a59	Dominos 01	name
+dominos02	0xaf8c71cd	Dominos 02	name
+dominos03	0xa026d302	Dominos 03	name
+com_kbos_clean_00	0x9a67bddf	Don Gone 00	name
+com_kbos_plndate_00	0x6a91a1ac	Down to Earth 00	name
+com_kbos_plndate_000	0xd9f6be03	Down to Earth 000	name
+dqcop	0x1db72d58	DQ Cop	name
+dragqueen	0x41c30fd5	Drag Queen	name
+driver	0x7cf5b63f	Driver	name
+driver1	0x081b0c85	Driver 1	name
+driver2	0x1690296f	Driver 2	name
+driver3	0xecdcd609	Driver 3	name
+driver4	0xfb2b72a6	Driver 4	name
+driver5	0xcf311ab2	Driver 5	name
+driver6	0xa61ac8e6	Driver 6	name
+ant_chase_00	0x0bb2e3c0	Dubious Provenance 00	name
+ant_intro_00	0x2e713306	Dubious Provenance 00	name
+ant_recov_00	0x2fed5795	Dubious Provenance 00	name
+ant_give_00	0x3ade3735	Dubious Provenance 00	name
+ant_srch_00	0xa29df5d1	Dubious Provenance 00	name
+ant_recov_000	0xf9ac307b	Dubious Provenance 000	name
+ant_chase_00a	0x821f212b	Dubious Provenance 00a	name
+ant_srch_01	0x90365102	Dubious Provenance 01	name
+ant_chase_01	0xfd81475d	Dubious Provenance 01	name
+ant_srch_02	0x3c68a964	Dubious Provenance 02	name
+entrepreneurcorpse01	0xdadc4f73	Entrepreneur Corpse 01	name
+entrepreneurcorpse02	0x2b9cf0f3	Entrepreneur Corpse 02	name
+entrepreneurcorpse03	0xbd459446	Entrepreneur Corpse 03	name
+entrepreneurcorpse04	0x8387a0cb	Entrepreneur Corpse 04	name
+entrepreneurcorpse05	0x9549444e	Entrepreneur Corpse 05	name
+entrepreneurcorpse06	0xe7f4e9a4	Entrepreneur Corpse 06	name
+entrepreneurcorpse07	0x79ba8d31	Entrepreneur Corpse 07	name
+entrepreneurcorpse08	0x5e4e5651	Entrepreneur Corpse 08	name
+entrepreneurcorpse09	0x68956adf	Entrepreneur Corpse 09	name
+escort01	0x5687ba41	Escort 01	name
+escort02	0x2812dd34	Escort 02	name
+escort03	0x74d476da	Escort 03	name
+escrt_security1	0xab485f9e	Escrt Security 1	name
+escrt_security2	0x511f2b49	Escrt Security 2	name
+escrt_security3	0x3b960037	Escrt Security 3	name
+ex_discoasp_01	0xa51745c9	Ex Discoasp 01	name
+ex_discochh_00	0xefd6dfbe	Ex Discochh 00	name
+ex_discoemrsh_00	0x5044835f	Ex Discoemrsh 00	name
+ex_puzzsubstn_00	0x64a56ffb	Ex Puzzsubstn 00	name
+ex_secrevbcs_00	0xc47028be	Ex Secrevbcs 00	name
+exploding	0xbb0b4b5a	Exploding	name
+css_farmm_000	0x4529d5a9	Farm Monster Man 000	name
+farmer	0xd21708b8	Farmer	name
+ie_fmhe_00	0x10f02ac9	Farmhouse Emergency 00	name
+ie_fmhe_01	0x02c58e74	Farmhouse Emergency 01	name
+fc01	0xe06a43d2	FC 01	name
+fc02	0xf228e74f	FC 02	name
+fc03	0x766eefd9	FC 03	name
+fc04	0x57afb25b	FC 04	name
+fc05	0x29ffd6fc	FC 05	name
+female	0x6d155a1b	Female	name
+female0	0xf1766a75	Female 0	name
+female_001	0x4c2e495a	Female 001	name
+female_002	0x3e78adef	Female 002	name
+female_01	0x26efbf1a	Female 01	name
+female01	0x63281b09	Female 01	name
+female02	0x759ebff6	Female 02	name
+female_02	0xf07a5230	Female 02	name
+female_03	0x02c0f6bd	Female 03	name
+female_04	0xbeae6e95	Female 04	name
+com_sfh_mvfn_00	0x3bcb0ad3	Feng Shui 00	name
+com_sfh_mvfn_000	0x572aef19	Feng Shui 000	name
+com_sfh_mvfn_01	0x7ee5910b	Feng Shui 01	name
+com_sfh_mvfn_02	0x5d364da9	Feng Shui 02	name
+com_sfh_mvfn_03	0xa316596c	Feng Shui 03	name
+com_sfh_mvfn_04	0xb0a07480	Feng Shui 04	name
+fighter	0xd28d1397	Fighter	name
+filmer01	0xcf0783c7	Filmer 01	name
+filmer02	0x04e2ef7d	Filmer 02	name
+finalchapter01	0xccf1c3ed	Final Chapter 01	name
+finalchapter02	0x3fc5a99b	Final Chapter 02	name
+finalchapter03	0x31830d16	Final Chapter 03	name
+rob_drive_00	0x37faf206	First Impressions 00	name
+rob_drive_01	0x07a91163	First Impressions 01	name
+fisherman	0x08deb47a	Fisherman	name
+flamingoman	0xe2084a3b	Flamingo Man	name
+flashy	0xc48f641b	Flashy	name
+fleeingped	0x8d354da4	Fleeing Ped	name
+clb_evi_00	0xb387068b	Fresh Evidence 00	name
+clb_evi_000	0xf4872744	Fresh Evidence 000	name
+clb_evi_001	0xe3798529	Fresh Evidence 001	name
+clb_evi_01	0xa13761ec	Fresh Evidence 01	name
+clb_evi_02	0x98114fa0	Fresh Evidence 02	name
+clb_evi_03	0x85baaaf3	Fresh Evidence 03	name
+friend	0x79a99ba0	Friend	name
+friend01	0x9dbe8594	Friend 01	name
+friend02	0x738ab12d	Friend 02	name
+friend03	0xc14a4cab	Friend 03	name
+friend1	0xbcde7741	Friend 1	name
+friend2	0x8ba094c6	Friend 2	name
+friend4	0x3baef4e4	Friend 4	name
+ft_bbncsc_00	0x59f4cdd0	Ft Bbncsc 00	name
+air_cater_00	0xdf1f7557	Fully Catered 00	name
+gang_1	0x4325f88a	Gang 1	name
+gangleader	0x2a47d7fd	Gang Leader	name
+gangmember01	0x589ae0e5	Gang Member 01	name
+gangmember02	0x4bd44758	Gang Member 02	name
+gangmember03	0x35ca1b44	Gang Member 03	name
+ft_amuco_00	0xccc3092b	Gear Up 00	name
+-	0x170a0c7c	Get the Chop 00	key-only
+ghost	0xa5030132	Ghost	name
+mtl_drive_00	0x8e1d8774	Girls' Trip 00	name
+mtl_drive_000	0x8c6bc7f4	Girls' Trip 000	name
+mtl_drive_01	0xbfa3ea80	Girls' Trip 01	name
+int_chase_00	0x0f584dd6	Gone Fishing 00	name
+int_chase_000	0x6be3ea22	Gone Fishing 000	name
+int_chase_001	0x373d80d6	Gone Fishing 001	name
+int_chase_002	0x49c525e5	Gone Fishing 002	name
+int_chase_003	0xa3eeda33	Gone Fishing 003	name
+int_chase_01	0xf1a71274	Gone Fishing 01	name
+int_chase_02	0xe1fc7353	Gone Fishing 02	name
+int_chase_03	0xd7b25ebf	Gone Fishing 03	name
+int_chase_04	0xc3f53745	Gone Fishing 04	name
+goon01	0xe549cadb	Goon 01	name
+goon02	0xf4766934	Goon 02	name
+goon03	0x0b159672	Goon 03	name
+goon1	0xc532bd44	Goon 1	name
+goon11	0xcfbaa101	Goon 11	name
+goon2	0x870840f0	Goon 2	name
+grabber	0xd1cad809	Grabber	name
+grandson	0x4f1ac7e4	Grandson	name
+groupie01	0xea2f01a3	Groupie 01	name
+groupie02	0x10404ddd	Groupie 02	name
+groupie03	0x3954a009	Groupie 03	name
+groupie04	0x03a1b4a0	Groupie 04	name
+groupie05	0x1ed2eb02	Groupie 05	name
+guard	0xe67af088	Guard	name
+guard0	0x1311f199	Guard 0	name
+guard01	0x05ec6adf	Guard 01	name
+guard02	0xacdd38c2	Guard 02	name
+guard03	0x9eab9c5f	Guard 03	name
+guard04	0xcb98f639	Guard 04	name
+guard05	0xbb1e5544	Guard 05	name
+guard06	0x9e111b62	Guard 06	name
+guard07	0x90277f87	Guard 07	name
+guard08	0xb98cd259	Guard 08	name
+guard09	0xabd636ec	Guard 09	name
+guard1	0xe4e3153c	Guard 1	name
+guard_1	0xf2515735	Guard 1	name
+guard_10	0xbc0249de	Guard 10	name
+guard_11	0xadcfad79	Guard 11	name
+guard_2	0x056c7d6b	Guard 2	name
+guard2	0xf594b69f	Guard 2	name
+guard_3	0xd3ad99ee	Guard 3	name
+guard_4	0xd9cda62e	Guard 4	name
+guard_a	0xac01caef	Guard A	name
+guard_b	0x710f5507	Guard B	name
+guardcop	0xd588ad14	Guard Cop	name
+guardia01	0xf88c48e4	Guardia 01	name
+guardia02	0xe64b2462	Guardia 02	name
+guardia03	0x6648a45b	Guardia 03	name
+guardia04	0xd3e37f8f	Guardia 04	name
+guardia05	0xc1b4db32	Guardia 05	name
+guardia08	0x1bfa8fc4	Guardia 08	name
+guardia09	0x8a33ec31	Guardia 09	name
+guardiabrothers01	0x38188ef4	Guardia Brothers 01	name
+guardiabrothers02	0x47182cf7	Guardia Brothers 02	name
+guardiabrothers03	0x3551896a	Guardia Brothers 03	name
+gunnut	0x77edab43	Gun Nut	name
+gym_000	0xb7c26387	Gym 000	name
+hairdresser	0x07eba035	Hairdresser	name
+harper	0xad4df60e	Harper	name
+clb_party_00	0xeaa74b86	Headliners 00	name
+clb_party_000	0x5790d6d7	Headliners 000	name
+clb_party_001	0x65ca734a	Headliners 001	name
+clb_party_00a	0x6cdf013f	Headliners 00a	name
+clb_party_01	0x95cea1d2	Headliners 01	name
+clb_party_01a	0xa3d2b5ba	Headliners 01a	name
+clb_party_02	0x87660501	Headliners 02	name
+air_tail_00	0x73003eb3	Heavy Lifting 00	name
+air_tail_000	0xa93261a9	Heavy Lifting 000	name
+air_tail_001	0xbad204ec	Heavy Lifting 001	name
+air_tail_01	0x7c425137	Heavy Lifting 01	name
+air_tail_02	0xdfa41805	Heavy Lifting 02	name
+air_tail_03	0xed663389	Heavy Lifting 03	name
+air_tail_04	0x34f2c299	Heavy Lifting 04	name
+helper	0x5f61e8c9	Helper	name
+helper1	0xb07cdbb4	Helper 1	name
+helper_2	0x07b98862	Helper 2	name
+helper2	0x6879cbaf	Helper 2	name
+helper3	0x4e1196df	Helper 3	name
+com_dlr_miss_00	0xa9817208	Here, Kitty Kitty 00	name
+com_kbos_radr_00	0x51e9128a	Hey Arnold! 00	name
+com_kbos_radr_000	0xc5e4aa0e	Hey Arnold! 000	name
+com_kbos_radr_001	0xd8934f6b	Hey Arnold! 001	name
+com_kbos_radr_01	0x67d73e66	Hey Arnold! 01	name
+ban_pkbmb_00	0x68b6b759	Hidden Charges 00	name
+ban_pkbmb_000	0xfca5ad45	Hidden Charges 000	name
+hiker	0x15096787	Hiker	name
+ho_par_keco_00	0xb8ce0993	Ho Par Keco 00	name
+ho_par_keco_000	0x15e99669	Ho Par Keco 000	name
+bil_house_00	0x363faaa8	Home Sweet Home 00	name
+bil_house_000	0x9778e66f	Home Sweet Home 000	name
+bil_house_001	0x685e883b	Home Sweet Home 001	name
+bil_house_002	0x7ac52d08	Home Sweet Home 002	name
+homeowner	0x32295448	Homeowner	name
+-	0x5efd1f79	Hometown Heroes	key-only
+csc_drt_final_00	0xab7de7b5	Hometown Heroes 00	name
+csc_drt_final_01	0x993f4338	Hometown Heroes 01	name
+bil_law_00	0x7698ab05	Honest Abe 00	name
+hottub_000	0x4977e312	Hot Tub 000	name
+humanstatue	0xc7f26064	Human Statue	name
+hunter	0xfd707ede	Hunter	name
+hunter01	0xc555406c	Hunter 01	name
+hunter02	0x7a4caa68	Hunter 02	name
+huntera	0x218a6646	Hunter A	name
+hunterb	0xda82d838	Hunter B	name
+husband	0x04d1c32c	Husband	name
+ie_bjj_00	0x2375d837	IE Bjj 00	name
+ie_bjj_01	0x159a3c80	IE Bjj 01	name
+ie_dtbg_00	0xc4f46bad	IE Dtbg 00	name
+ie_dtspp_00	0x636de359	IE Dtspp 00	name
+ie_dump_00	0xab68030d	IE Dump 00	name
+ie_dump_01	0xbde0a7fe	IE Dump 01	name
+ie_hauwh_00	0xeed9c6e8	IE Hauwh 00	name
+ie_hauwh_000	0x36a6a41b	IE Hauwh 000	name
+ie_mugdt_00	0x4eeb69dd	IE Mugdt 00	name
+ie_mugdt_01	0x3d07c616	IE Mugdt 01	name
+ie_skrcs_00	0xca7083be	IE Skrcs 00	name
+ie_ufos_00	0x8b1065b7	IE Ufos 00	name
+ie_ufos_01	0x74573845	IE Ufos 01	name
+ie_vrses_00	0x4b409e84	IE Vrses 00	name
+ie_vrses_01	0x5c91c126	IE Vrses 01	name
+com_oldf_clot_00	0x425b936f	If the Clothes Fit 00	name
+ig2_s4s_01	0x57f3817e	IG 2 S4S 01	name
+ig2_s4s_02	0x3227b5e7	IG 2 S4S 02	name
+ig4_waiter	0x7d3e100a	IG 4 Waiter	name
+igm_00	0x76eb06a3	Igm 00	name
+igm_01	0xe7e9e8c7	Igm 01	name
+influencer	0xfcf1e305	Influencer	name
+influencer_00	0x7fa83a36	Influencer 00	name
+influencer2	0x9188c597	Influencer 2	name
+influencer3	0xcb2e38e1	Influencer 3	name
+influencer4	0xbdde9e42	Influencer 4	name
+int_prolo_intro_00	0xf1fbe069	Int Prolo Intro 00	name
+interiorfemale	0x8615f578	Interior Female	name
+interviewer	0xb0cf283f	Interviewer	name
+css_misst_00	0xca3ee31f	Investigate the Old Hangar 00	name
+csc_trh_chart_00	0x2b0d5634	Island Dreams 00	name
+csc_trh_chart_000	0x8089ba37	Island Dreams 000	name
+csc_trh_chart_001	0x6f1a9759	Island Dreams 001	name
+csc_trh_chart_002	0xdd6cf3fc	Island Dreams 002	name
+csc_trh_chart_00a	0x9d2ef385	Island Dreams 00a	name
+csc_trh_chart_01	0x193bb291	Island Dreams 01	name
+csc_trh_chart_01a	0xa1d0fde9	Island Dreams 01a	name
+csc_trh_chart_02	0x06a78d69	Island Dreams 02	name
+csc_trh_chart_02a	0x33fa27c1	Island Dreams 02a	name
+csc_trh_chart_02b	0x21bf834c	Island Dreams 02b	name
+csc_trh_chart_03	0xf4f0e9fc	Island Dreams 03	name
+csc_trh_chart_03a	0xcf165f17	Island Dreams 03a	name
+csc_trh_chart_04	0x73f76807	Island Dreams 04	name
+csc_trh_chart_05	0x62a9456b	Island Dreams 05	name
+csc_trh_chart_06	0x4fd71fc7	Island Dreams 06	name
+csc_trh_chart_07	0x3e047c22	Island Dreams 07	name
+jacker	0x363cb231	Jacker	name
+jogger	0xf28e8ad1	Jogger	name
+jumper01	0x4077be82	Jumper 01	name
+jumper02	0x0fc1dd17	Jumper 02	name
+jumper03	0x195af049	Jumper 03	name
+jumper04	0xeb9c14cc	Jumper 04	name
+junkie01	0x985a7d71	Junkie 01	name
+junkie02	0x866fd99c	Junkie 02	name
+junky	0x6df3a263	Junky	name
+karen	0xfbf9cdb2	Karen	name
+kbos_plndate_00	0xc8e7b93a	Kbos Plndate 00	name
+kf_01	0xf21b3926	KF 01	name
+kf_02	0x2fa2b42c	KF 02	name
+kf_03	0x222c9940	KF 03	name
+kf1	0x35b3e581	KF 1	name
+kf2	0x038d0134	KF 2	name
+kfleader	0xf8dc6ce7	KF Leader	name
+kfmember	0x45f4b0e8	KF Member	name
+kfmember01	0xf9a4a469	KF Member 01	name
+kfmember02	0x4338b790	KF Member 02	name
+kfmember03	0x3107132d	KF Member 03	name
+kfmember04	0x667c7e17	KF Member 04	name
+kingfisher01	0x944e5f83	Kingfisher 01	name
+kingfisher02	0x9613630d	Kingfisher 02	name
+kingfisher03	0x27e306ae	Kingfisher 03	name
+kingfisher1	0xedbbe8c0	Kingfisher 1	name
+kingfishers01	0x49136db1	Kingfishers 01	name
+kingpin	0x97df76ad	Kingpin	name
+kolt01	0x060c0336	Kolt 01	name
+kolt02	0xafb95692	Kolt 02	name
+kolt03	0xa1f33b06	Kolt 03	name
+koltboss	0xf34af6c6	Kolt Boss	name
+kolt_guard	0x426e5837	Kolt Guard	name
+com_kbos_shop_00	0x671c2ef9	Lab Fees 00	name
+csc_dig_data_00	0xbff8b287	Lawyer Up 00	name
+lc_racer_01	0xc2b7baf3	LC Racer 01	name
+lc_racer_02	0xd5eee161	LC Racer 02	name
+lc_racer_03	0xcc13cdab	LC Racer 03	name
+lc_racer_04	0x79b6a8ee	LC Racer 04	name
+lc_racer_05	0x70f09762	LC Racer 05	name
+lc_racer_06	0x9f3b73f7	LC Racer 06	name
+lc_racer_07	0x90d9d734	LC Racer 07	name
+lc_racer_08	0x3effb381	LC Racer 08	name
+lc_racer_09	0x344e9e1f	LC Racer 09	name
+lc_racer_10	0xf38d2045	LC Racer 10	name
+leader	0xe33fc1c1	Leader	name
+ie_lgtow_00	0x997a280e	Lifeguard Tower 00	name
+lookoutguard	0x8889c12d	Lookout Guard	name
+lounger_01	0x0afee464	Lounger 01	name
+lounger_02	0x519af14f	Lounger 02	name
+lp01	0x8719e89a	LP 01	name
+lp02	0x595d0d21	LP 02	name
+lp03	0x63ab21bd	LP 03	name
+air_train_00	0x8bd55f99	Making Gainz 00	name
+air_train_000	0x2266e47e	Making Gainz 000	name
+air_train_001	0x342187fb	Making Gainz 001	name
+air_train_002	0x46bcad31	Making Gainz 002	name
+air_train_003	0x547648a4	Making Gainz 003	name
+air_train_004	0x6b9876e8	Making Gainz 004	name
+air_train_005	0x794b124d	Making Gainz 005	name
+air_train_006	0xafc67f47	Making Gainz 006	name
+air_train_007	0xbe1c1bf2	Making Gainz 007	name
+air_train_008	0xd0f441a2	Making Gainz 008	name
+air_train_009	0xe63a6c2e	Making Gainz 009	name
+air_train_01	0x7917ba1e	Making Gainz 01	name
+air_train_010	0xfe38242d	Making Gainz 010	name
+air_train_011	0x0d06c1ca	Making Gainz 011	name
+air_train_012	0x1dad6317	Making Gainz 012	name
+air_train_013	0xb07388a5	Making Gainz 013	name
+air_train_014	0xc7eeb79b	Making Gainz 014	name
+air_train_015	0xd5bf533c	Making Gainz 015	name
+air_train_016	0xead17d60	Making Gainz 016	name
+air_train_017	0x793e1a3b	Making Gainz 017	name
+air_train_02	0x9d7102d0	Making Gainz 02	name
+air_train_03	0x0cf761db	Making Gainz 03	name
+air_train_04	0xc22ccc47	Making Gainz 04	name
+air_train_05a	0xce55a4f5	Making Gainz 05a	name
+air_train_05b	0x3b2f7ea7	Making Gainz 05b	name
+-	0x29dddc04	Making Gainz 05c	key-only
+-	0x16d3b5f0	Making Gainz 05d	key-only
+air_train_06	0xf424b02a	Making Gainz 06	name
+air_train_07	0xe3e88fb2	Making Gainz 07	name
+air_train_08	0x19aa7b35	Making Gainz 08	name
+air_train_09	0x077556cb	Making Gainz 09	name
+air_train_10	0x917369ad	Making Gainz 10	name
+air_train_11	0x7fc54651	Making Gainz 11	name
+male	0x1c2b2213	Male	name
+male_01	0xa35998a1	Male 01	name
+male01	0xe04c9344	Male 01	name
+male02	0x129b77e1	Male 02	name
+male_02	0xb298b71f	Male 02	name
+male03	0x2d73ad9d	Male 03	name
+male04	0x16b58021	Male 04	name
+malegardener	0xfa9c9c60	Male Gardener	name
+csc_drt_mall_00	0x081d0d22	Mall Rats 00	name
+csc_drt_mall_000	0xd05a134e	Mall Rats 000	name
+csc_mom_flip_00	0x5e50f843	Mami Knows Best 00	name
+csc_mom_flip_01	0x7a613063	Mami Knows Best 01	name
+csc_mom_flip_02	0xd120ddf1	Mami Knows Best 02	name
+csc_mom_flip_03	0x977eea9e	Mami Knows Best 03	name
+man	0x521ccc39	Man	name
+man0	0x93af8ec2	Man 0	name
+manager	0x33f7e237	Manager	name
+csc_trh_plane_00	0x70c4760f	Maritime Disputes 00	name
+rob_veh_00	0x69cfe2c7	Meet the Heders 00	name
+rob_veh_000	0x00057ec3	Meet the Heders 000	name
+rob_veh_001	0x0e8f1bd6	Meet the Heders 001	name
+rob_veh_002	0xdc91b7dc	Meet the Heders 002	name
+rob_veh_003	0xeebfdc38	Meet the Heders 003	name
+mike_jimenez_01	0x4c9e5719	Mike Jimenez 01	name
+mike_jimenez_02	0x5aebf3b4	Mike Jimenez 02	name
+mike_jimenez_03	0x257188c0	Mike Jimenez 03	name
+mike_jimenez_04	0xc28cc2c0	Mike Jimenez 04	name
+mike_jimenez_05	0xd45a665b	Mike Jimenez 05	name
+missingped	0x3550291d	Missing Ped	name
+css_miscl_00	0xa95032d8	Missing Person 00	name
+mny_escort_00	0xc5524530	Mny Escort 00	name
+model	0x6c42f444	Model	name
+moneyped	0xd7cd3953	Money Ped	name
+com_mech_intr_00	0xee7556a2	Moses 00	name
+mother	0xf52dbbf5	Mother	name
+ie_nkdjn_00	0x5e41abbf	Naked John 00	name
+ie_nkdjn_01	0x6b67c60b	Naked John 01	name
+nayib	0x4d913de0	Nayib	name
+neighbor	0x01df8442	Neighbor	name
+neighbour	0xfd639aad	Neighbour	name
+noflusher	0x68c195ad	No Flusher	name
+no_scale	0xd56d8a3a	No Scale	name
+mny_hotel_00	0xbe470f29	Ocean Beach 00	name
+mny_hotel_000	0xdd35177c	Ocean Beach 000	name
+mny_hotel_001	0x0adbf2c9	Ocean Beach 001	name
+mny_hotel_002	0x28562dbd	Ocean Beach 002	name
+officeguard	0xf729921a	Office Guard	name
+officeped	0x979492ac	Office Ped	name
+oldman	0x26468b52	Old Man	name
+older	0x62b20a6b	Older	name
+coa_raid_00	0x028c434d	Operation Savage Glory 00	name
+coa_ship_00	0x5ac03da7	Operation Savage Glory 00	name
+coa_ship_000	0x7114e8c3	Operation Savage Glory 000	name
+coa_raid_000	0xbc902334	Operation Savage Glory 000	name
+coa_raid_001	0xd2464ea0	Operation Savage Glory 001	name
+coa_raid_002	0xe06feaf3	Operation Savage Glory 002	name
+coa_ship_01	0x6af5de12	Operation Savage Glory 01	name
+coa_raid_01	0xd830ee97	Operation Savage Glory 01	name
+outfit_00	0x31979dc0	Outfit 00	name
+outfit_00_tint_01	0xa132518f	Outfit 00 Tint 01	name
+outfit_00_tint_02	0x771bfd63	Outfit 00 Tint 02	name
+outfit_00_tint_03	0x84d498d4	Outfit 00 Tint 03	name
+outfit_000	0x2f6863dd	Outfit 000	name
+outfit_0000	0xb828f410	Outfit 0000	name
+outfit_01	0x3f4d392b	Outfit 01	name
+outfit_01_discocdc2	0x193a9eba	Outfit 01 (Discocdc 2)	name
+outfit_01_tint_00	0x4fee2a2c	Outfit 01 Tint 00	name
+outfit_01_tint_01	0x7ec887e0	Outfit 01 Tint 01	name
+outfit_01_tint_02	0xac8c6367	Outfit 01 Tint 02	name
+outfit_010	0xbd60fc58	Outfit 010	name
+outfit_02	0xdc7e739b	Outfit 02	name
+outfit_03	0xab2e90fc	Outfit 03	name
+outfit_03_com_sfh_fltpk	0xee1f91f3	Outfit 03 (Building a Life)	name
+outfit_03_bil_fun	0x22a7ca08	Outfit 03 (Day Release)	name
+outfit_03_discodho	0xd60bd93f	Outfit 03 (Discodho)	name
+outfit_04	0x67fb0a96	Outfit 04	name
+outfit_04_discobigcat2	0x32ed3bfd	Outfit 04 (Discobigcat 2)	name
+outfit_05	0xce8dd7ba	Outfit 05	name
+outfit_051	0x17d2a416	Outfit 051	name
+outfit_06	0x5b7d71b7	Outfit 06	name
+outfit_06_ie_stveh	0x3be3a840	Outfit 06 (IE Stveh)	name
+outfit_06_ie_yards	0x4debbc60	Outfit 06 (IE Yards)	name
+outfit_06_secrecmm2	0x7eca0076	Outfit 06 (Secrecmm 2)	name
+outfit_06_ban_carte	0x29d1efd5	Outfit 06 (The Missing Link)	name
+outfit_07	0x4d85d5c8	Outfit 07	name
+outfit_07_secrecmm1	0xdb3fd349	Outfit 07 (Secrecmm 1)	name
+outfit_07_ban_carte	0x7509f106	Outfit 07 (The Missing Link)	name
+outfit_08	0xea5e0f7a	Outfit 08	name
+-	0x1b71cbf6	Outfit 08 (CSS UFO Aes) 00	key-only
+outfit_08_ban_carte	0x80eb8089	Outfit 08 (The Missing Link)	name
+outfit_09	0x13b56228	Outfit 09	name
+outfit_09_coa_ship	0x13500ccd	Outfit 09 (Operation Savage Glory)	name
+outfit_09_ban_carte	0xffad53c2	Outfit 09 (The Missing Link)	name
+outfit_10	0x8cbf576e	Outfit 10	name
+outfit_10_coa_helis	0x439cc61a	Outfit 10 (Bird in the Hand)	name
+outfit_10_ban_carte	0xba367635	Outfit 10 (The Missing Link)	name
+outfit_11	0xbf7dbcea	Outfit 11	name
+outfit_12	0xf53aa857	Outfit 12	name
+outfit_13	0xe7640caa	Outfit 13	name
+outfit_13_ie_cnvst	0xa7cf755d	Outfit 13 (IE Cnvst)	name
+outfit_14	0xd19ce11c	Outfit 14	name
+outfit_15	0xc3cf4581	Outfit 15	name
+outfit_16	0x3ebc3b59	Outfit 16	name
+outfit_17	0x30799ed4	Outfit 17	name
+outfit_18	0x1b387452	Outfit 18	name
+outfit_19	0x0cfed7df	Outfit 19	name
+outfit_20	0xa47605d3	Outfit 20	name
+outfit_21	0x2d7117fb	Outfit 21	name
+outfit_22	0x5b4bf3b0	Outfit 22	name
+outfit_23	0x4a2a516d	Outfit 23	name
+outfit_24	0x6b1a931d	Outfit 24	name
+outfit_25	0xe6b50a84	Outfit 25	name
+outfit_25_clb_scuff	0x5dac54ed	Outfit 25 (Top Billing)	name
+outfit_26	0x145665c6	Outfit 26	name
+outfit_27	0x0340c39b	Outfit 27	name
+outfit_28	0x40fb3f0f	Outfit 28	name
+outfit_29	0xbfbdbc96	Outfit 29	name
+outfit_30	0xa09b6fa2	Outfit 30	name
+outfit_31	0xaa168298	Outfit 31	name
+outfit_32	0xbb5d2525	Outfit 32	name
+outfit_33	0x55bc59e1	Outfit 33	name
+outfit_34	0x6709fc7c	Outfit 34	name
+outfit_35	0x712110ae	Outfit 35	name
+outfit_36	0x8273b353	Outfit 36	name
+outfit_37	0x04b737d8	Outfit 37	name
+outfit_38	0x0df24a4e	Outfit 38	name
+outfit_39	0x1d2c68c2	Outfit 39	name
+outfit_40	0xc6e0cd20	Outfit 40	name
+outfit_41	0x7b173556	Outfit 41	name
+outfit_42	0x895cd1e1	Outfit 42	name
+outfit_43	0xa7b60e93	Outfit 43	name
+outfit_44	0xb5ccaac0	Outfit 44	name
+outfit_45	0x309fa098	Outfit 45	name
+outfit_46	0x4e51dbfc	Outfit 46	name
+outfit_47	0x60047f61	Outfit 47	name
+outfit_48	0x6ae594f3	Outfit 48	name
+outfit_49	0xeb88166a	Outfit 49	name
+outfit_50	0xe82280ef	Outfit 50	name
+outfit_51	0xde096cc9	Outfit 51	name
+outfit_52	0xcbc6c844	Outfit 52	name
+outfit_53	0x49d4c452	Outfit 53	name
+outfit_54	0x380f20c7	Outfit 54	name
+outfit_55	0x2e300d09	Outfit 55	name
+outfit_56	0x1c8169ac	Outfit 56	name
+outfit_57	0x92ac5604	Outfit 57	name
+outfit_58	0x80f2b291	Outfit 58	name
+outfit_59	0x741998df	Outfit 59	name
+outfit_60	0x0bbc4706	Outfit 60	name
+owner	0x8c060170	Owner	name
+ownerped	0x791d39d0	Owner Ped	name
+parachutist	0x4325d2dc	Parachutist	name
+paramedic	0xe609bb4b	Paramedic	name
+partnergift	0xa9a3a295	Partner Gift	name
+party01	0xb3417b9d	Party 01	name
+party02	0x84e79eea	Party 02	name
+party03	0x4dcd30b6	Party 03	name
+party04	0xa16d57f5	Party 04	name
+party05	0xea1ae94b	Party 05	name
+party06	0xbbf30cfc	Party 06	name
+party07	0x94d43ec3	Party 07	name
+party08	0xd86ac5eb	Party 08	name
+party09	0x80129548	Party 09	name
+party10	0xe0db5fa4	Party 10	name
+party11	0xedc5f979	Party 11	name
+party12	0xbb8894ff	Party 12	name
+party13	0x187a4edd	Party 13	name
+party14	0x27d6ed96	Party 14	name
+party15	0xf4ec87c2	Party 15	name
+party16	0x02b2234d	Party 16	name
+party17	0x5f4ddc8b	Party 17	name
+party18	0x6ef47bd8	Party 18	name
+party19	0x3bd6159c	Party 19	name
+party20	0x89f42327	Party 20	name
+party21	0x0b85a62c	Party 21	name
+party22	0xfe478bb0	Party 22	name
+party23	0xf010ef43	Party 23	name
+party24	0xd0c7b0b1	Party 24	name
+party25	0x3342f5c2	Party 25	name
+party26	0x2490d85e	Party 26	name
+party27	0x16d43ce5	Party 27	name
+party_exec1	0x3f95e625	Party Exec 1	name
+mny_party_00	0x4d291041	Party Hard 00	name
+mny_party_000	0xaf421da6	Party Hard 000	name
+mny_party_001	0xdec07ca2	Party Hard 001	name
+mny_party_002	0xc1f5430c	Party Hard 002	name
+mny_party_00a	0x040c4785	Party Hard 00a	name
+mny_party_01	0x5cf72fdd	Party Hard 01	name
+mny_party_02	0xaa5b4aa8	Party Hard 02	name
+mny_party_03	0x4500fff1	Party Hard 03	name
+partygoer1	0x738a77a9	Partygoer 1	name
+partygoer2	0x60cfd234	Partygoer 2	name
+partygoer3	0x57a4bfde	Partygoer 3	name
+partygoer4	0x456f1b73	Partygoer 4	name
+passenger	0xb3eb27e8	Passenger	name
+passenger01	0xb635a27b	Passenger 01	name
+passenger02	0xccd0cfad	Passenger 02	name
+passenger03	0xbcffb00b	Passenger 03	name
+passenger04	0xaf7214f0	Passenger 04	name
+passenger05	0x219cf944	Passenger 05	name
+passenger06	0x13e85ddb	Passenger 06	name
+passenger07	0xe85706b9	Passenger 07	name
+passenger08	0x56cde3a9	Passenger 08	name
+passenger09	0x48834714	Passenger 09	name
+passenger10	0x10bcd7b8	Passenger 10	name
+passenger11	0x1eae739b	Passenger 11	name
+passenger12	0x10a9d786	Passenger 12	name
+passenger13	0x1e9b7369	Passenger 13	name
+passenger14	0xab2d8c8f	Passenger 14	name
+passenger15	0xb9182864	Passenger 15	name
+passenger16	0xc7be45b0	Passenger 16	name
+passenger17	0xd575e11f	Passenger 17	name
+passenger18	0x82363a9d	Passenger 18	name
+passerby01	0x6e3297c0	Passerby 01	name
+passerby02	0xabe59329	Passerby 02	name
+patron_01	0x8cea9b5c	Patron 01	name
+patron_02	0x97c4b110	Patron 02	name
+patron_04	0xb4436a0d	Patron 04	name
+patron_05	0xc5e20d4a	Patron 05	name
+patron_06	0xd440aa07	Patron 06	name
+patron_07	0xe71b4fbc	Patron 07	name
+patron_08	0xf0bd6300	Patron 08	name
+patron1	0xebe772ca	Patron 1	name
+csc_mlm_initi_00	0x739a4ca0	PEACH! 00	name
+csc_mlm_initi_000	0xe1fb69b1	PEACH! 000	name
+csc_mlm_initi_01	0x5910178c	PEACH! 01	name
+csc_mlm_initi_02	0x9dec2143	PEACH! 02	name
+ped01	0xda17c1d4	Ped 01	name
+ped02	0xea63626b	Ped 02	name
+ped_female_00	0x2fcf2c45	Ped Female 00	name
+ped_female_01	0xf9cbc03f	Ped Female 01	name
+ped_female_02	0x42eed284	Ped Female 02	name
+ped_female_03	0x552a76fb	Ped Female 03	name
+ped_female_04	0xcc07e4b0	Ped Female 04	name
+ped_female_05	0xa73f9b20	Ped Female 05	name
+ped_male_00	0xe3317e2a	Ped Male 00	name
+ped_male_01	0xd2ffddc7	Ped Male 01	name
+ped_male_02	0xc0d43970	Ped Male 02	name
+ped_male_03	0xac6a109c	Ped Male 03	name
+ped_male_04	0x1b0aeddc	Ped Male 04	name
+ped_male_05	0x09d54b71	Ped Male 05	name
+pent_bridgecop2	0x6193940b	Pent Bridge Cop 2	name
+pent_bridgecop3	0x546f79bf	Pent Bridge Cop 3	name
+pent_bridgecop4	0x460fdd00	Pent Bridge Cop 4	name
+pent_bridgecop5	0xc6235d29	Pent Bridge Cop 5	name
+perimeterguarda	0x2fe8feb4	Perimeter Guard A	name
+perimeterguardb	0x31180112	Perimeter Guard B	name
+perimeterguardc	0xb0b88055	Perimeter Guard C	name
+perimeterguardd	0xc36a25b8	Perimeter Guard D	name
+perimeterguarde	0xd8454f6e	Perimeter Guard E	name
+perimeterguardf	0xe6efecc3	Perimeter Guard F	name
+clb_heli_00	0x5cb4198e	Photo/Shoot 00	name
+clb_heli_01	0xd6db8de3	Photo/Shoot 01	name
+pilot	0x448bc5ec	Pilot	name
+com_kbos_neighb_00	0xefe7506b	Pipework 00	name
+com_kbos_neighb_01	0x022cf4f6	Pipework 01	name
+com_kbos_neighb_02	0x1c412922	Pipework 02	name
+mtl_check_000	0x4d5650bc	Play Nurse 000	name
+plummer01	0x9d78579a	Plummer 01	name
+plummer02	0x75cf0848	Plummer 02	name
+plunger_01	0x8983eaf8	Plunger 01	name
+plunger_02	0x3d87d301	Plunger 02	name
+plunger_03	0x2a82acf7	Plunger 03	name
+pn01	0x5a7a0e81	PN 01	name
+pn02	0xb1d43d2c	PN 02	name
+pn03	0xbb9250a8	PN 03	name
+police1	0x54d55c9d	Police 1	name
+polillanegra01	0xfd03ae00	Polilla Negra 01	name
+polillanegra02	0xec2b0c4f	Polilla Negra 02	name
+pollodiablo	0xdcb238c6	Pollo Diablo	name
+ho_par_holpo_00	0x327f4015	Pool Day 00	name
+posse1	0xc42c7789	Posse 1	name
+posse2	0x8a76841e	Posse 2	name
+posse3	0x98d220d5	Posse 3	name
+air_truck_00	0x16770da5	Power Play 00	name
+air_truck_000	0x676f8d21	Power Play 000	name
+air_truck_001	0x55a8e994	Power Play 001	name
+air_truck_01	0x6842b13b	Power Play 01	name
+air_truck_02	0x79eb548c	Power Play 02	name
+air_truck_03	0x4bacf810	Power Play 03	name
+preci_cop1	0x186b023b	Preci Cop 1	name
+preci_cop2	0x2f112f87	Preci Cop 2	name
+preci_cop4	0xa3a618b3	Preci Cop 4	name
+prison_guard01	0xaa0c146f	Prison Guard 01	name
+prison_guard02	0xb85db112	Prison Guard 02	name
+prison_guard03	0x3dd9bc04	Prison Guard 03	name
+prison_guard04	0x4fa85fa1	Prison Guard 04	name
+prison_guard05	0x1acef5ef	Prison Guard 05	name
+prisoner_1	0x1aec3f53	Prisoner 1	name
+prisoner_2	0x077e9878	Prisoner 2	name
+prolo_inmate2	0xcdafb69e	Prolo Inmate 2	name
+int_prolo_00	0xdd73426c	Prologue 00	name
+int_prolo_000	0x9147f2fe	Prologue 000	name
+int_prolo_001	0xa088917b	Prologue 001	name
+int_prolo_002	0xb6c5bdf5	Prologue 002	name
+bil_preci_00	0x1e1d1aa1	Protective Custody 00	name
+-	0xac5739ec	Protective Custody 00	key-only
+bil_preci_000	0xe4c0b29f	Protective Custody 000	name
+bil_preci_001	0xf67d5618	Protective Custody 001	name
+bil_preci_002	0x321acd52	Protective Custody 002	name
+-	0xbeadde99	Protective Custody 01	key-only
+bil_preci_01	0xf4bec7e5	Protective Custody 01	name
+bil_preci_02	0x3f7c5d5f	Protective Custody 02	name
+bil_preci_02a	0xf275cff5	Protective Custody 02a	name
+ptt1	0xadfd2581	PTT 1	name
+ptt2	0x9b4a801c	PTT 2	name
+ptt3	0x5af5ff84	PTT 3	name
+ptt_filmer	0x113677af	PTT Filmer	name
+pttmember01	0xdd2f961e	PTT Member 01	name
+pttmember02	0x78a0ccfe	PTT Member 02	name
+pttmember03	0x87e36b83	PTT Member 03	name
+csc_mlm_wrhs_00	0x9400a38b	Puff Puff Pass 00	name
+csc_mlm_wrhs_01	0x299ccebd	Puff Puff Pass 01	name
+questioner	0xce0f4c8a	Questioner	name
+csc_stu_stadm_00	0xc8801199	Quit Your Job, Sell Your House 00	name
+csc_stu_stadm_000	0x411fcf09	Quit Your Job, Sell Your House 000	name
+csc_stu_stadm_01	0x1a743584	Quit Your Job, Sell Your House 01	name
+csc_mlm_ledr2_00	0xc43f0b78	Read the Label 00	name
+reception1	0x2b2ac6a0	Reception 1	name
+reception2	0x15949b74	Reception 2	name
+reception3	0x4fd08fef	Reception 3	name
+receptionist	0x16b709b7	Receptionist	name
+receptionist2	0x167da031	Receptionist 2	name
+redneck01	0xb157563c	Redneck 01	name
+redneck02	0x2febd363	Redneck 02	name
+rescu_008	0x378942c4	Rescu 008	name
+rescu_009	0x62ca9946	Rescu 009	name
+clb_steal_00	0xf8d83757	Ride or Die 00	name
+rider	0x3df30904	Rider	name
+up_fridrink_00	0xff08e113	Ring the Bell! 00	name
+up_fridrink_01	0xdbca9a97	Ring the Bell! 01	name
+rival01	0x72a1997d	Rival 01	name
+rival02	0xa057f4e9	Rival 02	name
+rival03	0x4558be78	Rival 03	name
+robber	0xbdc1fdd7	Robber	name
+robber1	0xc1210a27	Robber 1	name
+robber2	0xd0daa99a	Robber 2	name
+robber3	0xe2cc4d7d	Robber 3	name
+robber4	0xf47f70e3	Robber 4	name
+robbera	0xddd74397	Robber A	name
+robberb	0xefa0e72a	Robber B	name
+robot01	0x5c84f793	Robot 01	name
+robot02	0x30339ef5	Robot 02	name
+robot03	0x1a617351	Robot 03	name
+robot04	0x092650db	Robot 04	name
+robot05	0xfae7b45e	Robot 05	name
+robot06	0xd6e76c5e	Robot 06	name
+robot07	0xc2a143d2	Robot 07	name
+robot08	0xb408a6a1	Robot 08	name
+robot09	0xadcf9a2f	Robot 09	name
+robot10	0xc19a28b4	Robot 10	name
+robot11	0xb3bb8cf7	Robot 11	name
+rudefriend1	0xbb986fa4	Rude Friend 1	name
+rudefriend2	0xe3a13fb5	Rude Friend 2	name
+rural	0x02836dad	Rural	name
+rural01	0x8ca376d2	Rural 01	name
+rural02	0x7a69d25f	Rural 02	name
+rural03	0xb04d3e25	Rural 03	name
+rural1	0xeb8e234f	Rural 1	name
+rural2	0xbc184464	Rural 2	name
+rural3	0x07bddbae	Rural 3	name
+rural4	0x19777f21	Rural 4	name
+s4s	0x102e705e	S4S	name
+s4s_01	0x41290b50	S4S 01	name
+s4s01	0xf21e22db	S4S 01	name
+s4s02	0x086d4f79	S4S 02	name
+s4s_02	0x59ffbce1	S4S 02	name
+s4s03	0x1692ebc4	S4S 03	name
+s4s_03	0x3f56878f	S4S 03	name
+s4s04	0x38db3054	S4S 04	name
+s4s1	0xe64ae547	S4S 1	name
+s4s2	0xd76c478a	S4S 2	name
+s4s3	0xc9e52c7c	S4S 3	name
+s4s_cop1	0xfb7683b0	S4S Cop 1	name
+s4s_cop2	0x8622990a	S4S Cop 2	name
+ban_safe_00	0x8d3c3ce5	Safe Word 00	name
+ban_safe_000	0x8ab75511	Safe Word 000	name
+ban_safe_001	0x9badf6fe	Safe Word 001	name
+ban_safe_01	0x7af49856	Safe Word 01	name
+ban_safe_02	0x692a74c2	Safe Word 02	name
+ban_safe_03	0x5767d13d	Safe Word 03	name
+ban_safe_04	0xd06d4356	Safe Word 04	name
+saharadriver	0x354c2451	Sahara Driver	name
+salesperson_a	0x68b7b8ee	Salesperson A	name
+salesperson_b	0x4f1b85b6	Salesperson B	name
+salesperson_c	0xbd42e203	Salesperson C	name
+salesperson_d	0xb39fcebd	Salesperson D	name
+san4san01	0x8f6e445e	San4San 01	name
+san4san02	0xd84a5615	San4San 02	name
+san4san03	0x86803282	San4San 03	name
+san4san04	0xa7bcf573	San4San 04	name
+san4san05	0x995fd8b9	San4San 05	name
+san4sancuban_000	0xfed25248	San4San Cuban 000	name
+san4sancuban_001	0xda8b09ba	San4San Cuban 001	name
+san4sancuban_002	0xec58ad55	San4San Cuban 002	name
+san4sancuban_003	0x6bc52c2c	San4San Cuban 003	name
+cs_santino_00	0x357400cf	Santino 00	name
+ie_glocn_00	0x86e20044	SAY YES TO YIELD 00	name
+scenario_ped_001	0xa6cc9f8d	Scenario Ped 001	name
+scenario_ped_003	0xc4ebdbcb	Scenario Ped 003	name
+scenario_ped_004	0xd229f647	Scenario Ped 004	name
+scenario_ped_005	0xe06692c0	Scenario Ped 005	name
+scenario_ped_006	0xebada94e	Scenario Ped 006	name
+scenario_ped_007	0xdbdf09b5	Scenario Ped 007	name
+scenario_ped_008	0xe9212439	Scenario Ped 008	name
+scooterlady	0x85056dcf	Scooter Lady	name
+seated_female	0x019f201c	Seated Female	name
+seated_male	0x86795ac6	Seated Male	name
+-	0x1eccae9f	Sebastian Nunez 01	key-only
+-	0x408bf21d	Sebastian Nunez 02	key-only
+-	0xf9a2e448	Sebastian Nunez 03	key-only
+-	0x0d530bac	Sebastian Nunez 04	key-only
+ban_rescu_00	0xe69e4be6	Security Expert 00	name
+ban_rescu_01	0xd4cba841	Security Expert 01	name
+securityguard	0x175c8bbe	Security Guard	name
+csc_srs_meet_00	0xfe684bed	See You Again 00	name
+senior	0x809f68ec	Senior	name
+ie_sepco_00	0x44dd100a	Separated Couple 00	name
+ie_sepco_01	0xbfdc85df	Separated Couple 01	name
+ie_sepco_02	0x3123686b	Separated Couple 02	name
+sexdoll	0xb937fdbd	Sex Doll	name
+shooter	0x35b35a32	Shooter	name
+shopclerk	0xca7ee588	Shop Clerk	name
+shopkeeper	0x099df089	Shopkeeper	name
+ban_setup_00	0x8d1537b7	Sinfrontera National Bank 00	name
+csc_eco_whale_00	0x4d868f25	Sisters of the Sea 00	name
+csc_eco_whale_01	0x17422299	Sisters of the Sea 01	name
+csc_eco_whale_02	0x693d4692	Sisters of the Sea 02	name
+csc_eco_whale_03	0x34c1dd98	Sisters of the Sea 03	name
+css_mmgmp_00	0xaec108fb	Skunk Apeology 101 00	name
+css_mmgmp_01	0x30d98d32	Skunk Apeology 101 01	name
+mtl_pain_00	0xffdf7376	Slam Dunk 00	name
+mtl_pain_001	0x7faf09db	Slam Dunk 001	name
+mtl_pain_01	0x971721e3	Slam Dunk 01	name
+smuggler01	0x42ce7feb	Smuggler 01	name
+smuggler02	0x0cfd1449	Smuggler 02	name
+smuggler03	0xdf4ab8e5	Smuggler 03	name
+snatcher	0x56c8d6f9	Snatcher	name
+csc_mom_msevn_00	0x5f1c1900	South Leonida Real Estate 00	name
+csc_mom_msevn_01	0x8fe6fa95	South Leonida Real Estate 01	name
+csc_mom_msevn_02	0x7e8bd7df	South Leonida Real Estate 02	name
+spectator	0x6254d05d	Spectator	name
+spectator1	0xfb93942e	Spectator 1	name
+spectator2	0x2a5a71bb	Spectator 2	name
+stage1	0x58c077c4	Stage 1	name
+stage3	0xca04da4f	Stage 3	name
+stage4	0x03c7cdd4	Stage 4	name
+bil_confr_00	0x9fa68323	Starting From Zero 00	name
+bil_confr_001	0x12183d92	Starting From Zero 001	name
+bil_confr_002	0x1fdad917	Starting From Zero 002	name
+bil_confr_003	0x1d93d48d	Starting From Zero 003	name
+bil_confr_01	0xb044245e	Starting From Zero 01	name
+bil_confr_02	0x80494469	Starting From Zero 02	name
+steal_cashcity3	0xfe034c73	Steal Cash City 3	name
+steal_cashcity4	0xe8552117	Steal Cash City 4	name
+store_clerk	0x1b7d20f1	Store Clerk	name
+storeclerk	0x6e084fc0	Store Clerk	name
+stranger	0x16248d1d	Stranger	name
+streamer	0x13366ce2	Streamer	name
+ie_dcsha_00	0x39261fdf	Street Event 2 00	name
+ie_ndp_00	0xdb7914c6	Street Event 3 00	name
+ie_ndp_01	0xa1e1219f	Street Event 3 01	name
+ie_ndp_02	0x8faffd3d	Street Event 3 02	name
+ie_ndp_03	0xc47466c5	Street Event 3 03	name
+ie_ndp_04	0x92398250	Street Event 3 04	name
+csc_stu_stn06_00	0x5a04ac32	Stunts: Downtown 00	name
+submissive	0x74582a43	Submissive	name
+sws_sunins_000	0xbd2c2fef	Sun Insurance 000	name
+sunbather	0xe379deb2	Sunbather	name
+rob_death_00	0xf8285edb	Sunset 00	name
+rob_death_000	0x7eda167b	Sunset 000	name
+supervisor	0xfe10349b	Supervisor	name
+suspect	0xbc9b49f3	Suspect	name
+int_air_00	0x63ebb769	Swamped 00	name
+int_air_000	0x12998f59	Swamped 000	name
+int_air_001	0x459df561	Swamped 001	name
+int_air_01	0x4c9b88c9	Swamped 01	name
+int_air_01a	0x1e0f2720	Swamped 01a	name
+int_air_02	0x3e42ec1c	Swamped 02	name
+swat01	0xf9bc2478	SWAT 01	name
+swat02	0x07fdc0fb	SWAT 02	name
+swat1	0xdc34988f	SWAT 1	name
+swat10	0x76239be1	SWAT 10	name
+swat11	0x6fad8ecd	SWAT 11	name
+swat12	0x78efa151	SWAT 12	name
+swat13	0x8be24736	SWAT 13	name
+swat14	0xa56b7a48	SWAT 14	name
+swat15	0x27dbff2f	SWAT 15	name
+swat16	0x36719c5a	SWAT 16	name
+swat17	0x4126b1c4	SWAT 17	name
+swat18	0x52f55561	SWAT 18	name
+swat19	0xd941e1f8	SWAT 19	name
+swat2	0xa933328d	SWAT 2	name
+swat20	0x8f6448ee	SWAT 20	name
+swat21	0x0f4fc8c7	SWAT 21	name
+swat22	0xc10dac40	SWAT 22	name
+swat23	0xb4d493ce	SWAT 23	name
+swat3	0xbaf8d618	SWAT 3	name
+swat4	0x127a0519	SWAT 4	name
+swat5	0x25402aa5	SWAT 5	name
+swat6	0xee593cd8	SWAT 6	name
+swat7	0x0012604a	SWAT 7	name
+swat8	0x3bab5777	SWAT 8	name
+swat9	0x4a34f48a	SWAT 9	name
+swo_abaho_000	0x3d9d1888	SWO Abaho 000	name
+sws_bayres_00	0x169cf775	SWS Bayres 00	name
+sws_bbluc_000	0xb5c6e920	SWS Bbluc 000	name
+sws_cdflrt_00	0x4128e360	SWS Cdflrt 00	name
+sws_cfdcht_00	0x42ddcba6	SWS Cfdcht 00	name
+sws_cfdcht_000	0xc42461b2	SWS Cfdcht 000	name
+sws_clbexit_000	0xc7db97b4	SWS Clbexit 000	name
+sws_crgadv_00	0x8cfcde6d	SWS Crgadv 00	name
+sws_ifmeet_00	0xeec80ded	SWS Ifmeet 00	name
+sws_motco_00	0xee0086ae	SWS Motco 00	name
+sws_mtlhb_00	0x2cb292a7	SWS Mtlhb 00	name
+sws_mtlhb_01	0x3be4310a	SWS Mtlhb 01	name
+sws_workout_000	0x2ecba5eb	SWS Workout 000	name
+tacobomb	0x6b675cc9	Taco Bomb	name
+bil_boss_00	0xd02b4b9b	Taking Liberties 00	name
+bil_boss_000	0xeddf906f	Taking Liberties 000	name
+bil_boss_01	0xe1d7eef4	Taking Liberties 01	name
+target	0xa2220b09	Target	name
+taxidriver	0x73d85be7	Taxi Driver	name
+air_recru_00	0x1496fee4	Team Building 00	name
+air_recru_01	0xdfc59542	Team Building 01	name
+tender01	0x7bc540c4	Tender 01	name
+tender02	0x31e4acf0	Tender 02	name
+tender03	0x1f94084f	Tender 03	name
+tender04	0xd75877e9	Tender 04	name
+tender05	0xc550d3da	Tender 05	name
+tender06	0x7b023f3e	Tender 06	name
+tender07	0x69bb9cb1	Tender 07	name
+tender08	0x13e4f105	Tender 08	name
+tender09	0xf282ae41	Tender 09	name
+tender10	0x5a5e163a	Tender 10	name
+-	0x45a85dea	The AudaCity	key-only
+csc_stu_party_00	0x639cc3dc	The AudaCity 00	name
+csc_stu_party_000	0xe2a9f65b	The AudaCity 000	name
+csc_stu_party_001	0xd0f752f6	The AudaCity 001	name
+csc_stu_party_01	0x754f6741	The AudaCity 01	name
+csc_stu_party_02	0x4f4b1b39	The AudaCity 02	name
+ban_final_00	0x6a448f6a	The Cartel Heist 00	name
+ban_final_000	0x3e72507c	The Cartel Heist 000	name
+ban_final_001	0x54957cc2	The Cartel Heist 001	name
+ban_final_002	0x24079ba7	The Cartel Heist 002	name
+ban_final_003	0xf9374603	The Cartel Heist 003	name
+ban_final_004	0x078ce2ae	The Cartel Heist 004	name
+ban_final_005	0xd6e20159	The Cartel Heist 005	name
+ban_final_006	0xed302df5	The Cartel Heist 006	name
+ban_final_007	0xcbfbeb8d	The Cartel Heist 007	name
+ban_final_008	0xa0aa94eb	The Cartel Heist 008	name
+ban_final_01	0x94cfe480	The Cartel Heist 01	name
+ban_final_01a	0xfdb84dd5	The Cartel Heist 01a	name
+ban_final_01b	0xeac527ef	The Cartel Heist 01b	name
+ban_final_02	0x85fe46dd	The Cartel Heist 02	name
+ban_final_03	0x33c4226a	The Cartel Heist 03	name
+ban_final_04	0x2df996d5	The Cartel Heist 04	name
+ban_final_05	0x5bca7276	The Cartel Heist 05	name
+ban_final_06	0xf958ad94	The Cartel Heist 06	name
+ban_final_06a	0x5fc08670	The Cartel Heist 06a	name
+ban_final_07	0xe74c097b	The Cartel Heist 07	name
+csc_eco_moint_00	0x3662bcc9	The Chimpathon 00	name
+bil_pent_00	0x3b742860	The End of the Road 00	name
+bil_pent_000	0x374f58cb	The End of the Road 000	name
+bil_pent_001	0xe9a03d6e	The End of the Road 001	name
+bil_pent_01	0x2d538c1f	The End of the Road 01	name
+bil_pent_02	0x76f69f64	The End of the Road 02	name
+bil_pent_03	0x60b772e6	The End of the Road 03	name
+css_skymr_00	0x168f0d4d	The Final Flush 00	name
+css_skymr_000	0x532a9672	The Final Flush 000	name
+css_skymr_01	0xdce319f6	The Final Flush 01	name
+ban_carte_00	0xd01c8e41	The Missing Link 00	name
+ban_carte_000	0x3c8fd16c	The Missing Link 000	name
+ban_carte_001	0x523cfcc6	The Missing Link 001	name
+ban_carte_002	0xe23a9cc3	The Missing Link 002	name
+ban_carte_003	0xf00f386c	The Missing Link 003	name
+ban_carte_004	0x0768671e	The Missing Link 004	name
+ban_carte_01	0x4c2c865f	The Missing Link 01	name
+ban_carte_02	0x5a6622d2	The Missing Link 02	name
+ban_carte_03	0x879e7d42	The Missing Link 03	name
+ban_carte_04	0x95e919d7	The Missing Link 04	name
+csc_stu_intro_00	0xf110c6e7	The Unknown Stuntman 00	name
+thief	0x3c5b7bf5	Thief	name
+thief01	0x23278b85	Thief 01	name
+thief02	0x34f02f16	Thief 02	name
+thief03	0xdc78fe25	Thief 03	name
+mtl_mud_00	0xf702ea09	Thrillbillies 00	name
+mtl_mud_000	0x037fc28d	Thrillbillies 000	name
+mtl_mud_01	0xc9740eec	Thrillbillies 01	name
+tiedup	0xea6ed512	Tied Up	name
+air_scope_00	0x03538305	Too Much Baggage 00	name
+air_scope_000	0xd136232b	Too Much Baggage 000	name
+clb_scuff_00	0xee9b140b	Top Billing 00	name
+ie_tourp_00	0x213cf058	Tourist Photo 00	name
+bil_pick_00	0xdd8f9185	Tourist Trap 00	name
+bil_pick_000	0x86886cb5	Tourist Trap 000	name
+bil_pick_001	0x944207e0	Tourist Trap 001	name
+bil_pick_002	0xae903c7c	Tourist Trap 002	name
+bil_pick_003	0xb8de5118	Tourist Trap 003	name
+bil_pick_004	0x3d74da8f	Tourist Trap 004	name
+bil_pick_005	0x5334060d	Tourist Trap 005	name
+bil_pick_006	0x60dea162	Tourist Trap 006	name
+bil_pick_01	0xeed93418	Tourist Trap 01	name
+bil_pick_01a	0x9ef11c2a	Tourist Trap 01a	name
+bil_pick_01b	0x1b901562	Tourist Trap 01b	name
+towerinfluencer	0xfebebb22	Tower Influencer	name
+trainer	0xd8743d1a	Trainer	name
+tubdrummer	0x8c884992	Tub Drummer	name
+tweaker	0xc2bf5be2	Tweaker	name
+csc_eco_frack_00	0x94c4faab	Twin Flames 00	name
+csc_eco_frack_000	0x77fdb59c	Twin Flames 000	name
+csc_eco_frack_01	0x8271d605	Twin Flames 01	name
+csc_drt_cnvy_00	0x689f06d3	Twist Wrist, Smash, Grab 00	name
+csc_drt_cnvy_01	0xd1c4d921	Twist Wrist, Smash, Grab 01	name
+untied	0xd2718469	Untied	name
+com_kbos_colat_00	0x5dc5a2cd	Unwanted Attention 00	name
+up_bchbm_00	0xdcd0cfa5	Up Bchbm 00	name
+up_clrega_00	0x16ffcae9	Up Clrega 00	name
+up_frchat_00	0x12582396	Up Frchat 00	name
+up_hotpbin_00	0x8fbc5210	Up Hotpbin 00	name
+up_rgpra_00	0xdd3089e7	Up Rgpra 00	name
+up_spipra_00	0x0b5808ed	Up Spipra 00	name
+up_spipra_01	0x196124ff	Up Spipra 01	name
+urban	0x7d7b904f	Urban	name
+urban01	0xf605bc6f	Urban 01	name
+urban02	0x042c58bc	Urban 02	name
+urban03	0x93ddf811	Urban 03	name
+urban1	0xa3d42069	Urban 1	name
+urban2	0x65ee24a2	Urban 2	name
+urban3	0x73a0c007	Urban 3	name
+urban4	0xca546d6d	Urban 4	name
+urban_city	0x9af86aa2	Urban City	name
+valet	0x98163059	Valet	name
+bil_preg_00	0x0045aa73	VC Baby 00	name
+bil_preg_01	0xf20c0e00	VC Baby 01	name
+csc_eco_whint_00	0x27ef121b	VC Oceanarium 00	name
+air_final_00	0x0c44be3b	VCIA Takedown 00	name
+air_final_000	0x22c78fd3	VCIA Takedown 000	name
+air_final_001	0x5500f445	VCIA Takedown 001	name
+air_final_002	0x7c2ac298	VCIA Takedown 002	name
+air_final_003	0x327c2f3c	VCIA Takedown 003	name
+air_final_004	0x77cf39e1	VCIA Takedown 004	name
+air_final_005	0x8e186673	VCIA Takedown 005	name
+air_final_006	0x90776b39	VCIA Takedown 006	name
+air_final_007	0x82fe5047	VCIA Takedown 007	name
+air_final_01	0x1fd3e559	VCIA Takedown 01	name
+air_final_02	0x0e1841e2	VCIA Takedown 02	name
+air_final_03	0xc341ac36	VCIA Takedown 03	name
+air_final_04	0xb17b08a9	VCIA Takedown 04	name
+air_final_05	0xe8ae770f	VCIA Takedown 05	name
+air_final_06	0xba7f1ab5	VCIA Takedown 06	name
+victim	0x9752285f	Victim	name
+video_ccmember2	0x8a75c6c1	Video CC Member 2	name
+waiter	0xd45a5e1d	Waiter	name
+clb_promo_00	0x94cd6254	Watch It 00	name
+clb_promo_000	0x482e6ceb	Watch It 000	name
+clb_promo_001	0x11f8007f	Watch It 001	name
+clb_promo_01	0x25fb04b1	Watch It 01	name
+clb_promo_02	0x405f3979	Watch It 02	name
+clb_meet_00	0xcff26689	Welcome to Vice City 00	name
+clb_meet_001	0x5617fb05	Welcome to Vice City 001	name
+clb_meet_01	0x5dbb021c	Welcome to Vice City 01	name
+mtl_wake_00	0xae95012d	What's in the Bag? 00	name
+mtl_wake_000	0x54f8b20d	What's in the Bag? 000	name
+wheel_cop1	0xf43d2d72	Wheel Cop 1	name
+wife	0x44879bd2	Wife	name
+witch	0xcf4f7824	Witch	name
+woman	0xf3f88629	Woman	name
+worker	0x27b8431b	Worker	name
+worker0	0x1645320c	Worker 0	name
+worker01	0x149b29df	Worker 01	name
+worker02	0x212642f5	Worker 02	name
+worker03	0x31c7e438	Worker 03	name
+worker04	0x4d4a1b3c	Worker 04	name
+worker05	0x5ea4bdf1	Worker 05	name
+worker06	0x67bdd023	Worker 06	name
+worker07	0x85250af1	Worker 07	name
+worker08	0x9453a94e	Worker 08	name
+worker09	0xa131c30a	Worker 09	name
+worker_1	0xca364c52	Worker 1	name
+worker10	0x16073227	Worker 10	name
+worker_2	0xb907a9f5	Worker 2	name
+workoutman	0x6c1d5943	Workout Man	name
+xavier	0x61ed4092	Xavier	name
+yhotel_valet_01	0x8e17e703	Y Hotel Valet 01	name
+yhotel_valet_02	0x7c6d43ae	Y Hotel Valet 02	name
+ie_yards_00	0x26e19616	Yard Sale 00	name
+younger	0xac3ba994	Younger	name
