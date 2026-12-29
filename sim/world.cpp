@@ -206,7 +206,10 @@ std::map<Fact, Handler> makeHandlers() {
         }
         const bool hits = to.z < World::ground - 0.01f && from > World::ground;
         *reinterpret_cast<int*>(c->in[1]) = hits;
-        if (hits) to.z = World::ground, *reinterpret_cast<V*>(c->in[2]) = to;
+        if (hits) {
+            const float fromX = f(w().last[Fact::Ray][2]), part = (from - World::ground) / (from - to.z);
+            to = {fromX + (to.x - fromX) * part, fromY + (to.y - fromY) * part, World::ground}, *reinterpret_cast<V*>(c->in[2]) = to;
+        }
         answer(c, 2);
     };
     h[Fact::CameraPlace] = [](Call* c) { V p = w().place(w().player); p.y -= 4, p.z += 2, answer(c, p); };
@@ -244,6 +247,11 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::Attack] = [](Call* c) {
         if (handleAt(c, 0) == handleAt(c, 2) || handleAt(c, 2) == w().player) broken("attacks the wrong one");
         E(0).fights = handleAt(c, 2);
+    };
+    h[Fact::ForceDeath] = [](Call* c) { E(0).isDead = true; };
+    h[Fact::Bullet] = [](Call* c) {
+        const V to = vectorAt(c, 2);
+        for (const Handle p : w().all(3)) if (const V o = w().place(p); std::hypot(o.x - to.x, o.y - to.y, o.z - to.z) < 1) w().extra(p).health -= static_cast<int>(c->in[4]);
     };
     h[Fact::Follow] = [](Call* c) { E(0).follows = handleAt(c, 2), E(0).offset = vectorAt(c, 4), E(0).pace = w().followingWorks ? f(c->in[6]) : 0; };
     h[Fact::StandStill] = [](Call* c) { E(0).pace = 0; };

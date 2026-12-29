@@ -1,10 +1,16 @@
+#include "aim.h"
+#include "cast.h"
 #include "catalog.h"
 #include "make.h"
+#include "parts.h"
 #include "player.h"
 
 namespace chancla {
 
-int player::endlessAmmo, player::noReload, player::rounds, player::noRecoil, player::force;
+int player::endlessAmmo, player::noReload, player::rounds, player::noRecoil, player::force, player::homing, player::trigger, player::special;
+constexpr const char* const player::homingNames[] = {"Off", "Near the middle", "Anywhere in sight"};
+constexpr const char* const player::triggerNames[] = {"Off", "Who attacks me", "Everybody"};
+constexpr const char* const player::specialNames[] = {"Nothing more", "Take me there", "Throw a car", "Kill at once", "Take it away", "Lift it up"};
 constexpr const char* const player::roundNames[] = {"Normal", "Explosive", "Fire", "Fireworks", "Lightning", "Water", "Foam", "Paint"};
 
 namespace {
@@ -52,12 +58,14 @@ private:
 constinit Gift gift = {};
 
 Handle holder;
-uint64_t again, shotAt;
+uint64_t again, shotAt, triggerAt;
+bool isPushing;
+constinit Made<12> thrown = {};
 bool wasEndless, wasFull;
 uint8_t recoil;
 bool hasRecoil;
 
-bool isOn() { return gift.isBusy() || endlessAmmo || noReload || rounds || noRecoil || force || hasRecoil || wasEndless || wasFull; }
+bool isOn() { return gift.isBusy() || endlessAmmo || noReload || rounds || noRecoil || force || homing || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
 
 // Where the player aims, and what is there.
 bool aimedAt(const Now& n, float far, Vec& where, Handle& what) {
@@ -69,10 +77,105 @@ bool aimedAt(const Now& n, float far, Vec& where, Handle& what) {
     return true;
 }
 
+uint32_t inHand(Handle who) {
+    constexpr uint32_t bareHands = 0xa2719263, emptyHands = 0x5595784f;
+    alignas(16) static uint32_t weapon[4];
+    weapon[0] = 0;
+    native<bool>(Fact::WeaponHeld, who, &weapon[0], 0, 0);
+    return weapon[0] == bareHands || weapon[0] == emptyHands ? 0 : weapon[0];
+}
+
+bool isPersonThing(Handle h) {
+    const Thing t = exists(h) ? thingOf(h) : Thing();
+    return t && at<uint8_t>(t.address() + 0x30) == static_cast<uint8_t>(Kind::Person);
+}
+
+// Who is the nearest to the middle of the screen, not one of ours, alive, and with nothing in between.
+Handle victim(const Now& n, float widest, bool onlyEnemies) {
+    const Look look = lookNow(n);
+    const Things all(Kind::Person);
+    Handle best = {};
+    float least_ = widest;
+    for (int i = 0; i < all.slots(); i++) {
+        const Thing t = all[i];
+        if (!t || t == n.body || !t.isOut()) continue;
+        const Vec d = t.place() + Vec{0, 0, 0.3f} - look.eye;
+        const float along = d.dot(look.ahead);
+        if (along < 1.5f || along > 160) continue;
+        const float off = (d - look.ahead * along).size() / along;
+        if (off >= least_) continue;
+        const Handle h = handleOf(t);
+        if (!h || cast::isOurs(h) || native<bool>(Fact::IsDead, h, true) || (onlyEnemies && !native<bool>(Fact::InCombat, h, n.player))) continue;
+        Vec hit;
+        if (lineHits(look.eye, t.place() + Vec{0, 0, 0.5f}, 1, n.player, hit)) continue;
+        best = h, least_ = off;
+    }
+    return best;
+}
+
+void pullTrigger(const Now& n) {
+    const bool aims = trigger && !n.isDead && !n.car && (pad::held() & button::l2) && inHand(n.player);
+    if (aims && n.ms >= triggerAt) {
+        // A finger that is lifted now and then, for weapons that shoot once for each pull.
+        const bool wants = !isPushing && static_cast<bool>(victim(n, 0.03f, trigger == 1));
+        triggerAt = n.ms + (isPushing ? 50 : wants ? 90 : 40);
+        if (wants != isPushing) isPushing = wants, pad::pushForGame(wants ? button::r2 : 0);
+    } else if (!aims && isPushing) {
+        isPushing = false, pad::pushForGame(0);
+    }
+}
+
+void thrownCar(Handle h, int) {
+    if (!h) return void(special = 0);
+    const Now& n = powers::now();
+    if (thrown.count == size(thrown.list)) thrown.drop(0);
+    thrown.add(h);
+    const Vec way = lookNow(n).ahead;
+    native(Fact::Wake, h);
+    turn(h, {angleOfSine(clamp(way.z, -1, 1)), 0, headingOf(way)}, way * 55 + Vec{0, 0, 3});
+}
+
+void doSpecial(const Now& n, const Vec& where, Handle what) {
+    switch (special) {
+    case 1: {
+        const Vec back = (where - n.place).unit();
+        if ((where - n.place).size() < 240) setPlace(n.player, where - back * 0.8f + Vec{0, 0, 1}), setVelocity(n.player, {});
+        break;
+    }
+    case 2: {
+        static constexpr uint64_t models[] = {0x2c2aed8cdc208c27, 0x81c17fd1616d25f4, 0x4c4015feb328af2c, 0x6ca96923a869ba29};
+        const Look look = lookNow(n);
+        if (maker::waiting() < 3) maker::add({.kind = Kind::Car, .model = models[static_cast<int>(chance() * 3.99f)], .place = n.place + look.ahead * 5.5f + Vec{0, 0, 0.6f}, .heading = headingOf(look.ahead), .done = thrownCar});
+        break;
+    }
+    case 3:
+        if (!what || what == n.car) break;
+        if (isPersonThing(what)) native(Fact::ForceDeath, what, n.player, inHand(n.player));
+        else if (at<uint8_t>(thingOf(what).address() + 0x30) == static_cast<uint8_t>(Kind::Car)) native(Fact::CarExplode, what, true, false, Handle{});
+        break;
+    case 4:
+        if (what && what != n.car) remove(what);
+        break;
+    case 5:
+        if (!what || what == n.car) break;
+        if (isPersonThing(what)) knockOver(what);
+        native(Fact::Wake, what), setVelocity(what, {0, 0, 26});
+        break;
+    default: break;
+    }
+}
+
 void onShot(const Now& n) {
     Vec where;
     Handle what;
     if (!aimedAt(n, 250, where, what)) return;
+    if (homing && !isPersonThing(what))
+        if (const Handle poor = victim(n, homing == 1 ? 0.16f : 0.7f, false)) {
+            const Vec head = placeOf(poor) + Vec{0, 0, 0.62f}, way = (head - n.place).unit(), from = n.place + Vec{0, 0, 0.55f} + way * 0.9f;
+            native(Fact::Bullet, from, head, 60, true, inHand(n.player), n.player, false, -1.0f, false);
+            where = head, what = poor;
+        }
+    if (special) doSpecial(n, where, what);
     static constexpr int kinds[] = {-1, 0, 2, 21, 33, 10, 46, 49};
     const float far = (where - n.place).size();
     if (rounds && far > 7 && far < 245) native(Fact::Explode, where, kinds[rounds], 0, 1.0f, true, false, 0.6f);
@@ -85,7 +188,10 @@ void onShot(const Now& n) {
 }
 
 void frame(const Now& n) {
-    if (n.isDead) return gift.cancel();
+    if (n.isDead) {
+        if (isPushing) isPushing = false, pad::pushForGame(0);
+        return gift.cancel();
+    }
     gift.frame(n);
     const bool isNew = holder != n.player;
     holder = n.player;
@@ -96,17 +202,21 @@ void frame(const Now& n) {
         if (noRecoil && !hasRecoil && known(Fact::Recoil)) recoil = game<uint8_t>(Fact::Recoil), hasRecoil = true;
         if (hasRecoil) gameSet<uint8_t>(Fact::Recoil, noRecoil ? 0 : recoil), hasRecoil = noRecoil;
     }
-    if ((rounds || force) && n.ms - shotAt > 90 && native<bool>(Fact::IsShooting, n.player)) shotAt = n.ms, onShot(n);
+    pullTrigger(n);
+    if (special != 2 && thrown.count) thrown.clear(1);
+    if ((rounds || force || homing || special) && n.ms - shotAt > 90 && native<bool>(Fact::IsShooting, n.player)) shotAt = n.ms, onShot(n);
 }
 
 bool stop() {
     gift.cancel();
-    endlessAmmo = noReload = rounds = noRecoil = force = 0;
+    endlessAmmo = noReload = rounds = noRecoil = force = homing = trigger = special = 0;
+    if (isPushing) isPushing = false, pad::pushForGame(0);
+    maker::cancel(thrownCar);
     if (exists(holder) && wasEndless) native(Fact::AmmoEndless, holder, false);
     if (exists(holder) && wasFull) native(Fact::ClipEndless, holder, false);
     if (hasRecoil) gameSet<uint8_t>(Fact::Recoil, recoil);
     wasEndless = wasFull = hasRecoil = false;
-    return true;
+    return thrown.clear();
 }
 
 }
@@ -139,6 +249,33 @@ void player::allWeapons() {
     for (int i = 0; i < weapons.count; i++)
         if (weapons.rows[i].group < 7) gift.add(static_cast<uint32_t>(weapons.rows[i].key), false);
     say("All weapons", "coming one by one");
+}
+
+void player::keepGuns(int slot) {
+    const Now& n = powers::now();
+    const Saving saving;
+    SavedGuns& g = saved().gun[slot];
+    g = {};
+    for (int i = 0; i < weapons.count && g.count < SavedGuns::most; i++)
+        if (const auto id = static_cast<uint32_t>(weapons.rows[i].key); native<bool>(Fact::WeaponHas, n.player, id, 0, 0)) g.id[g.count++] = id;
+    g.inHand = inHand(n.player);
+    say("Loadout", g.count, g.count == 1 ? " weapon kept" : " weapons kept");
+}
+void player::useGuns(int slot) {
+    const SavedGuns& g = saved().gun[slot];
+    if (!g.count) return keepGuns(slot);
+    if (gift.isBusy()) return say("Loadout", "still coming");
+    for (uint32_t i = 0; i < g.count && i < SavedGuns::most; i++)
+        if (g.id[i] != g.inHand && !native<bool>(Fact::WeaponHas, powers::now().player, g.id[i], 0, 0)) gift.add(g.id[i], false);
+    if (g.inHand) gift.add(g.inHand, true);
+    say("Loadout", g.count, " weapons");
+}
+void player::tellGuns(int slot, Text& out) {
+    const SavedGuns& g = saved().gun[slot];
+    if (!g.count) return void(out << "Free");
+    const int row = weapons.find(g.inHand ? g.inHand : g.id[0]);
+    out << (row < 0 ? "Weapon" : weapons.name(row));
+    if (g.count > 1) out << " +" << g.count - 1;
 }
 
 constexpr Catalog weapons = {"All weapons", tables::weaponRows, size(tables::weaponRows), tables::weaponGroups, size(tables::weaponGroups), tables::weaponMakes, 0,

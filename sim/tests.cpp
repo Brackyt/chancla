@@ -1269,6 +1269,64 @@ void weapons() {
     CHECK(world().last[Fact::AmmoEndless][2] == 0);
 }
 
+void specialShots() {
+    Run r;
+    r.play([&] {
+        world().setPlace(world().player, {100, 200, World::ground + 1}), lookTo(0, 14, -2);
+        const auto shoot = [&] { r.me().flags[-2] = true, r.frames(2), r.me().flags[-2] = false, r.frames(10); };
+        const uint32_t pistol = 0x362c337e;
+        r.me().inHand = pistol, r.me().flags[static_cast<int>(pistol | 0x40000000)] = true;
+        const auto somebody = [](float x, float y) { return world().make(3, 0x3333333333333333, {x, y, World::ground + 1}, 0, 3); };
+        r.frames(10), r.open();
+        r.to({"Weapons", "Loadouts", "Loadout 1"}), r.frames(10), r.back();
+
+        // A shot beside somebody finds them, one far off does not.
+        Handle poor = somebody(101.2f, 210), other = somebody(125, 205);
+        r.set("Aim help", 1), shoot();
+        CHECK(world().extra(poor).health < 80 && world().extra(other).health == 80);
+        r.set("Aim help", -1), shoot();
+        CHECK(world().calls[Fact::Bullet] == 1);
+
+        // The trigger is pulled only while somebody is right in the middle.
+        r.set("Shoots by itself", 2);
+        int pulls = 0;
+        const auto watch = [&] {
+            pulls = 0;
+            bool was = false;
+            for (int i = 0; i < 60; i++) {
+                world().buttons = l2, r.frames(1);
+                const bool is = world().seenByGame & r2;
+                pulls += is && !was, was = is;
+            }
+            world().buttons = 0, r.frames(5);
+        };
+        watch();
+        CHECK(pulls == 0);
+        world().setPlace(poor, {100, 210, World::ground + 1}), watch();
+        CHECK(pulls >= 4 && !(world().seenByGame & r2));
+        r.set("Shoots by itself", -2);
+
+        const Handle car = r.traffic(100, 214);
+        world().setPlace(poor, {100, 209, World::ground + 1});
+        r.set("Shots also", 3), lookTo(0, 13, -2), shoot();
+        CHECK(world().extra(poor).isDead && !world().extra(car).isDead);
+        r.set("Shots also", 1), shoot();
+        CHECK(!world().memory(poor)), shoot();
+        CHECK(!world().memory(car));
+        r.set("Shots also", -3), lookTo(0, 1, -0.1f), shoot();
+        CHECK(world().place(world().player).y > 215);
+        r.set("Shots also", 1), lookTo(0, 1, 0.2f), shoot(), r.frames(60);
+        CHECK(world().count(2) == 1 && world().place(world().all(2)[0]).y > 240);
+        r.set("Shots also", -2), r.frames(40);
+        CHECK(world().count(2) == 0);
+
+        // The loadout comes back.
+        r.me().flags.clear(), r.me().inHand = 0;
+        r.to({"Loadouts", "Loadout 1"}), r.frames(200);
+        CHECK(r.me().inHand == pistol);
+    });
+}
+
 void peopleAndThings() {
     Run r;
     r.play([&] {
@@ -2692,7 +2750,7 @@ std::vector<Test> tests() {
         {"another tool after us", anotherToolComesAfterUs}, {"closed during a power", closedDuringAPower}};
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
-        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
+        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
         {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});

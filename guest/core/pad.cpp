@@ -18,6 +18,7 @@ uint32_t heldNow, pressed;
 uint32_t taken;   // while the menu says so
 uint32_t toys[4]; // while a toy says so
 uint32_t latched; // until released
+uint32_t pushed;  // by a power, not by a finger
 bool sticksTaken;
 uint32_t stickBytes = 0x80808080, triggerBytes;
 
@@ -92,6 +93,7 @@ void keepForToy(uint32_t buttons, int toy) {
     keepUntilReleased(before & ~buttons);
 }
 void keepUntilReleased(uint32_t buttons) { __atomic_fetch_or(&latched, buttons & held(), __ATOMIC_ACQ_REL); }
+void pushForGame(uint32_t buttons) { post(pushed, buttons); }
 void keepSticks(bool on) { post(sticksTaken, on); }
 }
 
@@ -131,6 +133,10 @@ extern "C" void chancla_after_pad(int handle, uint8_t* sample, int result) {
         buttons &= ~(button::l2 | button::r2);
     }
     const uint32_t hide = pad::kept() & ~systemBit;
+    if (const uint32_t more = peek(pushed) & ~hide; more && now) { // only on the pad that is in use
+        buttons |= more;
+        if (more & button::r2) sample[r2] = 255;
+    }
     if (!(now & hide)) return;
     buttons &= ~hide;
     if (hide & button::l2) sample[l2] = 0;

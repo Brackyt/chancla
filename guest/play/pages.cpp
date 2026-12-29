@@ -309,15 +309,24 @@ constexpr Page drivePage("Tuning", Icon::Wrench, driveRows);
 
 // ---------------------------------------------------------------- weapons
 constexpr auto gunsReady = with<Fact::WeaponGive, Fact::Inventory, Fact::WeaponHas>;
+#define GUNS(n, i) slot(n, Icon::Gun, useGuns, tellGuns, i, "Free: keeps the weapons you have now. Kept: brings them back")
+#define GUNS_OVER(n, i) slot(n, Icon::Plus, keepGuns, tellGuns, i, "Keeps the weapons you have now over the old ones")
+constexpr Row loadRows[] = {GUNS("Loadout 1", 0), GUNS("Loadout 2", 1), GUNS("Loadout 3", 2), GUNS("Loadout 4", 3), GUNS_OVER("Replace 1", 0), GUNS_OVER("Replace 2", 1), GUNS_OVER("Replace 3", 2), GUNS_OVER("Replace 4", 3)};
+constexpr Page loadPage("Loadouts", Icon::Key, loadRows);
+
 constexpr Row gunRows[] = {
     browse("By kind", Icon::Folder, weapons, wayGroups, "Pistols, rifles, melee and more").needs(gunsReady),
     browse("Search", Icon::Search, weapons, waySearch, "Type a part of the name").needs(gunsReady),
     browse("Favourites", Icon::Star, weapons, wayFavourites, "Hold the button on a weapon to add it").needs(gunsReady),
     browse("Last used", Icon::Clock, weapons, wayRecent, "").needs(gunsReady),
     act("Take all of them", Icon::Plus, allWeapons, "One by one, takes about half a minute").needs(gunsReady),
+    folder("Loadouts", Icon::Key, loadPage, "Four sets of weapons"),
     flip("Endless ammo", Icon::Gun, endlessAmmo, "").needs(with<Fact::AmmoEndless>),
     flip("No reload", Icon::Rewind, noReload, "").needs(with<Fact::ClipEndless>),
     pick("Rounds", Icon::Fire, rounds, roundNames, "What happens where a shot lands").needs(with<Fact::IsShooting, Fact::Ray, Fact::Explode>),
+    pick("Shots also", Icon::Bolt, special, specialNames, "To whatever you hit, or to where you hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
+    pick("Aim help", Icon::Eye, homing, homingNames, "Shots that miss find somebody's head").needs(with<Fact::IsShooting, Fact::Ray, Fact::Bullet, Fact::WeaponHeld>),
+    pick("Shoots by itself", Icon::Gun, trigger, triggerNames, "While you aim with L2 at somebody").needs(with<Fact::Ray, Fact::WeaponHeld, Fact::InCombat>),
     dial("Push", Icon::Bolt, force, 0, 60, 5, " m/s", "Shots throw what they hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
     flip("No recoil", Icon::Down, noRecoil, "").needs(with<Fact::Recoil>),
 };
