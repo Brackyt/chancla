@@ -72,8 +72,9 @@ for r in rows("people"):
     people.append(dict(key=number(r["key"]), picture=0, name=r["name"], second=second, group=r["group"]))
 body += table("people", people, PEOPLE, lambda d: d["group"])[0]
 
-OBJECTS = ["Ramps", "Fun", "Racing", "Beach and pool", "Street", "Barriers", "Containers", "Explosives", "Food", "Furniture", "Garden and farm", "Signs", "Towing",
-           "Valuables", "Work and industry", "Wrecks and vehicles"]
+OBJECTS = ["Ramps", "Fun", "Racing", "Beach and pool", "Street", "Barriers", "Containers", "Explosives", "Food", "Drinks", "Furniture", "Kitchen and bath", "Electronics",
+           "Lights", "Doors and windows", "Fences and gates", "Signs", "Papers and cards", "Garden and farm", "Buildings and roofs", "Medical and drugs", "Weapons and ammo",
+           "Valuables", "Clothes", "Towing", "Work and industry", "Wrecks and vehicles", "Rubbish", "Everything else"]
 things = [dict(key=number(r["key"]), picture=0, name=r["display"], second=r["group"], group=r["group"]) for r in rows("objects")]
 body += table("object", things, OBJECTS, lambda d: d["group"])[0]
 

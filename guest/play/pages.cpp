@@ -398,7 +398,7 @@ constexpr Page editPage("Move and copy", Icon::Wrench, editRows);
 
 constexpr Row thingRows[] = {
     browse("By kind", Icon::Folder, objects, wayGroups, "77 ramps, and everything else").needs(thingsReady),
-    browse("Search", Icon::Search, objects, waySearch, "Among 624 things").needs(thingsReady),
+    browse("Search", Icon::Search, objects, waySearch, "Among 10,721 things").needs(thingsReady),
     browse("Favourites", Icon::Star, objects, wayFavourites, "").needs(thingsReady),
     browse("Last used", Icon::Clock, objects, wayRecent, "").needs(thingsReady),
     folder("Move and copy", Icon::Wrench, editPage, "Each thing you put down, one by one"),

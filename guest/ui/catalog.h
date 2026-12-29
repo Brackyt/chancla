@@ -28,7 +28,7 @@ extern const Catalog vehicles, weapons, people, objects, places;
 // What of a catalog is shown right now: the numbers of its rows, in order.
 class View {
 public:
-    static constexpr int most = 2600;
+    static constexpr int most = 11000;
     void fill(const Catalog& catalog, Way way, int which);
     int count = 0;
     uint16_t row[most];
