@@ -183,6 +183,11 @@ std::map<Fact, Handler> makeHandlers() {
             to.z = height, *reinterpret_cast<int*>(c->in[1]) = 1, *reinterpret_cast<V*>(c->in[2]) = to, *reinterpret_cast<Handle*>(c->in[4]) = ramp;
             return answer(c, 2);
         }
+        const float fromY = f(w().last[Fact::Ray][3]);
+        if (fromY < w().wallAt && to.y >= w().wallAt && from < w().wallTop) {
+            to.y = w().wallAt, *reinterpret_cast<int*>(c->in[1]) = 1, *reinterpret_cast<V*>(c->in[2]) = to;
+            return answer(c, 2);
+        }
         // Somebody or something in the way, for those who look for that.
         if (w().last[Fact::Ray][1] == 0x1f) {
             const V a = {f(w().last[Fact::Ray][2]), f(w().last[Fact::Ray][3]), from};

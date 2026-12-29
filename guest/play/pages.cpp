@@ -157,6 +157,22 @@ constexpr Page toyPage("Toys", Icon::Bolt, toyRows);
 using namespace player;
 constexpr const char* const unseenNames[] = {"No", "Like a ghost", "Completely"};
 
+constexpr auto canMove = with<Fact::SetPlace, Fact::SetVelocity, Fact::CameraAhead>;
+constexpr Row heroRows[] = {
+    flip("No clip", Icon::Ghost, noClip, "Through walls, also with your vehicle. R2 up, L2 down, L3 faster").needs(with<Fact::SetPlace, Fact::Freeze, Fact::CameraAhead>),
+    dial("No clip speed", Icon::Bolt, clipSpeed, 5, 150, 5, " m/s", ""),
+    flip("Fly", Icon::Up, flight, "Hold jump to take off. You go where you look, R2 is fast, Circle goes down").needs(canMove),
+    dial("Flying speed", Icon::Bolt, flightSpeed, 10, 100, 5, " m/s", "R2 triples it"),
+    pick("Flying pose", Icon::Person, flightPose, poseNames, "How your body looks up there").needs(with<Fact::SkyDive, Fact::TasksStop>),
+    flip("Jetpack", Icon::Fire, jetpack, "Hold jump to go up, the left stick steers").needs(canMove),
+    flip("Wingsuit", Icon::Wave, glide, "Jump from something high. Look down to go faster").needs(canMove),
+    flip("Run up walls", Icon::Ramp, wallRun, "Jump at a wall and keep the stick forward").needs(canMove),
+    dial("Super punch", Icon::Bolt, punch, 0, 80, 5, " m/s", "Whoever you hit flies away").needs(with<Fact::Health, Fact::SetVelocity>),
+    flip("Heat vision", Icon::Eye, heat, "On foot, hold L2: what you look at burns").needs(with<Fact::Burn, Fact::Ray, Fact::CameraAhead>),
+    act("Shout", Icon::Wave, shout, "Everything in front of you flies away. Good on a quick button").needs(with<Fact::SetVelocity, Fact::CameraAhead>),
+};
+constexpr Page heroPage("Superpowers", Icon::Bolt, heroRows);
+
 constexpr Row meRows[] = {
     flip("God mode", Icon::Shield, godMode, "Nothing hurts you").needs(with<Fact::SetInvincible, Fact::GetProofs, Fact::SetProofs, Fact::DamageScale>),
     flip("Never wanted", Icon::Star, neverWanted, "Stars that are there go at once, and none come back").needs(with<Fact::WantedLevel, Fact::WantedClear, Fact::CrimesForget, Fact::ChaseEnd, Fact::WantedLimit>),
@@ -164,10 +180,11 @@ constexpr Row meRows[] = {
     flip("Keep the stars", Icon::Star, holdStars, "The police do not give up").needs(with<Fact::WantedSet>),
     act("Heal", Icon::Heart, heal, "Health, stamina and focus").needs(with<Fact::SetHealth, Fact::MostHealth>),
     act("Fill the vest", Icon::Shield, armour, "All six plates, when you wear one").needs(with<Fact::PlateSet>),
+    folder("Superpowers", Icon::Bolt, heroPage, "Fly, no clip, jetpack, super punch, heat vision"),
     dial("Super jump", Icon::Up, jump, 0, 30, 2, " m", "How high a jump goes").needs(with<Fact::IsJumping, Fact::SetVelocity>),
     dial("Jumps in the air", Icon::Plus, airJumps, 0, 5, 1, "", "Press jump again while you are up"),
     flip("Hammer landing", Icon::Bolt, slam, "Jump high, then Circle in the air: everything around you flies"),
-    dial("Run", Icon::Person, run, 100, 500, 25, " %", "How fast you run"),
+    dial("Run", Icon::Person, run, 100, 1500, 50, " %", "How fast you run"),
     dial("Swim", Icon::Drop, swim, 100, 500, 25, " %", "How fast you swim"),
     flip("Endless stamina", Icon::Heart, stamina, "Never out of breath").needs(with<Fact::PersonFlag>),
     flip("Endless air", Icon::Drop, lungs, "Stay under water as long as you like").needs(with<Fact::Breath>),

@@ -67,7 +67,7 @@ uint64_t pressedAt;
 int airLeft, silentJumps;
 float highest;
 
-bool isOn() { return jump || run != 100 || swim != 100 || noFallDamage || airJumps || slam || rise.isOn(); }
+bool isOn() { return isFlying() || jump || run != 100 || swim != 100 || noFallDamage || airJumps || slam || rise.isOn(); }
 
 void flag(Handle who, bool on) { native(Fact::PersonFlag, who, 1049, on); }
 
@@ -115,12 +115,12 @@ void frame(const Now& n) {
     if (wearer && wearer != n.player && exists(wearer)) flag(wearer, false);
     if (wearer != n.player) wasFlag = false;
     wearer = n.player;
-    const bool wantsFlag = noFallDamage || jump || airJumps || slam;
+    const bool wantsFlag = isFlying() || noFallDamage || jump || airJumps || slam;
     if (wantsFlag != wasFlag) flag(n.player, wantsFlag), wasFlag = wantsFlag;
     // What the menu keeps for itself is no jump.
     const uint32_t held = pad::held() & ~pad::kept(), fresh = held & ~before;
     before = held;
-    if (n.car || n.isDead) return rise.end(), void(isDiving = false);
+    if (n.car || n.isDead || isFlying()) return rise.end(), void(isDiving = false);
     const float height = native<float>(Fact::HeightAbove, n.player, false);
     const bool isJumping = native<bool>(Fact::IsJumping, n.player), isSwimming = native<bool>(Fact::IsSwimming, n.player);
     const bool isUp = isJumping || rise.isOn() || height > standing + 0.35f;

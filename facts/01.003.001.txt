@@ -317,3 +317,20 @@ native  car_seats        option 0x70d4350 0x00c5e83c65a878c9 k>i
 native  stand_still      option 0x703cfa0 0x126ce6a66e641ec1 hi
 native  hands_up         option 0x7037620 0x865806ef0d154ce6 hihii
 native  set_most_health  option 0x6e89d70 0x7a68274ae9918309 hi
+# superpowers, doors, convoys, marks on the map
+native  force_death      option 0x6f553a0 0xa2bacc75e3178aaf hhi
+native  bullet           option 0x6eea3a0 0x389f90d37989ab34 vvibihbfb
+native  move_rate        option 0x6f7e460 0x5af5c62ef7a407f0 hf
+native  sky_dive         option 0x7037910 0x1ac94f5f9fe8c930 hb
+native  parachute        option 0x703a020 0x68117e542d0e3ac3 hbb
+native  in_water         option 0x6e7faa0 0x53bb98dc221a3eda h>b
+native  car_alarm        option 0x70b0cf0 0xaf1b44ade11a2ab3 hb
+native  car_tyre_pop     option 0x70ba300 0x7ebef0d1e7e88c8d hibf
+native  car_door_off     option 0x70bd0f0 0x5e39287f699930df hib
+native  car_lights       option 0x70b2610 0x6ad351829d60f5f1 hi
+native  drive_escort     option 0x70434e0 0xa0cfdbfff0591b48 hhhifif
+native  drive_chase      option 0x7041260 0xfc9c4cacc3f7571c hhi
+native  fire_stop        option 0x6e75ff0 0x42bde8f724c70db8 vf
+native  blip_entity      option 0x702d8c0 0x2591839edc08b3d0 ihiivb>i
+native  blip_exists      option 0x702ecb0 0xbf7f4c4e327d05e8 i>b
+native  blip_remove      option 0x702e620 0xb8555ab50d3c3625 p

@@ -155,6 +155,7 @@ public:
     std::set<Handle> pushed; // who got a speed from us
     bool rampAt(V at, float& height, Handle& which) const;
     bool isOnline = false, isOnlineAlways = false;
+    float wallAt = 1e9f, wallTop = 0; // one across the way north
     int freesAfter = 0; // frames until something that was held can be moved. Not known of the real game
     int refuseObjects = 0, leansOnHeld = 0; // frames in which a falling vehicle hung on one that was held
     std::vector<std::string> broken; // rules of the game that were broken

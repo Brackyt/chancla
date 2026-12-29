@@ -16,7 +16,7 @@ Pad pads[mostPads];
 
 uint32_t heldNow, pressed;
 uint32_t taken;   // while the menu says so
-uint32_t toys;    // while a toy says so
+uint32_t toys[4]; // while a toy says so
 uint32_t latched; // until released
 bool sticksTaken;
 uint32_t stickBytes = 0x80808080, triggerBytes;
@@ -80,14 +80,15 @@ void takeSlide(float& x, float& y) {
     x = static_cast<float>(__atomic_exchange_n(&finger.slidX, 0, __ATOMIC_ACQ_REL)) / 1920;
     y = static_cast<float>(__atomic_exchange_n(&finger.slidY, 0, __ATOMIC_ACQ_REL)) / 1920;
 }
-uint32_t kept() { return peek(taken) | peek(toys) | peek(latched); }
+uint32_t forToys() { return peek(toys[0]) | peek(toys[1]) | peek(toys[2]) | peek(toys[3]); }
+uint32_t kept() { return peek(taken) | forToys() | peek(latched); }
 void keepFromGame(uint32_t buttons) {
     // Those that are given back while a finger is still on them would look like a new press to the game.
     const uint32_t before = __atomic_exchange_n(&taken, buttons, __ATOMIC_ACQ_REL);
     keepUntilReleased(before & ~buttons);
 }
-void keepForToy(uint32_t buttons) {
-    const uint32_t before = __atomic_exchange_n(&toys, buttons, __ATOMIC_ACQ_REL);
+void keepForToy(uint32_t buttons, int toy) {
+    const uint32_t before = __atomic_exchange_n(&toys[toy], buttons, __ATOMIC_ACQ_REL);
     keepUntilReleased(before & ~buttons);
 }
 void keepUntilReleased(uint32_t buttons) { __atomic_fetch_or(&latched, buttons & held(), __ATOMIC_ACQ_REL); }
@@ -129,7 +130,7 @@ extern "C" void chancla_after_pad(int handle, uint8_t* sample, int result) {
         sample[l2] = sample[r2] = 0;
         buttons &= ~(button::l2 | button::r2);
     }
-    const uint32_t hide = (peek(taken) | peek(toys) | peek(latched)) & ~systemBit;
+    const uint32_t hide = pad::kept() & ~systemBit;
     if (!(now & hide)) return;
     buttons &= ~hide;
     if (hide & button::l2) sample[l2] = 0;

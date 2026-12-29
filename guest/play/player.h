@@ -14,6 +14,11 @@ void starsChanged(), watchStars(const Now& now);
 void cash();
 // ---- moves.cpp
 extern int jump, run, noFallDamage, airJumps, slam, swim;
+// ---- hero.cpp: what no human can do
+extern int noClip, clipSpeed, flight, flightSpeed, flightPose, jetpack, glide, wallRun, punch, heat;
+extern const char* const poseNames[2];
+void shout();
+bool isFlying(); // until both feet are on the ground again
 // ---- arms.cpp
 void useWeapon(int row);
 extern int endlessAmmo, noReload, rounds, noRecoil, force;

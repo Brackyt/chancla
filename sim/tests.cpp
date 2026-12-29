@@ -157,7 +157,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("222 of 222"));
+        CHECK(r.console.logHas("238 of 238"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -2339,6 +2339,92 @@ void flyingCar() {
     });
 }
 
+void lookTo(float x, float y, float z) {
+    const float s = std::sqrt(x * x + y * y + z * z);
+    float* const a = &world().var<float>(Fact::CameraAhead);
+    a[0] = x / s, a[1] = y / s, a[2] = z / s;
+}
+
+void superpowers() {
+    Run r;
+    r.play([&] {
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        lookTo(0, 1, 0);
+        const auto me = [] { return world().place(world().player); };
+        const auto stick = [](int x, int y) { world().stick[0] = static_cast<uint8_t>(x), world().stick[1] = static_cast<uint8_t>(y); };
+        r.open();
+        r.to({"Me", "Superpowers", "No clip"});
+        // Through a wall and through the ground, and nothing of it reaches the weapon.
+        world().wallAt = 205, world().wallTop = 60;
+        stick(128, 0), r.frames(60);
+        CHECK(me().y > 220 && r.me().isFrozen);
+        world().stick[4] = 255, world().buttons = l2, r.frames(40);
+        CHECK(me().z < World::ground - 5 && !(world().seenByGame & l2));
+        world().stick[4] = 0, world().stick[5] = 255, world().buttons = r2, r.frames(120);
+        CHECK(me().z > World::ground + 20);
+        world().stick[5] = 0, world().buttons = 0, stick(128, 128), r.frames(5);
+        r.to({"No clip"}), r.frames(200);
+        CHECK(!r.me().isFrozen && me().z < World::ground + 1.1f);
+
+        // Flying: where one looks, stopped by a wall, down on the ground again.
+        world().wallAt = 1e9f, world().setPlace(world().player, {100, 200, World::ground + 1}), r.frames(3);
+        r.to({"Fly"});
+        r.back(5);
+        world().buttons = cross, r.frames(40), world().buttons = 0;
+        CHECK(me().z > World::ground + 2);
+        lookTo(0, 1, 0.5f), stick(128, 0), r.frames(120);
+        const V high = me();
+        CHECK(high.y > 240 && high.z > World::ground + 25 && r.me().flags[1049]);
+        lookTo(0, 1, 0), world().wallAt = high.y + 20, world().wallTop = 500, r.frames(120);
+        CHECK(me().y < world().wallAt && me().y > high.y + 10);
+        stick(128, 128), r.frames(60);
+        const V still = me();
+        r.frames(60);
+        CHECK(std::hypot(me().y - still.y, me().z - still.z) < 1); // it stays up there
+        world().buttons = circle, r.frames(400), world().buttons = 0, r.frames(20);
+        CHECK(me().z < World::ground + 1.2f && !r.me().flags[1049]);
+
+        r.open(), r.to({"Me", "Superpowers", "Fly", "Jetpack"}), r.back(5);
+        world().wallAt = 1e9f;
+        world().buttons = cross, r.frames(150), world().buttons = 0;
+        const float top = me().z;
+        CHECK(top > World::ground + 12);
+        r.frames(500);
+        CHECK(me().z < World::ground + 1.2f);
+
+        r.open(), r.to({"Me", "Superpowers", "Jetpack", "Wingsuit"}), r.back(5);
+        const V from = {100, 200, World::ground + 120};
+        world().setPlace(world().player, from), r.me().velocity = {}, lookTo(0, 1, -0.2f), r.frames(400);
+        const float far = me().y - from.y;
+        r.frames(1500);
+        printf("      wingsuit: %.0f m after 6.4 s, %.0f m in all from 120 m\n", far, me().y - from.y);
+        CHECK(far > 80 && me().z < World::ground + 1.2f && me().y - from.y > 200 && me().y - from.y < 1200);
+
+        r.open(), r.to({"Me", "Superpowers", "Wingsuit", "Run up walls"}), r.back(5);
+        world().setPlace(world().player, {100, 200, World::ground + 1}), r.frames(5);
+        world().wallAt = 200.8f, world().wallTop = World::ground + 15, stick(128, 0);
+        world().buttons = cross, r.frames(3), world().buttons = 0;
+        float highest = 0;
+        for (int i = 0; i < 260; i++) r.frames(1), highest = std::max(highest, me().z);
+        CHECK(highest > World::ground + 14 && me().y > 201); // over the top
+        stick(128, 128), world().wallAt = 1e9f, r.frames(200);
+
+        // A blow: the game takes health, and off they go.
+        r.me().velocity = {}, world().setPlace(world().player, {100, 200, World::ground + 1});
+        const Handle poor = world().make(3, 0x3333333333333333, {100, 201.2f, World::ground + 1}, 0, 3), other = world().make(3, 0x3333333333333333, {101.5f, 200, World::ground + 1}, 0, 3);
+        r.open(), r.to({"Me", "Superpowers", "Run up walls"}), r.set("Super punch", 6), r.frames(5);
+        world().extra(poor).health -= 10, r.frames(60);
+        CHECK(world().place(poor).y > 212 && world().place(other).y < 201);
+
+        const Handle car = r.traffic(100, 215), behind = r.traffic(100, 185);
+        r.to({"Shout"}), r.frames(60);
+        CHECK(world().place(car).y > 225 && world().place(behind).y == 185);
+        const Handle target = world().make(3, 0x3333333333333333, {100, 230, World::ground + 1}, 0, 3);
+        r.to({"Heat vision"}), lookTo(0, 1, -0.05f), world().buttons = l2, r.frames(40), world().buttons = 0;
+        CHECK(world().extra(target).isBurning && !world().extra(behind).isBurning);
+    });
+}
+
 void meteorCars() {
     Run r;
     r.play([&] {
@@ -2573,7 +2659,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones
