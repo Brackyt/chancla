@@ -20,7 +20,8 @@ Settings, Last problems keeps the last ten, also after a restart. Settings, Befo
 | **P2**, **P3** | clothes or another body did not work | which one? |
 | **R1** | Ramp car: four cars in a row met the ramp and stayed on the road, and a line from above does not find anything solid | switch Ramp physics, then Angle. Report which one you had |
 | **R2** | the same, although the ramp is seen as solid | the same |
-| **W1** | Everybody runs: people were told, and after 5 s none of them runs | report where you were |
+| **W1** | Everybody runs: people were told, and none of them runs. The numbers: how many were told, how many of them the game says are fleeing | report the numbers |
+| **W2** | Everybody runs: there are people, but none that may be told | report the numbers |
 | **T1** | took too long in a frame again and again, switched off | report it |
 | **T2** | no ground found at the end of a trip, back again | where to? |
 | **H1** | full health is not known | report it |

@@ -17,48 +17,49 @@ bool hasLimit, hasFactor, wasPolice;
 bool isClearing;
 uint64_t clearSince;
 
-// Everybody runs: each one around the player is told once, a few in each frame. The game's own call for everybody at once
-// does nothing when it is the only one.
+// Everybody runs: each one around the player is told, a few at a time. First with the game's own order to flee. Who does not
+// move after that is sent to a place far away instead. What came of it is counted, so that a failure says where it stopped.
 class Panic {
 public:
     void frame(const Now& n) {
-        if (!isOn_) isOn_ = true, isTold_ = false, asked_ = ran_ = 0, since_ = 0;
-        native(Fact::AllFleeNow, n.player);
+        if (!isOn_) isOn_ = true, isTold_ = false, asked_ = ran_ = sent_ = fled_ = 0, since_ = n.ms;
         look(n);
         if (n.ms < next_) return;
         next_ = n.ms + 100;
         constexpr int atOnce = 3;
         static Near close[atOnce];
-        const int found = nearest(Kind::Person, n.place, reach, close, atOnce, [&](Thing t) { return t != n.body && t.isStreet() && t.isOut() && !isIn(t.id()) && !isPolice(t.model()); });
+        const int found = nearest(Kind::Person, n.place, reach, close, atOnce, [&](Thing t) { return isMeant(t, n) && !isIn(t.id()); });
         for (int i = 0; i < found; i++) {
             const Handle h = handleOf(close[i].thing);
             if (!h || native<bool>(Fact::IsDead, h, true)) continue;
             // Who sits in a vehicle beside the driver goes where the driver goes.
             const Handle car = native<Handle>(Fact::CarOf, h, false);
             const bool isPassenger = car && native<Handle>(Fact::CarSeat, car, -1) != h;
-            add({h, close[i].thing.id(), n.ms, 0, isPassenger});
-            if (!isPassenger) run(h, n);
+            add({h, car, close[i].thing.id(), n.ms, 0, isPassenger ? Does::Nothing : Does::Waits, !isPassenger});
+            if (isPassenger) continue;
+            // Their own ideas would end the order at once.
+            native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true);
+            native(Fact::Flee, h, n.player, 0, 0), asked_++;
         }
     }
     // They calm down again, a few in each frame.
     bool end() {
         isOn_ = false;
-        for (int i = 0; i < 4 && count_ > 0; i++) {
-            const Scared s = list_[--count_];
-            if (!s.isDone && exists(s.who)) native(Fact::TasksStop, s.who, 0, 0, 1, 1, 0);
-        }
+        for (int i = 0; i < 4 && count_ > 0; i++) release(list_[--count_]);
         return count_ == 0;
     }
     bool isOn() const { return isOn_ || count_ > 0; }
 
 private:
     static constexpr float reach = 45;
+    enum class Does : uint8_t { Waits, Runs, Nothing }; // Nothing: not told, or both ways failed
     struct Scared {
-        Handle who;
+        Handle who, car;
         uint32_t id;
         uint64_t since;
         int tries;
-        bool isDone; // nothing to ask any more
+        Does does;
+        bool isTold;
     };
 
     static bool isPolice(uint64_t model) {
@@ -73,46 +74,70 @@ private:
         while (*a && *a == *b) a++, b++;
         return *a == *b;
     }
+    static bool isMeant(Thing t, const Now& n) { return t != n.body && t.isStreet() && t.isOut() && !isPolice(t.model()); }
     bool isIn(uint32_t id) const {
         for (int i = 0; i < count_; i++)
             if (list_[i].id == id) return true;
         return false;
     }
     void add(const Scared& s) {
-        if (count_ == size(list_)) list_[0] = list_[--count_];
+        if (count_ == size(list_)) release(list_[0]), list_[0] = list_[--count_];
         list_[count_++] = s;
     }
-    void run(Handle h, const Now& n) {
-        native(Fact::Flee, h, n.player, 0, 0);
-        if (!since_) since_ = n.ms;
-        asked_++;
+    static void release(const Scared& s) {
+        if (!s.isTold || !exists(s.who)) return;
+        native(Fact::CalmPerson, s.who, false), native(Fact::KeepTask, s.who, false);
+        native(Fact::TasksStop, s.who, 0, 0, 1, 1, 0);
     }
-    // Whether they really do it. Who does not is told once more.
+    // Whether they really do it.
     void look(const Now& n) {
+        constexpr float isRunning = 1.9f; // m/s, faster than anybody walks
         for (int i = 0, looks = 0; i < count_ && looks < 3; i++) {
             Scared& s = list_[i];
-            if (n.ms - s.since < 1200) continue;
-            if (!exists(s.who) || (placeOf(s.who) - n.place).size() > 2 * reach) {
-                list_[i--] = list_[--count_], looks++;
+            if (n.ms - s.since < 1500) continue;
+            looks++;
+            const Vec at = exists(s.who) ? placeOf(s.who) : Vec{};
+            if (!exists(s.who) || (at - n.place).size() > 2 * reach) {
+                release(s), list_[i--] = list_[--count_];
                 continue;
             }
-            s.since = n.ms, looks++;
-            if (s.isDone) continue;
-            if (native<bool>(Fact::IsFleeing, s.who)) {
-                if (s.tries >= 0) s.tries = -1, ran_++;
-            } else if (s.tries == 0) {
-                s.tries = 1, run(s.who, n);
+            s.since = n.ms;
+            if (s.does != Does::Waits) continue;
+            if (s.tries == 0) fled_ += native<bool>(Fact::IsFleeing, s.who);
+            if (velocityOf(s.car ? s.car : s.who).flat() > isRunning) {
+                s.does = Does::Runs, ran_++;
+                continue;
             }
+            if (s.car || s.tries++ >= 1) { // a driver has only the first way
+                s.does = Does::Nothing;
+                continue;
+            }
+            Vec away = at - n.place;
+            away.z = 0;
+            native(Fact::TasksStop, s.who, 0, 0, 1, 1, 0);
+            native(Fact::GoTo, s.who, at + away.unit() * 60, 3.0f, 0), sent_++;
         }
-        if (isTold_ || !since_ || n.ms - since_ < 5000) return;
-        isTold_ = true;
-        report("everybody runs: told ", "", asked_), report("everybody runs: did ", "", ran_);
-        if (ran_ == 0 && asked_ >= 3) problem("W1", "Everybody runs", "nobody nearby starts to run");
+        if (isTold_ || n.ms - since_ < 7000) return;
+        isTold_ = true, tell(n);
+    }
+    void tell(const Now& n) {
+        int near = 0, meant = 0;
+        const Things all(Kind::Person);
+        for (int i = 0; i < all.slots(); i++) {
+            const Thing t = all[i];
+            if (!t || t == n.body || (t.place() - n.place).size() > reach) continue;
+            near++, meant += isMeant(t, n);
+        }
+        report("everybody runs: people near ", "", near), report("everybody runs: of the street ", "", meant), report("everybody runs: told ", "", asked_);
+        report("everybody runs: flee ", "", fled_), report("everybody runs: sent away ", "", sent_), report("everybody runs: run ", "", ran_);
+        char text[40];
+        if (asked_ == 0 && near >= 3) Text(text) << near << " near, " << meant << " to tell", problem("W2", "Everybody runs", text);
+        if (asked_ >= 3 && ran_ == 0) Text(text) << asked_ << " told, " << fled_ << " flee, 0 run", problem("W1", "Everybody runs", text);
     }
 
     bool isOn_ = false, isTold_ = false;
     Scared list_[64] = {};
-    int count_ = 0, asked_ = 0, ran_ = 0;
+    int count_ = 0, asked_ = 0, ran_ = 0, sent_ = 0, fled_ = 0;
     uint64_t next_ = 0, since_ = 0;
 };
 constinit Panic fear = {};

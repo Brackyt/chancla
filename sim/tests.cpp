@@ -8,6 +8,7 @@
 #include <set>
 #include <thread>
 
+#include "../guest/play/bowling.h"
 #include "link.h"
 #include "rooms.h"
 #include "session.h"
@@ -156,7 +157,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("207 of 207"));
+        CHECK(r.console.logHas("206 of 206"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -862,20 +863,39 @@ void everybodyRuns() {
         world().sit(driver, car);
         r.open();
         r.to({"World", "Streets"});
+        const auto runs = [&](Handle who) { return world().extra(who).pace == 3; };
         r.find("Everybody runs"), r.press(cross), r.frames(120);
-        for (const Handle p : people) CHECK(world().extra(p).isFleeing);
+        for (const Handle p : people) CHECK(world().extra(p).isFleeing && runs(p) && world().extra(p).isCalm);
         CHECK(world().extra(driver).isFleeing && !world().extra(officer).isFleeing && !world().extra(ofMission).isFleeing && !world().extra(far).isFleeing);
         CHECK(world().calls[Fact::Flee] == 13);
-        r.frames(400);
-        CHECK(world().calls[Fact::Flee] == 13 && !r.shows("W1")); // each only once
+        r.frames(500);
+        CHECK(world().calls[Fact::Flee] == 13 && world().calls[Fact::GoTo] == 0 && !r.shows("W1") && !r.shows("W2")); // each only once
         r.press(cross), r.frames(30);
-        for (const Handle p : people) CHECK(!world().extra(p).isFleeing);
-        r.frames(100);
-        world().fleeingWorks = false;
-        r.press(cross), r.frames(420);
-        CHECK(r.shows("W1: nobody nearby starts to run"));
-        CHECK(world().calls[Fact::Flee] == 13 + 26); // twice, and that is it
+        for (const Handle p : people) CHECK(!world().extra(p).isFleeing && !runs(p) && !world().extra(p).isCalm);
+        // The order to flee does nothing: they are sent away instead.
+        const auto back = [&] {
+            for (int i = 0; i < 12; i++) world().setPlace(people[i], {90 + 2.0f * static_cast<float>(i), 215, World::ground + 1});
+            world().extra(car).velocity = {}, world().setPlace(car, {104, 210, World::ground + 1});
+        };
+        back(), world().fleeingWorks = false;
+        r.press(cross), r.frames(250);
+        for (const Handle p : people) CHECK(runs(p) && world().place(p).y > 217);
+        r.frames(300);
+        CHECK(world().calls[Fact::GoTo] == 12 && !r.shows("W1"));
+        r.press(cross), r.frames(30);
+        // Nor does that: it says how far it got.
+        back(), world().walkingWorks = false;
+        r.press(cross), r.frames(500);
+        CHECK(r.shows("W1: 13 told, 0 flee, 0 run"));
+        r.press(cross), r.frames(200);
+        // Nobody who may be told.
+        for (const Handle p : people) world().setPlace(p, {500, 900, World::ground + 1});
+        world().setPlace(car, {520, 900, World::ground + 1}), world().sit(driver, {}), world().setPlace(driver, {520, 900, World::ground + 1});
+        for (int i = 0; i < 3; i++) world().make(3, 0x4444444444444444, {101 + static_cast<float>(i), 212, World::ground + 1}, 0, 7);
+        r.press(cross), r.frames(500);
+        CHECK(r.shows("W2: 6 near, 0 to tell"));
     });
+    CHECK(r.console.logHas("everybody runs: flee 13") && r.console.logHas("everybody runs: run 13") && r.console.logHas("everybody runs: sent away 12"));
 }
 
 void moves() {
@@ -1177,10 +1197,29 @@ void vehicles() {
         CHECK(world().seenByGame == l3 && world().extra(car).velocity.y > 35);
         r.press(0);
         r.to({"Drives on water"});
-        world().setPlace(car, {5000, 0, World::sea + 0.3f});
+        world().setPlace(car, {5000, 0, World::sea + 0.3f}), world().setAngles(car, {});
         world().extra(car).velocity = {0, 15, 0};
+        const auto flat = [&] { const V v = world().extra(car).velocity; return std::sqrt(v.x * v.x + v.y * v.y); };
+        const auto isLevel = [&] { const float z = world().place(car).z - World::sea; return z > 0.5f && z < 1.2f; };
+        r.frames(60);
+        CHECK(isLevel() && flat() > 8 && flat() < 15.5f); // no gas: it rolls on
+        world().stick[5] = 255, world().buttons = r2; // gas
         r.frames(200);
-        CHECK(world().place(car).z > World::sea);
+        CHECK(isLevel() && flat() > 28);
+        const float before = world().extra(car).angles.z;
+        world().stick[0] = 255; // to the right
+        r.frames(60);
+        CHECK(isLevel() && world().extra(car).angles.z < before - 0.4f && flat() > 28);
+        world().stick[0] = 128, world().stick[5] = 0, world().stick[4] = 255, world().buttons = l2; // brakes, then backwards
+        r.frames(100);
+        const V nose = {-std::sin(world().extra(car).angles.z), std::cos(world().extra(car).angles.z), 0};
+        const V v = world().extra(car).velocity;
+        CHECK(isLevel() && v.x * nose.x + v.y * nose.y < 12);
+        r.frames(150);
+        CHECK(isLevel() && flat() < 14.5f);
+        world().stick[4] = 0, world().buttons = 0;
+        world().setPlace(car, {100, 200, World::ground + 0.6f}), r.frames(5); // land again: hands off
+        CHECK(world().extra(car).spin.z == 0);
         r.back();
         // The garage: keep it, lose it, bring it back.
         r.to({"Vehicles", "My garage"});
@@ -1495,9 +1534,9 @@ void otherToys() {
         // Rewind
         r.to({"Toys", "Rewind", "Remember"});
         r.back(2);
-        for (int i = 0; i < 300; i++) world().extra(car).velocity = {0, 15, 0}, r.frames(1);
         r.to({"Toys", "Rewind"});
         r.find("Rewind now");
+        for (int i = 0; i < 300; i++) world().extra(car).velocity = {0, 15, 0}, r.frames(1);
         const float far = world().place(car).y;
         r.press(cross);
         r.frames(80);
@@ -1594,6 +1633,469 @@ void otherToys() {
         CHECK(world().place(world().player).x < 200);
     });
     CHECK(r.kept().moment[0].isUsed == 1 && r.kept().record[3] >= 3 && r.kept().record[5] >= 3);
+}
+
+// The whole line falls in one go: nobody hangs on a vehicle that is still held in its place.
+void dominoes() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        r.open();
+        r.to({"Toys", "Dominoes", "Build"});
+        r.frames(700);
+        CHECK(world().count(2) == 13);
+        std::vector<Handle> line;
+        for (const Handle h : world().all(2)) if (!(h == car)) line.push_back(h);
+        std::ranges::sort(line, {}, [&](Handle h) { return world().place(h).y; });
+        for (const Handle h : line) CHECK(world().extra(h).isFrozen && world().extra(h).angles.x > 1.5f);
+        r.find("Tip the first"), r.press(cross);
+        std::vector<int> wentAt(line.size(), -1);
+        for (int f = 0; f < 700; f++) {
+            for (size_t i = 0; i < line.size(); i++) if (wentAt[i] < 0 && !world().extra(line[i]).isFrozen) wentAt[i] = f;
+            r.frames(1);
+        }
+        int longest = 0;
+        for (size_t i = 1; i < line.size(); i++) longest = std::max(longest, wentAt[i] - wentAt[i - 1]);
+        printf("      dominoes: %d frames from the first to the last, at most %d for one, %d hanging\n", wentAt.back() - wentAt[0], longest, world().leansOnHeld);
+        CHECK(wentAt[0] >= 0 && wentAt.back() > wentAt[0] && longest < 40 && world().leansOnHeld <= 2);
+        for (const Handle h : line) CHECK(world().extra(h).angles.x < 0.1f);
+        r.find("Clear"), r.press(cross), r.frames(30);
+        CHECK(world().count(2) == 1);
+    });
+}
+
+// Everybody in the tail goes exactly where we went, the right way up, whatever they run into.
+void snake() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        r.open();
+        r.to({"Toys", "Snake"});
+        std::vector<V> way;
+        std::vector<Handle> wagons;
+        for (int i = 0; i < 6; i++) wagons.push_back(r.traffic(102.5f, 240 + 30 * static_cast<float>(i)));
+        world().setAngles(wagons[2], {0, 0, 1.6f}); // across the road
+        float heading = 0, worst = 0, worstTurn = 0;
+        const auto go = [&](int frames, float speed, float wheel, bool isLooked) {
+            for (int i = 0; i < frames; i++) {
+                heading += wheel * 0.016f;
+                world().setAngles(car, {0, 0, heading}), world().extra(car).velocity = {-std::sin(heading) * speed, std::cos(heading) * speed, 0};
+                way.push_back(world().place(car));
+                r.frames(1);
+                if (!isLooked) continue;
+                for (const Handle h : wagons) {
+                    const V p = world().place(h);
+                    size_t best = 0;
+                    float far = 1e9f;
+                    for (size_t k = 0; k < way.size(); k++) if (const float d = std::hypot(way[k].x - p.x, way[k].y - p.y); d < far) far = d, best = k;
+                    worst = std::max(worst, far);
+                    if (best == 0 || best + 1 >= way.size()) continue;
+                    const float to = std::atan2(-(way[best + 1].x - way[best - 1].x), way[best + 1].y - way[best - 1].y);
+                    const V a = world().extra(h).angles;
+                    worstTurn = std::max({worstTurn, std::abs(std::remainder(a.z - to, 6.2831853f)), std::abs(a.x), std::abs(a.y)});
+                }
+            }
+        };
+        go(900, 15, 0, false);
+        CHECK(r.shows("SNAKE"));
+        for (const Handle h : wagons) CHECK(world().extra(h).isInvincible && world().passes.contains({car, h}));
+        go(200, 20, 0.5f, true), go(200, 20, -0.6f, true);
+        // Something throws one of them.
+        world().extra(wagons[3]).velocity = {9, 0, 6}, world().setAngles(wagons[3], {0.4f, 1.5f, 2});
+        go(4, 20, 0, false), go(150, 25, 0.3f, true);
+        printf("      snake: at most %.2f m beside the way, %.2f rad off\n", worst, worstTurn);
+        CHECK(worst < 0.5f && worstTurn < 0.2f);
+        // None inside another.
+        for (const Handle a : wagons) for (const Handle b : wagons) if (!(a == b)) CHECK(std::hypot(world().place(a).x - world().place(b).x, world().place(a).y - world().place(b).y) > 4);
+        // Back on the same way.
+        world().extra(car).velocity = {};
+        const float before = heading;
+        for (int i = 0; i < 120; i++) world().extra(car).velocity = {std::sin(before) * 5, -std::cos(before) * 5, 0}, r.frames(1);
+        for (const Handle h : wagons) CHECK(std::abs(world().extra(h).angles.x) < 0.1f && std::hypot(world().place(h).x - world().place(car).x, world().place(h).y - world().place(car).y) > 4);
+        r.find("Snake"), r.press(cross), r.frames(5);
+        for (const Handle h : wagons) CHECK(!world().extra(h).isInvincible);
+        CHECK(world().passes.empty());
+    });
+    CHECK(r.kept().record[5] == 6);
+}
+
+void hugeRamp() {
+    for (const bool areTurned : {false, true}) {
+        Run r;
+        r.play([&] {
+            world().rampsAreTurned = areTurned;
+            const Handle car = r.drive();
+            r.open();
+            r.to({"Toys", "Huge ramp", "Put it in front of me"});
+            r.frames(400);
+            CHECK(world().count(4) == 30);
+            for (const Handle h : world().all(4)) CHECK(world().extra(h).isFrozen);
+            // The surface has no steps and no holes, and gets steeper.
+            const auto look = [&](float x, float from) {
+                float last = World::ground, highest = 0, step = 0;
+                int holes = 0;
+                for (float y = from; y < from + 48; y += 0.1f) {
+                    float up;
+                    Handle which;
+                    if (!world().rampAt({x, y, 0}, up, which)) { holes++; continue; }
+                    step = std::max(step, std::abs(up - last)), last = up, highest = std::max(highest, up);
+                }
+                printf("      huge ramp: %.1f m high, steps of at most %.2f m, %d holes\n", highest - World::ground, step, holes);
+                CHECK(step < 0.15f && holes < 14 && highest > World::ground + 12);
+            };
+            const V at = world().place(car);
+            for (const float x : {97.5f, 100.0f, 102.5f}) look(x, at.y + 22.2f);
+            world().extra(car).velocity = {0, 12, 0};
+            float fastest = 0, top = 0;
+            for (int i = 0; i < 900; i++) {
+                r.frames(1);
+                const V v = world().extra(car).velocity;
+                if (world().place(car).z < World::ground + 1) world().extra(car).velocity = {0, std::max(v.y, 12.0f), v.z};
+                fastest = std::max(fastest, v.y), top = std::max(top, world().place(car).z);
+            }
+            printf("      huge ramp: fastest %.1f m/s, up to %.1f m\n", fastest, top - World::ground);
+            CHECK(fastest > 20 && fastest < 60 && top > World::ground + 15);
+            // Again somewhere else: the same pieces, at once. Then a smaller one, and away.
+            const int made = world().calls[Fact::ThingMake];
+            world().setPlace(car, {600, 600, World::ground + 0.6f}), world().setAngles(car, {0, 0, 0}), world().extra(car).velocity = {};
+            r.frames(5);
+            r.find("Put it in front of me"), r.press(cross), r.frames(3);
+            CHECK(world().count(4) == 30 && world().calls[Fact::ThingMake] == made);
+            look(600, 622.2f);
+            r.set("Size", 2), r.find("Put it in front of me"), r.press(cross), r.frames(60);
+            CHECK(world().count(4) == 18);
+            r.find("Take it away"), r.press(cross), r.frames(30);
+            CHECK(world().count(4) == 0);
+        });
+        CHECK(r.kept().record[8] > 30);
+        CHECK(r.console.logHas("huge ramp: rises"));
+    }
+}
+
+// ---- what came with build 7
+
+// The ring is round, nothing sticks into the way, and the vehicle comes out beside the way in.
+void looping() {
+    for (const bool areTurned : {false, true}) {
+        Run r;
+        r.play([&] {
+            world().rampsAreTurned = areTurned;
+            const Handle car = r.drive();
+            r.open();
+            r.to({"Toys", "Looping", "Put it in front of me"});
+            r.frames(700);
+            const auto pieces = world().all(4);
+            CHECK(pieces.size() == 50);
+            constexpr float radius = 10;
+            const V at = world().place(car);
+            const float startY = at.y + 26, startX = at.x;
+            float nearest = 1e9f, farthest = 0, slip = 0;
+            for (const Handle h : pieces) {
+                CHECK(world().extra(h).isFrozen);
+                const auto* m = reinterpret_cast<const float*>(world().memory(h) + 0x40);
+                const V p = world().place(h);
+                for (int k = 0; k <= 10; k++) {
+                    const float y = -2.5f + 0.5f * static_cast<float>(k), z = 1.8f * (areTurned ? 1 - static_cast<float>(k) / 10 : static_cast<float>(k) / 10);
+                    const float wy = p.y + m[5] * y + m[9] * z, wz = p.z + m[6] * y + m[10] * z, wx = p.x + m[4] * y + m[8] * z;
+                    const float d = std::hypot(wy - startY, wz - (World::ground + radius));
+                    nearest = std::min(nearest, d);
+                    if (k == 5) farthest = std::max(farthest, d);
+                    slip = std::max(slip, std::abs(wx - startX));
+                }
+            }
+            printf("      looping: %zu pieces, their middles at most %.2f m and nothing nearer than %.2f m from the middle\n", pieces.size(), farthest, nearest);
+            CHECK(nearest > radius - 0.1f && farthest < radius + 0.15f && slip < 9);
+            // Through it, from standing.
+            world().extra(car).velocity = {0, 9, 0};
+            float top = 0, inTop = 0, worst = 0;
+            bool wasOver = false;
+            for (int i = 0; i < 500; i++) {
+                if (top == 0 && world().place(car).y < startY - 3) world().extra(car).velocity.y = std::max(world().extra(car).velocity.y, 9.0f);
+                r.frames(1);
+                const V p = world().place(car);
+                if (p.z > World::ground + 2) {
+                    worst = std::max(worst, std::abs(std::hypot(p.y - startY, p.z - (World::ground + radius)) - (radius - 0.63f)));
+                    CHECK(!world().passes.empty());
+                }
+                if (p.z > top) top = p.z, inTop = reinterpret_cast<const float*>(world().memory(car) + 0x60)[2];
+                if (r.shows("LOOPING") && p.z < World::ground + 1 && top > World::ground + 15) wasOver = true;
+            }
+            const V p = world().place(car);
+            printf("      looping: up to %.1f m, up side there %.2f, at most %.2f m off the way, out %.1f m beside, at %.0f m\n", top - World::ground, inTop, worst, p.x - startX, p.y - startY);
+            CHECK(wasOver && top > World::ground + 18 && inTop < -0.97f && worst < 0.4f && p.x > startX + 6 && p.y > startY + 20);
+            const V a = world().extra(car).angles;
+            CHECK(std::abs(std::remainder(a.x, 6.2831853f)) < 0.1f && std::abs(std::remainder(a.y, 6.2831853f)) < 0.1f && world().passes.empty());
+            // Another size at another place, then only with physics, then away.
+            const int made = world().calls[Fact::ThingMake];
+            world().setPlace(car, {600, 600, World::ground + 0.6f}), world().setAngles(car, {0, 0, 0}), world().extra(car).velocity = {}, world().extra(car).spin = {};
+            r.set("Size", 2), r.find("Put it in front of me"), r.press(cross), r.frames(5);
+            CHECK(world().calls[Fact::ThingMake] == made && world().count(4) == 50);
+            r.find("Lead me through"), r.press(cross);
+            for (int i = 0; i < 200; i++) world().extra(car).velocity.y = 20, r.frames(1);
+            CHECK(world().passes.empty());
+            r.find("Take it away"), r.press(cross), r.frames(30);
+            CHECK(world().count(4) == 0);
+        });
+    }
+}
+
+void gravityGun() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.traffic(100, 225);
+        const Handle man = world().make(3, 0x3333333333333333, {120, 200, World::ground + 1}, 0, 3);
+        r.open();
+        r.to({"Toys", "Gravity gun", "Gravity gun"});
+        r.press(circle, 60), r.frames(60); // closed: the menu needs neither L2 nor R2
+        const auto hold = [&](uint32_t buttons, int frames) { world().buttons = buttons, r.frames(frames); };
+        world().var<V>(Fact::CameraAhead) = {0, 1, 0, 0};
+        hold(r2, 5);
+        CHECK(world().seenByGame & r2); // it is the game's, as long as nothing hangs there
+        hold(0, 5), hold(l2, 120);
+        V p = world().place(car);
+        printf("      gravity gun: hangs %.1f m away, %.1f m up\n", p.y - 200, p.z - World::ground);
+        CHECK(p.y < 216 && p.y > 205 && p.z > World::ground + 1.2f);
+        // It follows the look.
+        world().var<V>(Fact::CameraAhead) = {0.7071f, 0.7071f, 0, 0};
+        hold(l2, 90);
+        p = world().place(car);
+        CHECK(p.x > 104 && p.y > 203);
+        world().var<V>(Fact::CameraAhead) = {0, 1, 0, 0};
+        hold(l2, 90), hold(l2 | r2, 2);
+        CHECK(!(world().seenByGame & r2) && world().extra(car).velocity.y > 50);
+        hold(l2, 60);
+        CHECK(world().place(car).y > 230); // the next one only after L2 was let go
+        hold(0, 10);
+        // Somebody on their feet, a little beside the middle of the screen.
+        world().var<V>(Fact::CameraAhead) = {0.976f, 0.195f, -0.098f, 0};
+        hold(l2, 100);
+        CHECK(world().extra(man).hasFallen && world().place(man).z > World::ground + 1.05f && std::hypot(world().place(man).x - 100, world().place(man).y - 200) < 16);
+        hold(0, 10);
+        CHECK(std::abs(world().extra(man).velocity.x) < 13);
+        hold(0, 60);
+        // Gone while it hangs there.
+        hold(l2, 60), world().destroy(man), hold(l2, 10), hold(l2 | r2, 5);
+        CHECK(world().seenByGame & r2);
+        hold(0, 5);
+        CHECK(!r.me().isFrozen);
+    });
+}
+
+void tornado() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        std::vector<Handle> cars, people;
+        for (int i = 0; i < 10; i++) cars.push_back(r.traffic(75 + 6 * static_cast<float>(i), 240 + 3 * static_cast<float>(i % 3)));
+        for (int i = 0; i < 6; i++) people.push_back(world().make(3, 0x3333333333333333, {92 + 3 * static_cast<float>(i), 242, World::ground + 1}, 0, 3));
+        r.open();
+        r.to({"Toys", "Tornado"});
+        r.set("Goes", 2), r.to({"Tornado"});
+        std::map<Handle, float> top;
+        float mine = 0, fastest = 0;
+        for (int i = 0; i < 1500; i++) {
+            r.frames(1);
+            for (const auto* list : {&cars, &people}) for (const Handle h : *list) {
+                top[h] = std::max(top[h], world().place(h).z - World::ground);
+                const V v = world().extra(h).velocity;
+                fastest = std::max(fastest, std::hypot(v.x, v.y, v.z));
+            }
+            mine = std::max(mine, world().place(car).z - World::ground);
+        }
+        const auto high = [&](const std::vector<Handle>& list) { return std::ranges::count_if(list, [&](Handle h) { return top[h] > 25; }); };
+        printf("      tornado: %td of 10 cars and %td of 6 people went up more than 25 m, at most %.0f m/s, %d things show it\n", high(cars), high(people), fastest, world().count(4));
+        CHECK(high(cars) >= 8 && high(people) >= 5 && fastest < 60 && mine < 1 && r.shows("TORNADO"));
+        CHECK(world().count(4) == 32 && world().calls[Fact::WeatherSet] == 1);
+        for (const Handle h : world().all(4)) CHECK(!world().extra(h).hasCollision && world().place(h).z >= World::ground);
+        // With us, and we are not safe from it any more.
+        r.set("Goes", 1), r.find("Takes me too"), r.press(cross);
+        for (int i = 0; i < 1500; i++) r.frames(1), mine = std::max(mine, world().place(car).z - World::ground);
+        CHECK(mine > 15);
+        r.find("Tornado"), r.press(cross), r.frames(40);
+        CHECK(world().count(4) == 0 && world().calls[Fact::WeatherFree] == 1);
+    });
+}
+
+void bowlingRules() {
+    const auto play = [](std::initializer_list<int> rolls) {
+        chancla::Bowling b;
+        for (const int p : rolls) CHECK(!b.isOver()), b.add(p);
+        CHECK(b.isOver());
+        return b.total();
+    };
+    CHECK(play({10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10}) == 300);
+    CHECK(play({5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}) == 150);
+    CHECK(play({9, 0, 9, 0, 9, 0, 9, 0, 9, 0, 9, 0, 9, 0, 9, 0, 9, 0, 9, 0}) == 90);
+    CHECK(play({10, 7, 3, 9, 0, 10, 0, 8, 8, 2, 0, 6, 10, 10, 10, 8, 1}) == 167);
+    CHECK(play({0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 4}) == 14);
+    chancla::Bowling b;
+    CHECK(!b.add(4) && b.frame() == 1 && b.add(6) && b.isSpare() && !b.isStrike() && b.frame() == 2 && b.add(10) && b.isStrike());
+    CHECK(!b.add(0) && b.add(10) && b.isSpare() && !b.isStrike()); // ten with the second throw
+}
+
+void bowling() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        r.open();
+        r.to({"Toys", "Car bowling", "Set up the pins"});
+        r.frames(700);
+        std::vector<Handle> pins;
+        for (const Handle h : world().all(2)) if (!(h == car)) pins.push_back(h);
+        CHECK(pins.size() == 10);
+        const auto standing = [&] { return std::ranges::count_if(pins, [](Handle h) { return world().extra(h).isFrozen && world().extra(h).angles.x > 1.5f; }); };
+        CHECK(standing() == 10);
+        const float first = std::ranges::min(pins, {}, [](Handle h) { return world().place(h).y; }).low ? world().place(std::ranges::min(pins, {}, [](Handle h) { return world().place(h).y; })).y : 0;
+        const auto roll = [&](float x, float speed) {
+            world().setPlace(car, {x, first - 45, World::ground + 0.6f}), world().setAngles(car, {0, 0, 0}), world().extra(car).spin = {};
+            for (int i = 0; i < 420; i++) {
+                if (world().place(car).y < first + 40) world().extra(car).velocity = {0, speed, 0}; else world().extra(car).velocity = {};
+                r.frames(1);
+            }
+        };
+        // Beside them: nobody falls. Then through the middle.
+        roll(118, 25);
+        CHECK(standing() == 10 && r.shows("1 of 10"));
+        const int hung = world().leansOnHeld;
+        roll(100.4f, 25);
+        r.frames(60);
+        CHECK(world().leansOnHeld - hung <= 3 && r.shows("2 of 10") && standing() == 10); // set up again
+        // A strike, by a vehicle that somebody threw.
+        world().setPlace(car, {100, first - 60, World::ground + 0.6f}), world().extra(car).velocity = {};
+        r.frames(60);
+        const Handle ball = r.traffic(100.3f, first - 40);
+        for (int i = 0; i < 180; i++) world().extra(ball).velocity = {0, 22, 0}, r.frames(1);
+        CHECK(standing() < 10);
+        r.frames(260);
+        CHECK(standing() + std::ranges::count_if(pins, [](Handle h) { return world().extra(h).isFrozen && world().extra(h).angles.x < 0.1f; }) == 10);
+        world().destroy(ball);
+        // Once more: the same ten, at once.
+        const int made = world().calls[Fact::CarMake];
+        world().setPlace(car, {400, 500, World::ground + 0.6f}), r.frames(5);
+        r.find("Set up the pins"), r.press(cross), r.frames(5);
+        CHECK(world().calls[Fact::CarMake] == made && standing() == 10 && world().place(pins[0]).y > 540);
+        r.find("Take them away"), r.press(cross), r.frames(30);
+        CHECK(world().count(2) == 1);
+    });
+}
+
+// On foot, near the pins, with the gravity gun: each throw counts, the pins stand up again and the ball comes back.
+// Also when something that was held cannot be pushed at once.
+void bowlingByHand() {
+    for (const int late : {0, 4}) {
+        Run r;
+        r.play([&] {
+            world().freesAfter = late;
+            r.open();
+            r.to({"Toys", "Gravity gun", "Gravity gun"}), r.press(circle), r.frames(10);
+            r.to({"Car bowling", "Set up the pins"});
+            r.frames(700);
+            std::vector<Handle> pins = world().all(2);
+            CHECK(pins.size() == 10);
+            const auto standing = [&] { return std::ranges::count_if(pins, [](Handle h) { return world().extra(h).isFrozen && world().extra(h).angles.x > 1.5f; }); };
+            CHECK(standing() == 10);
+            const float first = world().place(std::ranges::min(pins, {}, [](Handle h) { return world().place(h).y; })).y;
+            r.press(circle, 60), r.frames(60);
+            const auto hold = [&](uint32_t buttons, int frames) { world().buttons = buttons, r.frames(frames); };
+            const Handle ball = r.traffic(100, first - 30);
+            world().var<V>(Fact::CameraAhead) = {0, 1, 0, 0};
+            for (int i = 0; i < 3; i++) {
+                world().setPlace(world().player, {100, first - 40, World::ground + 1}), world().setPlace(ball, {100, first - 30, World::ground + 0.6f});
+                world().setAngles(ball, {0, 0, 0}), world().extra(ball).velocity = world().extra(ball).spin = {};
+                hold(0, 10), hold(l2, 60);
+                world().setPlace(world().player, {100, first - 14, World::ground + 1});
+                hold(l2, 40);
+                const auto before = standing();
+                hold(l2 | r2, 2), hold(0, 60);
+                printf("      by hand, late %d: throw %d, %d stood, %d stand\n", late, i + 1, static_cast<int>(before), static_cast<int>(standing()));
+                CHECK(standing() < before);
+                r.frames(330);
+                const auto parked = std::ranges::count_if(pins, [](Handle h) { return world().extra(h).isFrozen && world().extra(h).angles.x < 0.1f; });
+                CHECK(standing() + parked == 10 && standing() > 0);
+                CHECK(std::hypot(world().place(ball).x - 100, world().place(ball).y - (first + 5)) > 9);
+            }
+            CHECK(!r.shows("1 of 10"));
+        });
+    }
+}
+
+void flyingCar() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive(10);
+        r.open();
+        r.to({"Toys", "Flying car", "Flying car"});
+        r.press(circle, 60), r.frames(60);
+        const auto stick = [&](int x, int y, uint32_t buttons, int frames) {
+            world().stick[0] = static_cast<uint8_t>(x), world().stick[1] = static_cast<uint8_t>(y), world().buttons = buttons;
+            r.frames(frames);
+        };
+        const auto up_ = [&] { return world().place(car).z - World::ground - 0.6f; };
+        const auto speed = [&] { const V v = world().extra(car).velocity; return std::hypot(v.x, v.y); };
+        CHECK(up_() > 1); // off the ground by itself, the first time
+        stick(128, 255, r2, 300);
+        const float high = up_(), fast = speed();
+        printf("      flying car: after 5 s %.0f m up, %.0f km/h, nose %.2f\n", high, fast * 3.6f, world().extra(car).angles.x);
+        CHECK(high > 30 && fast > 30 && fast < 71 && world().extra(car).angles.x > 0.4f);
+        // Level, then a turn to the right.
+        stick(128, 128, r2, 120);
+        const float level = up_();
+        stick(128, 128, r2, 120);
+        CHECK(std::abs(up_() - level) < 4 && std::abs(world().extra(car).angles.x) < 0.1f);
+        const float before = world().extra(car).angles.z;
+        stick(255, 128, r2, 60);
+        printf("      flying car: turned %.2f, leans %.2f\n", world().extra(car).angles.z - before, world().extra(car).angles.y);
+        CHECK(world().extra(car).angles.z < before - 0.5f && world().extra(car).angles.y > 0.3f);
+        const V v = world().extra(car).velocity;
+        const float to = std::atan2(-v.x, v.y);
+        CHECK(std::abs(std::remainder(to - world().extra(car).angles.z, 6.2831853f)) < 0.35f);
+        // Thrown off: it finds back.
+        world().setAngles(car, {1, 2.5f, world().extra(car).angles.z}), world().extra(car).velocity = {3, 3, -5};
+        stick(128, 128, 0, 200);
+        CHECK(std::abs(world().extra(car).angles.y) < 0.15f && std::abs(world().extra(car).angles.x) < 0.15f);
+        // Without anything it hangs there. L2 stops it, the stick lets it down.
+        stick(128, 128, l2, 90), stick(128, 128, 0, 200);
+        const float still = up_();
+        stick(128, 128, 0, 100);
+        CHECK(std::abs(up_() - still) < 1.5f && speed() < 14);
+        stick(128, 0, 0, 1500);
+        CHECK(up_() < 0.3f);
+        // On its wheels it is the game's, until the stick is pulled again.
+        stick(128, 128, 0, 60), world().extra(car).velocity = {0, 7, 0}, stick(128, 128, 0, 60);
+        CHECK(up_() < 0.1f && world().extra(car).velocity.y > 5);
+        stick(128, 255, 0, 90);
+        CHECK(up_() > 2);
+        // Out of it in the air: it falls.
+        world().sit(world().player, {}), world().setPlace(world().player, {900, 900, World::ground + 1});
+        stick(128, 128, 0, 200);
+        CHECK(up_() < 0.1f);
+    });
+}
+
+void meteorCars() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        r.open();
+        r.to({"Toys", "Meteor cars"});
+        r.set("How often", 1), r.to({"Meteor cars"});
+        std::set<Handle> seen, down;
+        float highest = 0, closest = 1e9f;
+        int most = 0;
+        for (int i = 0; i < 2500; i++) {
+            r.frames(1);
+            most = std::max(most, world().count(2) - 1);
+            for (const Handle h : world().all(2)) {
+                if (h == car || !world().extra(h).isBurning) continue;
+                seen.insert(h), highest = std::max(highest, world().place(h).z - World::ground);
+                if (world().extra(h).isDead && down.insert(h).second) closest = std::min(closest, std::hypot(world().place(h).x - 100, world().place(h).y - 200));
+            }
+        }
+        printf("      meteor cars: %zu came, from %.0f m up, at most %d at once, the nearest came down %.0f m away\n", seen.size(), highest, most, closest);
+        CHECK(seen.size() > 15 && highest > 70 && most <= 12 && closest > 13 && world().calls[Fact::CarExplode] > 12);
+        r.find("Meteor cars"), r.press(cross), r.frames(400);
+        CHECK(world().count(2) == 1);
+    });
 }
 
 void quickButton() {
@@ -1804,7 +2306,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"people and things", peopleAndThings}, {"travelling", travelling}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

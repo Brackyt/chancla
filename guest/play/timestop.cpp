@@ -91,7 +91,7 @@ void release() {
         const float charge = h.blow.size();
         all += charge;
         if (h.isCar) native(Fact::Wake, h.who);
-        else if (charge > 1) native(Fact::Explode, placeOf(h.who) - Vec{0, 0, 0.5f}, 12, 0, 0.02f, false, true, 0.0f); // people only fly once they fell
+        else if (charge > 1) knockOver(h.who); // people only fly once they fell
         Vec v = h.speed + h.blow;
         if (v.size() > 85) v = v.unit() * 85;
         setVelocity(h.who, v);

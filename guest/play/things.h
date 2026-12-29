@@ -83,6 +83,7 @@ inline Vec velocityOf(Handle h) { return native<Vec>(Fact::Velocity, h, false); 
 void setVelocity(Handle h, const Vec& v); // never faster than anything in the game can be
 inline void setPlace(Handle h, const Vec& v) { native(Fact::SetPlace, h, v, true, false, false, 0.0f); }
 void hold(Handle h, bool on); // in its place, or free again. Nothing when it is gone
+void knockOver(Handle person); // so that a speed moves them. Harms nobody
 inline void keep(Handle h) { native(Fact::KeepEntity, h, true, true); }
 // Turning something sets its speed to 0, so this gives it back.
 void turn(Handle h, const Vec& angles, const Vec& velocity);

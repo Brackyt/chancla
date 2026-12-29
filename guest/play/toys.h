@@ -27,6 +27,27 @@ void tellEcho(int, Text& out);
 // ---- domino.cpp
 void buildDominoes(), tipDominoes(), clearDominoes();
 extern int dominoes;
+// ---- launch.cpp: a huge ramp in front of the player
+extern int hugeSize, hugeSpeed;
+extern const char* const hugeSizes[3];
+void hugeRamp(), hugeAway();
+// ---- loop.cpp: a looping in front of the player
+extern int loopSize, loopSpeed, loopLeads, loopFilm;
+extern const char* const loopSizes[3];
+void looping(), loopAway();
+// ---- grab.cpp: lifts what the player looks at, and throws it
+extern int grab, grabFar, grabThrow;
+// ---- storm.cpp: a tornado
+extern int tornado, tornadoGoes, tornadoForce, tornadoMe, tornadoSky;
+extern const char* const tornadoWays[3];
+// ---- bowl.cpp: ten cars are the pins
+void bowl(), bowlAway();
+// ---- fly.cpp
+extern int flying, flySpeed, flyInverted;
+// ---- meteor.cpp: burning cars from the sky
+extern int meteors, meteorOften, meteorAim;
+extern const char* const meteorOftens[3];
+extern const char* const meteorAims[2];
 // ---- parting.cpp: the traffic ahead slides out of the way
 extern int parting;
 // ---- stone.cpp: a vehicle that skips over water like a flat stone
@@ -38,7 +59,7 @@ extern int parade;
 extern const char* const quickNames[8];
 void quick();
 
-enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes };
+enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling };
 bool isRecord(Record which, float value); // and keeps it
 float recordOf(Record which);
 

@@ -74,6 +74,8 @@ void hold(Handle h, bool on) {
     if (exists(h)) native(Fact::Freeze, h, on);
 }
 
+void knockOver(Handle person) { native(Fact::Explode, placeOf(person) - Vec{0, 0, 0.5f}, 12, 0, 0.02f, false, true, 0.0f); }
+
 static Handle waiting_[8];
 
 void removeWaiting() {

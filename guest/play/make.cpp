@@ -57,7 +57,7 @@ public:
 
 private:
     enum class Step { Idle, Model, Create, Appear };
-    static constexpr int mostSlots = 2048;
+    static constexpr int mostTwins = 512;
 
     void create() {
         if (order_.kind == Kind::Car) return createCar();
@@ -164,14 +164,18 @@ private:
         return nowhere;
     }
 
-    // Which ones are there already, so that a new one can be told from them.
+    // Which ones of this model are there already, wherever in the list, so that a new one can be told from them.
     void remember() {
         if (order_.kind == Kind::Person) return;
         const Things all(order_.kind);
-        for (int i = 0; i < mostSlots; i++) {
-            const Thing t = i < all.slots() ? all[i] : Thing();
-            known_[i] = t ? t.id() : 0;
-        }
+        twins_ = 0;
+        for (int i = 0; i < all.slots() && twins_ < mostTwins; i++)
+            if (const Thing t = all[i]; t && t.model() == order_.model) twin_[twins_++] = t.id();
+    }
+    bool wasThere(uint32_t id) const {
+        for (int i = 0; i < twins_; i++)
+            if (twin_[i] == id) return true;
+        return false;
     }
     Handle find() {
         constexpr float close = 12;
@@ -180,12 +184,14 @@ private:
             const Thing t = all.byId(number_);
             if (t && t.model() == order_.model) return handleOf(t);
         }
+        Thing best;
+        float least_ = close;
         for (int i = 0; i < all.slots(); i++) {
             const Thing t = all[i];
-            if (!t || t.model() != order_.model || (i < mostSlots && known_[i] == t.id()) || (t.place() - order_.place).size() > close) continue;
-            return handleOf(t);
+            if (!t || t.model() != order_.model || wasThere(t.id())) continue;
+            if (const float far = (t.place() - order_.place).size(); far < least_) best = t, least_ = far;
         }
-        return {};
+        return handleOf(best);
     }
 
     void finish(Handle h) {
@@ -215,7 +221,8 @@ private:
     uint64_t since_ = 0;
     bool asked_ = false, hasOutfit_ = false;
     Outfit outfit_ = {};
-    uint32_t number_ = 0, known_[mostSlots] = {};
+    uint32_t number_ = 0, twin_[mostTwins] = {};
+    int twins_ = 0;
 };
 constinit Work work = {};
 

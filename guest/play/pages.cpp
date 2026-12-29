@@ -75,12 +75,75 @@ constexpr Row dominoRows[] = {
 };
 constexpr Page dominoPage("Dominoes", Icon::Dice, dominoRows);
 
+constexpr Row hugeRows[] = {
+    act("Put it in front of me", Icon::Ramp, hugeRamp, "Again: it moves to where you look now. Hold the button to have it without the menu"),
+    pick("Size", Icon::Up, hugeSize, hugeSizes, "For the next one. Bigger is steeper at the end"),
+    dial("Speed on it", Icon::Bolt, hugeSpeed, 0, 400, 50, " km/h", "It pulls you up to this. 0: only what you bring").needs(with<Fact::SetVelocity>),
+    act("Take it away", Icon::Box, hugeAway, ""),
+    fact("Longest jump", Icon::Flag, tellRamp, bestJump, "Your record"),
+};
+constexpr Page hugePage("Huge ramp", Icon::Ramp, hugeRows);
+
+constexpr Row loopRows[] = {
+    act("Put it in front of me", Icon::Rewind, looping, "Drive into its left half. Again: it moves to where you look now"),
+    pick("Size", Icon::Up, loopSize, loopSizes, "For the next one"),
+    dial("Speed in it", Icon::Bolt, loopSpeed, 60, 300, 10, " km/h", "It pulls you up to this").needs(with<Fact::SetVelocity>),
+    flip("Lead me through", Icon::Chain, loopLeads, "Off: only your speed and the physics of the game"),
+    flip("Film it", Icon::Camera, loopFilm, "From the side, until you are out"),
+    act("Take it away", Icon::Box, loopAway, ""),
+};
+constexpr Page loopPage("Looping", Icon::Rewind, loopRows);
+
+constexpr Row grabRows[] = {
+    flip("Gravity gun", Icon::Gun, grab, "On foot: hold L2 to lift what you look at, R2 throws it, let go to put it down").needs(with<Fact::SetVelocity, Fact::Ray, Fact::CameraAhead>),
+    dial("Throw", Icon::Bolt, grabThrow, 10, 120, 10, " m/s", "How hard"),
+    dial("Distance", Icon::LeftRight, grabFar, 4, 30, 1, " m", "How far away it hangs"),
+};
+constexpr Page grabPage("Gravity gun", Icon::Gun, grabRows);
+
+constexpr Row stormRows[] = {
+    flip("Tornado", Icon::Wave, tornado, "Lifts vehicles and people, and throws them out at the top").needs(with<Fact::SetVelocity>),
+    pick("Goes", Icon::Pin, tornadoGoes, tornadoWays, "Farther than 220 m it comes back to you"),
+    dial("Force", Icon::Bolt, tornadoForce, 40, 250, 10, " %", ""),
+    flip("Takes me too", Icon::Car, tornadoMe, "When you drive into it. Better with God mode"),
+    flip("Thunderstorm", Icon::Drop, tornadoSky, "With it, unless you chose another weather").needs(with<Fact::WeatherSet, Fact::WeatherFree>),
+};
+constexpr Page stormPage("Tornado", Icon::Wave, stormRows);
+
+constexpr Row bowlRows[] = {
+    act("Set up the pins", Icon::Dice, bowl, "Ten cars in front of you. Drive into them, or throw one with the gravity gun"),
+    act("Take them away", Icon::Box, bowlAway, ""),
+    fact("Best game", Icon::Flag, tellRamp, bestBowling, "Ten rounds of two throws, 300 is the most"),
+};
+constexpr Page bowlPage("Car bowling", Icon::Dice, bowlRows);
+
+constexpr Row flyRows[] = {
+    flip("Flying car", Icon::Up, flying, "Left stick back: up. R2 gas, L2 brakes. Land gently and it drives again").needs(with<Fact::SetVelocity, Fact::SetSpin, Fact::HeightAbove>),
+    dial("Top speed", Icon::Bolt, flySpeed, 50, 450, 25, " km/h", ""),
+    flip("Stick the other way", Icon::UpDown, flyInverted, "Forward goes up"),
+};
+constexpr Page flyPage("Flying car", Icon::Up, flyRows);
+
+constexpr Row meteorRows[] = {
+    flip("Meteor cars", Icon::Fire, meteors, "Burning cars fall from the sky").needs(with<Fact::CarMake, Fact::Burn, Fact::Explode>),
+    pick("How often", Icon::Clock, meteorOften, meteorOftens, ""),
+    pick("Where", Icon::Pin, meteorAim, meteorAims, "At you: God mode first"),
+};
+constexpr Page meteorPage("Meteor cars", Icon::Fire, meteorRows);
+
 constexpr Row toyRows[] = {
     folder("Ramp car", Icon::Ramp, rampPage, "Your vehicle grows a ramp and the traffic flies"),
+    folder("Huge ramp", Icon::Ramp, hugePage, "In front of you, for the longest jump").needs(with<Fact::ThingMake, Fact::ThingQueue, Fact::SetRotation>),
+    folder("Looping", Icon::Rewind, loopPage, "In front of you, to drive through").needs(with<Fact::ThingMake, Fact::ThingQueue, Fact::SetRotation>),
+    folder("Flying car", Icon::Up, flyPage, "Yours, with the sticks"),
+    folder("Gravity gun", Icon::Gun, grabPage, "Lift it, throw it"),
+    folder("Tornado", Icon::Wave, stormPage, "Follows you and takes everything with it"),
+    folder("Meteor cars", Icon::Fire, meteorPage, "Look up"),
+    folder("Car bowling", Icon::Dice, bowlPage, "Ten cars are the pins, you are the ball").needs(with<Fact::CarMake, Fact::Freeze, Fact::SetRotation>),
     folder("Moments", Icon::Pin, momentPage, "Keep this very moment and come back to it"),
     folder("Rewind", Icon::Rewind, rewindPage, "Take back the last 20 seconds"),
     flip("Time stop", Icon::Clock, timeStop, "The world stands still. Hit things, they glow. Switch it off and it all lands at once").needs(with<Fact::Freeze, Fact::SetVelocity>),
-    flip("Snake", Icon::Chain, tail, "Every vehicle you touch hangs on behind you. Do not bite your tail").needs(with<Fact::SetVelocity, Fact::SetHeading>),
+    flip("Snake", Icon::Chain, tail, "Every vehicle you touch follows on exactly your way. Do not bite your tail").needs(with<Fact::SetVelocity, Fact::SetRotation>),
     folder("Echo", Icon::Ghost, echoPage, "Drive beside solid copies of yourself"),
     folder("Dominoes", Icon::Dice, dominoPage, "With cars"),
     flip("Red Sea", Icon::Split, parting, "The traffic ahead slides out of your way").needs(with<Fact::SetVelocity>),
@@ -197,7 +260,7 @@ constexpr Row driveRows[] = {
     flip("Drift", Icon::Wheel, cars::drift, "The rear comes round").needs(with<Fact::Handling, Fact::WheelSection>),
     dial("Boost on L3", Icon::Fire, cars::boost, 0, 80, 10, "", "Hold the horn button and hold on").needs(with<Fact::SetVelocity>),
     dial("Hop on L3", Icon::Up, cars::hop, 0, 20, 2, " m/s", "Tap the horn button to jump").needs(with<Fact::SetVelocity>),
-    flip("Drives on water", Icon::Wave, cars::onWater, "The sea is a road").needs(with<Fact::WaterHeight>),
+    flip("Drives on water", Icon::Wave, cars::onWater, "The sea is a road: gas, brakes and steering").needs(with<Fact::WaterHeight, Fact::SetVelocity, Fact::SetSpin>),
     flip("Glued to the road", Icon::Down, cars::glue, "No more flying over every bump").needs(with<Fact::HeightAbove>),
     pick("Gravity", Icon::Moon, cars::pull, cars::pullNames, "Only for your vehicle").needs(with<Fact::HeightAbove>),
     flip("Endless fuel", Icon::Drop, cars::fuel, "Always full").needs(with<Fact::CarFuel>),

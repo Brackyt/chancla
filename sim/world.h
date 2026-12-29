@@ -66,11 +66,12 @@ constexpr int entitySize = 0x100;
 struct Extra {
     V velocity, spin, angles; // pitch, roll, heading
     bool isFrozen = false, hasCollision = true, isKept = false, isInvincible = false, isDead = false, isVisible = true, isAwake = true;
+    int freeFrom = 0; // the frame from which it can be moved again after it was held
     int proofs = 0, alpha = 255, health = 80, engine = 0;
     std::map<int, float> scale;
     std::map<int, bool> flags;
     std::set<uint32_t> parts;
-    bool isSolidWhenAttached = false, isFleeing = false;
+    bool isSolidWhenAttached = false, isFleeing = false, isCalm = false, stood = false, hasFallen = false, isBurning = false; // stood: on its tail
     Handle attachedTo, car, driver, crew;
     V offset, turned;
     V goal;
@@ -89,7 +90,7 @@ public:
 #endif
     static uint64_t real(uint64_t place) { return place - base + memory_; }
     static constexpr uint64_t dataSize = 0x6660000;
-    static constexpr int pid = 77, mostPads = 2, slotsEach[5] = {0, 0, 96, 96, 160};
+    static constexpr int pid = 77, mostPads = 2, firstSlot[5] = {0, 0, 0, 0, 3000}, slotsEach[5] = {0, 0, 96, 96, 3160}; // the lists of the real game are long
     static constexpr float ground = 10, sea = 5, seaFrom = 4000;
 
     World();
@@ -103,6 +104,7 @@ public:
     void scripts();
     void renders();
     void physics(float dt);
+    void fall(Handle h, V& angles, float dt);
     uint32_t readPad(int handle, uint32_t buttons); // what the game gets to see
     uint64_t routineAt(Fact slot);
     void newHud();             // as after a save was loaded
@@ -145,12 +147,13 @@ public:
     bool chaseEnded = false, crimesForgotten = false, policeCleared = false;
     int scoreMost = 17010; // six stars begin at 17011
     // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
-    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true;
+    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true;
     std::set<std::pair<Handle, Handle>> passes;
     std::set<Handle> pushed; // who got a speed from us
     bool rampAt(V at, float& height, Handle& which) const;
     bool isOnline = false, isOnlineAlways = false;
-    int refuseObjects = 0;
+    int freesAfter = 0; // frames until something that was held can be moved. Not known of the real game
+    int refuseObjects = 0, leansOnHeld = 0; // frames in which a falling vehicle hung on one that was held
     std::vector<std::string> broken; // rules of the game that were broken
     std::map<Fact, int> calls;
     std::map<Fact, std::vector<uint64_t>> last;

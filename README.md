@@ -1,10 +1,14 @@
 # Chancla
 
+![Chancla, a mod menu for the story mode of GTA VI on PS5](pictures/banner.png)
+
 A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing while it is open.
 
 ![The Deck, at the bottom of the screen](pictures/deck.png)
 
 - **Ramp car**: a solid ramp in front of your car, at the back, or both. The traffic drives up on it, and the game's own physics does the rest.
+- **Huge ramp**: up to 90 m of ramp in front of you, whenever you want. And a **looping**, up to 40 m high.
+- **Flying car, gravity gun, tornado, meteor cars, car bowling.**
 - **Toys**: rewind the last 20 seconds, stop time, keep a moment and come back to it, a snake of cars, copies of what you just drove, dominoes, a skipping stone, a parade.
 - **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, tuning, weapons, people, objects, 397 places, weather, time, cameras.
 - **Three looks**: Deck, [List](pictures/list.png) and [Classic](pictures/classic.png), in five colours.
@@ -16,7 +20,7 @@ Everything it says on the screen is in English.
 | | |
 |---|---|
 | Console | a PS5 with a jailbreak and an ELF loader that takes files at port 9021 |
-| Game | GTA VI, story mode, one of the versions below, as a copy whose code can be read. Repackaged copies can be; **official copies on newer firmwares hide their code, and Chancla does not work with those** |
+| Game | GTA VI, story mode, one of the versions below, as a copy whose code can be read. It was tried with one repackaged copy on firmware 14.23. Official copies on 14.40 and 14.42 are said to hide their code. We have not tried one: Chancla should see it, say so and stop |
 | Before the first time | a backup of your saves |
 
 | Game version | |
@@ -26,10 +30,6 @@ Everything it says on the screen is in English.
 | any other | it says so and stops. Nothing is written |
 
 Chancla checks the version and that everything is in its place before it writes anything. If something is not, it stops and says why.
-
-## Story mode only
-
-Chancla is for story mode, offline, on your own console. There is nothing in it for playing online, and nothing that hides it from anybody. **Do not go online with it.** Chancla cannot see a session before it starts. It watches two of the game's own answers, and should they say that a session runs, it switches everything off and leaves. Nobody has seen that happen on a real console, so do not count on it: take the menu out, or restart the game, before you go anywhere near an online mode.
 
 ## Starting it
 
@@ -65,9 +65,9 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 
 ## Known problems
 
+- **Everybody runs** did nothing on the console in builds 2 to 4. Build 5 does it in another way, not tried on a console yet. W1 or W2 on the screen say how far it got.
 - **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
-- Official copies that hide their code do not work.
-- Many rows have not been tried on a console by anybody yet. What was seen working: getting in and out, the looks, the controls, the ramp car with "2: moves with the car", and the sixth star. If a row does nothing, that is worth a report.
+- Many rows have not been tried on a console by anybody yet. What was seen working: getting in and out, the looks, the controls, the ramp car with "2: moves with the car", the sixth star, driving on water, and in Toys the huge ramp, looping, flying car, gravity gun, tornado, meteor cars, car bowling, snake and dominoes. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.
 - Money is saved with your game. Back up first.
 

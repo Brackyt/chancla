@@ -92,10 +92,12 @@ private:
             break;
         }
         case Shape::Icon: {
-            const float one = f.w / 24;
+            const int8_t* p = outlineOf(static_cast<Icon>(static_cast<int>(f.a)));
+            const float one = f.w / (*p == fine ? 120 : 24);
+            if (*p == fine) p++;
             bool isNew = true;
             float startX = 0, startY = 0;
-            for (const int8_t* p = outlineOf(static_cast<Icon>(static_cast<int>(f.a)));; p++) {
+            for (;; p++) {
                 if (*p < 0) {
                     go("lineTo", startX, startY);
                     if (*p == end) break;

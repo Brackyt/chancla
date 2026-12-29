@@ -56,7 +56,8 @@ constexpr int8_t buttonCross[] = {4,2, 12,9, 20,2, 22,4, 15,12, 22,20, 20,22, 12
 constexpr int8_t buttonCircle[] = {12,1, 18,3, 22,8, 23,12, 22,16, 18,21, 12,23, 6,21, 2,16, 1,12, 2,8, 6,3, next, 12,4, 8,5, 5,8, 4,12, 5,16, 8,19, 12,20, 16,19, 19,16, 20,12, 19,8, 16,5, end};
 constexpr int8_t upDown[] = {12,1, 19,10, 5,10, next, 5,14, 19,14, 12,23, end};
 constexpr int8_t leftRight[] = {1,12, 10,5, 10,19, next, 14,5, 23,12, 14,19, end};
-constexpr int8_t slipper[] = {15,1, 19,2, 21,6, 20,11, 17,15, 16,19, 13,23, 8,23, 5,20, 6,15, 9,10, 10,4, 12,2, next, 14,5, 16,5, 19,10, 18,12, 15,8, 10,14, 8,13, end};
+constexpr int8_t slipper[] = {fine, 76,7, 69,5, 64,4, 59,5, 54,7, 48,11, 44,15, 40,21, 37,28, 35,35, 34,50, 32,65, 30,71, 23,84, 22,89, 22,94, 23,102, 25,106, 30,111, 37,114, 44,116, 50,116, 55,113, 60,108, 65,101, 69,88, 72,82, 81,69, 91,57, 93,53, 96,48, 98,42, 98,36, 97,30, 95,24, 92,18, 88,14, 82,10, next,
+                               40,38, 50,31, 55,29, 64,26, 67,24, 71,25, 73,27, 74,30, 80,39, 82,46, 85,57, 77,66, 76,67, 75,66, 70,44, 67,37, 66,36, 59,39, 45,49, 41,52, 40,52, 39,51, 40,39, end};
 
 constexpr const int8_t* all[] = {shield, star, heart, person, car, gun, pin, globe, camera, gear, bolt, ramp, flag, rewind, clock, ghost, wave, drop, wheel,
                                  paint, search, folder, play, plus, fire, crowd, paw, sun, eye, dice, key, chain, stone, split, moon, shirt, wrench, box, arrowUp, arrowDown, arrowLeft, arrowRight, buttonCross, buttonCircle, upDown, leftRight, slipper};

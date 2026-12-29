@@ -33,10 +33,10 @@ struct Item { uint64_t a, b, c; uint32_t type, zero; uint64_t data, d; };
 struct Call { uint64_t *in, *out; int32_t count; };
 
 uint8_t *items[5], *flags;
-uint32_t tags[5][256];
+uint32_t tags[5][3200];
 uint8_t lists[5][0x40];
-Shape shapes[5][256];
-uint16_t turnOf[5][256];
+Shape shapes[5][3200];
+uint16_t turnOf[5][3200];
 uint64_t scriptPointers[16];
 alignas(16) uint8_t scriptBodies[3][0x400];
 uint8_t thingQueue[0x40], handleTable[0x40];
@@ -101,18 +101,35 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::SetRotation] = [](Call* c) { w().setAngles(handleAt(c, 0), vectorAt(c, 2)), E(0).velocity = {}; };
     h[Fact::Heading] = [](Call* c) { answer(c, E(0).angles.z); };
     h[Fact::SetHeading] = [](Call* c) { V a = E(0).angles; a.z = f(c->in[2]), w().setAngles(handleAt(c, 0), a); };
-    h[Fact::Velocity] = [](Call* c) { answer(c, E(0).velocity); };
+    h[Fact::Velocity] = [](Call* c) {
+        const Extra& e = E(0);
+        const V at = w().place(handleAt(c, 0));
+        const float dx = e.goal.x - at.x, dy = e.goal.y - at.y, far = std::sqrt(dx * dx + dy * dy);
+        if (e.pace > 0 && far > 0.3f && !e.car.low) return answer(c, V{dx / far * e.pace * 1.6f, dy / far * e.pace * 1.6f, 0});
+        answer(c, e.velocity);
+    };
     h[Fact::SetVelocity] = [](Call* c) {
         const V v = vectorAt(c, 2);
         if (!(std::abs(v.x) < 400 && std::abs(v.y) < 400 && std::abs(v.z) < 400)) broken("a speed that cannot be");
         // Somebody on their feet or in a jump is moved by the animation, not by a speed.
         const Handle who = handleAt(c, 0);
-        if (w().memory(who)[0x30] == 3 && (E(0).jumpLeft > 0 || w().place(who).z < floorAt(w().place(who)) + 1.05f)) return;
+        if (w().memory(who)[0x30] == 3 && !E(0).hasFallen && (E(0).jumpLeft > 0 || w().place(who).z < floorAt(w().place(who)) + 1.05f)) return;
+        if (w().frameCount < E(0).freeFrom) return;
         E(0).velocity = v, w().pushed.insert(who);
     };
+    // Kind 12 is the push that only knocks people over.
+    h[Fact::Explode] = [](Call* c) {
+        const V at = vectorAt(c, 0);
+        for (const Handle p : w().all(3)) {
+            const V o = w().place(p);
+            if (c->in[2] == 12 && !(p == w().player) && std::hypot(o.x - at.x, o.y - at.y, o.z - at.z) < 2) w().extra(p).hasFallen = true;
+        }
+    };
+    h[Fact::Burn] = [](Call* c) { E(0).isBurning = f(c->in[2]) > 0; };
+    h[Fact::CarExplode] = [](Call* c) { E(0).isDead = true; };
     h[Fact::Spin] = [](Call* c) { answer(c, E(0).spin); };
-    h[Fact::SetSpin] = [](Call* c) { E(0).spin = vectorAt(c, 2); };
-    h[Fact::Freeze] = [](Call* c) { E(0).isFrozen = c->in[2]; };
+    h[Fact::SetSpin] = [](Call* c) { if (w().frameCount >= E(0).freeFrom) E(0).spin = vectorAt(c, 2); };
+    h[Fact::Freeze] = [](Call* c) { if (E(0).isFrozen && !c->in[2]) E(0).freeFrom = w().frameCount + w().freesAfter; E(0).isFrozen = c->in[2]; };
     h[Fact::Collision] = [](Call* c) { E(0).hasCollision = c->in[2]; };
     h[Fact::Visible] = [](Call* c) { E(0).isVisible = c->in[2]; };
     h[Fact::Alpha] = [](Call* c) { E(0).alpha = static_cast<int>(c->in[2]); };
@@ -121,9 +138,16 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::PassEnd] = [](Call* c) { std::erase_if(w().passes, [&](const auto& p) { return p.first == handleAt(c, 0) || p.second == handleAt(c, 0); }); };
     h[Fact::CollisionIsOff] = [](Call* c) { answer(c, !E(0).hasCollision); };
     h[Fact::IsAttached] = [](Call* c) { answer(c, static_cast<bool>(E(0).attachedTo.low)); };
-    h[Fact::Flee] = [](Call* c) { E(0).isFleeing = w().fleeingWorks; };
+    h[Fact::Flee] = [](Call* c) {
+        Extra& e = E(0);
+        if (!(e.isFleeing = w().fleeingWorks)) return;
+        const V at = w().place(handleAt(c, 0)), from = w().place(handleAt(c, 2));
+        if (e.car.low) w().extra(e.car).velocity = {0, 12, 0};
+        else e.goal = {at.x + 10 * (at.x - from.x), at.y + 10 * (at.y - from.y), at.z}, e.pace = 3;
+    };
     h[Fact::IsFleeing] = [](Call* c) { answer(c, E(0).isFleeing); };
-    h[Fact::TasksStop] = [](Call* c) { E(0).isFleeing = false; };
+    h[Fact::TasksStop] = [](Call* c) { E(0).isFleeing = false, E(0).pace = 0; };
+    h[Fact::CalmPerson] = [](Call* c) { E(0).isCalm = c->in[2]; };
     h[Fact::Attach] = [](Call* c) { Extra& e = E(0); e.isSolidWhenAttached = c->in[11]; e.attachedTo = handleAt(c, 2), e.offset = vectorAt(c, 5), e.turned = vectorAt(c, 7); };
     h[Fact::Detach] = [](Call* c) { E(0).attachedTo = {}; };
     h[Fact::KeepEntity] = [](Call* c) { E(0).isKept = true; };
@@ -148,7 +172,7 @@ std::map<Fact, Handler> makeHandlers() {
         answer(c, true);
     };
     h[Fact::WeaponHas] = [](Call* c) { answer(c, E(0).flags[static_cast<int>(c->in[2]) | 0x40000000]); };
-    h[Fact::Ray] = [](Call* c) { w().last[Fact::RayResult] = {c->in[2], c->in[3]}; V from = vectorAt(c, 0), to = vectorAt(c, 2); std::memcpy(w().last[Fact::RayResult].data(), &to, 16); w().last[Fact::Ray] = {bits(from.z)}; answer(c, 7); };
+    h[Fact::Ray] = [](Call* c) { w().last[Fact::RayResult] = {c->in[2], c->in[3]}; V from = vectorAt(c, 0), to = vectorAt(c, 2); std::memcpy(w().last[Fact::RayResult].data(), &to, 16); w().last[Fact::Ray] = {bits(from.z), c->in[4], bits(from.x), bits(from.y), c->in[5]}; answer(c, 7); };
     h[Fact::RayResult] = [](Call* c) {
         V to;
         std::memcpy(&to, w().last[Fact::RayResult].data(), 16);
@@ -158,6 +182,22 @@ std::map<Fact, Handler> makeHandlers() {
         if (w().rampAt(to, height, ramp) && from > height && to.z < height) {
             to.z = height, *reinterpret_cast<int*>(c->in[1]) = 1, *reinterpret_cast<V*>(c->in[2]) = to, *reinterpret_cast<Handle*>(c->in[4]) = ramp;
             return answer(c, 2);
+        }
+        // Somebody or something in the way, for those who look for that.
+        if (w().last[Fact::Ray][1] == 0x1f) {
+            const V a = {f(w().last[Fact::Ray][2]), f(w().last[Fact::Ray][3]), from};
+            const V d = {to.x - a.x, to.y - a.y, to.z - a.z};
+            const float all = d.x * d.x + d.y * d.y + d.z * d.z;
+            float first = 1;
+            for (int k = 2; k < 4; k++)
+                for (const Handle h : w().all(k)) {
+                    if (h.low == w().last[Fact::Ray][4]) continue;
+                    const V p = w().place(h);
+                    const float part = std::clamp(((p.x - a.x) * d.x + (p.y - a.y) * d.y + (p.z - a.z) * d.z) / all, 0.0f, 1.0f);
+                    if (part >= first || std::hypot(a.x + d.x * part - p.x, a.y + d.y * part - p.y, a.z + d.z * part - p.z) > (k == 2 ? 1.2f : 0.5f)) continue;
+                    first = part, *reinterpret_cast<int*>(c->in[1]) = 1, *reinterpret_cast<V*>(c->in[2]) = p, *reinterpret_cast<Handle*>(c->in[4]) = h;
+                }
+            if (first < 1) return answer(c, 2);
         }
         const bool hits = to.z < World::ground - 0.01f && from > World::ground;
         *reinterpret_cast<int*>(c->in[1]) = hits;
@@ -169,7 +209,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::PlateMost] = [](Call* c) { answer(c, 25.0f); };
     h[Fact::IsJumping] = [](Call* c) { answer(c, w().tellsJumps && E(0).jumpLeft > 0); };
     h[Fact::IsShooting] = [](Call* c) { answer(c, E(0).flags[-2]); };
-    h[Fact::GoTo] = [](Call* c) { E(0).goal = vectorAt(c, 2), E(0).pace = f(c->in[4]); };
+    h[Fact::GoTo] = [](Call* c) { if (w().walkingWorks) E(0).goal = vectorAt(c, 2), E(0).pace = f(c->in[4]); };
     h[Fact::Crew] = [](Call* c) { answer(c, Handle{0, 5}); };
     h[Fact::CrewJoin] = [](Call* c) { E(0).crew = handleAt(c, 2); };
     h[Fact::CrewLeave] = [](Call* c) { E(0).crew = {}; };
@@ -649,7 +689,7 @@ World::World() : version(chosenVersion()) {
     stub(library, (void*)padRead);
 #endif
     if (all != reinterpret_cast<void*>(memory_)) perror("sim: no place for the game"), exit(1);
-    for (int k = 2; k < 5; k++) items[k] = static_cast<uint8_t*>(aligned_alloc(4096, 256 * entitySize));
+    for (int k = 2; k < 5; k++) items[k] = static_cast<uint8_t*>(aligned_alloc(4096, 3200 * entitySize));
     (void)flags, (void)keyboardState;
 }
 
@@ -741,7 +781,7 @@ void World::reset() {
     var<uint64_t>(Fact::PadSlot) = library;
     var<uint64_t>(Fact::PlayerPointer) = 0x7000;
     for (int k = 2; k < 5; k++) {
-        std::memset(items[k], 0, 256 * entitySize), std::memset(tags[k], 0, sizeof tags[k]), std::memset(lists[k], 0, sizeof lists[k]);
+        std::memset(items[k], 0, 3200 * entitySize), std::memset(tags[k], 0, sizeof tags[k]), std::memset(lists[k], 0, sizeof lists[k]);
         put(lists[k], 0, items[k]), put(lists[k], 8, static_cast<uint32_t>(entitySize)), put(lists[k], 0xc, static_cast<uint32_t>(slotsEach[k])), put(lists[k], 0x20, &tags[k][0]), put(lists[k], 0x28, sound);
         *reinterpret_cast<uint8_t**>(real(live(Fact::Things)) + 8 * static_cast<uint64_t>(k)) = lists[k];
     }
@@ -771,13 +811,13 @@ void World::reset() {
     player = make(3, 0xfbf1dae41545b75d, {100, 200, ground + 1}, 0, 7);
     extras[player].proofs = 0x12;
     lucia = make(3, 0x6b13b6b43f959856, {130, 200, ground + 1}, 0, 7);
-    isOnline = isOnlineAlways = false, scoreMost = 17010, rampsAreTurned = rampsHaveNoShape = false, fleeingWorks = true, passes.clear(), pushed.clear();
+    isOnline = isOnlineAlways = false, scoreMost = 17010, rampsAreTurned = rampsHaveNoShape = false, leansOnHeld = 0, fleeingWorks = walkingWorks = true, passes.clear(), pushed.clear();
     stars = starsNeed = refuseObjects = policeKnow = police = 0, starsAllowed = 5;
     starsForbidden = searchGoesOn = starsOff = false, tellsJumps = true;
     chaseEnded = crimesForgotten = policeCleared = false;
     broken.clear(), typed.clear();
     guestStart = guestEnd = 0;
-    reenters = true;
+    reenters = true, freesAfter = 0;
     newHud();
     map = std::make_unique<Movie>("MovieView \"memory:$8041e300000,314637,0:str:00048\"", 40);
 }
@@ -799,7 +839,10 @@ bool World::rampAt(V at, float& height, Handle& which) const {
         if (!isRamp(modelOf(h)) || !e.hasCollision || (e.attachedTo.low && !e.isSolidWhenAttached)) continue;
         const uint8_t* const t = memory(h);
         const V p = place(h), r = get<V>(t, 0x40), fw = get<V>(t, 0x50), u = get<V>(t, 0x60);
-        const float dx = at.x - p.x, dy = at.y - p.y, x = dx * r.x + dy * r.y, y = dx * fw.x + dy * fw.y;
+        if (u.z < 0.3f) continue; // of a looping, nobody can stand there
+        const float dx = at.x - p.x, dy = at.y - p.y, x = dx * r.x + dy * r.y, flat = std::hypot(fw.x, fw.y), far = (dx * fw.x + dy * fw.y) / flat;
+        // Straight above the point, also when the ramp itself is tilted.
+        const float y = (far + 0.9f * fw.z) / (flat + (rampsAreTurned ? 0.36f : -0.36f) * fw.z);
         if (std::abs(x) > 1.5f || std::abs(y) > 2.5f) continue;
         const float part = (y + 2.5f) / 5;
         height = p.z + y * fw.z + 1.8f * (rampsAreTurned ? 1 - part : part) * u.z, which = h;
@@ -808,7 +851,7 @@ bool World::rampAt(V at, float& height, Handle& which) const {
     return false;
 }
 Handle World::make(int kind, uint64_t model, V at, float heading, int origin) {
-    for (uint32_t s = 0; s < static_cast<uint32_t>(slotsEach[kind]); s++) {
+    for (auto s = static_cast<uint32_t>(firstSlot[kind]); s < static_cast<uint32_t>(slotsEach[kind]); s++) {
         if (tags[kind][s]) continue;
         uint8_t* const t = items[kind] + s * entitySize;
         std::memset(t, 0, entitySize);
@@ -880,6 +923,29 @@ void World::sit(Handle person, Handle car) {
     if (car.low) extras[car].driver = person, setPlace(person, place(car));
 }
 
+// A vehicle on its tail tips over. It stops at the next one when that is held in its place, and pushes it when it is not.
+void World::fall(Handle h, V& a, float dt) {
+    Extra& e = extras.at(h);
+    const float ch = std::cos(a.z), sh = std::sin(a.z);
+    float spin = e.spin.x * ch + e.spin.y * sh - 3.1f * std::cos(a.x) * dt;
+    V at = place(h);
+    const float was = a.x - (e.spin.x * ch + e.spin.y * sh) * dt, tail = 2.2f; // it turns around the edge of its tail
+    const float moved = tail * (std::cos(a.x) - std::cos(was));
+    at.x += -sh * moved, at.y += ch * moved, at.z = floorAt(at) + tail * std::sin(a.x) + 0.6f * std::cos(a.x);
+    setPlace(h, at), e.velocity = {};
+    const float nose = 2.3f * std::cos(a.x) + 0.6f * std::sin(a.x);
+    for (const Handle o : all(2)) {
+        Extra& next = extras.at(o);
+        const V p = place(o);
+        const float far = (p.x - at.x) * -sh + (p.y - at.y) * ch, side = (p.x - at.x) * ch + (p.y - at.y) * sh;
+        if (o == h || next.angles.x < 1.2f || far < 0.5f || far > 5 || std::abs(side) > 1.9f || nose < far - 0.4f) continue;
+        if (next.isFrozen) a.x -= spin * dt, spin = 0, leansOnHeld++;
+        else if (next.spin.x * ch + next.spin.y * sh > spin * 0.6f) next.spin = {ch * spin * 0.6f, sh * spin * 0.6f, 0};
+    }
+    if (a.x <= 0.05f) a.x = 0, spin = 0, e.velocity = {}, e.stood = false;
+    e.spin = {ch * spin, sh * spin, 0};
+}
+
 void World::physics(float dt) {
     for (auto& p : pending)
         if (p.frame <= frameCount) make(p.kind, p.model, p.at, p.heading, p.kind == 2 ? 5 : 7);
@@ -894,7 +960,7 @@ void World::physics(float dt) {
                 setAngles(h, {e.turned.x, e.turned.y, a + e.turned.z});
                 continue;
             }
-            if (e.isFrozen) continue;
+            if (e.isFrozen) { e.stood = k == 2 && e.angles.x > 1.2f; continue; }
             V at = place(h);
             // A jump: 0.7 s in which the animation alone says how fast it goes up and down.
             if (h == player && !e.car.low) {
@@ -908,7 +974,7 @@ void World::physics(float dt) {
             // A vehicle that meets a ramp rolls up on it. One that sleeps does not.
             float up;
             Handle which;
-            if (k == 2 && !(h == extras[player].car) && e.isAwake && rampAt(at, up, which) && at.z < up + 0.6f && at.z > up - 1.5f) {
+            if (k == 2 && e.isAwake && rampAt(at, up, which) && !passes.contains({which, h}) && at.z < up + 0.6f && at.z > up - 1.5f) {
                 const Handle carrier = extras[which].attachedTo;
                 const V v = carrier.low ? extras[carrier].velocity : extras[which].velocity;
                 float further = up;
@@ -924,7 +990,10 @@ void World::physics(float dt) {
             if (e.spin.x || e.spin.y || e.spin.z) {
                 V a = e.angles;
                 const float ch = std::cos(a.z), sh = std::sin(a.z);
+                const V fwd = get<V>(memory(h), 0x50);
                 a.x += (e.spin.x * ch + e.spin.y * sh) * dt, a.z += e.spin.z * dt;
+                if (!e.stood) a.y += (e.spin.x * fwd.x + e.spin.y * fwd.y) * dt;
+                if (e.stood) fall(h, a, dt);
                 setAngles(h, a);
             }
             if (k == 2 && e.driver.low && memory(e.driver)) setPlace(e.driver, at);
@@ -958,7 +1027,7 @@ uint32_t World::readPad(int handle, uint32_t held) {
     uint32_t seen;
     std::memcpy(&seen, sample, 4);
     if (!(seen & 0x80000000)) broken.push_back("pad: the system's bit is gone");
-    if (!(seen & 0x100) && sample[8] == 255) broken.push_back("pad: L2 is hidden but still pulled");
+    if ((held & 0x100) && !(seen & 0x100) && sample[8] == 255) broken.push_back("pad: L2 is hidden but still pulled");
     if (handle == 1) std::memcpy(seenStick, sample + 4, 6);
     return seen & 0x7fffffff;
 }

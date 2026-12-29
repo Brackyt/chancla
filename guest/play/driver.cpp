@@ -110,6 +110,55 @@ void repeatNow(Handle car) {
     if (topSpeed) native(Fact::CarTopSpeed, car, static_cast<float>(topSpeed)), hadSpeed = true;
 }
 
+// The sea as a road. Wheels find nothing to grip on water, so what they would do is done here: gas, brakes, steering, and
+// staying level. The height is the one of the water without its small waves.
+class Sea {
+public:
+    // Changes `v`, and says whether the vehicle is on water.
+    bool drive(const Now& n, Vec& v, float height) {
+        constexpr int boat = 9;
+        const Thing& t = n.carThing;
+        const Vec at = t.place();
+        const float under = -t.low().z; // from the middle of the vehicle down to its wheels
+        float water;
+        const bool isOver = t.carType() != boat && waterAt(at, water) && at.z < water + under + 1.0f;
+        if (!isOver || height < under + 0.35f) { // on land, in the air, or on the ground where the water is shallow
+            if (isOn_ && exists(n.car)) native(Fact::SetSpin, n.car, Vec{});
+            return isOn_ = false;
+        }
+        const float dt = n.gameSeconds;
+        if (!isOn_) isOn_ = true, level_ = water, engineAt_ = 0;
+        level_ = mix(level_, water, clamp(dt * 2.5f, 0, 1));
+        if (n.ms >= engineAt_) engineAt_ = n.ms + 1000, native(Fact::CarEngine, n.car, true, true, false);
+        const float off = level_ + under + 0.12f - at.z;
+        v.z = off > -0.4f ? clamp(6 * off, -3, 7) : v.z; // higher up it simply falls
+
+        const Sticks s = pad::sticks();
+        Vec forward = t.forward();
+        forward.z = 0, forward = forward.unit();
+        const Vec right = {forward.y, -forward.x, 0};
+        float speed = v.dot(forward);
+        const float side = v.dot(right) * (1 - clamp(3.5f * dt, 0, 1)), gas = s.r2 - s.l2;
+        const float fastest = gas > 0 ? 60 : 14;
+        if (size(gas) < 0.05f) speed *= 1 - clamp(0.35f * dt, 0, 1);
+        else if (gas * speed < 0) speed += 24 * gas * dt; // brakes
+        else if (size(speed) < fastest) speed += (gas > 0 ? 15 : 9) * (1 - size(speed) / fastest) * gas * dt;
+        v.x = forward.x * speed + right.x * side, v.y = forward.y * speed + right.y * side;
+
+        const float grip = clamp(speed / 7, -1, 1) / (1 + size(speed) / 45), wheel = size(s.leftX) > 0.12f ? s.leftX : 0;
+        const Vec up = t.up();
+        native(Fact::SetSpin, n.car, Vec{5 * up.y, -5 * up.x, -1.7f * wheel * grip});
+        return true;
+    }
+    void forget() { isOn_ = false; }
+
+private:
+    bool isOn_ = false;
+    float level_ = 0;
+    uint64_t engineAt_ = 0;
+};
+constinit Sea sea = {};
+
 void move(const Now& n) {
     const bool l3 = (pad::held() & button::l3) != 0, isTap = l3 && !wasL3;
     wasL3 = l3;
@@ -124,18 +173,15 @@ void move(const Now& n) {
         static constexpr float factor[] = {1, 0.165f, 0.378f, 0.06f, 2.2f};
         v.z += (1 - factor[pull]) * gravity * dt, isChanged = true;
     }
-    if (onWater) {
-        float water;
-        const Vec p = n.carThing.place();
-        if (waterAt(p, water) && p.z < water + 1.2f) v.z = clamp(2.5f * (water + 0.7f - p.z), -3, 6), isChanged = true;
-    }
+    if (onWater && sea.drive(n, v, height)) isChanged = true;
+    if (!onWater) sea.forget();
     if (isChanged) setVelocity(n.car, v);
 }
 
 void frame(const Now& n) {
     if (last && last != n.car) giveBack(last), handling.restore();
     last = n.car;
-    if (!n.car) return void(autopilotNow = 0);
+    if (!n.car) return sea.forget(), void(autopilotNow = 0);
     if (n.ms >= again) again = n.ms + 250, repeatNow(n.car);
     if ((wasSafe && !safe) || (hadSpeed && !topSpeed) || (wasTyres && !tyres && !safe)) giveBack(n.car), again = 0;
     Handling::isWanted() ? handling.frame(n.car) : handling.restore();

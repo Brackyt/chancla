@@ -30,6 +30,8 @@ void takeSlide(float& x, float& y);
 uint32_t kept();
 // The game does not see these from now on.
 void keepFromGame(uint32_t buttons);
+// Nor these, as long as a toy says so.
+void keepForToy(uint32_t buttons);
 // Nor these, until each of them has been let go.
 void keepUntilReleased(uint32_t buttons);
 // The game does not see the sticks and triggers either, as for a camera that flies.

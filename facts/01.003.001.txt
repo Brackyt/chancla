@@ -167,7 +167,6 @@ native  ignored          option 0x6eddbd0 0x76da47adcb9cf589 hb
 native  alarms           option 0x6e79290 0xd546f23b2b85e973 b
 native  no_alarm_now     option 0x6e7b200 0xb1b1b1967b66b052 -
 native  no_anger_now     option 0x6e7a540 0xac6dfa7d490b7dae -
-native  all_flee_now     option 0x6ee2210 0xd0e214f52a3e6759 h
 native  blood_off        option 0x6f60c50 0x5a5ba7e8701dd98a h
 native  marks_off        option 0x6f73060 0x1033b5d5adc38651 hii
 native  dirt_off         option 0x6f59210 0x597bad5a9a7a26aa h
