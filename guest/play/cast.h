@@ -39,7 +39,7 @@ void spinClothes(int, int by), tellClothes(int, Text& out);
 void arm(int row), armLikeMe(), armAll(int row), disarm();
 void comeHere(), getUp(), attackLooked(), standDown(), intoCar(), outOfCar(), copyThem(), letGo(), takeAway();
 void actThem(int row);
-bool isOurs(Handle person);
+bool isOurs(Handle person), isPolice(Thing person);
 void enlist(Handle person, uint32_t weapon); // one more bodyguard
 void callGuards();
 extern int fights, fightsPolice, guardCount, guardLook, guardGun, guardSafe, guardForm;

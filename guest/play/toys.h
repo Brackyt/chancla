@@ -57,11 +57,15 @@ extern int stone;
 // ---- lead.cpp: whoever walks by joins the parade
 extern int parade;
 
+// ---- games.cpp: against the clock, and against oneself
+extern int driftPoints, stuntPoints, speedTop, raceLength;
+void race(), tellRace(int, Text& out);
+
 // What two taps on D-pad Left do without the menu.
 extern const char* const quickNames[8];
 void quick();
 
-enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling };
+enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling, bestDrift, bestStunt, bestSpeed, bestWave, bestRace };
 bool isRecord(Record which, float value); // and keeps it
 float recordOf(Record which);
 

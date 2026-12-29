@@ -353,7 +353,7 @@ void toys::clearRecords() {
     say("Records", "start again");
 }
 void toys::tellRamp(int which, Text& out) {
-    static constexpr const char* units[] = {" m", " m", " s", "", " m", "", "", "", " m", " points"};
+    static constexpr const char* units[] = {" m", " m", " s", "", " m", "", "", "", " m", " points", " points", " points", " km/h", " waves", " km/h"};
     out.tenths(recordOf(static_cast<Record>(which))) << units[which];
 }
 

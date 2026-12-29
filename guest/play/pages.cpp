@@ -137,6 +137,21 @@ constexpr Row meteorRows[] = {
 };
 constexpr Page meteorPage("Meteor cars", Icon::Fire, meteorRows);
 
+constexpr Row gameRows[] = {
+    slot("Checkpoint race", Icon::Flag, [](int) { race(); }, tellRace, 0, "Gates on the roads ahead, against the clock").needs(with<Fact::RoadNear, Fact::Freeze>),
+    dial("Gates", Icon::Plus, raceLength, 5, 30, 5, "", ""),
+    slot("Survival", Icon::Gun, [](int) { world::survival(); }, world::tellSurvival, 0, "Wave after wave, each one bigger. You get your health back in between").needs(with<Fact::PersonMake, Fact::Attack, Fact::WeaponGive>),
+    flip("Drift points", Icon::Wheel, driftPoints, "Longer slides count more"),
+    flip("Stunt points", Icon::Up, stuntPoints, "Air, height, flips and spins. Land on your wheels"),
+    flip("Top speed", Icon::Bolt, speedTop, "Now, and the most of this ride"),
+    fact("Best race", Icon::Flag, tellRamp, bestRace, "Average speed"),
+    fact("Best survival", Icon::Flag, tellRamp, bestWave),
+    fact("Best drift", Icon::Flag, tellRamp, bestDrift),
+    fact("Best stunt", Icon::Flag, tellRamp, bestStunt),
+    fact("Fastest", Icon::Flag, tellRamp, bestSpeed),
+};
+constexpr Page gamePage("Games", Icon::Flag, gameRows);
+
 constexpr Row toyRows[] = {
     folder("Ramp car", Icon::Ramp, rampPage, "Your vehicle grows a ramp and the traffic flies"),
     folder("Huge ramp", Icon::Ramp, hugePage, "In front of you, for the longest jump").needs(with<Fact::ThingMake, Fact::ThingQueue, Fact::SetRotation>),
@@ -147,6 +162,7 @@ constexpr Row toyRows[] = {
     folder("Tornado", Icon::Wave, stormPage, "Follows you and takes everything with it"),
     folder("Meteor cars", Icon::Fire, meteorPage, "Look up"),
     folder("Car bowling", Icon::Dice, bowlPage, "Ten cars are the pins, you are the ball").needs(with<Fact::CarMake, Fact::Freeze, Fact::SetRotation>),
+    folder("Games", Icon::Flag, gamePage, "Race, survival, drift and stunt points"),
     folder("Moments", Icon::Pin, momentPage, "Keep this very moment and come back to it"),
     folder("Rewind", Icon::Rewind, rewindPage, "Take back the last 20 seconds"),
     flip("Time stop", Icon::Clock, timeStop, "The world stands still. Hit things, they glow. Switch it off and it all lands at once").needs(with<Fact::Freeze, Fact::SetVelocity>),
@@ -156,7 +172,7 @@ constexpr Row toyRows[] = {
     flip("Red Sea", Icon::Split, parting, "The traffic ahead slides out of your way").needs(with<Fact::SetVelocity>),
     flip("Skipping stone", Icon::Stone, stone, "Drive fast onto the water, and count").needs(with<Fact::WaterHeight, Fact::SetVelocity>),
     flip("Parade", Icon::Crowd, parade, "Whoever you walk past marches behind you. Stand still and they dance").needs(with<Fact::GoTo, Fact::ClipPlay>),
-    act("Clear all records", Icon::Flag, clearRecords, "Flights, skips, snake, dominoes"),
+    act("Clear all records", Icon::Flag, clearRecords, "Of all toys and games"),
 };
 constexpr Page toyPage("Toys", Icon::Bolt, toyRows);
 
@@ -511,6 +527,7 @@ constexpr Row travelRows[] = {
     browse("Last used", Icon::Clock, places, wayRecent, ""),
     act("Back", Icon::Rewind, travel::back, "To where the last trip began"),
     act("Unstuck", Icon::Up, travel::up, "3 m up and ahead"),
+    flip("Doors are no obstacle", Icon::Key, world::openDoors, "Walk and drive through doors and gates that are locked").needs(with<Fact::Collision, Fact::Alpha>),
     flip("Take the vehicle", Icon::Car, travel::withCar, "Off: you go alone"),
     folder("Moments", Icon::Clock, momentPage, "Your own places, with everything around them"),
 };
@@ -553,11 +570,39 @@ constexpr Row funRows[] = {
 };
 constexpr Page funPage("Fun", Icon::Dice, funRows);
 
+constexpr auto mobReady = with<Fact::Attack, Fact::CalmPerson, Fact::TasksStop>;
+constexpr Row chaosRows[] = {
+    flip("Zombies", Icon::Person, world::zombies, "Everybody on the street. They come for you, and for each other").needs(mobReady),
+    flip("Riot", Icon::Fire, world::riot, "Everybody against everybody, with weapons").needs(mobReady),
+    pick("Pulls everything in", Icon::Moon, world::hole, world::holeNames, "Off: it all flies apart. The magnet is your vehicle, or you").needs(with<Fact::SetVelocity, Fact::SetSpin>),
+    flip("No gravity", Icon::Up, world::floating, "Vehicles and people float away").needs(with<Fact::SetVelocity, Fact::HeightAbove>),
+    flip("Raining animals", Icon::Paw, world::animalRain, "Dogs, cats, flamingos, a tiger. They land well").needs(bodiesReady),
+    act("Set it all on fire", Icon::Fire, world::burnAll, "Vehicles and people around you").needs(with<Fact::Burn>),
+    act("Blow it all up", Icon::Fire, world::blowAll, "Every vehicle around you but yours").needs(with<Fact::CarExplode>),
+    act("Everybody gone", Icon::Box, world::sweepAll, "Vehicles and people around you").needs(with<Fact::CarDelete, Fact::ThingDelete>),
+    act("Put out the fires", Icon::Drop, world::stopFires, "80 m around you").needs(with<Fact::FireStop>),
+};
+constexpr Page chaosPage("Chaos", Icon::Fire, chaosRows);
+
+constexpr Row enemyRows[] = {
+    act("Send a squad", Icon::Gun, world::callSquad, "They come for you from all sides").needs(with<Fact::PersonMake, Fact::Attack, Fact::WeaponGive>),
+    pick("Who", Icon::Person, world::squadKind, world::squadNames, ""),
+    dial("How many", Icon::Crowd, world::squadSize, 1, 12, 1, "", ""),
+    slot("Survival", Icon::Flag, [](int) { world::survival(); }, world::tellSurvival, 0, "Wave after wave").needs(with<Fact::PersonMake, Fact::Attack, Fact::WeaponGive>),
+    act("Take them away", Icon::Box, world::endSquad, ""),
+};
+constexpr Page enemyPage("Enemies", Icon::Gun, enemyRows);
+
+constexpr auto marksReady = with<Fact::BlipEntity, Fact::BlipExists, Fact::BlipRemove>;
 constexpr Row worldRows[] = {
     folder("Sky and sea", Icon::Sun, skyPage, "Weather, time, wind, water"),
     folder("Streets", Icon::Crowd, streetPage, "People, traffic, police"),
     folder("Objects", Icon::Box, thingPage, "Put things down, ramps first"),
+    folder("Chaos", Icon::Fire, chaosPage, "Zombies, riot, black hole, no gravity"),
+    folder("Enemies", Icon::Gun, enemyPage, "Squads that come for you"),
     folder("Fun", Icon::Dice, funPage, "Small wonders"),
+    flip("Police on the map", Icon::Star, world::markPolice, "350 m around you").needs(marksReady),
+    flip("My people on the map", Icon::Crowd, world::markMine, "Friends, bodyguards, the convoy").needs(marksReady),
     dial("Slow motion", Icon::Clock, world::gameSpeed, 5, 100, 5, " %", "The menu stays fast").needs(with<Fact::GameSpeed>),
 };
 constexpr Page worldPage("World", Icon::Globe, worldRows);
@@ -578,6 +623,7 @@ constexpr Page lookPage_("Picture", Icon::Eye, lookRows);
 constexpr auto cameraReady = with<Fact::CamMake, Fact::CamPlace, Fact::CamTurn, Fact::CamShow, Fact::CamDestroy>;
 constexpr Row cameraRows[] = {
     pick("Camera", Icon::Camera, world::camera, world::cameraNames, "Seven of our own. You go on playing under all but the last").needs(cameraReady),
+    act("Take me to the camera", Icon::Pin, world::toCamera, "In free flight: you are where it is").needs(with<Fact::SetPlace>),
     dial("Distance", Icon::Search, world::distance, 3, 40, 1, " m", ""),
     dial("View angle", Icon::Eye, world::viewAngle, 20, 110, 5, " deg", "Small is a telescope, large is an action camera"),
     dial("Shaking hand", Icon::Person, world::shake, 0, 50, 5, "", "As if somebody was filming").needs(with<Fact::CamShake>),

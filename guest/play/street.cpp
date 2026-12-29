@@ -1,6 +1,6 @@
+#include "cast.h"
 #include "make.h"
 #include "menu.h"
-#include "tables.h"
 #include "world.h"
 
 namespace chancla {
@@ -62,19 +62,7 @@ private:
         bool isTold;
     };
 
-    static bool isPolice(uint64_t model) {
-        static int group = -1;
-        for (int i = 0; group < 0 && i < size(tables::peopleGroups); i++)
-            if (isSame(tables::pool + tables::peopleGroups[i], "Police and services")) group = i;
-        for (const auto& row : tables::peopleRows)
-            if (row.key == model) return row.group == group;
-        return false;
-    }
-    static bool isSame(const char* a, const char* b) {
-        while (*a && *a == *b) a++, b++;
-        return *a == *b;
-    }
-    static bool isMeant(Thing t, const Now& n) { return t != n.body && t.isStreet() && t.isOut() && !isPolice(t.model()); }
+    static bool isMeant(Thing t, const Now& n) { return t != n.body && t.isStreet() && t.isOut() && !cast::isPolice(t); }
     bool isIn(uint32_t id) const {
         for (int i = 0; i < count_; i++)
             if (list_[i].id == id) return true;

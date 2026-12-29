@@ -71,7 +71,7 @@ struct Extra {
     std::map<int, float> scale;
     std::map<int, bool> flags;
     std::set<uint32_t> parts;
-    bool isSolidWhenAttached = false, isFleeing = false, isCalm = false, stood = false, hasFallen = false, isBurning = false; // stood: on its tail
+    bool isSolidWhenAttached = false, isFleeing = false, isCalm = false, isDrunk = false, stood = false, hasFallen = false, isBurning = false; // stood: on its tail
     Handle attachedTo, car, driver, crew;
     V offset, turned;
     V goal;
@@ -146,6 +146,7 @@ public:
     // The law: the game never lowers stars when it is asked for fewer, does not go above
     // what it allows right now, and sends police only while they know where the player is.
     int stars = 0, starsNeed = 0, starsAllowed = 5, policeKnow = 0, police = 0;
+    bool mayAttackMe = false; // enemies and zombies; our own people never
     bool starsForbidden = false, searchGoesOn = false, starsOff = false, tellsJumps = true;
     bool chaseEnded = false, crimesForgotten = false, policeCleared = false;
     int scoreMost = 17010; // six stars begin at 17011
@@ -156,6 +157,8 @@ public:
     bool rampAt(V at, float& height, Handle& which) const;
     bool isOnline = false, isOnlineAlways = false;
     float wallAt = 1e9f, wallTop = 0; // one across the way north
+    std::set<int> blips;
+    int blipLast = 40;
     int freesAfter = 0; // frames until something that was held can be moved. Not known of the real game
     int refuseObjects = 0, leansOnHeld = 0; // frames in which a falling vehicle hung on one that was held
     std::vector<std::string> broken; // rules of the game that were broken

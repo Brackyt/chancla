@@ -159,6 +159,15 @@ void world::watch(Handle what, const Vec& from, uint32_t ms) {
 }
 bool world::isWatching() { return static_cast<bool>(watched); }
 
+void world::toCamera() {
+    if (camera != Free || !holdsPlayer) return say("Camera", "only in free flight");
+    const Handle who = held;
+    camera = Own;
+    endCamera();
+    setPlace(who, eye), setVelocity(who, {});
+    say("Camera", "here you are");
+}
+
 void world::lookChanged() {
     for (int i = 0; i < size(sliders); i++) {
         const int v = *sliders[i].value;

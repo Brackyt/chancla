@@ -10,6 +10,7 @@
 
 #include "../guest/play/bowling.h"
 #include "link.h"
+#include "tables.h"
 #include "rooms.h"
 #include "session.h"
 #include "world.h"
@@ -163,7 +164,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("238 of 238"));
+        CHECK(r.console.logHas("240 of 240"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -2601,6 +2602,127 @@ void ufo() {
     });
 }
 
+void chaos() {
+    Run r;
+    r.play([&] {
+        world().mayAttackMe = true;
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        std::vector<Handle> people, cars;
+        for (int i = 0; i < 12; i++) people.push_back(world().make(3, 0x3333333333333333, {90 + 3 * static_cast<float>(i), 225, World::ground + 1}, 0, 3));
+        for (int i = 0; i < 8; i++) cars.push_back(r.traffic(70 + 8 * static_cast<float>(i), 235));
+        const auto count = [](const std::vector<Handle>& list, auto what) { return std::ranges::count_if(list, [&](Handle h) { return world().memory(h) && what(world().extra(h), world().place(h)); }); };
+        r.open();
+        r.to({"World", "Chaos", "Zombies"}), r.frames(500);
+        CHECK(count(people, [](Extra& e, V) { return e.isDrunk && e.isCalm && e.fights.low; }) == 12 && r.shows("ZOMBIES"));
+        CHECK(count(people, [](Extra& e, V) { return e.fights == world().player; }) >= 3);
+        r.to({"Zombies"}), r.frames(100);
+        CHECK(count(people, [](Extra& e, V) { return e.isDrunk || e.isCalm || e.fights.low; }) == 0);
+
+        r.to({"Riot"}), r.frames(500);
+        CHECK(count(people, [](Extra& e, V) { return e.fights.low && !(e.fights == world().player); }) == 12);
+        CHECK(world().calls[Fact::WeaponEquipB] >= 3);
+        r.to({"Riot"}), r.frames(300);
+
+        r.set("Pulls everything in", 1), r.frames(500);
+        CHECK(count(cars, [](Extra&, V v) { return v.z > World::ground + 5; }) >= 7);
+        r.set("Pulls everything in", -1), r.frames(500);
+        CHECK(count(cars, [](Extra&, V v) { return v.z < World::ground + 1; }) == 8);
+        for (size_t i = 0; i < cars.size(); i++) world().setPlace(cars[i], {70 + 8 * static_cast<float>(i), 235, World::ground + 0.6f}), world().extra(cars[i]).velocity = {};
+        r.to({"No gravity"}), r.frames(400);
+        CHECK(count(cars, [](Extra&, V v) { return v.z > World::ground + 1.5f && v.z < World::ground + 25; }) >= 6);
+        r.to({"No gravity"}), r.frames(300);
+
+        const int before = world().count(3);
+        r.to({"Raining animals"}), r.frames(500);
+        CHECK(world().count(3) >= before + 3 && world().count(3) <= before + 17);
+        r.to({"Raining animals"}), r.frames(100);
+        CHECK(world().count(3) == before);
+
+        for (size_t i = 0; i < cars.size(); i++) world().setPlace(cars[i], {70 + 8 * static_cast<float>(i), 235, World::ground + 0.6f}), world().extra(cars[i]).velocity = {};
+        for (size_t i = 0; i < people.size(); i++) world().setPlace(people[i], {90 + 3 * static_cast<float>(i), 225, World::ground + 1}), world().extra(people[i]).velocity = {};
+        r.to({"Set it all on fire"}), r.frames(100);
+        CHECK(count(cars, [](Extra& e, V) { return e.isBurning; }) == 8 && count(people, [](Extra& e, V) { return e.isBurning; }) == 12 && !r.me().isBurning);
+        r.to({"Blow it all up"}), r.frames(150);
+        CHECK(count(cars, [](Extra& e, V) { return e.isDead; }) == 8);
+        r.to({"Everybody gone"}), r.frames(400);
+        CHECK(world().count(2) == 0 && world().count(3) == before - 12);
+    });
+}
+
+void enemies() {
+    Run r;
+    r.play([&] {
+        world().mayAttackMe = true;
+        const int before = world().count(3);
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        const auto fighting = [] { std::vector<Handle> all; for (const Handle h : world().all(3)) if (world().extra(h).fights == world().player && !world().extra(h).isDead) all.push_back(h); return all; };
+        r.open();
+        r.to({"World", "Police on the map"}), r.frames(60);
+        r.to({"Enemies", "Send a squad"}), r.frames(300);
+        CHECK(fighting().size() == 4 && world().blips.size() == 4 && world().calls[Fact::WeaponEquipB] == 4);
+        r.to({"Take them away"}), r.frames(10);
+        CHECK(world().count(3) == before && world().blips.empty());
+        r.to({"Survival"}), r.frames(750);
+        CHECK(fighting().size() == 3 && r.shows("WAVE"));
+        for (const Handle h : fighting()) world().extra(h).isDead = true;
+        r.frames(20), CHECK(world().blips.empty());
+        r.frames(700);
+        CHECK(fighting().size() == 5);
+        r.me().isDead = true, r.frames(30);
+        CHECK(r.shows("SURVIVED") || r.shows("RECORD"));
+        r.me().isDead = false, r.frames(900);
+        CHECK(world().count(3) == before);
+    });
+    CHECK(r.kept().record[13] == 1);
+}
+
+void games() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        r.open();
+        r.to({"Toys", "Games"}), r.set("Gates", -1), r.to({"Checkpoint race"}), r.frames(60);
+        CHECK(world().extra(car).isFrozen && world().blips.size() == 1);
+        r.frames(200);
+        CHECK(!world().extra(car).isFrozen && world().count(4) == 1);
+        for (int i = 0; i < 5; i++) {
+            const V gate = world().place(world().all(4)[0]);
+            CHECK(std::hypot(gate.x - world().place(car).x, gate.y - world().place(car).y) > 80);
+            world().setPlace(car, {gate.x, gate.y, World::ground + 0.6f}), r.frames(90);
+        }
+        CHECK(world().count(4) == 0 && world().blips.empty());
+
+        world().setPlace(car, {100, 200, World::ground + 0.6f});
+        r.to({"Drift points", "Stunt points", "Top speed"});
+        for (int i = 0; i < 200; i++) world().extra(car).velocity = {12, 12, 0}, r.frames(1); // it points north and goes north-east
+        world().extra(car).velocity = {}, r.frames(120);
+        world().setPlace(car, {100, 200, World::ground + 20}), world().extra(car).velocity = {0, 20, 8}, r.frames(260);
+    });
+    const auto k = r.kept();
+    printf("      games: race %.0f km/h, drift %.0f, stunt %.0f, speed %.0f\n", k.record[14], k.record[10], k.record[11], k.record[12]);
+    CHECK(k.record[14] > 50 && k.record[10] > 300 && k.record[11] > 200 && k.record[12] > 60);
+}
+
+void lockedDoors() {
+    Run r;
+    r.play([&] {
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        const uint64_t doorKey = chancla::tables::objectRows[0].key;
+        uint64_t gate = 0;
+        for (const auto& o : chancla::tables::objectRows) if (std::strcmp(chancla::tables::pool + chancla::tables::objectGroups[o.group], "Doors and windows") == 0) gate = o.key;
+        const Handle door = world().make(4, gate, {100, 203, World::ground}, 0, 3), ramp = world().make(4, doorKey, {102, 201, World::ground}, 0, 3);
+        r.open();
+        r.to({"Travel", "Doors are no obstacle"}), r.frames(40);
+        CHECK(!world().extra(door).hasCollision && world().extra(ramp).hasCollision);
+        world().setPlace(world().player, {100, 220, World::ground + 1}), r.frames(40);
+        CHECK(world().extra(door).hasCollision && world().extra(door).alpha == 255);
+        world().setPlace(world().player, {100, 201, World::ground + 1}), r.frames(40);
+        CHECK(!world().extra(door).hasCollision);
+        r.to({"Doors are no obstacle"}), r.frames(40);
+        CHECK(world().extra(door).hasCollision);
+    });
+}
+
 void meteorCars() {
     Run r;
     r.play([&] {
@@ -2835,7 +2957,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

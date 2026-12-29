@@ -167,12 +167,6 @@ void want(One& o, uint32_t weapon) {
 }
 
 // ---------------------------------------------------------------- fighting
-bool isPolice(Thing t) {
-    const int row = people.find(t.model());
-    if (row < 0) return false;
-    const char* group = tables::pool + people.groups[people.rows[row].group];
-    return group[0] == 'P' && group[1] == 'o' && group[2] == 'l';
-}
 void attack(One& o, Handle target, uint64_t ms) {
     if (o.isDown || o.act == handsUp || native<Handle>(Fact::CarOf, o.who, false)) return;
     o.target = target, o.foughtAt = ms, o.act = 0;
@@ -403,6 +397,15 @@ const Power crewPower = {"Friends", [] { return count > 0 || copiesWanted > 0 ||
 
 void cast::welcome(Handle h, int job) {
     if (add(h, people.find(thingOf(h).model()), job)) say("Your people", count, count == 1 ? " is here" : " are here");
+}
+bool cast::isPolice(Thing t) {
+    static int group = -1;
+    for (int i = 0; group < 0 && i < people.groupCount; i++) {
+        const char* const g = tables::pool + people.groups[i];
+        if (g[0] == 'P' && g[1] == 'o' && g[2] == 'l') group = i;
+    }
+    const int row = people.find(t.model());
+    return row >= 0 && people.rows[row].group == group;
 }
 void cast::enlist(Handle h, uint32_t weapon) {
     One* const o = add(h, people.find(thingOf(h).model()), guards);

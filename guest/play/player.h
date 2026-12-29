@@ -32,5 +32,6 @@ void useGuns(int slot), keepGuns(int slot), tellGuns(int slot, Text& out);
 void allWeapons();
 void giveTo(Thing body, uint32_t weapon); // the game needs some frames for it
 void equip(Handle who, uint32_t weapon);
+void armSoon(Handle who, uint32_t weapon); // one after another, without a word when it does not work
 
 }

@@ -29,4 +29,21 @@ bool isWatching();
 extern int fireworks, moneyRain, party, launchPad, carRain;
 void strike(), launchAll();
 
+// ---- chaos.cpp
+extern int zombies, riot, hole, floating, animalRain;
+extern const char* const holeNames[3];
+void burnAll(), blowAll(), sweepAll(), stopFires();
+// ---- waves.cpp: enemies that come for the player
+extern int squadKind, squadSize;
+extern const char* const squadNames[4];
+void callSquad(), endSquad(), survival();
+void tellSurvival(int, Text& out);
+// ---- marks.cpp: on the game's own map
+extern int markPolice, markMine;
+int markPlace(const Vec& where), markOf(Handle who, uint32_t style);
+void unmark(int mark);
+// ---- passage.cpp: doors and gates that are no obstacle
+extern int openDoors;
+void toCamera(); // camera.cpp
+
 }

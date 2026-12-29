@@ -245,7 +245,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::CarSeatFree] = [](Call* c) { const auto seat = static_cast<int>(c->in[2]); answer(c, seat >= 0 && seat < 3 && !E(0).guests[static_cast<size_t>(seat)].low); };
     h[Fact::InCombat] = [](Call* c) { answer(c, E(0).fights == handleAt(c, 2)); };
     h[Fact::Attack] = [](Call* c) {
-        if (handleAt(c, 0) == handleAt(c, 2) || handleAt(c, 2) == w().player) broken("attacks the wrong one");
+        if (handleAt(c, 0) == handleAt(c, 2) || (handleAt(c, 2) == w().player && !w().mayAttackMe)) broken("attacks the wrong one");
         E(0).fights = handleAt(c, 2);
     };
     h[Fact::ForceDeath] = [](Call* c) { E(0).isDead = true; };
@@ -259,6 +259,19 @@ std::map<Fact, Handler> makeHandlers() {
         E(2).goal = vectorAt(c, 4), E(2).pace = f(c->in[6]), E(2).follows = {};
     };
     h[Fact::DriveEscort] = [](Call* c) { if (w().followingWorks) E(2).follows = handleAt(c, 4), E(2).pace = 30, E(2).offset = {0, -f(c->in[9]) - 5, 0}; };
+    h[Fact::Drunk] = [](Call* c) { E(0).isDrunk = c->in[2]; };
+    h[Fact::BlipEntity] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };
+    h[Fact::BlipAt] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };
+    h[Fact::BlipExists] = [](Call* c) { answer(c, w().blips.contains(static_cast<int>(c->in[0]))); };
+    h[Fact::BlipRemove] = [](Call* c) { if (!w().blips.erase(*reinterpret_cast<int*>(c->in[0]))) broken("a mark that is not there"); };
+    // Roads: a net of streets, one every 50 m.
+    h[Fact::RoadNear] = [](Call* c) {
+        V v = vectorAt(c, 0);
+        v.x = std::round(v.x / 50) * 50, v.z = World::ground;
+        const bool isLand = !isInSea(v);
+        if (isLand) *reinterpret_cast<V*>(c->in[2]) = v, *reinterpret_cast<float*>(c->in[3]) = 0;
+        answer(c, isLand);
+    };
     h[Fact::Follow] = [](Call* c) { E(0).follows = handleAt(c, 2), E(0).offset = vectorAt(c, 4), E(0).pace = w().followingWorks ? f(c->in[6]) : 0; };
     h[Fact::StandStill] = [](Call* c) { E(0).pace = 0; };
     h[Fact::Side] = [](Call* c) { answer(c, 0x6f0783f5); };

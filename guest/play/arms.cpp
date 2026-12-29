@@ -58,6 +58,30 @@ private:
 };
 constinit Gift gift = {};
 
+// Weapons for others than our own people: enemies, and people in a riot.
+struct Armed { Handle who; uint32_t weapon; };
+constinit Armed waitingFor[32] = {};
+int waitingCount;
+uint64_t armedSince;
+void armOthers(const Now& n) {
+    if (!waitingCount) return;
+    const Armed a = waitingFor[0];
+    const auto next = [&] {
+        for (int i = 1; i < waitingCount; i++) waitingFor[i - 1] = waitingFor[i];
+        waitingCount--, armedSince = 0;
+    };
+    if (!exists(a.who) || native<bool>(Fact::IsDead, a.who, true)) return next();
+    const bool has = native<bool>(Fact::WeaponHas, a.who, a.weapon, 0, 0);
+    if (!armedSince) {
+        armedSince = n.ms;
+        if (!has) giveTo(thingOf(a.who), a.weapon);
+    } else if (has) {
+        equip(a.who, a.weapon), native(Fact::AmmoEndless, a.who, true), next();
+    } else if (n.ms - armedSince > 1500) {
+        report("a weapon was not taken"), next();
+    }
+}
+
 Handle holder;
 uint64_t again, shotAt, triggerAt;
 bool isPushing;
@@ -66,7 +90,7 @@ bool wasEndless, wasFull;
 uint8_t recoil;
 bool hasRecoil;
 
-bool isOn() { return gift.isBusy() || endlessAmmo || noReload || rounds || noRecoil || force || homing || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
+bool isOn() { return gift.isBusy() || waitingCount || endlessAmmo || noReload || rounds || noRecoil || force || homing || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
 
 // Where the player aims, and what is there.
 bool aimedAt(const Now& n, float far, Vec& where, Handle& what) {
@@ -204,6 +228,7 @@ void frame(const Now& n) {
         if (hasRecoil) gameSet<uint8_t>(Fact::Recoil, noRecoil ? 0 : recoil), hasRecoil = noRecoil;
     }
     pullTrigger(n);
+    armOthers(n);
     if (special != 2 && thrown.count) thrown.clear(1);
     if ((rounds || force || homing || special) && n.ms - shotAt > 90 && native<bool>(Fact::IsShooting, n.player)) shotAt = n.ms, onShot(n);
 }
@@ -212,7 +237,7 @@ bool stop() {
     gift.cancel();
     endlessAmmo = noReload = rounds = noRecoil = force = homing = trigger = special = 0;
     if (isPushing) isPushing = false, pad::pushForGame(0);
-    maker::cancel(thrownCar);
+    maker::cancel(thrownCar), waitingCount = 0;
     if (exists(holder) && wasEndless) native(Fact::AmmoEndless, holder, false);
     if (exists(holder) && wasFull) native(Fact::ClipEndless, holder, false);
     if (hasRecoil) gameSet<uint8_t>(Fact::Recoil, recoil);
@@ -239,6 +264,10 @@ void player::giveTo(Thing body, uint32_t id) {
     routine<void(uint32_t*, uint64_t, const void*, const void*)>(Fact::WeaponGive)(&request, holder + 0x190, item, options);
 }
 void player::equip(Handle who, uint32_t id) { native(Fact::WeaponEquipA, who, 1), native(Fact::WeaponEquipB, who, id, 1, 0, 0, 1, 0); }
+
+void player::armSoon(Handle who, uint32_t weapon) {
+    if (waitingCount < size(waitingFor)) waitingFor[waitingCount++] = {who, weapon};
+}
 
 void player::useWeapon(int row) {
     gift.add(static_cast<uint32_t>(weapons.rows[row].key), true);
