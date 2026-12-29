@@ -13,7 +13,7 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, tuning, weapons, people, objects, 397 places, weather, time, cameras.
 - **Three looks**: Deck, [List](pictures/list.png) and [Classic](pictures/classic.png), in five colours.
 
-Everything it says on the screen is in English.
+**[Download the newest build](https://github.com/Brackyt/chancla/releases/latest)**. Everything it says on the screen is in English.
 
 ## What you need
 
@@ -38,6 +38,11 @@ Chancla checks the version and that everything is in its place before it writes 
 
    ```sh
    nc -w 1 CONSOLE-ADDRESS 9021 < chancla.elf
+   ```
+   Without `nc`, Python does the same:
+
+   ```sh
+   python3 -c "import socket; s=socket.create_connection(('CONSOLE-ADDRESS',9021)); s.sendall(open('chancla.elf','rb').read()); s.close()"
    ```
 3. Go back into the game. "Chancla: Ready" comes up. Press **R1 + D-pad Down**.
 
@@ -67,7 +72,7 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 
 - **Everybody runs** did nothing on the console in builds 2 to 4. Build 5 does it in another way, not tried on a console yet. W1 or W2 on the screen say how far it got.
 - **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
-- Many rows have not been tried on a console by anybody yet. What was seen working: getting in and out, the looks, the controls, the ramp car with "2: moves with the car", the sixth star, driving on water, and in Toys the huge ramp, looping, flying car, gravity gun, tornado, meteor cars, car bowling, snake and dominoes. If a row does nothing, that is worth a report.
+- Many rows have not been tried on a console by anybody yet. What was seen working: getting in and out, the looks, the controls, the ramp car with "2: moves with the car", also with the ramp at the back, the sixth star, driving on water, and in Toys the huge ramp, looping, flying car, gravity gun, tornado, meteor cars, car bowling, snake and dominoes. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.
 - Money is saved with your game. Back up first.
 
