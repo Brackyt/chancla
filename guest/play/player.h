@@ -19,5 +19,7 @@ void useWeapon(int row);
 extern int endlessAmmo, noReload, rounds, noRecoil, force;
 extern const char* const roundNames[8];
 void allWeapons();
+void giveTo(Thing body, uint32_t weapon); // the game needs some frames for it
+void equip(Handle who, uint32_t weapon);
 
 }

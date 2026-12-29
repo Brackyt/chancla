@@ -30,11 +30,11 @@ public:
             count_--, since_ = n.ms, asked_ = false;
         } else if (native<bool>(Fact::WeaponHas, n.player, current_.id, 0, 0)) {
             if (asked_ && age < 250) return;
-            if (current_.hold) native(Fact::WeaponEquipA, n.player, 1), native(Fact::WeaponEquipB, n.player, current_.id, 1, 0, 0, 1, 0);
+            if (current_.hold) equip(n.player, current_.id);
             current_ = {};
         } else if (!asked_) {
             asked_ = true;
-            give(n);
+            giveTo(n.body, current_.id);
         } else if (age > 4000) {
             const int row = weapons.find(current_.id);
             problem("G1", row < 0 ? "Weapon" : weapons.name(row), "the game did not give it");
@@ -43,21 +43,6 @@ public:
     }
 
 private:
-    void give(const Now& n) const {
-        const uint64_t inventory = routine<uint64_t(uint32_t)>(Fact::Inventory)(n.body.id());
-        const uint64_t holder = isPointer(inventory) ? at<uint64_t>(inventory + 0x18) : 0;
-        if (!isPointer(holder)) return;
-        alignas(16) static uint8_t item[0x90], options[0x70];
-        __builtin_memset(item, 0, sizeof item), __builtin_memset(options, 0, sizeof options);
-        const auto put = [](uint32_t place, uint32_t v) { __builtin_memcpy(item + place, &v, 4); };
-        const int row = weapons.find(current_.id);
-        const bool isThrown = row >= 0 && weapons.rows[row].group == 6;
-        put(0x64, current_.id), put(0x70, 0xbc9403c8), put(0x74, isThrown ? 5 : 0), put(0x78, 0xa1212100);
-        uint32_t request = 0;
-        const Locked lock;
-        routine<void(uint32_t*, uint64_t, const void*, const void*)>(Fact::WeaponGive)(&request, holder + 0x190, item, options);
-    }
-
     struct One { uint32_t id; bool hold; };
     One waiting_[120] = {}, current_ = {};
     int count_ = 0;
@@ -127,6 +112,22 @@ bool stop() {
 }
 
 const Power armsPower = {"Weapons", isOn, frame, stop};
+
+void player::giveTo(Thing body, uint32_t id) {
+    const uint64_t inventory = body ? routine<uint64_t(uint32_t)>(Fact::Inventory)(body.id()) : 0;
+    const uint64_t holder = isPointer(inventory) ? at<uint64_t>(inventory + 0x18) : 0;
+    if (!isPointer(holder)) return;
+    alignas(16) static uint8_t item[0x90], options[0x70];
+    __builtin_memset(item, 0, sizeof item), __builtin_memset(options, 0, sizeof options);
+    const auto put = [](uint32_t place, uint32_t v) { __builtin_memcpy(item + place, &v, 4); };
+    const int row = weapons.find(id);
+    const bool isThrown = row >= 0 && weapons.rows[row].group == 6;
+    put(0x64, id), put(0x70, 0xbc9403c8), put(0x74, isThrown ? 5 : 0), put(0x78, 0xa1212100);
+    uint32_t request = 0;
+    const Locked lock;
+    routine<void(uint32_t*, uint64_t, const void*, const void*)>(Fact::WeaponGive)(&request, holder + 0x190, item, options);
+}
+void player::equip(Handle who, uint32_t id) { native(Fact::WeaponEquipA, who, 1), native(Fact::WeaponEquipB, who, id, 1, 0, 0, 1, 0); }
 
 void player::useWeapon(int row) {
     gift.add(static_cast<uint32_t>(weapons.rows[row].key), true);

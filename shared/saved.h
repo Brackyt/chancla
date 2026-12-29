@@ -1,5 +1,6 @@
 // What stays on the console's disk between two evenings. Our code in the game changes it in place, the loader writes it.
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
 
 namespace chancla {
@@ -26,6 +27,18 @@ struct Moment {
     SavedCar car;
 };
 
+// Things that were put down, as they stood.
+struct SavedThing {
+    uint64_t model;
+    float x, y, z, pitch, roll, heading;
+    uint32_t flags; // 1: stays put, 2: solid
+};
+struct Build {
+    static constexpr int most = 100;
+    uint32_t count, unused; // 0: free
+    SavedThing thing[most];
+};
+
 struct Saved {
     static constexpr uint64_t goodMagic = 0x3130304445564153; // SAVED001
     static constexpr int lists = 5, mostStars = 64, mostRecent = 16, moments = 8, cars = 16, options = 64;
@@ -44,6 +57,9 @@ struct Saved {
     uint32_t isNews;                  // the game closed by itself, and nobody was told yet
     char problem[lines][lineSize];    // what did not work, each with its code
     char lastLog[lines][lineSize];    // the last lines of the log before the menu ended, oldest first
+    // ---- since build 10. The file of an older build ends here, and is taken as it is.
+    static constexpr int builds = 6;
+    Build build[builds];
 
     uint32_t sum(uint32_t size) const {
         uint32_t s = 2166136261u;
@@ -54,6 +70,9 @@ struct Saved {
     void seal() { magic = goodMagic, bytes = sizeof(Saved), check = sum(sizeof(Saved)); }
     bool isGood(uint64_t size) const; // as it was read from the disk
 };
-inline bool Saved::isGood(uint64_t size) const { return magic == goodMagic && size == sizeof(Saved) && bytes == size && check == sum(bytes); }
+static_assert(offsetof(Saved, build) == 25400, "what older builds wrote has to stay where it is");
+inline bool Saved::isGood(uint64_t size) const {
+    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
+}
 
 }

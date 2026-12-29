@@ -5,6 +5,7 @@ namespace chancla {
 
 namespace {
 
+using cars::sitIn;
 
 // A vehicle that has just come: it gets its clothes and its driver, and both are looked at again a moment later.
 struct Arrival {
@@ -20,14 +21,6 @@ constinit SavedCar wanted = {};
 bool hasWanted;
 Vec speed;
 
-void sitIn(Handle car) {
-    constexpr int staysInSeat = 0x33, driver = -1;
-    const Handle me = powers::now().player;
-    native(Fact::PersonFlag, me, staysInSeat, false);
-    native(Fact::SeatIn, me, car, driver);
-    native(Fact::CarEngine, car, true, true, false);
-}
-
 void arrived(Handle car, int) {
     if (!car) return; // the maker has told why
     const Now& n = powers::now();
@@ -37,6 +30,7 @@ void arrived(Handle car, int) {
         leftBehind = option::of(option::spawnInside) ? before : Handle();
     }
     lastMade = car;
+    cars::addToFleet(car);
     native(Fact::CarGround, car, 1, 0, 0);
     native(Fact::CarTopSpeed, car, 0.0f);
     arrival = {car, n.ms, {}, false, option::of(option::spawnInside) != 0, 0};
@@ -70,6 +64,14 @@ void frame(const Now& n) {
 }
 
 const Power garagePower = {"Garage", [] { return arrival.car || leftBehind; }, frame, [] { return arrival.car = leftBehind = {}, true; }};
+
+void cars::sitIn(Handle car) {
+    constexpr int staysInSeat = 0x33, driver = -1;
+    const Handle me = powers::now().player;
+    native(Fact::PersonFlag, me, staysInSeat, false);
+    native(Fact::SeatIn, me, car, driver);
+    native(Fact::CarEngine, car, true, true, false);
+}
 
 const char* cars::nameOf(uint64_t model) {
     const int row = vehicles.find(model);

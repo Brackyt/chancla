@@ -299,3 +299,21 @@ native  is_attached      option 0x6e80a70 0x40a63f48119529c5 h>b
 # story mode only: both say 0 there. If that ever changes while we are in, the menu takes itself out
 native  body_is_online   option 0x6f42340 0xb8623387387d86a6 h>i
 native  script_is_online option 0x6f422f0 0x9616aca1d6ef9966 >i
+# people who fight for the player, and copies of somebody
+routine person_clone     option 0x568a390
+native  combat_attribute option 0x6e4f0e0 0xf86a1fe660886b8c hib
+native  combat_ability   option 0x6e4de30 0xc94d0257389dd3f2 hi
+native  combat_range     option 0x6e4d6d0 0x4dc1b684c39f98b8 hi
+native  combat_movement  option 0x6e4e520 0x65042fa8b2635eff hi
+native  accuracy         option 0x6f586c0 0xe2b62149851047a3 hi
+native  in_combat        option 0x6e4bed0 0x9959d871b7a60e03 hh>b
+native  resurrect        option 0x6f545e0 0x74639fca8e43717c h
+native  revive           option 0x6f5b8a0 0x773266317275327c h
+native  follow           option 0x70571b0 0xca847381cfb51bd1 hhvfifbbbbb
+native  car_enter        option 0x6e0ed60 0xb92f63573df1af55 hhiifi
+native  car_leave        option 0x70488c0 0xc090ddb8afb2ab20 hii
+native  car_seat_free    option 0x70b36f0 0x355b131b1fad3e4e hi>b
+native  car_seats        option 0x70d4350 0x00c5e83c65a878c9 k>i
+native  stand_still      option 0x703cfa0 0x126ce6a66e641ec1 hi
+native  hands_up         option 0x7037620 0x865806ef0d154ce6 hihii
+native  set_most_health  option 0x6e89d70 0x7a68274ae9918309 hi

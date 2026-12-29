@@ -16,10 +16,18 @@ void tellStored(int slot, Text& out);
 bool copyCar(Handle car, SavedCar& out);
 const char* nameOf(uint64_t model);
 
+// ---- fleet.cpp: every vehicle that was brought and is still there
+void addToFleet(Handle car);
+void spinCar(int, int by), tellCar(int, Text& out), chooseCar();
+void bringHere(), getIn(), repairIt(), blowUp(), removeIt(), removeFleet();
+void spinLock(int, int by), tellLock(int, Text& out), spinStrong(int, int by), tellStrong(int, Text& out), spinStill(int, int by), tellStill(int, Text& out), spinDoors(int, int by), tellDoors(int, Text& out);
+
 // ---- dressing (dress.cpp)
 void dress(Handle car, const SavedCar& as);
 void paint(Handle car, int zones, int colour); // zones: bits
 void repair();
+void repair(Handle car);
+void sitIn(Handle car); // garage.cpp
 void wash();
 void flip();
 void allDoors();

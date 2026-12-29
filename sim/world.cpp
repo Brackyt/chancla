@@ -146,7 +146,7 @@ std::map<Fact, Handler> makeHandlers() {
         else e.goal = {at.x + 10 * (at.x - from.x), at.y + 10 * (at.y - from.y), at.z}, e.pace = 3;
     };
     h[Fact::IsFleeing] = [](Call* c) { answer(c, E(0).isFleeing); };
-    h[Fact::TasksStop] = [](Call* c) { E(0).isFleeing = false, E(0).pace = 0; };
+    h[Fact::TasksStop] = [](Call* c) { E(0).isFleeing = false, E(0).pace = 0, E(0).fights = {}, E(0).follows = {}, E(0).entering = {}; };
     h[Fact::CalmPerson] = [](Call* c) { E(0).isCalm = c->in[2]; };
     h[Fact::Attach] = [](Call* c) { Extra& e = E(0); e.isSolidWhenAttached = c->in[11]; e.attachedTo = handleAt(c, 2), e.offset = vectorAt(c, 5), e.turned = vectorAt(c, 7); };
     h[Fact::Detach] = [](Call* c) { E(0).attachedTo = {}; };
@@ -209,7 +209,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::PlateMost] = [](Call* c) { answer(c, 25.0f); };
     h[Fact::IsJumping] = [](Call* c) { answer(c, w().tellsJumps && E(0).jumpLeft > 0); };
     h[Fact::IsShooting] = [](Call* c) { answer(c, E(0).flags[-2]); };
-    h[Fact::GoTo] = [](Call* c) { if (w().walkingWorks) E(0).goal = vectorAt(c, 2), E(0).pace = f(c->in[4]); };
+    h[Fact::GoTo] = [](Call* c) { E(0).follows = {}; if (w().walkingWorks) E(0).goal = vectorAt(c, 2), E(0).pace = f(c->in[4]); };
     h[Fact::Crew] = [](Call* c) { answer(c, Handle{0, 5}); };
     h[Fact::CrewJoin] = [](Call* c) { E(0).crew = handleAt(c, 2); };
     h[Fact::CrewLeave] = [](Call* c) { E(0).crew = {}; };
@@ -219,7 +219,34 @@ std::map<Fact, Handler> makeHandlers() {
         const auto* p = reinterpret_cast<const uint8_t*>(c->in[2]);
         if (get<int32_t>(p, 0x28) != -1 || get<float>(p, 0x14) != 1 || !get<uint32_t>(p, 8)) broken("clip: wrong numbers");
     };
-    h[Fact::SeatIn] = [](Call* c) { if (static_cast<int>(c->in[4]) != -1) broken("seat"); w().sit(handleAt(c, 0), handleAt(c, 2)); };
+    h[Fact::SeatIn] = [](Call* c) {
+        const int seat = static_cast<int>(c->in[4]);
+        if (seat < 0) {
+            if (seat != -1) broken("seat");
+            return w().sit(handleAt(c, 0), handleAt(c, 2));
+        }
+        if (seat > 2 || E(2).guests[static_cast<size_t>(seat)].low) return broken("a seat that is not free");
+        E(2).guests[static_cast<size_t>(seat)] = handleAt(c, 0), E(0).car = handleAt(c, 2);
+    };
+    h[Fact::CarEnter] = [](Call* c) { if (E(0).car.low) broken("gets in twice"); E(0).entering = handleAt(c, 2); };
+    h[Fact::CarLeave] = [](Call* c) {
+        for (Handle& g : w().extras[E(0).car].guests) if (g == handleAt(c, 0)) g = {};
+        E(0).car = {};
+    };
+    h[Fact::CarSeats] = [](Call* c) { answer(c, 4); };
+    h[Fact::CarSeatFree] = [](Call* c) { const auto seat = static_cast<int>(c->in[2]); answer(c, seat >= 0 && seat < 3 && !E(0).guests[static_cast<size_t>(seat)].low); };
+    h[Fact::InCombat] = [](Call* c) { answer(c, E(0).fights == handleAt(c, 2)); };
+    h[Fact::Attack] = [](Call* c) {
+        if (handleAt(c, 0) == handleAt(c, 2) || handleAt(c, 2) == w().player) broken("attacks the wrong one");
+        E(0).fights = handleAt(c, 2);
+    };
+    h[Fact::Follow] = [](Call* c) { E(0).follows = handleAt(c, 2), E(0).offset = vectorAt(c, 4), E(0).pace = w().followingWorks ? f(c->in[6]) : 0; };
+    h[Fact::StandStill] = [](Call* c) { E(0).pace = 0; };
+    h[Fact::Side] = [](Call* c) { answer(c, 0x6f0783f5); };
+    h[Fact::SideSet] = [](Call* c) { E(0).side = static_cast<uint32_t>(c->in[2]); };
+    h[Fact::Resurrect] = [](Call* c) { if (!E(0).isDead) broken("woken up without being dead"); E(0).isDead = false; };
+    h[Fact::WeaponEquipB] = [](Call* c) { E(0).inHand = static_cast<uint32_t>(c->in[2]); };
+    h[Fact::WeaponHeld] = [](Call* c) { *reinterpret_cast<uint32_t*>(c->in[2]) = E(0).inHand; answer(c, true); };
     h[Fact::CarOf] = [](Call* c) { answer(c, E(0).car); };
     h[Fact::CarSeat] = [](Call* c) { answer(c, static_cast<int>(c->in[2]) == -1 ? E(0).driver : Handle()); };
     h[Fact::CarEngine] = [](Call* c) { E(0).engine = static_cast<int>(c->in[2]); };
@@ -380,6 +407,15 @@ uint8_t* personMake(const uint8_t* o) {
     return w().memory(h);
 }
 void personPlace(uint8_t* p, uint32_t, bool, uint64_t, int, int, bool, bool, bool) { put(p, 0xe8, get<uint32_t>(p, 0xe8) | 4); }
+int32_t personClone(uint8_t* from, int a, int b, int c, int d, int kind, Z64 z) {
+    if (locks < 1) broken("copy: without the lock");
+    if (a || b || c || d || kind != 6) broken("copy: wrong options");
+    for (const uint64_t v : z.v) if (v) broken("copy: the last argument");
+    Handle source;
+    thingHandle(from, &source, 0);
+    const Handle h = w().make(3, w().modelOf(source), w().place(source), 0, 7);
+    return h.low ? static_cast<int32_t>(w().idOf(h)) : -1;
+}
 int32_t pictureAsk(const uint8_t* r) {
     if (get<uint32_t>(r, 8) != 1 || get<uint32_t>(r, 0x10) != 8) broken("picture: wrong request");
     w().askedPictures[get<uint64_t>(r, 0x28)]++;
@@ -393,11 +429,12 @@ void keyboardOpen(const uint8_t* r) {
 uint64_t noPointer(uint32_t) { return 0; }
 alignas(16) uint8_t inventoryBody[0x200], inventoryHead[0x40], inventoryStore[0x80];
 int64_t cash;
-uint64_t inventory(uint32_t) { return reinterpret_cast<uint64_t>(inventoryHead); }
+uint32_t whose;
+uint64_t inventory(uint32_t id) { whose = id; return reinterpret_cast<uint64_t>(inventoryHead); }
 void weaponGive(uint32_t* request, const uint8_t* contents, const uint8_t* item, const uint8_t*) {
     if (locks < 1) broken("weapon: without the lock");
     if (contents != inventoryBody + 0x190 || !get<uint32_t>(item, 0x64) || get<uint32_t>(item, 0x70) != 0xbc9403c8) broken("weapon: wrong item");
-    w().extras[w().player].flags[static_cast<int>(get<uint32_t>(item, 0x64)) | 0x40000000] = true;
+    for (const Handle h : w().all(3)) if (w().idOf(h) == whose) w().extras[h].flags[static_cast<int>(get<uint32_t>(item, 0x64)) | 0x40000000] = true;
     *request = 77;
 }
 int64_t moneyCount(uint64_t from, uint32_t kind, uint32_t account) {
@@ -549,7 +586,7 @@ const std::map<Fact, const void*> routines = {
     {Fact::LockTake, (void*)lockTake}, {Fact::LockDrop, (void*)lockDrop}, {Fact::ScriptNumber, (void*)scriptNumber}, {Fact::ThingHandle, (void*)thingHandle},
     {Fact::HandleThing, (void*)handleThing}, {Fact::CarMake, (void*)carMake}, {Fact::CarDelete, (void*)removeThing}, {Fact::ThingDelete, (void*)removeThing},
     {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree},
-    {Fact::PersonMake, (void*)personMake}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
+    {Fact::PersonMake, (void*)personMake}, {Fact::PersonClone, (void*)personClone}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
     {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)noPointer}, {Fact::Handling, (void*)noPointer}, {Fact::Inventory, (void*)inventory},
     {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}};
 
@@ -982,6 +1019,11 @@ void World::physics(float dt) {
                 at.z = up + 0.6f, e.velocity.z = std::max(e.velocity.z, (e.velocity.y - v.y) * (further - up) / 0.05f), e.velocity.y += (v.y - e.velocity.y) * 0.02f;
             }
             if (at.z <= floor) at.z = floor, e.velocity.z = std::max(e.velocity.z, 0.0f), e.velocity.x *= 1 - 0.2f * dt, e.velocity.y *= 1 - 0.2f * dt;
+            if (k == 3 && e.follows.low && memory(e.follows)) {
+                const V to = place(e.follows);
+                e.goal = {to.x + e.offset.x, to.y + e.offset.y, to.z};
+            }
+            if (k == 3 && e.entering.low && memory(e.entering)) e.goal = place(e.entering), e.pace = 2;
             if (k == 3 && e.pace > 0) {
                 const float dx = e.goal.x - at.x, dy = e.goal.y - at.y, far = std::sqrt(dx * dx + dy * dy);
                 if (far > 0.3f) at.x += dx / far * e.pace * 1.6f * dt, at.y += dy / far * e.pace * 1.6f * dt;

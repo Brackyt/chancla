@@ -5,8 +5,8 @@
 
 namespace chancla {
 
-int cast::asFriend, cast::objectsStay = 1;
-constexpr const char* const cast::asNames[] = {"Be them", "A friend", "Just there"};
+int cast::asFriend;
+constexpr const char* const cast::asNames[] = {"Be them", "A friend", "A bodyguard", "Just there"};
 
 namespace {
 
@@ -21,12 +21,14 @@ struct Outfit {
 struct Zeros64 { uint64_t v[8]; };
 
 // Another body, or other clothes: ask for the model, find clothes made for it, load them, put them on.
+// For the player, or for somebody else.
 class Change {
 public:
     bool isBusy() const { return step_ != 0; }
 
-    void begin(uint64_t model, uint32_t variant, const char* name) {
+    void begin(uint64_t model, uint32_t variant, const char* name, Handle other = {}) {
         end();
+        other_ = other;
         name_ = name, model_ = model, variant_ = variant, since_ = nowMs(), step_ = 1;
         if (!native<bool>(Fact::ModelExists, model)) return fail("not in this version of the game");
         native(Fact::ModelAsk, model, false);
@@ -34,6 +36,7 @@ public:
     }
     void frame(const Now& n) {
         if (!step_) return;
+        if (other_ && !exists(other_)) return end();
         if (nowMs() - since_ > 10000 || n.isDead) return fail("did not work");
         if (step_ == 1 && native<bool>(Fact::ModelLoaded, model_)) {
             outfit_ = routine<Outfit(uint64_t, uint32_t)>(Fact::OutfitFind)(model_, variant_);
@@ -43,9 +46,8 @@ public:
             routine<void(const Outfit*, int, void*, Zeros64)>(Fact::OutfitLoad)(&outfit_, 0, result, Zeros64{});
             hasOutfit_ = true, step_ = 2;
         } else if (step_ == 2 && native<bool>(Fact::OutfitLoaded, outfit_.id, static_cast<int>(outfit_.variant))) {
-            native(Fact::Wear, n.player, outfit_.id, static_cast<int>(outfit_.variant), false);
-            wearing = model_;
-            say(name_, "that is you now");
+            native(Fact::Wear, other_ ? other_ : n.player, outfit_.id, static_cast<int>(outfit_.variant), false);
+            if (!other_) wearing = model_, say(name_, "that is you now");
             end();
         }
     }
@@ -59,13 +61,14 @@ public:
 private:
     void fail(const char* why) { problem("P2", name_, why), end(); }
     const char* name_ = "";
+    Handle other_ = {};
     uint64_t model_ = 0, since_ = 0;
     uint32_t variant_ = 0;
     int step_ = 0;
     Outfit outfit_ = {};
     bool hasModel_ = false, hasOutfit_ = false;
 };
-constinit Change change = {};
+constinit Change change = {}, tailor = {};
 
 // Living in the body of an animal. The own one waits, and must not get lost.
 Handle ownBody, borrowed, leaving;
@@ -124,26 +127,39 @@ uint64_t myModel() {
     return model == jason || model == lucia ? model : lucia;
 }
 
-constinit Made<128> things = {};
-
-void putDown(Handle h, int) {
-    if (!h) return;
-    if (things.count == size(things.list)) things.drop(0);
-    things.add(h);
-    if (cast::objectsStay) hold(h, true);
-    say("Object", things.count, " in the world");
+// The next clothes that fit somebody else. There is no list of them, so they are tried, a few in each frame.
+struct Search {
+    Handle who = {};
+    uint64_t model = 0;
+    int row = 0, by = 0, left = 0;
+};
+constinit Search search = {};
+void lookForClothes() {
+    constexpr int atOnce = 40, all = size(tables::outfitRows);
+    for (int i = 0; i < atOnce && search.left > 0; i++, search.left--) {
+        search.row = (search.row + search.by + all) % all;
+        const auto& row = tables::outfitRows[search.row];
+        const Outfit o = routine<Outfit(uint64_t, uint32_t)>(Fact::OutfitFind)(search.model, row.key);
+        if (!o.id || static_cast<uint32_t>(o.id) != row.key) continue;
+        tailor.begin(search.model, row.key, tables::pool + row.name, search.who);
+        say("Clothes", tables::pool + row.name);
+        cast::clothesFound(search.who, search.row);
+        search.who = {};
+        return;
+    }
+    if (!search.left) search.who = {}, say("Clothes", "no others for this one");
 }
 
 void arrivedPerson(Handle h, int as) {
     if (!h) return;
-    if (as == 1) cast::welcome(h, thingOf(h).model());
-    else native(Fact::Wander, h, -1000.0f, 0);
+    cast::welcome(h, as == 1 ? cast::follows : as == 2 ? cast::guards : cast::walks);
 }
 
-bool isOn() { return change.isBusy() || ownBody || leaving || nowMs() < wardrobeUntil || wearAt; }
+bool isOn() { return change.isBusy() || tailor.isBusy() || search.who || ownBody || leaving || nowMs() < wardrobeUntil || wearAt; }
 
 void frame(const Now& n) {
-    change.frame(n);
+    change.frame(n), tailor.frame(n);
+    if (search.who) exists(search.who) ? lookForClothes() : void(search.who = {});
     if (leaving && n.ms - switchedAt > 700) remove(leaving), leaving = {};
     if (ownBody && n.isDead) backFromAnimal();
     if (ownBody && !exists(ownBody)) ownBody = {};
@@ -157,11 +173,11 @@ void frame(const Now& n) {
 }
 
 bool stop() {
-    change.end();
+    change.end(), tailor.end(), search.who = {};
     wearAt = wardrobeUntil = 0;
     if (ownBody) backFromAnimal();
     if (leaving && nowMs() - switchedAt > 700) remove(leaving), leaving = {};
-    return things.clear() && !leaving;
+    return !leaving;
 }
 
 }
@@ -206,27 +222,14 @@ void cast::tellOutfit(int, Text& out) {
     out << tables::pool + tables::outfitRows[wardrobe.found[wardrobe.chosen]].name;
 }
 
-void cast::useObject(int row) {
-    const Now& n = powers::now();
-    const float far = objects.rows[row].group == 0 ? 11 : 5;
-    Vec to = n.place + ahead(n.heading) * (n.car ? far + 5 : far);
-    float ground;
-    to.z = surfaceBelow(to + Vec{0, 0, 3}, ground) ? ground : n.place.z - 1;
-    const bool isGood = maker::add({.kind = Kind::Object, .model = objects.rows[row].key, .place = to, .heading = n.heading, .done = putDown});
-    say(objects.name(row), isGood ? "coming" : maker::lastProblem());
-}
-void cast::removeObjects() {
-    say("Objects", things.count, " taken away");
-    while (!things.clear(16)) {}
-}
-void cast::removeLastObject() {
-    if (things.count) things.drop(things.count - 1);
-    say("Objects", things.count, " left");
+bool cast::dressSomebody(Handle who, uint64_t model, int by, int from) {
+    if (search.who || tailor.isBusy()) return false;
+    search.who = who, search.model = model, search.by = by, search.left = size(tables::outfitRows);
+    search.row = from < 0 ? static_cast<int>(chance() * static_cast<float>(size(tables::outfitRows) - 1)) : from;
+    return true;
 }
 
 constexpr Catalog people = {"Everybody", tables::peopleRows, size(tables::peopleRows), tables::peopleGroups, size(tables::peopleGroups), tables::peopleMakes, 0, Icon::Person, 2,
                             "Choose", cast::usePerson};
-constexpr Catalog objects = {"All objects", tables::objectRows, size(tables::objectRows), tables::objectGroups, size(tables::objectGroups), tables::objectMakes, 0, Icon::Box, 3,
-                             "Put it down", cast::useObject};
 
 }

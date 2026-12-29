@@ -276,15 +276,15 @@ void cars::fullyTuned() {
 }
 
 void cars::repair() {
-    const Handle car = mine("Repair");
-    if (!car) return;
+    if (const Handle car = mine("Repair")) repair(car), say("Repair", "like new");
+}
+void cars::repair(Handle car) {
     native(Fact::SetInvincible, car, false); // or nothing is repaired
     native(Fact::CarBody, car, 1.0f), native(Fact::CarTank, car, 1.0f);
     for (int i = 0; i < 8; i++) native(Fact::CarTyreFix, car, i);
     native(Fact::CarFix, car);
     native(Fact::CarMotor, car, 1.0f), native(Fact::CarDead, car, false), native(Fact::CarEngine, car, true, true, false);
     native(Fact::CarWash, car);
-    say("Repair", "like new");
 }
 void cars::wash() {
     if (const Handle car = mine("Wash")) native(Fact::CarWash, car), native(Fact::CarDirt, car, 0.0f), say("Wash", "clean");

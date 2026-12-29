@@ -1,6 +1,5 @@
 # The same facts as 01.003.001.txt, for the version before it. NOBODY HAS RUN THIS MENU ON THIS VERSION YET.
-# Where the numbers come from: CREDITS.md. Natives: two or three independent tables, with the same number for each. Parts inside of structures are taken to be the same.
-# Addresses are for an image at `image`; the loader moves them to where the game really is.
+# Where the numbers come from: CREDITS.md.
 version 01.002.001
 titles  PPSA01547 PPSA38500
 image   0x400000
@@ -300,3 +299,21 @@ native  is_attached      option 0x6f5f230 0x40a63f48119529c5 h>b
 # story mode only: both say 0 there. If that ever changes while we are in, the menu takes itself out
 native  body_is_online   option 0x7024f00 0xb8623387387d86a6 h>i
 native  script_is_online option 0x7024eb0 0x9616aca1d6ef9966 >i
+# people who fight for the player, and copies of somebody
+routine person_clone     option 0x57a8d20
+native  combat_attribute option 0x6f2fda0 0xf86a1fe660886b8c hib
+native  combat_ability   option 0x6f2e990 0xc94d0257389dd3f2 hi
+native  combat_range     option 0x6f2e230 0x4dc1b684c39f98b8 hi
+native  combat_movement  option 0x6f2f1e0 0x65042fa8b2635eff hi
+native  accuracy         option 0x703b740 0xe2b62149851047a3 hi
+native  in_combat        option 0x6f2ca30 0x9959d871b7a60e03 hh>b
+native  resurrect        option 0x7037670 0x74639fca8e43717c h
+native  revive           option 0x703e920 0x773266317275327c h
+native  follow           option 0x713c070 0xca847381cfb51bd1 hhvfifbbbbb
+native  car_enter        option 0x6eecbe0 0xb92f63573df1af55 hhiifi
+native  car_leave        option 0x712d810 0xc090ddb8afb2ab20 hii
+native  car_seat_free    option 0x7197c60 0x355b131b1fad3e4e hi>b
+native  car_seats        option 0x71b84b0 0x00c5e83c65a878c9 k>i
+native  stand_still      option 0x7122410 0x126ce6a66e641ec1 hi
+native  hands_up         option 0x711cbf0 0x865806ef0d154ce6 hihii
+native  set_most_health  option 0x6f68170 0x7a68274ae9918309 hi
