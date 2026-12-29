@@ -1,11 +1,14 @@
 #include "cars.h"
 #include "menu.h"
 #include "parts.h"
+#include "player.h"
 
 namespace chancla {
 
-int cars::safe, cars::clean, cars::fuel, cars::tyres, cars::topSpeed, cars::enginePower = 100, cars::grip = 100, cars::drift, cars::brakes = 100, cars::hop, cars::boost, cars::onWater,
-    cars::glue, cars::pull, cars::rainbow, cars::autopilot;
+int cars::safe, cars::clean, cars::fuel, cars::tyres, cars::topSpeed, cars::enginePower = 100, cars::grip = 100, cars::drift, cars::brakes = 100, cars::hop, cars::boost, cars::onWater, cars::underWater,
+    cars::glue, cars::pull, cars::rainbow, cars::rainbowPace = 1, cars::glow, cars::autopilot;
+constexpr const char* const cars::underNames[] = {"Off", "On the sea floor", "Like a submarine"};
+constexpr const char* const cars::paceNames[] = {"Slow", "Medium", "Fast"};
 constexpr const char* const cars::pullNames[] = {"Earth", "Moon", "Mars", "Feather", "Heavy"};
 
 namespace {
@@ -91,7 +94,7 @@ int rainbowStep, autopilotNow;
 bool wasL3;
 
 bool isOn() {
-    return safe || clean || fuel || tyres || topSpeed || hop || boost || onWater || glue || pull || rainbow || autopilotNow || Handling::isWanted();
+    return safe || clean || fuel || tyres || topSpeed || hop || boost || onWater || underWater || glue || pull || rainbow || glow || autopilotNow || Handling::isWanted();
 }
 
 void giveBack(Handle car) {
@@ -159,6 +162,55 @@ private:
 };
 constinit Sea sea = {};
 
+// Below the water. The wheels find little to hold on to down there, and the engine would drown, so this is what they would do.
+class Dive {
+public:
+    bool drive(const Now& n, Vec& v, float height) {
+        const Thing& t = n.carThing;
+        const Vec at = t.place();
+        const float under = -t.low().z, dt = n.gameSeconds;
+        float water;
+        const bool isDeep = waterAt(at, water) && at.z + t.high().z < water + (isOn_ ? 0.6f : -0.2f);
+        if (!isDeep) return end(n.car), false;
+        if (!isOn_) isOn_ = true, next_ = 0, say("Under water", underWater == 2 ? "left stick: up and down too" : "drive on");
+        if (n.ms >= next_) {
+            next_ = n.ms + 500;
+            native(Fact::CarMotor, n.car, 1000.0f), native(Fact::CarEngine, n.car, true, true, false);
+            native(Fact::Breath, n.player, 100000.0f), native(Fact::PersonFlag, n.player, 211, false), native(Fact::StaySeated, n.player, 1);
+        }
+        const Sticks s = pad::sticks();
+        const Vec forward = Vec{t.forward().x, t.forward().y, 0}.unit(), right = {forward.y, -forward.x, 0};
+        const float gas = s.r2 - s.l2, fastest = gas > 0 ? 30 : 10, side = v.dot(right) * (1 - clamp(3 * dt, 0, 1));
+        float speed = v.dot(forward);
+        if (size(gas) < 0.05f) speed *= 1 - clamp(0.8f * dt, 0, 1);
+        else if (gas * speed < 0 || size(speed) < fastest) speed += (gas * speed < 0 ? 20.0f : 11.0f) * gas * dt;
+        v.x = forward.x * speed + right.x * side, v.y = forward.y * speed + right.y * side;
+        float rise;
+        if (underWater == 2) rise = size(s.leftY) > 0.12f ? s.leftY * 7 : 0;
+        else rise = clamp((under + 0.1f - height) * 4, -4, 6); // down to the ground, and up with it
+        if (underWater == 2 && height < under + 0.3f) rise = most(rise, 0.0f);
+        if (at.z + t.high().z > water - 0.4f) rise = least(rise, 0.0f);
+        v.z = mix(v.z, rise, clamp(5 * dt, 0, 1));
+        const Vec up = t.up();
+        native(Fact::SetSpin, n.car, Vec{4 * up.y, -4 * up.x, -1.3f * s.leftX * clamp(speed / 5, -1, 1)});
+        native(Fact::LightNow, t.world({0, t.high().y + 5, 0.5f}), 190, 230, 255, 16.0f, 9.0f);
+        return true;
+    }
+    void end(Handle car) {
+        if (!isOn_) return;
+        isOn_ = false;
+        if (exists(car)) native(Fact::SetSpin, car, Vec{});
+        const Handle me = powers::now().player;
+        if (!player::lungs) native(Fact::Breath, me, -1.0f), native(Fact::PersonFlag, me, 211, true);
+        if (!player::godMode) native(Fact::StaySeated, me, 0);
+    }
+
+private:
+    bool isOn_ = false;
+    uint64_t next_ = 0;
+};
+constinit Dive dive = {};
+
 void move(const Now& n) {
     const bool l3 = (pad::held() & button::l3) != 0, isTap = l3 && !wasL3;
     wasL3 = l3;
@@ -175,18 +227,28 @@ void move(const Now& n) {
     }
     if (onWater && sea.drive(n, v, height)) isChanged = true;
     if (!onWater) sea.forget();
+    if (underWater && !onWater && dive.drive(n, v, height)) isChanged = true;
+    if (!underWater || onWater) dive.end(n.car);
     if (isChanged) setVelocity(n.car, v);
 }
 
 void frame(const Now& n) {
     if (last && last != n.car) giveBack(last), handling.restore();
     last = n.car;
-    if (!n.car) return sea.forget(), void(autopilotNow = 0);
+    if (!n.car) return sea.forget(), dive.end(last), void(autopilotNow = 0);
     if (n.ms >= again) again = n.ms + 250, repeatNow(n.car);
     if ((wasSafe && !safe) || (hadSpeed && !topSpeed) || (wasTyres && !tyres && !safe)) giveBack(n.car), again = 0;
     Handling::isWanted() ? handling.frame(n.car) : handling.restore();
     if (n.isDriving) move(n);
-    if (rainbow && n.ms > rainbowAt) rainbowAt = n.ms + 600, paint(n.car, 3, rainbowStep++ % 12);
+    if (rainbow && n.ms > rainbowAt) rainbowAt = n.ms + (rainbowPace == 0 ? 1500 : rainbowPace == 1 ? 600 : 180), paint(n.car, 3, rainbowStep++ % 12);
+    if (glow) { // under the vehicle, through all colours without a step
+        const float c = static_cast<float>(n.ms % 1000000) / 1000 * (rainbowPace == 0 ? 0.8f : rainbowPace == 1 ? 2.0f : 5.0f);
+        const Vec low = n.carThing.low(), high = n.carThing.high();
+        for (int i = 0; i < 4; i++) {
+            const auto part = [&](float shift) { return static_cast<int>(128 + 127 * sine(c + static_cast<float>(i) * 0.7f + shift)); };
+            native(Fact::LightNow, n.carThing.world({i % 2 ? high.x : low.x, i / 2 ? high.y * 0.6f : low.y * 0.6f, low.z + 0.25f}), part(0), part(2.1f), part(4.2f), 3.2f, 12.0f);
+        }
+    }
     if (autopilotNow && n.isDriving) {
         const Sticks s = pad::sticks();
         if (size(s.leftX) > 0.6f || s.l2 > 0.5f) { // the player takes the wheel
@@ -198,7 +260,8 @@ void frame(const Now& n) {
 }
 
 bool stop() {
-    safe = clean = fuel = tyres = topSpeed = drift = hop = boost = onWater = glue = pull = rainbow = 0;
+    safe = clean = fuel = tyres = topSpeed = drift = hop = boost = onWater = underWater = glue = pull = rainbow = glow = 0;
+    dive.end(last);
     enginePower = grip = brakes = 100;
     if (autopilotNow) native(Fact::TasksStop, powers::now().player, 0, 0, 1, 1, 0);
     autopilotNow = 0;

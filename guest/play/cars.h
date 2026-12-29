@@ -22,6 +22,18 @@ void spinCar(int, int by), tellCar(int, Text& out), chooseCar();
 void bringHere(), getIn(), repairIt(), blowUp(), removeIt(), removeFleet();
 void spinLock(int, int by), tellLock(int, Text& out), spinStrong(int, int by), tellStrong(int, Text& out), spinStill(int, int by), tellStill(int, Text& out), spinDoors(int, int by), tellDoors(int, Text& out);
 
+// ---- controls.cpp: what one can press, turn or open
+extern int engineOff, lights, indicators, alarm, siren, horn, locked;
+extern const char* const lightNames[3];
+extern const char* const indicatorNames[4];
+void controlChanged(), spinDoor(int which, int by), tellDoor(int which, Text& out), doorsOff(), windows(), popTyres(), nextSeat();
+
+// ---- convoy.cpp: vehicles with drivers that come along
+extern int convoyKind, convoySize;
+extern const char* const convoyNames[5];
+void callConvoy(), endConvoy(), callPolice();
+bool isEscort(Handle person);
+
 // ---- dressing (dress.cpp)
 void dress(Handle car, const SavedCar& as);
 void paint(Handle car, int zones, int colour); // zones: bits
@@ -44,7 +56,9 @@ extern int colour1, colour2, colour3, finish, neon, height, wheelSize, rimSize, 
 void colourChanged(), finishChanged(), neonChanged(), stanceChanged();
 
 // ---- driving (driver.cpp)
-extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes, hop, boost, onWater, glue, pull, rainbow, autopilot;
+extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes, hop, boost, onWater, underWater, glue, pull, rainbow, rainbowPace, glow, autopilot;
+extern const char* const underNames[3];
+extern const char* const paceNames[3];
 extern const char* const pullNames[5];
 void driveToWaypoint(), driveAround();
 

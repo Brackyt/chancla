@@ -10,7 +10,7 @@ namespace {
 constexpr const Power* all[] = {&shieldPower, &pardonPower, &bodyPower, &movesPower, &spawnPower, &garagePower, &driverPower, &lookPower, &armsPower, &castPower,
                                 &crewPower, &travelPower, &worldPower, &streetPower, &cameraPower, &funPower, &rampPower, &momentsPower, &rewindPower,
                                 &tailPower, &timeStopPower, &echoPower, &dominoPower, &partingPower, &stonePower, &leadPower, &picturePower, &moneyPower, &launchPower,
-                                &loopPower, &grabPower, &stormPower, &bowlPower, &flyPower, &meteorPower, &editorPower, &fleetPower, &heroPower, &actsPower};
+                                &loopPower, &grabPower, &stormPower, &bowlPower, &flyPower, &meteorPower, &editorPower, &fleetPower, &heroPower, &actsPower, &controlsPower, &convoyPower, &ufoPower};
 constexpr int powerCount = size(all);
 static_assert(powerCount <= 32 * 8);
 

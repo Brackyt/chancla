@@ -253,6 +253,12 @@ std::map<Fact, Handler> makeHandlers() {
         const V to = vectorAt(c, 2);
         for (const Handle p : w().all(3)) if (const V o = w().place(p); std::hypot(o.x - to.x, o.y - to.y, o.z - to.z) < 1) w().extra(p).health -= static_cast<int>(c->in[4]);
     };
+    h[Fact::DriveTo] = [](Call* c) {
+        const Handle car = handleAt(c, 2);
+        if (!(w().extra(car).driver == handleAt(c, 0))) return broken("somebody drives who is not at the wheel");
+        E(2).goal = vectorAt(c, 4), E(2).pace = f(c->in[6]), E(2).follows = {};
+    };
+    h[Fact::DriveEscort] = [](Call* c) { if (w().followingWorks) E(2).follows = handleAt(c, 4), E(2).pace = 30, E(2).offset = {0, -f(c->in[9]) - 5, 0}; };
     h[Fact::Follow] = [](Call* c) { E(0).follows = handleAt(c, 2), E(0).offset = vectorAt(c, 4), E(0).pace = w().followingWorks ? f(c->in[6]) : 0; };
     h[Fact::StandStill] = [](Call* c) { E(0).pace = 0; };
     h[Fact::Side] = [](Call* c) { answer(c, 0x6f0783f5); };
@@ -1040,6 +1046,12 @@ void World::physics(float dt) {
             if (k == 3 && e.pace > 0) {
                 const float dx = e.goal.x - at.x, dy = e.goal.y - at.y, far = std::sqrt(dx * dx + dy * dy);
                 if (far > 0.3f) at.x += dx / far * e.pace * 1.6f * dt, at.y += dy / far * e.pace * 1.6f * dt;
+            }
+            // Somebody else at the wheel.
+            if (k == 2 && e.driver.low && !(e.driver == player) && e.pace > 0) {
+                if (e.follows.low && memory(e.follows)) { const V to = place(e.follows); e.goal = {to.x + e.offset.x, to.y + e.offset.y, to.z}; }
+                const float dx = e.goal.x - at.x, dy = e.goal.y - at.y, far = std::sqrt(dx * dx + dy * dy), step = std::min(e.pace * dt, far);
+                if (far > 0.5f) at.x += dx / far * step, at.y += dy / far * step;
             }
             setPlace(h, at);
             if (e.spin.x || e.spin.y || e.spin.z) {

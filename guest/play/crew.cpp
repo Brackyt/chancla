@@ -404,6 +404,10 @@ const Power crewPower = {"Friends", [] { return count > 0 || copiesWanted > 0 ||
 void cast::welcome(Handle h, int job) {
     if (add(h, people.find(thingOf(h).model()), job)) say("Your people", count, count == 1 ? " is here" : " are here");
 }
+void cast::enlist(Handle h, uint32_t weapon) {
+    One* const o = add(h, people.find(thingOf(h).model()), guards);
+    if (o) want(*o, weapon);
+}
 void cast::clothesFound(Handle h, int row) {
     if (const int i = indexOf(h); i >= 0) ones[i].outfit = row;
 }

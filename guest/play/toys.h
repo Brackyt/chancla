@@ -44,6 +44,8 @@ extern const char* const tornadoWays[3];
 void bowl(), bowlAway();
 // ---- fly.cpp
 extern int flying, flySpeed, flyInverted;
+// ---- ufo.cpp
+extern int ufo, ufoBeam;
 // ---- meteor.cpp: burning cars from the sky
 extern int meteors, meteorOften, meteorAim;
 extern const char* const meteorOftens[3];

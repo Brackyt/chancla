@@ -124,6 +124,12 @@ constexpr Row flyRows[] = {
 };
 constexpr Page flyPage("Flying car", Icon::Up, flyRows);
 
+constexpr Row ufoRows[] = {
+    flip("UFO", Icon::Globe, ufo, "Your vehicle turns into one. Flies like the flying car").needs(with<Fact::ThingMake, Fact::Attach, Fact::Alpha, Fact::SetVelocity, Fact::SetSpin>),
+    flip("Beam", Icon::Down, ufoBeam, "Hold L3 above somebody or something").needs(with<Fact::SetVelocity, Fact::LightNow>),
+};
+constexpr Page ufoPage("UFO", Icon::Globe, ufoRows);
+
 constexpr Row meteorRows[] = {
     flip("Meteor cars", Icon::Fire, meteors, "Burning cars fall from the sky").needs(with<Fact::CarMake, Fact::Burn, Fact::Explode>),
     pick("How often", Icon::Clock, meteorOften, meteorOftens, ""),
@@ -136,6 +142,7 @@ constexpr Row toyRows[] = {
     folder("Huge ramp", Icon::Ramp, hugePage, "In front of you, for the longest jump").needs(with<Fact::ThingMake, Fact::ThingQueue, Fact::SetRotation>),
     folder("Looping", Icon::Rewind, loopPage, "In front of you, to drive through").needs(with<Fact::ThingMake, Fact::ThingQueue, Fact::SetRotation>),
     folder("Flying car", Icon::Up, flyPage, "Yours, with the sticks"),
+    folder("UFO", Icon::Globe, ufoPage, "Fly one, and lift cars with its beam"),
     folder("Gravity gun", Icon::Gun, grabPage, "Lift it, throw it"),
     folder("Tornado", Icon::Wave, stormPage, "Follows you and takes everything with it"),
     folder("Meteor cars", Icon::Fire, meteorPage, "Look up"),
@@ -234,6 +241,15 @@ constexpr Row fleetRows[] = {
 };
 constexpr Page fleetPage("Your vehicles", Icon::Car, fleetRows);
 
+constexpr Row convoyRows[] = {
+    act("Call the convoy", Icon::Plus, cars::callConvoy, "They drive behind you, wherever you go").needs(with<Fact::CarMake, Fact::PersonMake, Fact::DriveTo, Fact::SeatIn>),
+    pick("Which", Icon::Car, cars::convoyKind, cars::convoyNames, ""),
+    dial("How many", Icon::Plus, cars::convoySize, 1, 6, 1, "", "Six is the most, with the police"),
+    act("Police backup", Icon::Star, cars::callPolice, "Two police trucks with SWAT, on your side").needs(with<Fact::CarMake, Fact::PersonMake, Fact::DriveTo, Fact::SeatIn>),
+    act("Send them away", Icon::Box, cars::endConvoy, ""),
+};
+constexpr Page convoyPage("Convoy", Icon::Chain, convoyRows);
+
 constexpr auto carsReady = with<Fact::CarMake, Fact::ModelAsk>;
 constexpr Row garageRows[] = {
     browse("By class", Icon::Folder, vehicles, wayGroups, "Super, muscle, boats, planes and more").needs(carsReady),
@@ -245,6 +261,7 @@ constexpr Row garageRows[] = {
     folder("My garage", Icon::Key, storedPage, "Vehicles kept with everything on them"),
     folder("Replace one", Icon::Plus, overPage, "In my garage"),
     folder("Your vehicles", Icon::Car, fleetPage, "Every one you brought: bring it here, repair it, blow it up"),
+    folder("Convoy", Icon::Chain, convoyPage, "Vehicles with drivers that come along, police too"),
     folder("How it comes", Icon::Gear, bringPage, "Inside, in front, tuned, painted"),
     act("Into the last one", Icon::Person, cars::walkToLast, "Sit in your last vehicle, wherever it is"),
     act("Remove the last", Icon::Box, cars::removeLast, "The last one that you brought"),
@@ -258,7 +275,9 @@ constexpr Row paintRows[] = {
     pick("Third colour", Icon::Paint, cars::colour3, cars::colourNames, "Not every vehicle has one").then(cars::colourChanged),
     pick("Finish", Icon::Drop, cars::finish, cars::finishNames, "Gloss, matte, chrome and more").then(cars::finishChanged),
     pick("Neon", Icon::Sun, cars::neon, cars::neonNames, "Under the vehicle").then(cars::neonChanged),
-    flip("Rainbow", Icon::Sun, cars::rainbow, "Goes through all colours"),
+    flip("Rainbow", Icon::Sun, cars::rainbow, "The paint goes through all colours"),
+    flip("Rainbow light", Icon::Sun, cars::glow, "Under the vehicle, without a step between the colours").needs(with<Fact::LightNow>),
+    pick("How fast", Icon::Clock, cars::rainbowPace, cars::paceNames, "Both rainbows"),
 };
 constexpr Page paintPage("Paint and lights", Icon::Paint, paintRows);
 
@@ -278,6 +297,25 @@ constexpr Row partRows[] = {PART("Body kit", 0), PART("Front bumper", 1), PART("
                             PART("Suspension", 24), PART("Seats", 25), PART("Steering wheel", 26), PART("Roll cage", 27), PART("Bull bars", 28), PART("Handlebars", 29)};
 constexpr Page partPage("Parts", Icon::Wrench, partRows);
 
+constexpr auto doorsReady = inCarWith<Fact::CarDoorOpen, Fact::CarDoorShut>;
+#define DOOR(n, i) spin(n, Icon::Key, cars::spinDoor, cars::tellDoor, i, "").needs(doorsReady)
+constexpr Row controlRows[] = {
+    flip("Engine off", Icon::Bolt, cars::engineOff, "It stays off").then(cars::controlChanged).needs(inCarWith<Fact::CarEngine>),
+    flip("Locked", Icon::Key, cars::locked, "Nobody pulls you out").then(cars::controlChanged).needs(inCarWith<Fact::CarLock>),
+    pick("Lights", Icon::Sun, cars::lights, cars::lightNames, "").then(cars::controlChanged).needs(inCarWith<Fact::CarLights>),
+    pick("Indicators", Icon::LeftRight, cars::indicators, cars::indicatorNames, "").then(cars::controlChanged).needs(inCarWith<Fact::CarIndicator>),
+    flip("Siren", Icon::Star, cars::siren, "On vehicles that have one").then(cars::controlChanged).needs(inCarWith<Fact::CarSiren>),
+    flip("Alarm", Icon::Flag, cars::alarm, "").then(cars::controlChanged).needs(inCarWith<Fact::CarAlarm>),
+    flip("Horn without end", Icon::Wave, cars::horn, "").then(cars::controlChanged).needs(inCarWith<Fact::CarHorn>),
+    act("Next seat", Icon::Person, cars::nextSeat, "The next one that is free").needs(inCarWith<Fact::SeatIn, Fact::CarSeats, Fact::CarSeatFree>),
+    DOOR("Front left", 0), DOOR("Front right", 1), DOOR("Rear left", 2), DOOR("Rear right", 3), DOOR("Bonnet", 4), DOOR("Boot", 5),
+    act("All doors", Icon::Key, cars::allDoors, "All open, all shut").needs(inCar),
+    act("Take the doors off", Icon::Box, cars::doorsOff, "").needs(inCarWith<Fact::CarDoorOff>),
+    act("Windows", Icon::UpDown, cars::windows, "Down, up").needs(inCarWith<Fact::CarWindowsDown, Fact::CarWindowUp>),
+    act("Flat tyres", Icon::Wheel, cars::popTyres, "All of them").needs(inCarWith<Fact::CarTyrePop>),
+};
+constexpr Page controlPage("Doors and switches", Icon::Key, controlRows);
+
 constexpr const char* const autopilotNames[] = {"Calm", "In a hurry"};
 constexpr Row driveRows[] = {
     act("Repair", Icon::Wrench, cars::repair, "Body, tyres, engine, and washed").needs(inCarWith<Fact::CarFix>),
@@ -286,6 +324,7 @@ constexpr Row driveRows[] = {
     folder("Paint and lights", Icon::Paint, paintPage, "Colours, finish, neon"),
     folder("Parts", Icon::Wrench, partPage, "30 kinds, only what fits"),
     folder("Stance", Icon::Wheel, stancePage, "Height and wheels"),
+    folder("Doors and switches", Icon::Key, controlPage, "Doors, seats, lights, siren, alarm, engine"),
     dial("Engine", Icon::Bolt, cars::enginePower, 25, 500, 25, " %", "Pulling power").needs(with<Fact::Handling, Fact::EngineSection>),
     dial("Top speed", Icon::Flag, cars::topSpeed, 0, 100, 10, " % more", "").needs(with<Fact::CarTopSpeed>),
     dial("Grip", Icon::Wheel, cars::grip, 30, 300, 10, " %", "Low slides, high sticks").needs(with<Fact::Handling, Fact::WheelSection>),
@@ -294,6 +333,7 @@ constexpr Row driveRows[] = {
     dial("Boost on L3", Icon::Fire, cars::boost, 0, 80, 10, "", "Hold the horn button and hold on").needs(with<Fact::SetVelocity>),
     dial("Hop on L3", Icon::Up, cars::hop, 0, 20, 2, " m/s", "Tap the horn button to jump").needs(with<Fact::SetVelocity>),
     flip("Drives on water", Icon::Wave, cars::onWater, "The sea is a road: gas, brakes and steering").needs(with<Fact::WaterHeight, Fact::SetVelocity, Fact::SetSpin>),
+    pick("Under water", Icon::Drop, cars::underWater, cars::underNames, "The engine and you survive down there").needs(with<Fact::WaterHeight, Fact::SetVelocity, Fact::SetSpin>),
     flip("Glued to the road", Icon::Down, cars::glue, "No more flying over every bump").needs(with<Fact::HeightAbove>),
     pick("Gravity", Icon::Moon, cars::pull, cars::pullNames, "Only for your vehicle").needs(with<Fact::HeightAbove>),
     flip("Endless fuel", Icon::Drop, cars::fuel, "Always full").needs(with<Fact::CarFuel>),
@@ -302,7 +342,6 @@ constexpr Row driveRows[] = {
     act("Just drive", Icon::Play, cars::driveAround, "It drives itself, anywhere").needs(inCarWith<Fact::DriveAround>),
     pick("Autopilot", Icon::Gear, cars::autopilot, autopilotNames, "How it drives"),
     act("On its wheels", Icon::Rewind, cars::flip, "When it lies on its roof").needs(inCar),
-    act("Doors", Icon::Key, cars::allDoors, "All open, all shut").needs(inCar),
     act("New plate", Icon::Flag, cars::newPlate, "A random one").needs(inCar),
 };
 constexpr Page drivePage("Tuning", Icon::Wrench, driveRows);

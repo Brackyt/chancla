@@ -1,4 +1,5 @@
 #include "aim.h"
+#include "cars.h"
 #include "cast.h"
 #include "catalog.h"
 #include "make.h"
@@ -105,7 +106,7 @@ Handle victim(const Now& n, float widest, bool onlyEnemies) {
         const float off = (d - look.ahead * along).size() / along;
         if (off >= least_) continue;
         const Handle h = handleOf(t);
-        if (!h || cast::isOurs(h) || native<bool>(Fact::IsDead, h, true) || (onlyEnemies && !native<bool>(Fact::InCombat, h, n.player))) continue;
+        if (!h || cast::isOurs(h) || cars::isEscort(h) || native<bool>(Fact::IsDead, h, true) || (onlyEnemies && !native<bool>(Fact::InCombat, h, n.player))) continue;
         Vec hit;
         if (lineHits(look.eye, t.place() + Vec{0, 0, 0.5f}, 1, n.player, hit)) continue;
         best = h, least_ = off;

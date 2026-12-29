@@ -2517,6 +2517,90 @@ void superpowers() {
     });
 }
 
+void convoy() {
+    for (const bool works : {true, false}) {
+        Run r;
+        const int people = world().count(3);
+        r.play([&] {
+            world().followingWorks = works;
+            const Handle car = r.drive();
+            r.open();
+            r.to({"Vehicles", "Convoy", "Call the convoy"}), r.frames(400);
+            CHECK(world().count(2) == 4 && world().count(3) == people + 3);
+            world().extra(car).velocity = {0, 20, 0};
+            for (int i = 0; i < 1200; i++) world().extra(car).velocity = {0, 20, 0}, r.frames(1);
+            int near = 0;
+            for (const Handle h : world().all(2)) near += !(h == car) && std::abs(world().place(h).y - world().place(car).y) < 60;
+            CHECK(near == 3);
+            r.to({"Police backup"}), r.frames(500);
+            CHECK(world().count(2) == 6 && world().count(3) == people + 7);
+            r.to({"Send them away"}), r.frames(60);
+            CHECK(world().count(2) == 1 && world().count(3) == people + 2); // the two from the trucks are bodyguards now
+        });
+        CHECK(world().count(3) == people && r.console.logHas("escorting does not work") == !works);
+    }
+}
+
+void doorsAndSwitches() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        r.open();
+        r.to({"Tuning", "Doors and switches", "Engine off"}), r.frames(40);
+        CHECK(world().extra(car).engine == 0 && world().calls[Fact::CarEngine] >= 1);
+        r.to({"Engine off"});
+        CHECK(world().extra(car).engine == 1);
+        r.set("Lights", 2);
+        CHECK(world().last[Fact::CarLights][2] == 2);
+        r.to({"Alarm"});
+        CHECK(world().last[Fact::CarAlarm][2] == 1);
+        r.set("Rear left", 1);
+        CHECK(world().last[Fact::CarDoorOpen][2] == 2 && r.shows("Open"));
+        r.to({"Take the doors off", "Flat tyres"});
+        CHECK(world().calls[Fact::CarDoorOff] == 6 && world().calls[Fact::CarTyrePop] == 8);
+        world().sit(world().player, {}), world().extra(car).driver = {}, r.frames(40);
+        CHECK(world().last[Fact::CarLights][2] == 0 && world().last[Fact::CarAlarm][2] == 0);
+    });
+}
+
+void underWater() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive(0, {4100, 200, World::sea});
+        const auto at = [&] { return world().place(car); };
+        r.open(), r.to({"Tuning"}), r.set("Under water", 1), r.frames(400);
+        CHECK(at().z < -28.5f && world().extra(car).engine == 1 && world().calls[Fact::Breath] > 3);
+        const V from = at();
+        world().stick[5] = 255, r.frames(300), world().stick[5] = 0;
+        CHECK(at().y > from.y + 40 && at().z < -28.5f);
+        r.set("Under water", 1), world().stick[1] = 255, r.frames(250);
+        CHECK(at().z > -20 && at().z < World::sea), r.frames(600);
+        CHECK(at().z < World::sea + 0.5f); // never flies out of the water
+        world().stick[1] = 128, r.set("Under water", -2), r.frames(20);
+        CHECK(static_cast<int64_t>(world().last[Fact::StaySeated][2]) == 0);
+    });
+}
+
+void ufo() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        r.open(), r.to({"Toys", "UFO", "UFO"}), r.frames(400);
+        CHECK(world().count(4) == 10 && world().extra(car).alpha == 0);
+        int attached = 0;
+        for (const Handle h : world().all(4)) attached += world().extra(h).attachedTo == car && !world().extra(h).isSolidWhenAttached;
+        CHECK(attached == 10);
+        world().stick[1] = 255, r.frames(180), world().stick[1] = 128, r.frames(30);
+        const V up = world().place(car);
+        CHECK(up.z > World::ground + 10);
+        const Handle below = r.traffic(up.x + 1, up.y + 1);
+        world().buttons = l3, r.frames(200);
+        CHECK(world().place(below).z > World::ground + 5 && world().place(below).z < world().place(car).z);
+        world().buttons = 0, r.to({"UFO"}), r.frames(60);
+        CHECK(world().count(4) == 0 && world().extra(car).alpha == 255);
+    });
+}
+
 void meteorCars() {
     Run r;
     r.play([&] {
@@ -2751,7 +2835,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones
