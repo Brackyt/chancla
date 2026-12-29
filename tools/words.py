@@ -34,7 +34,7 @@ def used():
                 if re.search(r"[A-Za-z]{2}", t) and not re.search(r"[@_\\]|^[a-z]+[A-Z]|^[A-Z]\d$", t):
                     texts.setdefault(re.sub(r"\d+", "#", t), path.name)
     source = (root / "tools/tables.py").read_text()
-    for name in ("VEHICLES", "ORDER", "PEOPLE", "OBJECTS", "PLACES", "MOVES"):
+    for name in ("VEHICLES", "ORDER", "PEOPLE", "OBJECTS", "PLACES", "MOVES", "KINDS"):
         for t in re.findall(r'"([^"]+)"', re.search(name + r" = \[(.*?)\]", source, re.S)[1]):
             texts.setdefault(t, "groups")
     return texts

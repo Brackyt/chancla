@@ -15,7 +15,6 @@ namespace {
 
 using namespace world;
 
-constexpr int neverFlees = 5, alsoUnarmed = 46;
 constexpr uint32_t bareHands = 0xa2719263;
 
 // ---------------------------------------------------------------- the people of the street, turned into something else
@@ -26,9 +25,12 @@ public:
         if (mode != mode_) {
             if (count_) return void(release(count_ - 1)); // first the old ones, one in each frame
             mode_ = mode;
+            if (mode_) begin();
         }
         if (!mode_) return;
-        if (n.ms >= next_) next_ = n.ms + 120, turnSome(n), look(n);
+        if (n.ms >= next_) next_ = n.ms + 120, turnSome(n);
+        look(n);
+        if (n.ms - since_ > 12000 && !isTold_) isTold_ = true, tell();
         if (mode_ == 1) {
             for (int i = 0; i < count_; i++)
                 if (!ones_[i].isDead) native(Fact::MoveRate, ones_[i].who, ones_[i].pace);
@@ -46,13 +48,25 @@ public:
 private:
     struct One {
         Handle who, target;
-        uint32_t id;
-        uint64_t toldAt;
+        uint32_t id, side, gun;
+        uint64_t toldAt, outAt, actAt;
         float pace;
-        bool isDead;
+        bool isDead, isSimple; // the game's own way to fight did not start, so ours does it
     };
     static constexpr float reach = 55;
 
+    void begin() {
+        since_ = nowMs(), isTold_ = false, fought_ = simple_ = 0;
+        const uint32_t me = native<uint32_t>(Fact::Side, powers::now().player);
+        const uint32_t riot[] = {cast::sideOf(cast::riotA), cast::sideOf(cast::riotB), cast::sideOf(cast::riotC)}, zombie = cast::sideOf(cast::dead);
+        if (mode_ == 1) return cast::hate(zombie, me);
+        for (const uint32_t a : riot)
+            for (const uint32_t b : riot) cast::hate(a, b);
+    }
+    void tell() const {
+        const char* const name = mode_ == 1 ? "zombies" : "riot";
+        report(name, ": people in it ", count_), report(name, ": fight by the game ", fought_), report(name, ": fight our way ", simple_);
+    }
     int dead() const {
         int n = 0;
         for (int i = 0; i < count_; i++) n += ones_[i].isDead;
@@ -65,26 +79,28 @@ private:
     }
     void turnSome(const Now& n) {
         if (count_ == size(ones_)) return;
-        static Near near[2];
+        static Near near[3];
         const int found = nearest(Kind::Person, n.place, reach, near, size(near), [&](Thing t) { return t != n.body && t.isStreet() && t.isOut() && t.isHuman() && !isIn(t.id()) && !(mode_ == 1 && cast::isPolice(t)); });
         for (int i = 0; i < found && count_ < size(ones_); i++) {
             const Handle h = handleOf(near[i].thing);
             if (!h || cast::isOurs(h) || native<bool>(Fact::IsDead, h, true)) continue;
-            if (native<Handle>(Fact::CarOf, h, false)) native(Fact::CarLeave, h, 0, 0);
-            native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true);
-            native(Fact::CombatAttribute, h, neverFlees, true), native(Fact::CombatAttribute, h, alsoUnarmed, true);
+            One o = {};
+            o.who = h, o.id = near[i].thing.id(), o.side = native<uint32_t>(Fact::Side, h), o.gun = bareHands, o.pace = 0.55f + chance() * 0.7f;
+            native(Fact::TasksStop, h, 0, 0, 1, 1, 0);
+            native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true), cast::makeFearless(h);
+            native(Fact::SideSet, h, cast::sideOf(mode_ == 1 ? cast::dead : static_cast<cast::Camp>(cast::riotA + count_ % 3)), 0);
             if (mode_ == 1) player::equip(h, bareHands), native(Fact::Drunk, h, true, 1.0f);
             else {
                 static constexpr uint32_t guns[] = {0x362c337e, 0x78f78bad, 0xf238661c, bareHands};
-                const uint32_t gun = guns[static_cast<int>(chance() * 3.99f)];
-                if (gun != bareHands) player::armSoon(h, gun);
+                o.gun = guns[static_cast<int>(chance() * 3.99f)];
+                if (o.gun != bareHands) player::armSoon(h, o.gun);
             }
-            ones_[count_++] = {h, {}, near[i].thing.id(), 0, 0.55f + chance() * 0.7f, false};
+            ones_[count_++] = o;
         }
     }
     // A few in each turn get something to do.
     void look(const Now& n) {
-        for (int k = 0; k < 5 && count_; k++) {
+        for (int k = 0; k < 2 && count_; k++) {
             turn_ = (turn_ + 1) % count_;
             One& o = ones_[turn_];
             if (!exists(o.who) || (placeOf(o.who) - n.place).size() > reach * 1.8f) {
@@ -95,11 +111,51 @@ private:
             if (isDead && !o.isDead) killed_++;
             o.isDead = isDead;
             if (isDead) continue;
+            // First out of the vehicle. An order to fight before that would bring them back in.
+            if (native<Handle>(Fact::CarOf, o.who, false)) {
+                if (n.ms - o.outAt > 4000) o.outAt = n.ms, native(Fact::CarLeave, o.who, 0, 0);
+                continue;
+            }
+            if (o.outAt && n.ms - o.outAt < 1200) continue; // still at the door
             const bool hasTarget = o.target && exists(o.target) && !native<bool>(Fact::IsDead, o.target, true);
-            if (hasTarget && n.ms - o.toldAt < 6000) continue;
-            o.target = pickTarget(n, o), o.toldAt = n.ms;
-            if (o.target) native(Fact::Attack, o.who, o.target, 0, 0, 0, 0);
+            if (hasTarget && o.isSimple) {
+                if (n.ms - o.toldAt < 15000) act(n, o);
+                else o.target = {};
+                continue;
+            }
+            if (hasTarget) {
+                if (native<bool>(Fact::InCombat, o.who, o.target)) {
+                    if (!o.actAt) o.actAt = n.ms, fought_++;
+                    if (n.ms - o.toldAt < 12000) continue;
+                } else if (n.ms - o.toldAt > 2500) {
+                    o.isSimple = true, o.toldAt = n.ms, o.actAt = 0, simple_++;
+                    native(Fact::TasksStop, o.who, 0, 0, 1, 1, 0);
+                    continue;
+                } else {
+                    continue;
+                }
+            }
+            o.target = pickTarget(n, o), o.toldAt = n.ms, o.actAt = 0;
+            constexpr int alsoUnarmed = 16;
+            if (o.target && !o.isSimple) native(Fact::Attack, o.who, o.target, 0, alsoUnarmed, 0, 0);
         }
+    }
+    // Without the game's help: walk up to them and hit, or shoot from where one stands.
+    void act(const Now& n, One& o) {
+        if (n.ms < o.actAt) return;
+        const Vec at = placeOf(o.who), to = placeOf(o.target);
+        const float far = (to - at).size();
+        o.actAt = n.ms + 900 + static_cast<uint64_t>(chance() * 500);
+        const bool isMe = o.target == n.player;
+        if (o.gun != bareHands && far > 3 && far < 40) {
+            Vec hit;
+            const Vec way = (to - at).unit(), from = at + Vec{0, 0, 0.5f} + way * 0.9f, end = to + Vec{chance() - 0.5f, chance() - 0.5f, 0.2f};
+            native(Fact::SetHeading, o.who, headingOf(way));
+            if (!lineHits(from, end, 1, o.who, hit)) return native(Fact::Bullet, from, end, isMe ? 8 : 25, true, o.gun, o.who, false, -1.0f, false);
+        }
+        if (far > 1.9f) return native(Fact::GoToThing, o.who, o.target, -1, mode_ == 1 && far > 25 ? 3.0f : 2.0f, 0.5f);
+        native(Fact::SetHeading, o.who, headingOf(to - at));
+        if (!isMe || !player::godMode) native(Fact::Hurt, o.target, isMe ? 7 : 20, 0, o.who, false, bareHands);
     }
     Handle pickTarget(const Now& n, const One& o) {
         // Zombies like the player best. In a riot everybody is against everybody, and the player may watch.
@@ -117,12 +173,18 @@ private:
         if (!exists(o.who)) return;
         native(Fact::CalmPerson, o.who, false), native(Fact::KeepTask, o.who, false);
         if (mode_ == 1) native(Fact::Drunk, o.who, false, 0.0f), native(Fact::MoveRate, o.who, 1.0f);
-        if (!native<bool>(Fact::IsDead, o.who, true)) native(Fact::TasksStop, o.who, 0, 0, 1, 1, 0), native(Fact::Wander, o.who, -1000.0f, 0);
+        if (native<bool>(Fact::IsDead, o.who, true)) return;
+        constexpr int usesVehicles = 1, alwaysFights = 5, all = 0x7ff;
+        native(Fact::CombatAttribute, o.who, usesVehicles, true), native(Fact::CombatAttribute, o.who, alwaysFights, false), native(Fact::FleeRules, o.who, all, false);
+        if (o.side) native(Fact::SideSet, o.who, o.side, 0);
+        if (o.gun != bareHands) player::equip(o.who, bareHands);
+        native(Fact::TasksStop, o.who, 0, 0, 1, 1, 0), native(Fact::Wander, o.who, -1000.0f, 0);
     }
 
     One ones_[36] = {};
-    int count_ = 0, mode_ = 0, turn_ = 0, killed_ = 0;
-    uint64_t next_ = 0;
+    int count_ = 0, mode_ = 0, turn_ = 0, killed_ = 0, fought_ = 0, simple_ = 0;
+    uint64_t next_ = 0, since_ = 0;
+    bool isTold_ = false;
 };
 constinit Mob mob = {};
 

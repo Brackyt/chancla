@@ -9,8 +9,8 @@ namespace {
 using namespace tables;
 char query[40];
 
-uint64_t* favourites(const Catalog& c) { return c.store < Saved::lists ? saved().favourite[c.store] : saved().moveFavourite; }
-uint64_t* recents(const Catalog& c) { return c.store < Saved::lists ? saved().recent[c.store] : saved().moveRecent; }
+uint64_t* favourites(const Catalog& c) { return c.store < Saved::lists ? saved().favourite[c.store] : c.store == Saved::lists ? saved().moveFavourite : saved().pieceFavourite; }
+uint64_t* recents(const Catalog& c) { return c.store < Saved::lists ? saved().recent[c.store] : c.store == Saved::lists ? saved().moveRecent : saved().pieceRecent; }
 
 bool contains(const char* text, const char* word, int size) {
     for (; *text; text++) {
@@ -53,7 +53,8 @@ void View::fill(const Catalog& c, Way way, int which) {
         return;
     }
     for (int i = 0; i < c.count; i++)
-        if (way == wayAll || (way == wayGroup && c.rows[i].group == which) || (way == wayMake && c.rows[i].make == which) || (way == waySearch && matches(c, i))) add(i);
+        if (way == wayAll || (way == wayGroup && c.rows[i].group == which) || (way == wayMake && c.rows[i].make == which) || (way == waySearch && matches(c, i)))
+            if (!c.isShown || c.isShown(i)) add(i);
 }
 
 int countOf(const Catalog& c, Way way, int which) {
@@ -63,7 +64,7 @@ int countOf(const Catalog& c, Way way, int which) {
         for (int i = 0; i < (way == wayFavourites ? Saved::mostStars : Saved::mostRecent); i++) n += keys[i] != 0;
         return n;
     }
-    for (int i = 0; i < c.count; i++) n += way == wayAll || (way == wayGroup && c.rows[i].group == which) || (way == wayMake && c.rows[i].make == which);
+    for (int i = 0; i < c.count; i++) n += (way == wayAll || (way == wayGroup && c.rows[i].group == which) || (way == wayMake && c.rows[i].make == which)) && (!c.isShown || c.isShown(i));
     return n;
 }
 

@@ -17,13 +17,14 @@ struct Catalog {
     int store; // place in Saved::favourite and recent
     const char* verb;
     void (*use)(int row);
+    bool (*isShown)(int row) = nullptr; // nothing: all of them are
 
     const char* name(int row) const { return tables::pool + rows[row].name; }
     const char* second(int row) const { return tables::pool + rows[row].second; }
     int find(uint64_t key) const; // -1: none
 };
 
-extern const Catalog vehicles, weapons, people, objects, places, moves;
+extern const Catalog vehicles, weapons, people, objects, places, moves, garments;
 
 // What of a catalog is shown right now: the numbers of its rows, in order.
 class View {

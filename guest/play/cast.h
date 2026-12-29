@@ -21,6 +21,12 @@ void useLook(int slot), keepLook(int slot), tellLook(int slot, Text& out);
 // Puts the next clothes that fit on somebody, from this row of the list (-1: anywhere). false: still busy with the last one
 bool dressSomebody(Handle who, uint64_t model, int by, int from);
 
+// ---- shop.cpp: single clothes, hair, beard, make-up, tattoos
+extern int shopCamera, keepsClothes;
+extern const char* const shopCameras[3];
+void spinKind(int, int by), tellKind(int, Text& out), spinGarment(int, int by), tellGarment(int, Text& out), spinColour(int, int by), tellColour(int, Text& out);
+void takeOffKind(), takeOffSpot(int spot), tellSpot(int spot, Text& out), asBefore();
+void useDress(int slot), keepDress(int slot), tellDress(int slot, Text& out);
 // ---- acts.cpp: animations
 void act(int row), stopAct();
 void playClip(Handle who, uint32_t dictionary); // has to be loaded
@@ -40,7 +46,13 @@ void arm(int row), armLikeMe(), armAll(int row), disarm();
 void comeHere(), getUp(), attackLooked(), standDown(), intoCar(), outOfCar(), copyThem(), letGo(), takeAway();
 void actThem(int row);
 bool isOurs(Handle person), isPolice(Thing person);
-void enlist(Handle person, uint32_t weapon); // one more bodyguard
+void enlist(Handle person, uint32_t weapon, bool withConvoy = false); // one more bodyguard
+bool endEnlisted(); // those who came with the convoy. true: there were some
+// ---- sides.cpp
+enum Camp : int { prey, dead, riotA, riotB, riotC };
+uint32_t sideOf(Camp camp);
+void hate(uint32_t who, uint32_t whom);
+void makeFearless(Handle person);
 void callGuards();
 extern int fights, fightsPolice, guardCount, guardLook, guardGun, guardSafe, guardForm;
 extern const char* const fightNames[3];

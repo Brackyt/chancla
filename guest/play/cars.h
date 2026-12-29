@@ -60,6 +60,7 @@ extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes,
 extern const char* const underNames[3];
 extern const char* const paceNames[3];
 extern const char* const pullNames[5];
-void driveToWaypoint(), driveAround();
+extern const char* const autopilotNames[3];
+void driveToWaypoint(), driveAround(), autopilotChanged();
 
 }

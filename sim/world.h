@@ -80,6 +80,7 @@ struct Extra {
     Handle fights, follows, entering;
     std::array<Handle, 3> guests; // beside and behind the driver
     uint32_t side = 0, inHand = 0;
+    std::vector<uint64_t> wears; // number, and style above it
 };
 
 class World {
@@ -151,7 +152,7 @@ public:
     bool chaseEnded = false, crimesForgotten = false, policeCleared = false;
     int scoreMost = 17010; // six stars begin at 17011
     // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
-    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true;
+    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true;
     std::set<std::pair<Handle, Handle>> passes;
     std::set<Handle> pushed; // who got a speed from us
     bool rampAt(V at, float& height, Handle& which) const;
@@ -168,6 +169,9 @@ public:
     bool reenters = true, isInScene = false;
     float gameSpeed = 1;
     std::atomic<int> originalLocks{0}, originalScripts{0}, originalRenders{0}, originalPads{0};
+    struct Draft { bool isTaken = false; std::vector<uint64_t> pieces; uint64_t id = 0; };
+    std::array<Draft, 192> drafts;
+    static uint32_t slotOfPiece(uint32_t id);
     std::map<uint64_t, int> askedModels, askedOutfits, askedPictures;
     int pictures = 0, spritesShown = 0;
     std::vector<std::array<float, 4>> spritePlaces;

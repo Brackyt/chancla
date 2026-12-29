@@ -2,12 +2,14 @@
 #include "menu.h"
 #include "parts.h"
 #include "player.h"
+#include "toys.h"
 
 namespace chancla {
 
 int cars::safe, cars::clean, cars::fuel, cars::tyres, cars::topSpeed, cars::enginePower = 100, cars::grip = 100, cars::drift, cars::brakes = 100, cars::hop, cars::boost, cars::onWater, cars::underWater,
     cars::glue, cars::pull, cars::rainbow, cars::rainbowPace = 1, cars::glow, cars::autopilot;
 constexpr const char* const cars::underNames[] = {"Off", "On the sea floor", "Like a submarine"};
+constexpr const char* const cars::autopilotNames[] = {"Calm", "In a hurry", "Flat out"};
 constexpr const char* const cars::paceNames[] = {"Slow", "Medium", "Fast"};
 constexpr const char* const cars::pullNames[] = {"Earth", "Moon", "Mars", "Feather", "Heavy"};
 
@@ -232,6 +234,56 @@ void move(const Now& n) {
     if (isChanged) setVelocity(n.car, v);
 }
 
+// The way it drives by itself. The game slows down for the traffic whatever it is told, so in a hurry the traffic makes way,
+// and a push from behind helps where the road is straight. Where the game brakes, for a bend, it is left alone.
+constexpr int hurried = 0x1c023c, orderly = 0x104087;
+constexpr float paces[] = {22, 45, 65};
+class Pilot {
+public:
+    void start(const Now& n, const Vec& to, bool hasEnd) {
+        to_ = to, hasEnd_ = hasEnd, startedAt_ = askedAt_ = n.ms, way_ = 0, isTold_ = false, brakedAt_ = 0, before_ = n.velocity.size();
+        order(n);
+    }
+    void order(const Now& n) const {
+        const float pace = paces[autopilot], pushy = autopilot ? 1 : 0;
+        native(Fact::DriveSkill, n.player, 1.0f), native(Fact::DrivePush, n.player, pushy), native(Fact::DriveRace, n.player, pushy);
+        if (hasEnd_) native(Fact::DriveTo, n.player, n.car, to_, pace, autopilot ? hurried : orderly, 3, 10.0f, 12.0f, 0, 0);
+        else native(Fact::DriveAround, n.player, n.car, pace, autopilot ? hurried : orderly, 0);
+    }
+    // false: it has arrived
+    bool frame(const Now& n) {
+        const float speed = n.velocity.size(), left = hasEnd_ ? (to_ - n.place).flat() : 1e6f;
+        if (left < 14) return false;
+        if (n.ms - askedAt_ > 1000) askedAt_ = n.ms, native(Fact::DriveSpeed, n.player, paces[autopilot]);
+        way_ += speed * n.gameSeconds;
+        if (!isTold_ && n.ms - startedAt_ > 15000) isTold_ = true, report("autopilot: m/s on average ", "", static_cast<int64_t>(way_ / 15));
+        if (autopilot && n.gameSeconds > 0) {
+            toys::makeWay(n);
+            const Vec forward = n.carThing.forward();
+            const float gain = (speed - before_) / n.gameSeconds;
+            const bool isBend = size(turned(headingOf(forward) - heading_)) > 0.12f * n.gameSeconds;
+            if (gain < -2.5f || (isBend && speed > 20)) brakedAt_ = n.ms;
+            const float height = native<float>(Fact::HeightAbove, n.car, false);
+            if (n.ms - brakedAt_ > 700 && n.ms - startedAt_ > 1500 && speed > 5 && speed < paces[autopilot] && left > 60 + speed * 3 && height < 1.6f && n.velocity.dot(forward) > speed * 0.97f)
+                setVelocity(n.car, n.velocity + forward * ((autopilot == 2 ? 9.0f : 6.0f) * n.gameSeconds));
+            heading_ = headingOf(forward);
+        }
+        before_ = speed;
+        return true;
+    }
+    void end(const Now& n) const {
+        native(Fact::TasksStop, n.player, 0, 0, 1, 1, 0);
+        native(Fact::DrivePush, n.player, 0.0f), native(Fact::DriveRace, n.player, 0.0f);
+    }
+
+private:
+    Vec to_;
+    bool hasEnd_ = false, isTold_ = false;
+    uint64_t startedAt_ = 0, askedAt_ = 0, brakedAt_ = 0;
+    float before_ = 0, heading_ = 0, way_ = 0;
+};
+constinit Pilot pilot = {};
+
 void frame(const Now& n) {
     if (last && last != n.car) giveBack(last), handling.restore();
     last = n.car;
@@ -252,9 +304,11 @@ void frame(const Now& n) {
     if (autopilotNow && n.isDriving) {
         const Sticks s = pad::sticks();
         if (size(s.leftX) > 0.6f || s.l2 > 0.5f) { // the player takes the wheel
-            native(Fact::TasksStop, n.player, 0, 0, 1, 1, 0);
-            autopilotNow = 0;
+            pilot.end(n), autopilotNow = 0;
             say("Autopilot", "off, you drive");
+        } else if (!pilot.frame(n)) {
+            pilot.end(n), autopilotNow = 0;
+            say("Autopilot", "you are there");
         }
     }
 }
@@ -263,15 +317,13 @@ bool stop() {
     safe = clean = fuel = tyres = topSpeed = drift = hop = boost = onWater = underWater = glue = pull = rainbow = glow = 0;
     dive.end(last);
     enginePower = grip = brakes = 100;
-    if (autopilotNow) native(Fact::TasksStop, powers::now().player, 0, 0, 1, 1, 0);
+    if (autopilotNow) pilot.end(powers::now());
     autopilotNow = 0;
     handling.restore();
     giveBack(last);
     last = {};
     return true;
 }
-
-constexpr int hurried = 0x10003c, orderly = 0x104087;
 
 bool canDrive() {
     if (powers::now().isDriving) return true;
@@ -289,8 +341,7 @@ void cars::driveToWaypoint() {
     const uint64_t mark = game<uint64_t>(Fact::Waypoint);
     const Vec to = isPointer(mark) && !at<uint8_t>(mark + 0x14a) ? Vec{at<float>(mark + 0xd0), at<float>(mark + 0xd4), n.place.z + 1} : Vec{};
     if (to.x == 0 && to.y == 0) return say("Autopilot", "set a waypoint first");
-    native(Fact::DriveSkill, n.player, 1.0f);
-    native(Fact::DriveTo, n.player, n.car, to, autopilot ? 45.0f : 22.0f, autopilot ? hurried : orderly, 1, 10.0f, 10.0f, 0, 0);
+    pilot.start(n, to, true);
     autopilotNow = 1;
     say("Autopilot", "to the waypoint. Steer to take over");
 }
@@ -298,9 +349,12 @@ void cars::driveToWaypoint() {
 void cars::driveAround() {
     const Now& n = powers::now();
     if (!canDrive()) return;
-    native(Fact::DriveAround, n.player, n.car, autopilot ? 40.0f : 18.0f, autopilot ? hurried : orderly, 0);
+    pilot.start(n, {}, false);
     autopilotNow = 1;
     say("Autopilot", "just driving. Steer to take over");
+}
+void cars::autopilotChanged() {
+    if (autopilotNow && powers::now().isDriving) pilot.order(powers::now());
 }
 
 }

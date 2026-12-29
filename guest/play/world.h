@@ -16,14 +16,14 @@ void setClock(int h, int m);
 void slow(float speed, uint32_t ms); // for a short moment, by a toy
 // ---- street.cpp
 extern int people, traffic, calm, panic, noPolice;
-void clearStreet(), callCrowd();
+void clearStreet(), callCrowd(), tellStreet(int, Text& out);
 // ---- camera.cpp
 extern int camera, distance, viewAngle, firstPerson, shake, effect, effectStrength, saturation, contrast, exposure, bloom, warmth, grain;
 extern const char* const cameraNames[8];
 extern const char* const effectNames[15];
 void lookChanged(), effectChanged(), firstPersonChanged();
 // A camera for a toy that wants to show something. Goes back by itself.
-void watch(Handle what, const Vec& from, uint32_t ms);
+void watch(Handle what, const Vec& from, uint32_t ms, float above = 0); // above: where it looks, seen from the middle
 bool isWatching();
 // ---- fun.cpp
 extern int fireworks, moneyRain, party, launchPad, carRain;

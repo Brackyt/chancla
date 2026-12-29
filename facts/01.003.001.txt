@@ -47,6 +47,8 @@ routine inventory        option 0x1e43bc0
 routine weapon_give      option 0x3d28d20
 routine money_give       option 0x247f930
 routine money_count      option 0x1e477c0
+routine draft_load       option 0x5f3f720
+routine person_look      option 0x7218f0
 
 # datum: a variable
 datum   player_pointer   core  0xdff8000
@@ -84,6 +86,7 @@ datum   wheel_section    option 0xa60e5b0
 datum   recoil           option 0xdab2385
 datum   people_limit     option 0xeab5d28
 datum   car_factor       option 0xdad6e5c
+datum   drafts           option 0xb461e20
 
 # number: not a place, only a number that differs between versions
 number  cash_worth       option 1
@@ -336,3 +339,22 @@ native  blip_exists      option 0x702ecb0 0xbf7f4c4e327d05e8 i>b
 native  blip_remove      option 0x702e620 0xb8555ab50d3c3625 p
 native  blip_at          option 0x702d6a0 0x09692ffdaab262ac iv>i
 native  road_near        option 0x6ff7c70 0x34dbccabdc3002b3 vppifb>b
+# since build 12: who hates whom, amounts, driving, the head
+native  flee_rules       option 0x6f66650 0x837128368f5d2eec hib
+native  side_add         option 0x6f76290 0xd6a6dbc9c781cf9a ip>b
+native  side_feel        option 0x6f7cc70 0xc8a5c85240da1476 iii
+native  cars_range       option 0x70e3c00 0xfa3ff61b2cbda50c f
+native  cars_fill        option 0x70d7dd0 0xcfd94ed0e00ff24b -
+native  drive_speed      option 0x70501f0 0x82ce26f7a3647b42 hf
+native  drive_push       option 0x6f6fd80 0x35efb1c358ce09f7 hf
+native  drive_race       option 0x6f6fe70 0xf15b4d68212a50a5 hf
+native  bone_place       option 0x6f5a770 0xbf1794b1e83f8039 hiv>v
+native  go_to_thing      option 0x703c540 0x14f2e77d95f8edba hhiff
+native  hurt             option 0x6f54830 0x29c0e72b968ea831 hiihbi
+# single clothes, hair, tattoos
+native  draft_new        option 0x6ed1110 0xf3c87e2f9f2ff6b1 >i
+native  draft_copy       option 0x6ed49c0 0xb50c7619ae6b8700 hi>b
+native  draft_add        option 0x6ed1340 0x702229c7017811f7 ik>b
+native  draft_remove     option 0x6ed3970 0x015459341c6a1f83 ii>b
+native  draft_free       option 0x6ed1010 0x8d7fc24751107432 i
+native  piece_slot       option 0x6ececd0 0xdd880d8f2b9452e2 i>i

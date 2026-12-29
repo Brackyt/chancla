@@ -852,7 +852,7 @@ To the waypoint	Vers le repère
 It drives itself. Steer to take over	Il roule tout seul. Tourne pour reprendre
 Just drive	Rouler sans but
 It drives itself, anywhere	Il roule tout seul, n'importe où
-How it drives	Sa façon de conduire
+In a hurry the traffic makes way	Pressé : la circulation s'écarte
 On its wheels	Sur ses roues
 When it lies on its roof	Quand il est sur le toit
 New plate	Nouvelle plaque
@@ -875,7 +875,7 @@ What happens where a shot lands	Ce qui se passe où la balle arrive
 Shots also	Les tirs font aussi
 To whatever you hit, or to where you hit	À ce que tu touches, ou à l'endroit touché
 Aim help	Aide à la visée
-Shots that miss find somebody's head	Les tirs ratés trouvent la tête de quelqu'un
+Hold L#: your aim goes to a head and stays on it	Tiens L# : ta visée va sur une tête et y reste
 Shoots by itself	Tire tout seul
 While you aim with L# at somebody	Quand tu vises quelqu'un avec L#
 Push	Poussée
@@ -1369,3 +1369,100 @@ Lying	Allongé
 Sport	Sport
 At work	Au travail
 Language	Langue
+Flat out	À fond
+you are there	tu y es
+Around you now	Autour de toi
+People and vehicles of the street, # m around you	Gens et véhicules de la rue, à # m autour de toi
+ people, 	 personnes, 
+# people, # cars	# personnes, # voitures
+Press to take it off	Appuie pour l'enlever
+Hat	Chapeau
+Glasses	Lunettes
+Mask	Masque
+Hair	Cheveux
+Beard	Barbe
+Jacket	Veste
+Trousers, shorts, skirt	Pantalon, short, jupe
+Shoes	Chaussures
+Tattoos	Tatouages
+What I wear	Ce que je porte
+Free: keeps everything you wear, piece by piece. Kept: puts it on	Libre : garde tout ce que tu portes. Gardé : le remet
+My look #	Mon look #
+My looks	Mes looks
+Kind	Type
+Hats, hair, tops, shoes, tattoos and more	Chapeaux, cheveux, hauts, chaussures, tatouages, etc.
+Piece	Pièce
+Left and right: the next one, at once on you	Gauche et droite : la suivante, tout de suite sur toi
+Every colour the game has of it	Toutes les couleurs du jeu pour elle
+Take it off	Enlever
+Everything of this kind	Tout ce type
+Piece by piece, and off with it	Pièce par pièce, à enlever
+Lists of all pieces. Once more takes it off	Toutes les pièces. Encore une fois l'enlève
+Type a name or a colour	Tape un nom ou une couleur
+Hold the button on a piece to add it	Maintiens le bouton sur une pièce pour l'ajouter
+Four of them, with hair and tattoos	Quatre, avec cheveux et tatouages
+As before	Comme avant
+What you wore before the first change	Ce que tu portais au début
+Shows you while you choose	Te montre pendant que tu choisis
+Keep my clothes on	Garder mes vêtements
+Puts your pieces on again when the story changed them	Remet tes pièces quand l'histoire les a changées
+Clothes shop	Magasin de vêtements
+Single clothes, hair, beard, make-up, tattoos	Vêtements à l'unité, cheveux, barbe, tatouages
+From the front	De face
+From behind	De dos
+the game does not copy what you wear	le jeu ne copie pas ce que tu portes
+nothing was copied	rien n'a été copié
+the game does not take this piece	le jeu refuse cette pièce
+the game does not know these pieces any more	le jeu ne connaît plus ces pièces
+the game does not put it on	le jeu ne la met pas
+it did not load	ça n'a pas chargé
+the game has no room for a draft	le jeu n'a plus de place pour ça
+the game does not load it	le jeu ne la charge pas
+it has no number	elle n'a pas de numéro
+what you wear cannot be read	impossible de lire ce que tu portes
+you wear none from the list	tu n'en portes aucune de la liste
+on you	sur toi
+try one	essaie
+choose a piece first	choisis d'abord une pièce
+there is only this one	il n'y a que celle-ci
+the only one	la seule
+nothing there from the list	rien ici de la liste
+nothing was changed yet	rien n'a encore changé
+as before	comme avant
+too many pieces	trop de pièces
+made for another body	fait pour un autre corps
+ pieces	 pièces
+All pieces	Toutes les pièces
+Put on, or off	Mettre, ou enlever
+Hats and caps	Chapeaux et casquettes
+Helmets	Casques
+Masks	Masques
+Headphones	Écouteurs
+Hairstyles	Coiffures
+Hair colour	Couleur de cheveux
+Facial hair	Barbes
+Beard and brow colour	Couleur de barbe et sourcils
+Eyebrows	Sourcils
+Make-up	Maquillage
+T-shirts and tops	T-shirts et hauts
+Shirts	Chemises
+Sweatshirts	Sweats
+Hoodies	Sweats à capuche
+Jackets and coats	Vestes et manteaux
+Bras and bikini tops	Soutiens-gorge et hauts de bikini
+Trousers	Pantalons
+Shorts	Shorts
+Leggings	Leggings
+Underwear and bikini bottoms	Sous-vêtements et bas de bikini
+Dresses and jumpsuits	Robes et combinaisons
+Swimsuits	Maillots de bain
+Overalls	Salopettes
+Uniforms	Uniformes
+Body armour	Gilets pare-balles
+Watches	Montres
+Bracelets	Bracelets
+Necklaces	Colliers
+Earrings and piercings	Boucles d'oreilles et piercings
+Grillz	Grillz
+Nails	Ongles
+More	Plus

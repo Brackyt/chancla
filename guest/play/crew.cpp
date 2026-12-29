@@ -7,7 +7,7 @@
 
 namespace chancla {
 
-int cast::fights = 1, cast::fightsPolice = 1, cast::guardCount = 3, cast::guardLook, cast::guardGun = 1, cast::guardSafe, cast::guardForm;
+int cast::fights = 2, cast::fightsPolice = 1, cast::guardCount = 3, cast::guardLook, cast::guardGun = 1, cast::guardSafe, cast::guardForm;
 constexpr const char* const cast::fightNames[] = {"Nobody", "Who attacks us", "And who I aim at"};
 constexpr const char* const cast::guardLooks[] = {"Private security", "Bodyguard", "Armored SWAT", "Light SWAT", "Penthouse security", "Security, woman", "Valentina's bodyguard", "Me"};
 constexpr const char* const cast::guardGuns[] = {"Fists", "Pistol", "SMG", "Shotgun", "Rifle", "Machine gun", "Like mine"};
@@ -33,7 +33,7 @@ struct One {
     int job, act, outfit;
     uint32_t clip; // of the chosen animation
     uint32_t weapon;
-    bool isHuman, isInCrew, isSafe, isDown, isFromStreet, wantsWeapon, wantsAct, wantsClothes, needsPlace;
+    bool isHuman, isInCrew, isSafe, isDown, isFromStreet, isWithConvoy, wantsWeapon, wantsAct, wantsClothes, needsPlace;
     int clothesBy;
     Handle target;
     uint64_t next, foughtAt, carSince;
@@ -82,11 +82,11 @@ void setJob(One& o, int job) {
     // Whoever is calm does not run away from shots, and does only what we say.
     native(Fact::CalmPerson, o.who, job == guards || job == stays || (job == follows && !o.isInCrew));
     if (job == guards) {
-        constexpr int neverFlees = 5, alsoUnarmed = 46, best = 2, middle = 1, goesNear = 2;
+        constexpr int neverFlees = 5, alsoUnarmed = 46, best = 2, middle = 1, keepsPlace = 1;
         native(Fact::KeepTask, o.who, true);
         if (const uint32_t side = native<uint32_t>(Fact::Side, powers::now().player)) native(Fact::SideSet, o.who, side, 0);
         native(Fact::CombatAttribute, o.who, neverFlees, true), native(Fact::CombatAttribute, o.who, alsoUnarmed, true);
-        native(Fact::CombatAbility, o.who, best), native(Fact::CombatRange, o.who, middle), native(Fact::CombatMovement, o.who, goesNear), native(Fact::Accuracy, o.who, 70);
+        native(Fact::CombatAbility, o.who, best), native(Fact::CombatRange, o.who, middle), native(Fact::CombatMovement, o.who, keepsPlace), native(Fact::Accuracy, o.who, 70);
     }
     if (job == stays) native(Fact::StandStill, o.who, -1);
     if (job == walks) native(Fact::Wander, o.who, -1000.0f, 0);
@@ -167,6 +167,29 @@ void want(One& o, uint32_t weapon) {
 }
 
 // ---------------------------------------------------------------- fighting
+// Whoever is aimed at has done nothing yet, so our side has nothing against them. This changes that, until it is over.
+struct Prey { Handle who; uint32_t side; };
+constinit Prey hunted[6] = {};
+int huntedCount;
+void spare(int i) {
+    const Prey p = hunted[i];
+    hunted[i] = hunted[--huntedCount];
+    if (exists(p.who) && !native<bool>(Fact::IsDead, p.who, true) && p.side) native(Fact::SideSet, p.who, p.side, 0);
+}
+void hunt(Handle h) {
+    for (int i = 0; i < huntedCount; i++)
+        if (hunted[i].who == h) return;
+    if (huntedCount == size(hunted)) spare(0);
+    hunted[huntedCount++] = {h, native<uint32_t>(Fact::Side, h)};
+    const uint32_t side = sideOf(prey);
+    hate(native<uint32_t>(Fact::Side, powers::now().player), side);
+    native(Fact::SideSet, h, side, 0);
+}
+bool isHunted(Handle h) {
+    for (int i = 0; i < count; i++)
+        if (ones[i].target == h) return true;
+    return false;
+}
 void attack(One& o, Handle target, uint64_t ms) {
     if (o.isDown || o.act == handsUp || native<Handle>(Fact::CarOf, o.who, false)) return;
     o.target = target, o.foughtAt = ms, o.act = 0;
@@ -175,6 +198,8 @@ void attack(One& o, Handle target, uint64_t ms) {
 bool isGone(Handle h, const Vec& from) { return !exists(h) || native<bool>(Fact::IsDead, h, true) || (placeOf(h) - from).size() > 90; }
 
 void fight(const Now& n) {
+    for (int i = huntedCount - 1; i >= 0; i--)
+        if (!isHunted(hunted[i].who)) spare(i);
     int guardsHere = 0;
     for (int i = 0; i < count; i++) {
         One& o = ones[i];
@@ -191,8 +216,9 @@ void fight(const Now& n) {
     constexpr int mostThreats = 6;
     Handle threats[mostThreats];
     int found = 0;
+    Handle aimed = {};
     if (fights == 2 && !n.car && (pad::held() & button::l2))
-        if (const Handle h = lookedAt(n, Kind::Person); h && indexOf(h) < 0 && !native<bool>(Fact::IsDead, h, true)) threats[found++] = h;
+        if (const Handle h = lookedAt(n, Kind::Person); h && indexOf(h) < 0 && !native<bool>(Fact::IsDead, h, true)) threats[found++] = h, aimed = h;
     static Near near[20];
     static int turn;
     turn++;
@@ -208,7 +234,11 @@ void fight(const Now& n) {
     if (!found) return;
     int given = 0;
     for (int i = 0; i < count; i++)
-        if (One& o = ones[i]; o.job == guards && !o.isDown && !o.target) attack(o, threats[given++ % found], n.ms);
+        if (One& o = ones[i]; o.job == guards && !o.isDown && !o.target) {
+            const Handle whom = threats[given++ % found];
+            attack(o, whom, n.ms);
+            if (o.target == aimed && aimed) hunt(aimed);
+        }
 }
 
 // ---------------------------------------------------------------- at the player's side
@@ -230,7 +260,7 @@ void intoSeat(const Now& n, One& o, bool atOnce) {
     const int seats = native<int>(Fact::CarSeats, n.carThing.model());
     int taken = 0; // by those who are on their way
     for (int i = 0; i < count; i++) taken += ones[i].carSince && &ones[i] != &o && !native<Handle>(Fact::CarOf, ones[i].who, false);
-    for (int s = 0; s + 1 < least(seats, 12); s++) {
+    for (int s = 0; s + 1 < least(seats, 4); s++) { // further ones may be outside, holding on to the vehicle
         if (!native<bool>(Fact::CarSeatFree, n.car, s) || taken-- > 0) continue;
         o.target = {}, o.act = 0;
         if (atOnce) native(Fact::SeatIn, o.who, n.car, s);
@@ -272,7 +302,13 @@ void goAlong(const Now& n) {
             const Vec to = n.place + beside(n.heading) * by.x + ahead(n.heading) * by.y;
             const float off = (to - at).flat();
             o.next = n.ms + 700;
-            if (off < 2) { o.ordered = {}; continue; }
+            // While the player stands or strolls about they stay where they are, as long as that is near.
+            const bool isCalm = n.velocity.flat() < 2 && far < 6;
+            if (off < 2 || isCalm) {
+                if (o.ordered.x != 0) native(Fact::StandStill, o.who, -1);
+                o.ordered = {};
+                continue;
+            }
             // The first order lets the game do it. Who does not move then is always sent to the very place.
             if (o.ordered.x != 0 && !o.needsPlace && (o.ordered - at).size() < 0.7f) o.needsPlace = true, report("bodyguards: following does not work, sent to a place: ", nameOf(o));
             if (known(Fact::Follow) && !o.needsPlace) native(Fact::Follow, o.who, n.player, by, off > 9 ? 3.0f : 2.0f, -1, 1.5f, false, false, true, false, false), o.next = n.ms + 2500;
@@ -377,6 +413,7 @@ void frame(const Now& n) {
 
 bool stop() {
     copiesWanted = 0;
+    while (huntedCount) spare(huntedCount - 1);
     if (coming.number && powers::isPlaying()) copyCame(powers::now());
     if (count) drop(count - 1);
     return count == 0 && !coming.number;
@@ -407,9 +444,15 @@ bool cast::isPolice(Thing t) {
     const int row = people.find(t.model());
     return row >= 0 && people.rows[row].group == group;
 }
-void cast::enlist(Handle h, uint32_t weapon) {
+void cast::enlist(Handle h, uint32_t weapon, bool withConvoy) {
     One* const o = add(h, people.find(thingOf(h).model()), guards);
-    if (o) want(*o, weapon);
+    if (o) want(*o, weapon), o->isWithConvoy = withConvoy;
+}
+bool cast::endEnlisted() {
+    const int before = count;
+    for (int i = count - 1; i >= 0; i--)
+        if (ones[i].isWithConvoy) drop(i);
+    return count < before;
 }
 void cast::clothesFound(Handle h, int row) {
     if (const int i = indexOf(h); i >= 0) ones[i].outfit = row;
@@ -560,6 +603,7 @@ void cast::attackLooked() {
     each([&](One& o) {
         if (o.who != h && !o.isDown) attack(o, h, n.ms), sent++;
     });
+    if (sent) hunt(h);
     say("Attack", sent, sent == 1 ? " goes" : " go");
 }
 void cast::standDown() {

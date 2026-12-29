@@ -13,8 +13,7 @@ using namespace toys;
 // ---- the traffic ahead slides to both sides
 constexpr float lane = 7.5f, far_ = 85;
 
-void part(const Now& n) {
-    if (!parting) return;
+int part(const Now& n) {
     static Near cars[20];
     const Thing me = n.moverThing();
     const Vec forward = Vec{me.forward().x, me.forward().y, 0}.unit(), right = {forward.y, -forward.x, 0}, middle = n.place + forward * (far_ * 0.5f);
@@ -31,7 +30,10 @@ void part(const Now& n) {
         setVelocity(h, forward * (v.dot(forward) * 0.8f) + right * (side * (4 + 13 * still) * late) + Vec{0, 0, v.z < 1 && still > 0.3f ? 1.1f : v.z});
         moved++;
     }
-    if (moved > 5) showScore("Making way", static_cast<float>(moved), "");
+    return moved;
+}
+void frame(const Now& n) {
+    if (const int moved = part(n); moved > 5) showScore("Making way", static_cast<float>(moved), "");
 }
 
 // ---- skipping over water
@@ -70,7 +72,11 @@ void skip(const Now& n) {
 
 }
 
-const Power partingPower = {"Red Sea", [] { return parting != 0; }, part, [] { return parting = 0, true; }};
+const Power partingPower = {"Red Sea", [] { return parting != 0; }, frame, [] { return parting = 0, true; }};
 const Power stonePower = {"Skipping stone", [] { return stone || skips; }, skip, [] { return stone = 0, skips = 0, true; }};
+
+void toys::makeWay(const Now& n) {
+    if (!parting) part(n);
+}
 
 }

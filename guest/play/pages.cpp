@@ -56,7 +56,7 @@ constexpr Page momentPage("Moments", Icon::Pin, momentRows);
 constexpr Row rewindRows[] = {
     slot("Rewind now", Icon::Rewind, [](int) { rewindNow(); }, tellRewind, 0, "Press again to stop where you like. Works for you, your vehicle and the traffic"),
     dial("Speed", Icon::Bolt, rewindSpeed, 1, 6, 1, "x", "How fast it runs backwards"),
-    flip("Remember", Icon::Clock, rewindReady, "Keeps the last 20 seconds. Off: costs nothing"),
+    flip("Remember", Icon::Clock, rewindReady, "Keeps the last 20 seconds. Off: costs nothing").then(rewindChanged),
 };
 constexpr Page rewindPage("Rewind", Icon::Rewind, rewindRows);
 
@@ -332,7 +332,6 @@ constexpr Row controlRows[] = {
 };
 constexpr Page controlPage("Doors and switches", Icon::Key, controlRows);
 
-constexpr const char* const autopilotNames[] = {"Calm", "In a hurry"};
 constexpr Row driveRows[] = {
     act("Repair", Icon::Wrench, cars::repair, "Body, tyres, engine, and washed").needs(inCarWith<Fact::CarFix>),
     flip("Unbreakable", Icon::Shield, cars::safe, "No damage, no dents, no flat tyres").needs(with<Fact::SetInvincible>),
@@ -356,7 +355,7 @@ constexpr Row driveRows[] = {
     flip("Always clean", Icon::Drop, cars::clean, ""),
     act("To the waypoint", Icon::Pin, cars::driveToWaypoint, "It drives itself. Steer to take over").needs(inCarWith<Fact::DriveTo>),
     act("Just drive", Icon::Play, cars::driveAround, "It drives itself, anywhere").needs(inCarWith<Fact::DriveAround>),
-    pick("Autopilot", Icon::Gear, cars::autopilot, autopilotNames, "How it drives"),
+    pick("Autopilot", Icon::Gear, cars::autopilot, cars::autopilotNames, "In a hurry the traffic makes way").then(cars::autopilotChanged),
     act("On its wheels", Icon::Rewind, cars::flip, "When it lies on its roof").needs(inCar),
     act("New plate", Icon::Flag, cars::newPlate, "A random one").needs(inCar),
 };
@@ -380,7 +379,7 @@ constexpr Row gunRows[] = {
     flip("No reload", Icon::Rewind, noReload, "").needs(with<Fact::ClipEndless>),
     pick("Rounds", Icon::Fire, rounds, roundNames, "What happens where a shot lands").needs(with<Fact::IsShooting, Fact::Ray, Fact::Explode>),
     pick("Shots also", Icon::Bolt, special, specialNames, "To whatever you hit, or to where you hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
-    pick("Aim help", Icon::Eye, homing, homingNames, "Shots that miss find somebody's head").needs(with<Fact::IsShooting, Fact::Ray, Fact::Bullet, Fact::WeaponHeld>),
+    pick("Aim help", Icon::Eye, homing, homingNames, "Hold L2: your aim goes to a head and stays on it").needs(with<Fact::IsShooting, Fact::Ray, Fact::Bullet, Fact::WeaponHeld>),
     pick("Shoots by itself", Icon::Gun, trigger, triggerNames, "While you aim with L2 at somebody").needs(with<Fact::Ray, Fact::WeaponHeld, Fact::InCombat>),
     dial("Push", Icon::Bolt, force, 0, 60, 5, " m/s", "Shots throw what they hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
     flip("No recoil", Icon::Down, noRecoil, "").needs(with<Fact::Recoil>),
@@ -430,6 +429,32 @@ constexpr Row lookSlotRows[] = {LOOK_SLOT("Outfit 1", 0), LOOK_SLOT("Outfit 2", 
                                 LOOK_OVER("Replace 1", 0), LOOK_OVER("Replace 2", 1), LOOK_OVER("Replace 3", 2)};
 constexpr Page lookSlotPage("Kept outfits", Icon::Shirt, lookSlotRows);
 
+constexpr auto shopReady = with<Fact::DraftNew, Fact::DraftCopy, Fact::DraftAdd, Fact::DraftRemove, Fact::DraftFree, Fact::DraftLoad, Fact::Drafts, Fact::PieceSlot, Fact::PersonLook, Fact::Wear, Fact::OutfitLoad>;
+#define WORN(n, icon, i) slot(n, icon, cast::takeOffSpot, cast::tellSpot, i, "Press to take it off").needs(shopReady)
+constexpr Row wornRows[] = {WORN("Hat", Icon::Up, 0), WORN("Glasses", Icon::Eye, 1), WORN("Mask", Icon::Ghost, 2), WORN("Hair", Icon::Person, 3), WORN("Beard", Icon::Person, 4), WORN("Top", Icon::Shirt, 5), WORN("Jacket", Icon::Shirt, 6),
+                            WORN("Trousers, shorts, skirt", Icon::Down, 7), WORN("Shoes", Icon::Slipper, 8), WORN("Tattoos", Icon::Paint, 9)};
+constexpr Page wornPage("What I wear", Icon::Person, wornRows);
+#define DRESS(n, i) slot(n, Icon::Shirt, cast::useDress, cast::tellDress, i, "Free: keeps everything you wear, piece by piece. Kept: puts it on").needs(shopReady)
+#define DRESS_OVER(n, i) slot(n, Icon::Plus, cast::keepDress, cast::tellDress, i, "Keeps what you wear over the old one").needs(shopReady)
+constexpr Row dressRows[] = {DRESS("My look 1", 0), DRESS("My look 2", 1), DRESS("My look 3", 2), DRESS("My look 4", 3), DRESS_OVER("Replace 1", 0), DRESS_OVER("Replace 2", 1), DRESS_OVER("Replace 3", 2), DRESS_OVER("Replace 4", 3)};
+constexpr Page dressPage("My looks", Icon::Shirt, dressRows);
+constexpr Row shopRows[] = {
+    spin("Kind", Icon::Folder, cast::spinKind, cast::tellKind, 0, "Hats, hair, tops, shoes, tattoos and more").needs(shopReady),
+    spin("Piece", Icon::Shirt, cast::spinGarment, cast::tellGarment, 0, "Left and right: the next one, at once on you").needs(shopReady),
+    spin("Colour", Icon::Paint, cast::spinColour, cast::tellColour, 0, "Every colour the game has of it").needs(shopReady),
+    act("Take it off", Icon::Down, cast::takeOffKind, "Everything of this kind").needs(shopReady),
+    folder("What I wear", Icon::Person, wornPage, "Piece by piece, and off with it"),
+    browse("By kind", Icon::Folder, garments, wayGroups, "Lists of all pieces. Once more takes it off").needs(shopReady),
+    browse("Search", Icon::Search, garments, waySearch, "Type a name or a colour").needs(shopReady),
+    browse("Favourites", Icon::Star, garments, wayFavourites, "Hold the button on a piece to add it").needs(shopReady),
+    browse("Last used", Icon::Clock, garments, wayRecent, "").needs(shopReady),
+    folder("My looks", Icon::Star, dressPage, "Four of them, with hair and tattoos"),
+    act("As before", Icon::Rewind, cast::asBefore, "What you wore before the first change").needs(shopReady),
+    pick("Camera", Icon::Camera, cast::shopCamera, cast::shopCameras, "Shows you while you choose"),
+    flip("Keep my clothes on", Icon::Shield, cast::keepsClothes, "Puts your pieces on again when the story changed them").needs(shopReady),
+};
+constexpr Page shopPage("Clothes shop", Icon::Shirt, shopRows);
+
 constexpr auto clipsReady = with<Fact::ClipPlay, Fact::ClipAsk, Fact::ClipLoaded>;
 constexpr Row actRows[] = {
     browse("By kind", Icon::Folder, moves, wayGroups, "Dances, sport, sitting, working").needs(clipsReady),
@@ -460,6 +485,7 @@ constexpr Row castRows[] = {
     act("Everybody goes home", Icon::Paw, cast::sendAway, "Takes all of your people away"),
     act("Back to myself", Icon::Person, cast::backToMyself, "Jason or Lucia again").needs(bodiesReady),
     spin("Clothes", Icon::Shirt, cast::spinOutfit, cast::tellOutfit, 0, "What the game has for you. The first change looks them up").needs(bodiesReady),
+    folder("Clothes shop", Icon::Shirt, shopPage, "Single clothes, hair, beard, make-up, tattoos"),
     folder("Kept outfits", Icon::Shirt, lookSlotPage, "Six of them"),
     folder("Animations", Icon::Play, actPage, "Dance, sit, work, train: 235 things to do"),
     folder("Take over a body", Icon::Paw, bodyPage, "Be anybody on the street, or the dog"),
@@ -551,6 +577,7 @@ constexpr Page skyPage("Sky and sea", Icon::Sun, skyRows);
 constexpr Row streetRows[] = {
     dial("People", Icon::Crowd, world::people, 0, 300, 25, " %", "Above 100 the game may get slower").needs(with<Fact::PeopleNow>),
     dial("Traffic", Icon::Car, world::traffic, 0, 300, 25, " %", "Above 100 the game may get slower").needs(with<Fact::CarsNow>),
+    fact("Around you now", Icon::Eye, world::tellStreet, 0, "People and vehicles of the street, 100 m around you"),
     flip("Calm city", Icon::Sun, world::calm, "Nobody gets upset").needs(with<Fact::NoAlarmNow>),
     flip("Everybody runs", Icon::Person, world::panic, "Everybody around you, drivers too. Not the police, nor your friends").needs(with<Fact::Flee>),
     flip("No patrols", Icon::Star, world::noPolice, "Fewer police on the road").needs(with<Fact::Patrols>),
@@ -716,7 +743,7 @@ constexpr const char* const toys::quickNames[] = {"Nothing", "Rewind", "Time sto
 
 void quickAction() {
     switch (opt(option::quick)) {
-    case 1: return rewindNow();
+    case 1: return rewindByTap();
     case 2: return void(timeStop = !timeStop);
     case 3: return ramp = !ramp, rampChanged(), say("Ramp car", ramp ? "on" : "off");
     case 4: return world::launchAll();

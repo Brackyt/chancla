@@ -23,7 +23,7 @@ struct Sample {
 };
 constinit Sample ring[samples] = {};
 int newest, stored;
-uint64_t sampledAt;
+uint64_t sampledAt, clock_; // the clock of the samples stands still while nothing is recorded, as in the pause menu
 bool isPlaying;
 double playAt; // in ms on the clock of the samples
 
@@ -35,11 +35,12 @@ void record(const Now& n) {
     if (n.ms - sampledAt < every) return;
     // Another body or vehicle, or a jump to another place: what was before does not belong to it.
     if (stored && (sampleAgo(0).state[0].who != n.mover() || (sampleAgo(0).state[0].place - n.place).size() > 60)) stored = 0;
+    clock_ += n.ms - sampledAt > 4 * every ? every : n.ms - sampledAt;
     sampledAt = n.ms;
     newest = (newest + 1) % samples;
     if (stored < samples) stored++;
     Sample& s = ring[newest];
-    s.ms = n.ms, s.count = 1;
+    s.ms = clock_, s.count = 1;
     take(s.state[0], n.mover());
     static Near around[others];
     const int count = nearest(Kind::Car, n.place, 45, around, others, [&](Thing t) { return t != n.carThing; });
@@ -57,6 +58,7 @@ void finish() {
     isPlaying = false;
     // Everything goes on as it was at that moment.
     const Sample& s = sampleAgo(0);
+    clock_ = s.ms; // it goes on from here, or the next rewind would wait for all that was taken back
     for (int i = 0; i < s.count; i++)
         if (exists(s.state[i].who)) setVelocity(s.state[i].who, s.state[i].velocity);
     say("Rewind", "and go");
@@ -74,7 +76,7 @@ void play(const Now& n) {
             if (early.state[k].who == late.state[i].who) before = &early.state[k];
         put(before ? *before : late.state[i], late.state[i], part);
     }
-    showScore("Rewind", static_cast<float>(stored) * static_cast<float>(every) / 1000, " s left", true);
+    showScore("Rewind", most(0.0f, static_cast<float>(stored - 3) * static_cast<float>(every) / 1000), " s left", true);
     if (stored <= 3 || late.state[0].who != n.mover()) finish();
 }
 
@@ -87,8 +89,12 @@ void frame(const Now& n) {
 
 const Power rewindPower = {"Rewind", [] { return rewindReady != 0; }, frame, [] { return isPlaying = false, stored = 0, rewindReady = 0, true; }};
 
+void toys::rewindChanged() { isPlaying = false, stored = 0; }
+void toys::rewindByTap() {
+    if (rewindReady) rewindNow(); // off stays off
+}
 void toys::rewindNow() {
-    if (!rewindReady) return rewindReady = 1, say("Rewind", "remembers from now on. Press again to go back");
+    if (!rewindReady) return rewindChanged(), rewindReady = 1, say("Rewind", "remembers from now on. Press again to go back");
     if (isPlaying) return finish();
     if (stored < 10) return say("Rewind", "nothing to go back to yet");
     isPlaying = true;

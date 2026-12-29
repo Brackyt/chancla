@@ -130,7 +130,6 @@ private:
 };
 constinit Panic fear = {};
 
-bool isOn() { return fear.isOn() || people != 100 || traffic != 100 || calm || panic || noPolice || wasPolice || isClearing || hasLimit || hasFactor; }
 
 // More than usual needs more room than the game allows itself. Its own numbers come back afterwards.
 void limits() {
@@ -150,6 +149,56 @@ void limits() {
     }
 }
 
+// The game's amounts are only about who comes next. So who is there already is thinned out once after a change, and at 0 all
+// the time. With more than usual the street is filled at once.
+class Amounts {
+public:
+    void frame(const Now& n) {
+        if (people != people_ || traffic != traffic_) {
+            isMore_ = people > people_ && people > 100, isMoreCars_ = traffic > traffic_ && traffic > 100;
+            people_ = people, traffic_ = traffic, changedAt_ = n.ms;
+        }
+        const uint64_t age = changedAt_ ? n.ms - changedAt_ : 1000000;
+        if (age > 700 && isMore_) isMore_ = false, native(Fact::PeopleFill);
+        if (age > 700 && isMoreCars_) isMoreCars_ = false, native(Fact::CarsFill);
+        const bool isFresh = age > 500 && age < 6000;
+        if (n.ms < next_) return;
+        next_ = n.ms + 60;
+        if (people < 100 && (isFresh || people == 0)) thin(n, Kind::Person, people);
+        if (traffic < 100 && (isFresh || traffic == 0)) thin(n, Kind::Car, traffic);
+    }
+    bool isBehind() const { return people != people_ || traffic != traffic_; }
+    void forget() { people_ = traffic_ = 100, changedAt_ = 0, isMore_ = isMoreCars_ = false; }
+
+private:
+    // The same ones stay each time it looks, by their number.
+    static bool stays(uint32_t id, int percent) { return static_cast<int>((id * 2654435761u >> 16) % 100) < percent; }
+    static void thin(const Now& n, Kind kind, int percent) {
+        static Near near[14];
+        const int found = nearest(kind, n.place, 130, near, size(near), [&](Thing t) {
+            if (t == n.body || t == n.carThing || !t.isStreet() || stays(t.id(), percent)) return false;
+            return kind == Kind::Car || (t.isOut() && !cast::isPolice(t));
+        });
+        for (int i = 0, gone = 0; i < found && gone < 3; i++) {
+            const Handle h = handleOf(near[i].thing);
+            if (!h || cast::isOurs(h)) continue;
+            if (kind == Kind::Person) {
+                if (!native<Handle>(Fact::CarOf, h, false)) remove(h), gone++; // who drives belongs to the traffic
+                continue;
+            }
+            if (const Handle driver = native<Handle>(Fact::CarSeat, h, -1); driver && driver != n.player) remove(driver);
+            remove(h), gone++;
+        }
+    }
+
+    int people_ = 100, traffic_ = 100;
+    uint64_t changedAt_ = 0, next_ = 0;
+    bool isMore_ = false, isMoreCars_ = false;
+};
+constinit Amounts amounts = {};
+
+bool isOn() { return amounts.isBehind() || fear.isOn() || people != 100 || traffic != 100 || calm || panic || noPolice || wasPolice || isClearing || hasLimit || hasFactor; }
+
 void clearSome(const Now& n) {
     constexpr int atOnce = 4;
     static Near cars[atOnce + 1];
@@ -167,7 +216,9 @@ void frame(const Now& n) {
     if (traffic != 100) {
         const float f = static_cast<float>(traffic) / 100;
         native(Fact::CarsNow, f), native(Fact::RandomCarsNow, f), native(Fact::ParkedCarsNow, f);
+        if (f > 1) native(Fact::CarsRange, f); // the game takes the smaller one of both
     }
+    amounts.frame(n);
     if (calm) native(Fact::NoAlarmNow), native(Fact::NoAngerNow);
     panic ? fear.frame(n) : void(fear.end());
     if (noPolice || wasPolice) native(Fact::Patrols, noPolice == 0), wasPolice = noPolice;
@@ -176,7 +227,7 @@ void frame(const Now& n) {
 
 bool stop() {
     people = traffic = 100, calm = panic = noPolice = 0, isClearing = false;
-    limits();
+    limits(), amounts.forget();
     if (wasPolice) native(Fact::Patrols, true);
     wasPolice = false;
     return fear.end();
@@ -187,6 +238,21 @@ bool stop() {
 const Power streetPower = {"Street", isOn, frame, stop};
 
 void world::clearStreet() { isClearing = true, clearSince = nowMs(), say("Street", "making room"); }
-void world::callCrowd() { native(Fact::PeopleFill), say("People", "coming"); }
+void world::callCrowd() { native(Fact::PeopleFill), native(Fact::CarsFill), say("People", "coming"); }
+void world::tellStreet(int, Text& out) {
+    static uint64_t next;
+    static int walkers, cars_;
+    if (const uint64_t ms = nowMs(); ms > next) {
+        next = ms + 500, walkers = cars_ = 0;
+        const Now& n = powers::now();
+        static constexpr Kind kinds[] = {Kind::Person, Kind::Car};
+        for (const Kind kind : kinds) {
+            const Things all(kind);
+            for (int i = 0; i < all.slots(); i++)
+                if (const Thing t = all[i]; t && t != n.body && t.isStreet() && (kind == Kind::Car || t.isOut()) && (t.place() - n.place).size() < 100) (kind == Kind::Car ? cars_ : walkers)++;
+        }
+    }
+    out << walkers << " people, " << cars_ << " cars";
+}
 
 }

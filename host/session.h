@@ -20,7 +20,7 @@ enum class Outcome {
     HalfLeft,       // as Left, but not everything could be undone
 };
 
-inline constexpr char buildName[] = "2026-12-29 b11";
+inline constexpr char buildName[] = "2026-12-29 b13";
 
 class Session {
 public:

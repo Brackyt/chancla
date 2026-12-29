@@ -37,6 +37,13 @@ struct SavedLook {
     uint64_t model; // 0: free
     uint32_t outfit, unused;
 };
+// Everything somebody wears, piece by piece: number and style. The body is in there too.
+struct SavedDress {
+    static constexpr int most = 160;
+    uint64_t model; // 0: free
+    uint32_t count, unused;
+    uint64_t piece[most];
+};
 struct SavedGuns {
     static constexpr int most = 62;
     uint32_t count, inHand; // 0: free
@@ -74,6 +81,10 @@ struct Saved {
     uint64_t moveFavourite[mostStars], moveRecent[mostRecent]; // the sixth list
     SavedLook look[looks];
     SavedGuns gun[guns];
+    // ---- since build 13
+    static constexpr int dresses = 4;
+    uint64_t pieceFavourite[mostStars], pieceRecent[mostRecent]; // the seventh list
+    SavedDress dress[dresses];
 
     uint32_t sum(uint32_t size) const {
         uint32_t s = 2166136261u;
@@ -84,9 +95,9 @@ struct Saved {
     void seal() { magic = goodMagic, bytes = sizeof(Saved), check = sum(sizeof(Saved)); }
     bool isGood(uint64_t size) const; // as it was read from the disk
 };
-static_assert(offsetof(Saved, build) == 25400 && offsetof(Saved, moveFavourite) == 49448, "what older builds wrote has to stay where it is");
+static_assert(offsetof(Saved, build) == 25400 && offsetof(Saved, moveFavourite) == 49448 && offsetof(Saved, pieceFavourite) == 51208, "what older builds wrote has to stay where it is");
 inline bool Saved::isGood(uint64_t size) const {
-    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
+    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, pieceFavourite) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
 }
 
 }

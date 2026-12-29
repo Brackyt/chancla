@@ -59,38 +59,32 @@ private:
 constinit Gift gift = {};
 
 // Weapons for others than our own people: enemies, and people in a riot.
-struct Armed { Handle who; uint32_t weapon; };
+struct Armed { Handle who; uint32_t weapon; uint64_t since; };
 constinit Armed waitingFor[32] = {};
 int waitingCount;
-uint64_t armedSince;
 void armOthers(const Now& n) {
-    if (!waitingCount) return;
-    const Armed a = waitingFor[0];
-    const auto next = [&] {
-        for (int i = 1; i < waitingCount; i++) waitingFor[i - 1] = waitingFor[i];
-        waitingCount--, armedSince = 0;
-    };
-    if (!exists(a.who) || native<bool>(Fact::IsDead, a.who, true)) return next();
-    const bool has = native<bool>(Fact::WeaponHas, a.who, a.weapon, 0, 0);
-    if (!armedSince) {
-        armedSince = n.ms;
-        if (!has) giveTo(thingOf(a.who), a.weapon);
-    } else if (has) {
-        equip(a.who, a.weapon), native(Fact::AmmoEndless, a.who, true), next();
-    } else if (n.ms - armedSince > 1500) {
-        report("a weapon was not taken"), next();
+    constexpr int atOnce = 6;
+    for (int i = 0; i < waitingCount && i < atOnce; i++) {
+        Armed& a = waitingFor[i];
+        bool isDone = !exists(a.who) || native<bool>(Fact::IsDead, a.who, true);
+        if (!isDone && native<bool>(Fact::WeaponHas, a.who, a.weapon, 0, 0)) equip(a.who, a.weapon), native(Fact::AmmoEndless, a.who, true), isDone = true;
+        else if (!isDone && !a.since) a.since = n.ms, giveTo(thingOf(a.who), a.weapon);
+        else if (!isDone && n.ms - a.since > 1500) report("a weapon was not taken"), isDone = true;
+        if (!isDone) continue;
+        for (int k = i + 1; k < waitingCount; k++) waitingFor[k - 1] = waitingFor[k];
+        waitingCount--, i--;
     }
 }
 
 Handle holder;
 uint64_t again, shotAt, triggerAt;
-bool isPushing;
+bool isPushing, isSteering;
 constinit Made<12> thrown = {};
 bool wasEndless, wasFull;
 uint8_t recoil;
 bool hasRecoil;
 
-bool isOn() { return gift.isBusy() || waitingCount || endlessAmmo || noReload || rounds || noRecoil || force || homing || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
+bool isOn() { return gift.isBusy() || waitingCount || endlessAmmo || noReload || rounds || noRecoil || force || homing || isSteering || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
 
 // Where the player aims, and what is there.
 bool aimedAt(const Now& n, float far, Vec& where, Handle& what) {
@@ -137,6 +131,85 @@ Handle victim(const Now& n, float widest, bool onlyEnemies) {
     }
     return best;
 }
+
+// Where somebody's head is. The bone is asked for by the number it had in the game before, so the answer has to make sense.
+Vec headOf(Handle h) {
+    constexpr int head = 31086;
+    const Vec middle = placeOf(h), bone = native<Vec>(Fact::BonePlace, h, head, Vec{});
+    const Vec d = bone - middle;
+    static bool isTold;
+    const bool isGood = d.flat() < 1.1f && d.z > -0.9f && d.z < 1.1f && d.size() > 0.15f;
+    if (!isTold) isTold = true, report("aim: the head is ", isGood ? "found" : "guessed");
+    return isGood ? bone : middle + Vec{0, 0, 0.62f};
+}
+
+// With L2 held, the right stick is moved for the player until the middle of the screen is on a head, and keeps it there.
+// How fast the camera turns for how much stick, and whether up is down, is learned while it does so.
+class Lock {
+public:
+    void frame(const Now& n) {
+        const bool aims = homing && !n.isDead && !n.car && (pad::held() & button::l2) && inHand(n.player);
+        if (!aims) return end();
+        const Look look = lookNow(n);
+        const float yaw = headingOf(look.ahead), pitch = angleOfSine(clamp(look.ahead.z, -1, 1));
+        const float dt = most(n.seconds, 0.004f);
+        if (hasBefore_) learn(turned(yaw - yaw_) / dt, (pitch - pitch_) / dt);
+        yaw_ = yaw, pitch_ = pitch, hasBefore_ = true;
+
+        const Sticks s = pad::sticks();
+        if (size(s.rightX) > 0.75f || size(s.rightY) > 0.75f) target_ = {}, freeUntil_ = n.ms + 350; // the player wants somebody else
+        if (n.ms < freeUntil_) return rest();
+        if (target_ && (!exists(target_) || native<bool>(Fact::IsDead, target_, true))) target_ = {};
+        if (target_ && n.ms > seeAt_) {
+            seeAt_ = n.ms + 200;
+            Vec hit;
+            lineHits(look.eye, headOf(target_), 1, n.player, hit) ? hidden_++ : hidden_ = 0;
+            if (hidden_ > 3) target_ = {}; // behind something for too long
+        }
+        if (!target_) {
+            if (n.ms < nextAt_) return rest();
+            nextAt_ = n.ms + 80, target_ = victim(n, homing == 1 ? 0.2f : 0.9f, false), hidden_ = 0, hasGoal_ = false;
+            if (!target_) return rest();
+        }
+        const Vec d = headOf(target_) - look.eye;
+        const float toYaw = headingOf(d), toPitch = angleOfSine(clamp(d.unit().z, -1, 1));
+        // Somebody who runs is led: as fast as they move across the screen, and a bit of what is missing on top.
+        if (hasGoal_) runYaw_ = mix(runYaw_, clamp(turned(toYaw - goalYaw_) / dt, -3, 3), 0.25f), runPitch_ = mix(runPitch_, clamp((toPitch - goalPitch_) / dt, -3, 3), 0.25f);
+        else runYaw_ = runPitch_ = 0;
+        goalYaw_ = toYaw, goalPitch_ = toPitch, hasGoal_ = true;
+        const float x = -push(turned(toYaw - yaw), runYaw_, speedX_), y = -push(toPitch - pitch, runPitch_, speedY_) * upIs_;
+        sentX_ = x, sentY_ = y;
+        isSteering = true, pad::steerForGame(true, x, y);
+    }
+    void end() {
+        if (isSteering) isSteering = false, pad::steerForGame(false, 0, 0);
+        target_ = {}, hasBefore_ = hasGoal_ = false, sentX_ = sentY_ = 0, freeUntil_ = nextAt_ = 0;
+    }
+    Handle target() const { return target_; }
+
+private:
+    void rest() { sentX_ = sentY_ = 0, hasGoal_ = false, pad::steerForGame(false, 0, 0); }
+    static float push(float off, float run, float speed) {
+        if (size(off) < 0.004f && size(run) < 0.02f) return 0;
+        const float v = clamp((off * 9 + run) / speed, -1, 1);
+        constexpr float least_ = 0.16f; // less than that the game does not feel
+        return size(v) < 0.01f ? 0 : v > 0 ? least_ + v * (1 - least_) : -least_ + v * (1 - least_);
+    }
+    void learn(float yawSpeed, float pitchSpeed) {
+        if (size(sentX_) > 0.35f && -yawSpeed * sentX_ > 0) speedX_ = clamp(mix(speedX_, size(yawSpeed / sentX_), 0.04f), 0.8f, 7);
+        if (size(sentY_) < 0.3f) return;
+        const float up = -pitchSpeed * sentY_ * upIs_; // positive: it does what we want
+        if (up > 0.05f) speedY_ = clamp(mix(speedY_, size(pitchSpeed / sentY_), 0.04f), 0.5f, 6), wrong_ = 0;
+        else if (up < -0.05f && ++wrong_ > 8) upIs_ = -upIs_, wrong_ = 0, report("aim: up is down");
+    }
+
+    Handle target_;
+    float yaw_ = 0, pitch_ = 0, goalYaw_ = 0, goalPitch_ = 0, runYaw_ = 0, runPitch_ = 0, sentX_ = 0, sentY_ = 0, speedX_ = 2.6f, speedY_ = 1.8f, upIs_ = 1;
+    int hidden_ = 0, wrong_ = 0;
+    bool hasBefore_ = false, hasGoal_ = false;
+    uint64_t freeUntil_ = 0, nextAt_ = 0, seeAt_ = 0;
+};
+constinit Lock aimLock = {};
 
 void pullTrigger(const Now& n) {
     const bool aims = trigger && !n.isDead && !n.car && (pad::held() & button::l2) && inHand(n.player);
@@ -195,8 +268,8 @@ void onShot(const Now& n) {
     Handle what;
     if (!aimedAt(n, 250, where, what)) return;
     if (homing && !isPersonThing(what))
-        if (const Handle poor = victim(n, homing == 1 ? 0.16f : 0.7f, false)) {
-            const Vec head = placeOf(poor) + Vec{0, 0, 0.62f}, way = (head - n.place).unit(), from = n.place + Vec{0, 0, 0.55f} + way * 0.9f;
+        if (const Handle poor = aimLock.target() ? aimLock.target() : victim(n, homing == 1 ? 0.16f : 0.7f, false)) {
+            const Vec head = headOf(poor), way = (head - n.place).unit(), from = n.place + Vec{0, 0, 0.55f} + way * 0.9f;
             native(Fact::Bullet, from, head, 60, true, inHand(n.player), n.player, false, -1.0f, false);
             where = head, what = poor;
         }
@@ -215,6 +288,7 @@ void onShot(const Now& n) {
 void frame(const Now& n) {
     if (n.isDead) {
         if (isPushing) isPushing = false, pad::pushForGame(0);
+        aimLock.end();
         return gift.cancel();
     }
     gift.frame(n);
@@ -227,6 +301,7 @@ void frame(const Now& n) {
         if (noRecoil && !hasRecoil && known(Fact::Recoil)) recoil = game<uint8_t>(Fact::Recoil), hasRecoil = true;
         if (hasRecoil) gameSet<uint8_t>(Fact::Recoil, noRecoil ? 0 : recoil), hasRecoil = noRecoil;
     }
+    aimLock.frame(n);
     pullTrigger(n);
     armOthers(n);
     if (special != 2 && thrown.count) thrown.clear(1);
@@ -237,6 +312,7 @@ bool stop() {
     gift.cancel();
     endlessAmmo = noReload = rounds = noRecoil = force = homing = trigger = special = 0;
     if (isPushing) isPushing = false, pad::pushForGame(0);
+    aimLock.end();
     maker::cancel(thrownCar), waitingCount = 0;
     if (exists(holder) && wasEndless) native(Fact::AmmoEndless, holder, false);
     if (exists(holder) && wasFull) native(Fact::ClipEndless, holder, false);
@@ -266,7 +342,7 @@ void player::giveTo(Thing body, uint32_t id) {
 void player::equip(Handle who, uint32_t id) { native(Fact::WeaponEquipA, who, 1), native(Fact::WeaponEquipB, who, id, 1, 0, 0, 1, 0); }
 
 void player::armSoon(Handle who, uint32_t weapon) {
-    if (waitingCount < size(waitingFor)) waitingFor[waitingCount++] = {who, weapon};
+    if (waitingCount < size(waitingFor)) waitingFor[waitingCount++] = {who, weapon, 0};
 }
 
 void player::useWeapon(int row) {

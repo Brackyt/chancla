@@ -19,6 +19,7 @@ uint32_t taken;   // while the menu says so
 uint32_t toys[4]; // while a toy says so
 uint32_t latched; // until released
 uint32_t pushed;  // by a power, not by a finger
+uint32_t steered; // the right stick, by a power: 0x10000 and both bytes
 bool sticksTaken;
 uint32_t stickBytes = 0x80808080, triggerBytes;
 
@@ -94,6 +95,10 @@ void keepForToy(uint32_t buttons, int toy) {
 }
 void keepUntilReleased(uint32_t buttons) { __atomic_fetch_or(&latched, buttons & held(), __ATOMIC_ACQ_REL); }
 void pushForGame(uint32_t buttons) { post(pushed, buttons); }
+void steerForGame(bool on, float x, float y) {
+    const auto byte = [](float v) { return static_cast<uint32_t>(clamp(127.5f + v * 127.5f, 0, 255)); };
+    post(steered, on ? 0x10000 | byte(x) | byte(y) << 8 : 0u);
+}
 void keepSticks(bool on) { post(sticksTaken, on); }
 }
 
@@ -131,6 +136,11 @@ extern "C" void chancla_after_pad(int handle, uint8_t* sample, int result) {
         __builtin_memcpy(sample + stickPlace, &middle, 4);
         sample[l2] = sample[r2] = 0;
         buttons &= ~(button::l2 | button::r2);
+    }
+    else if (const uint32_t s = peek(steered); s && sample[connected] && (now & button::l2)) {
+        constexpr int rightStick = 6, byHand = 90;
+        const int x = sample[rightStick] - 128, y = sample[rightStick + 1] - 128;
+        if (x * x + y * y < byHand * byHand) sample[rightStick] = static_cast<uint8_t>(s), sample[rightStick + 1] = static_cast<uint8_t>(s >> 8);
     }
     const uint32_t hide = pad::kept() & ~systemBit;
     if (const uint32_t more = peek(pushed) & ~hide; more && now) { // only on the pad that is in use

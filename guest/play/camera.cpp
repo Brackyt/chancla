@@ -25,6 +25,7 @@ float turnedBy, tilt, freeHeading;
 Handle watched;
 Vec watchFrom;
 uint64_t watchUntil;
+float watchAbove;
 
 bool wantsOwn() { return camera != Own || watched; }
 
@@ -128,7 +129,7 @@ void frame(const Now& n) {
     if (!number && !begin()) return void(camera = Own);
     if (holdsPlayer && camera != Free) endCamera(), begin();
     if (watched) {
-        eye = watchFrom, look = mix(look, placeOf(watched), isShown ? 0.3f : 1);
+        eye = watchFrom, look = mix(look, placeOf(watched) + Vec{0, 0, watchAbove}, isShown ? 0.3f : 1);
         return aim(48);
     }
     camera == Free ? fly(n) : place(n);
@@ -153,9 +154,9 @@ const Power cameraPower = {"Camera", isOn, frame, [] {
                                return true;
                            }};
 
-void world::watch(Handle what, const Vec& from, uint32_t ms) {
+void world::watch(Handle what, const Vec& from, uint32_t ms, float above) {
     if (camera == Free) return;
-    watched = what, watchFrom = from, watchUntil = nowMs() + ms;
+    watched = what, watchFrom = from, watchUntil = nowMs() + ms, watchAbove = above;
 }
 bool world::isWatching() { return static_cast<bool>(watched); }
 

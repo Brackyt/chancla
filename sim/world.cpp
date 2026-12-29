@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 
 #include "fact_signs.h"
 #include "rooms.h"
@@ -146,7 +147,7 @@ std::map<Fact, Handler> makeHandlers() {
         else e.goal = {at.x + 10 * (at.x - from.x), at.y + 10 * (at.y - from.y), at.z}, e.pace = 3;
     };
     h[Fact::IsFleeing] = [](Call* c) { answer(c, E(0).isFleeing); };
-    h[Fact::TasksStop] = [](Call* c) { E(0).isFleeing = false, E(0).pace = 0, E(0).fights = {}, E(0).follows = {}, E(0).entering = {}; };
+    h[Fact::TasksStop] = [](Call* c) { if (E(0).car.low && !(handleAt(c, 0) == w().player)) w().extras[E(0).car].pace = 0; E(0).isFleeing = false, E(0).pace = 0, E(0).fights = {}, E(0).follows = {}, E(0).entering = {}; };
     h[Fact::CalmPerson] = [](Call* c) { E(0).isCalm = c->in[2]; };
     h[Fact::Attach] = [](Call* c) { Extra& e = E(0); e.isSolidWhenAttached = c->in[11]; e.attachedTo = handleAt(c, 2), e.offset = vectorAt(c, 5), e.turned = vectorAt(c, 7); };
     h[Fact::Detach] = [](Call* c) { E(0).attachedTo = {}; };
@@ -166,7 +167,39 @@ std::map<Fact, Handler> makeHandlers() {
     };
     h[Fact::ModelFree] = [](Call* c) { if (--w().askedModels[c->in[0]] < 0) broken("a model was let go too often"); };
     h[Fact::OutfitLoaded] = [](Call* c) { answer(c, w().askedOutfits[c->in[0]] > 0); };
-    h[Fact::Wear] = [](Call* c) { if (!w().askedOutfits[c->in[2]]) broken("wear: not loaded"); };
+    h[Fact::Wear] = [](Call* c) {
+        if (!w().askedOutfits[c->in[2]]) broken("wear: not loaded");
+        for (const auto& d : w().drafts) if (d.isTaken && d.id && d.id == c->in[2]) E(0).wears = d.pieces;
+        answer(c, true);
+    };
+    // Drafts, as they lie in the game: number at 0, count at 0x4c, pieces at 0x50.
+    static const auto draftAt = [](uint64_t d) -> World::Draft* {
+        const auto i = d & 0xffff;
+        if (i >= w().drafts.size() || !w().drafts[i].isTaken) return broken("draft: not taken"), nullptr;
+        return &w().drafts[i];
+    };
+    static const auto showDraft = [](uint64_t i) {
+        uint8_t* const p = &w().var<uint8_t>(Fact::Drafts) + (i & 0xffff) * 0x80;
+        auto& d = w().drafts[i & 0xffff];
+        put(p, 0, d.id), put(p, 8, 7u), put(p, 0x4c, static_cast<uint32_t>(d.pieces.size())), put(p, 0x50, d.pieces.data());
+    };
+    h[Fact::DraftNew] = [](Call* c) {
+        for (uint32_t i = 5; i < w().drafts.size(); i++) if (!w().drafts[i].isTaken) return w().drafts[i] = World::Draft{true, {}, 0}, showDraft(i), answer(c, static_cast<int>(i | 0x30000));
+        answer(c, 0xffff);
+    };
+    h[Fact::DraftCopy] = [](Call* c) { if (auto* d = draftAt(c->in[2])) d->pieces = E(0).wears, showDraft(c->in[2]); answer(c, true); };
+    h[Fact::DraftAdd] = [](Call* c) {
+        const bool isKnown = World::slotOfPiece(static_cast<uint32_t>(c->in[1])) != 0;
+        if ((c->in[1] >> 32) != 0x44e21c90) broken("draft: an unusual style");
+        if (auto* d = draftAt(c->in[0]); d && isKnown) d->pieces.push_back(c->in[1]), showDraft(c->in[0]);
+        answer(c, isKnown);
+    };
+    h[Fact::DraftRemove] = [](Call* c) {
+        if (auto* d = draftAt(c->in[0])) std::erase_if(d->pieces, [&](uint64_t p) { return static_cast<uint32_t>(p) == static_cast<uint32_t>(c->in[1]); }), showDraft(c->in[0]);
+        answer(c, true);
+    };
+    h[Fact::DraftFree] = [](Call* c) { if (auto* d = draftAt(c->in[0])) { if (d->id) w().askedOutfits[d->id]--; *d = {}; } };
+    h[Fact::PieceSlot] = [](Call* c) { answer(c, static_cast<int>(World::slotOfPiece(static_cast<uint32_t>(c->in[0])))); };
     h[Fact::Become] = [](Call* c) {
         w().player = handleAt(c, 1);
         answer(c, true);
@@ -246,7 +279,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::InCombat] = [](Call* c) { answer(c, E(0).fights == handleAt(c, 2)); };
     h[Fact::Attack] = [](Call* c) {
         if (handleAt(c, 0) == handleAt(c, 2) || (handleAt(c, 2) == w().player && !w().mayAttackMe)) broken("attacks the wrong one");
-        E(0).fights = handleAt(c, 2);
+        if (w().combatWorks) E(0).fights = handleAt(c, 2);
     };
     h[Fact::ForceDeath] = [](Call* c) { E(0).isDead = true; };
     h[Fact::Bullet] = [](Call* c) {
@@ -259,6 +292,11 @@ std::map<Fact, Handler> makeHandlers() {
         E(2).goal = vectorAt(c, 4), E(2).pace = f(c->in[6]), E(2).follows = {};
     };
     h[Fact::DriveEscort] = [](Call* c) { if (w().followingWorks) E(2).follows = handleAt(c, 4), E(2).pace = 30, E(2).offset = {0, -f(c->in[9]) - 5, 0}; };
+    h[Fact::SideAdd] = [](Call* c) { *reinterpret_cast<uint32_t*>(c->in[1]) = static_cast<uint32_t>(c->in[0]); answer(c, true); };
+    h[Fact::SideFeel] = [](Call* c) { if (c->in[0] > 5) broken("feels more than hate"); };
+    h[Fact::GoToThing] = [](Call* c) { E(0).follows = handleAt(c, 2), E(0).offset = {}, E(0).pace = f(c->in[5]); };
+    h[Fact::Hurt] = [](Call* c) { E(0).health -= static_cast<int>(c->in[2]); };
+    h[Fact::BonePlace] = [](Call* c) { V p = w().place(handleAt(c, 0)); p.z += 0.62f, answer(c, p); };
     h[Fact::Drunk] = [](Call* c) { E(0).isDrunk = c->in[2]; };
     h[Fact::BlipEntity] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };
     h[Fact::BlipAt] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };
@@ -430,6 +468,29 @@ void outfitLoad(const Outfit* o, int, uint8_t* result, Z64 z) {
     w().askedOutfits[o->id]++;
 }
 void outfitFree(const Outfit* o) { if (--w().askedOutfits[o->id] < 0) broken("an outfit was let go too often"); }
+bool draftLoad(uint32_t draft, int how, Z64 z) {
+    for (const uint64_t v : z.v) if (v) broken("draft: the last argument");
+    auto& d = w().drafts[draft & 0xffff];
+    if (how != 6 || !d.isTaken || d.pieces.empty()) return broken("draft: cannot be loaded"), false;
+    static uint64_t number = 0xd4af700000000;
+    d.id = ++number, w().askedOutfits[d.id]++;
+    std::memcpy(&w().var<uint8_t>(Fact::Drafts) + (draft & 0xffff) * 0x80, &d.id, 8);
+    return true;
+}
+uint64_t personLook(uint32_t id) {
+    alignas(16) static uint8_t look[0x400], outfit[0x200], groups[64][0x80];
+    static uint64_t choices[192];
+    static const void* list[1] = {outfit};
+    for (const Handle h : w().all(3)) {
+        if (w().idOf(h) != id) continue;
+        const auto& wears = w().extras[h].wears;
+        put(look, 0x154, 1u), put(look, 0x158, static_cast<const void*>(list)), put(look, 0x160, static_cast<uint32_t>(wears.size()));
+        put(outfit, 0x178, uint64_t{0x0e0e}), put(outfit, 0x180, 3u);
+        for (size_t i = 0; i < wears.size(); i++) choices[i] = wears[i], put(groups[i / 3], static_cast<int>(i % 3 * 0x28 + 8), static_cast<const void*>(&choices[i])), put(look, static_cast<int>(0x168 + 8 * (i / 3)), static_cast<const void*>(groups[i / 3]));
+        return reinterpret_cast<uint64_t>(look);
+    }
+    return 0;
+}
 uint8_t* personMake(const uint8_t* o) {
     if (get<uint16_t>(o, 0) != 1 || get<uint32_t>(o, 4) != 7 || get<uint32_t>(o, 0xc) < 8) broken("person: wrong options");
     const uint32_t place = get<uint32_t>(o, 0xc);
@@ -617,7 +678,7 @@ const std::map<Fact, const void*> routines = {
     {Fact::UiNew, (void*)uiNew}, {Fact::UiSet, (void*)uiSet}, {Fact::UiVariable, (void*)uiVariable}, {Fact::UiGet, (void*)uiGet}, {Fact::UiCall, (void*)uiCall},
     {Fact::LockTake, (void*)lockTake}, {Fact::LockDrop, (void*)lockDrop}, {Fact::ScriptNumber, (void*)scriptNumber}, {Fact::ThingHandle, (void*)thingHandle},
     {Fact::HandleThing, (void*)handleThing}, {Fact::CarMake, (void*)carMake}, {Fact::CarDelete, (void*)removeThing}, {Fact::ThingDelete, (void*)removeThing},
-    {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree},
+    {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree}, {Fact::DraftLoad, (void*)draftLoad}, {Fact::PersonLook, (void*)personLook},
     {Fact::PersonMake, (void*)personMake}, {Fact::PersonClone, (void*)personClone}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
     {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)noPointer}, {Fact::Handling, (void*)noPointer}, {Fact::Inventory, (void*)inventory},
     {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}};
@@ -986,6 +1047,29 @@ std::vector<Handle> World::all(int kind) const {
 }
 uint64_t World::modelOf(Handle h) const { const uint8_t* const t = memory(h); return t ? get<uint64_t>(get<const uint8_t*>(t, 0x20), 0x60) : 0; }
 uint32_t World::idOf(Handle h) const { const uint8_t* const t = memory(h); return t ? get<uint32_t>(t, 0x9c) : 0; }
+// The slot of a piece, from our own list: one of each kind. What is not in it, such as a head, has a slot of the body.
+uint32_t World::slotOfPiece(uint32_t id) {
+    static const auto all = [] {
+        const auto joaat = [](const std::string& t) { uint32_t n = 0; for (const char c : t) n += static_cast<uint8_t>(c), n += n << 10, n ^= n >> 6; n += n << 3, n ^= n >> 11; return n + (n << 15); };
+        std::map<uint32_t, uint32_t> m = {{0xb0d1, joaat("heads")}, {0xb0d2, joaat("bodyshape")}};
+        const std::map<std::string, std::string> slots = {{"Hats and caps", "hats"}, {"Helmets", "helmets"}, {"T-shirts and tops", "tshirts"}, {"Shirts", "shirts"}, {"Jackets and coats", "jackets"}, {"Trousers", "pants"}, {"Shorts", "shorts"},
+                                                         {"Shoes", "shoes"}, {"Dresses and jumpsuits", "dress"}, {"Hairstyles", "hair"}, {"Hair colour", "haircolor"}};
+        std::ifstream f("data/pieces.tsv");
+        std::string line;
+        for (std::getline(f, line); std::getline(f, line);) {
+            std::vector<std::string> part(1);
+            for (const char c : line) if (c == '\t') part.emplace_back(); else part.back() += c;
+            const auto s = slots.find(part[3]);
+            const uint32_t key = static_cast<uint32_t>(std::stoul(part[0], nullptr, 16));
+            // Tattoos go on five places. One hat is not known to this version.
+            m[key] = part[3] == "Tattoos" ? joaat("tattoo" + std::to_string(key % 5)) : part[1] == "Bucket Hat" ? 0 : joaat(s == slots.end() ? part[3] : s->second);
+        }
+        return m;
+    }();
+    const auto i = all.find(id);
+    return i == all.end() ? 0 : i->second;
+}
+
 void World::sit(Handle person, Handle car) {
     if (const Handle before = extras[person].car; before.low && memory(before)) extras[before].driver = {};
     extras[person].car = car;
