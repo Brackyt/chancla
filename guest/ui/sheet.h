@@ -81,6 +81,7 @@ private:
 
 // About how wide a text is. The game's letters are narrow; this is on the safe side.
 float widthOf(const char* text, float size);
+const char* tr(const char* text); // speak.cpp: in the language of the menu. Whatever is in it already stays
 
 // Three sheets go round: one is written, one is shown, one is on the way. No side ever waits for the other.
 class SheetRing {

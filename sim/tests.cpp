@@ -490,7 +490,7 @@ void usualControls() {
         CHECK(world().shownFigures() == 0);
         r.open();
         r.to({"Me"});
-        CHECK(r.shows("/ 20"));
+        CHECK(r.shows("/ 21"));
         // Cross switches, and the game does not see it.
         r.find("God mode");
         world().buttons = cross;
@@ -574,15 +574,15 @@ void usualDeck() {
         r.press(right), r.frames(20);
         CHECK(r.shows("NEVER WANTED"));
         r.press(right), r.frames(20);
-        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("3 / 20"));
+        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("3 / 21"));
         r.press(up), r.press(up), r.press(up), r.press(down), r.frames(120);
         CHECK(world().stars == 2);
         r.press(up, 90), r.frames(120); // held: all the way
         CHECK(world().stars == 6);
         r.press(left), r.press(left), r.frames(20);
-        CHECK(r.shows("1 / 20"));
+        CHECK(r.shows("1 / 21"));
         r.press(up), r.press(down); // nothing to change there
-        CHECK(r.me().isInvincible && r.shows("1 / 20"));
+        CHECK(r.me().isInvincible && r.shows("1 / 21"));
         r.press(circle), r.frames(30);
         r.press(right), r.press(cross), r.frames(30); // Vehicles
         for (int i = 0; i < 5; i++) r.press(right), r.frames(20);
@@ -1130,6 +1130,7 @@ void body() {
         r.me().isInvincible = false; // the game forgets it
         r.frames(20);
         CHECK(r.me().isInvincible);
+        world().mayAttackMe = true;
         const Handle jason = world().player;
         world().player = world().lucia; // the story goes on with somebody else
         r.frames(3);
@@ -1613,6 +1614,50 @@ void olderSettingsOf(uint32_t size) {
 }
 void olderSettings() {
     olderSettingsOf(offsetof(chancla::Saved, build)), olderSettingsOf(offsetof(chancla::Saved, moveFavourite));
+}
+
+bool isWholeText(const std::string& t) {
+    for (size_t i = 0; i < t.size(); i++) {
+        const auto c = static_cast<unsigned char>(t[i]);
+        const int more = c < 0x80 ? 0 : c >= 0xc2 && c < 0xe0 ? 1 : c >= 0xe0 && c < 0xf0 ? 2 : -1;
+        if (more < 0) return false;
+        for (int k = 0; k < more; k++) if (++i >= t.size() || (static_cast<unsigned char>(t[i]) & 0xc0) != 0x80) return false;
+    }
+    return true;
+}
+void french() {
+    for (const int look : {Run::classic, Run::deck, Run::list}) {
+        Run r(look);
+        chancla::Saved s;
+        std::memcpy(&s, r.disk.data(), sizeof s);
+        s.option[19] = 1, s.seal();
+        std::memcpy(r.disk.data(), &s, sizeof s);
+        r.play([&] {
+            r.drive(), r.open();
+            const auto save = [](const std::string& name) { std::ofstream("build/pictures/" + name + ".svg") << world().svg("<use href='#scene'/>"); };
+            const int more = look == Run::deck ? right : down;
+            r.press(static_cast<uint32_t>(more)), r.press(cross), r.frames(20);
+            for (int i = 0; i < 6; i++) r.press(static_cast<uint32_t>(more)), r.frames(6);
+            r.press(cross), r.frames(40), save("french-" + std::to_string(look));
+            r.back(2);
+            for (int i = 0; i < 1; i++) r.press(static_cast<uint32_t>(look == Run::deck ? left : up)), r.frames(6);
+            std::set<std::string> seen;
+            const auto look_ = [&] { for (const auto& t : world().shownTexts()) if (seen.insert(t).second && !isWholeText(t)) printf("    broken text: %s\n", t.c_str()), CHECK(false); };
+            const auto walk = [&] { for (int i = 0; i < 45; i++) r.frames(9), look_(), r.press(down, 2); };
+            for (int page = 0; page < 10; page++) {
+                for (int i = 0; i < page; i++) r.press(look == Run::deck ? right : down, 2), r.frames(4);
+                r.press(cross), r.frames(20), walk();
+                if (look == Run::deck) for (int i = 0; i < 30; i++) r.press(right, 2), r.frames(6), look_();
+                r.press(circle), r.frames(20);
+                for (int i = 0; i < page; i++) r.press(look == Run::deck ? left : up, 2), r.frames(4);
+            }
+            if (look == Run::classic) {
+                CHECK(seen.contains("R\xc3\xa9glages") && seen.contains("V\xc3\xa9hicules") && !seen.contains("Settings") && !seen.contains("Vehicles"));
+                CHECK(seen.contains("Vitesse du no clip") || seen.contains("Superpouvoirs"));
+            }
+            if (look == Run::deck) CHECK(seen.contains("V\xc3\x89HICULES") || seen.contains("R\xc3\x89GLAGES"));
+        });
+    }
 }
 
 void otherBodies() {
@@ -2803,7 +2848,14 @@ void monkey(uint32_t seed) {
     std::mt19937 dice(seed);
     const auto roll = [&](int n) { return static_cast<int>(dice() % static_cast<uint32_t>(n)); };
     Run r(static_cast<int>(seed % 3), seed % 4 == 0);
+    if (seed % 2) { // half of them in French
+        chancla::Saved s;
+        std::memcpy(&s, r.disk.data(), sizeof s);
+        s.option[19] = 1, s.seal();
+        std::memcpy(r.disk.data(), &s, sizeof s);
+    }
     r.console.at(Run::ready, [&] {
+        world().mayAttackMe = true;
         const Handle jason = world().player;
         r.drive(12);
         for (int i = 0; i < 24; i++) r.traffic(60 + 9.0f * static_cast<float>(i % 10), 150 + 30.0f * static_cast<float>(i / 2), static_cast<float>(roll(15)));
@@ -2956,7 +3008,7 @@ std::vector<Test> tests() {
         {"another tool after us", anotherToolComesAfterUs}, {"closed during a power", closedDuringAPower}};
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
-        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
+        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
         {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});

@@ -17,7 +17,12 @@ struct Card {
 
 template <uint32_t n> void shout(char (&out)[n], const char* text) {
     Text t(out);
-    for (; *text; text++) t << upper(*text);
+    bool isAccent = false; // the small ones of these are 0x20 above the large ones
+    for (text = tr(text); *text; text++) {
+        const auto c = static_cast<uint8_t>(*text);
+        t << (isAccent && c >= 0xa0 && c != 0xb7 && c != 0xbf ? static_cast<char>(c - 0x20) : upper(*text));
+        isAccent = c == 0xc3;
+    }
 }
 
 // Where the chosen card stands: with few cards the row is in the middle, with many it runs through below.
@@ -150,7 +155,8 @@ void row(Sheet& sheet, const Stop& stop, const Scene& s, float glide, bool isPre
     // In a long list that runs, the letter one is at.
     const float fast = clamp((size(s.speed) - 13) / 8, 0, 1);
     if (seen.isList && fast > 0) {
-        const char letter[2] = {upper(seen.name[0]), 0};
+        char first[3] = {seen.name[0], static_cast<uint8_t>(seen.name[0]) == 0xc3 ? seen.name[1] : '\0', 0}, letter[4];
+        shout(letter, first);
         sheet.slab(middle - 56, 640, 112, 112, lean, {theme().from, 0.9f * fast}, {theme().to, 0.9f * fast}, 14);
         sheet.words(letter, middle - 60, 646, 120, 74, {theme().ink, fast}, Side::Middle, Font::Heavy);
     }

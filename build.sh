@@ -7,6 +7,7 @@ export LLVM_CONFIG="$LLVM/llvm-config" PS5_PAYLOAD_SDK="${PS5_PAYLOAD_SDK:-$PWD/
 rm -rf build/gen build/guest build/host; mkdir -p build/gen build/guest build/host out
 python3 tools/facts.py facts build/gen
 python3 tools/tables.py data build/gen/tables.h
+python3 tools/words.py build/gen/words.h
 
 # All of these in parallel, and stop when one fails.
 jobs=

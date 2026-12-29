@@ -442,7 +442,7 @@ int countOf(const Stop& s) {
     return view.count;
 }
 
-const char* titleOf(const Stop& s) {
+static const char* plainTitleOf(const Stop& s) {
     if (s.page) return s.page->title;
     switch (s.way) {
     case wayGroup: return tables::pool + s.catalog->groups[s.which];
@@ -456,18 +456,24 @@ const char* titleOf(const Stop& s) {
     }
 }
 
+const char* titleOf(const Stop& s) { return tr(plainTitleOf(s)); }
+
 void see(const Stop& s, int i, Seen& o) {
     o = {};
     o.isReady = true;
     Text name(o.name), value(o.value), hint(o.hint);
     if (s.page) {
         const Row& row = s.page->rows[i];
-        name << row.name;
-        if (const Quick* const q = quickOf(*s.page, row)) hint << q->name << ". ";
-        hint << row.hint;
+        name << tr(row.name);
+        if (const Quick* const q = quickOf(*s.page, row)) hint << tr(q->name) << ". ";
+        hint << tr(row.hint);
         o.canBeQuick = canBeQuick(row);
         if (row.kind == RowKind::Line) row.tell(row.which, name), hint << o.name;
-        else row.value(value);
+        else {
+            char plain[sizeof o.value];
+            Text text(plain);
+            row.value(text), value << tr(plain);
+        }
         o.icon = row.icon, o.kind = row.kind, o.isReady = row.isReady();
         o.isOn = row.kind == RowKind::Switch && *row.number;
         if (row.kind == RowKind::Dial) o.part = clamp(static_cast<float>(*row.number - row.low) / static_cast<float>(row.high - row.low), 0, 1);
@@ -480,36 +486,36 @@ void see(const Stop& s, int i, Seen& o) {
     if (!isEntries(s)) {
         o.kind = RowKind::Folder;
         const bool isGroups = s.way == wayGroups;
-        name << tables::pool + (isGroups ? c.groups : c.makes)[i];
+        name << tr(tables::pool + (isGroups ? c.groups : c.makes)[i]);
         value << countOf(c, isGroups ? wayGroup : wayMake, i);
         return;
     }
     if (i >= view.count) return;
     const int row = view.row[i];
     o.kind = RowKind::Act, o.isList = true;
-    name << c.name(row), value << c.second(row), hint << c.verb;
+    name << c.name(row), value << tr(c.second(row)), hint << tr(c.verb);
     o.isStarred = isFavourite(c, row);
     o.picture = option::of(option::pictures_) ? c.rows[row].picture : 0;
     o.isSquare = &c == &weapons && c.rows[row].make == 1;
 }
 
 void say(const char* what, const char* value) {
-    Text(said) << what;
-    Text(saidValue) << value;
+    Text(said) << tr(what);
+    Text(saidValue) << tr(value);
     saidAt = nowMs(), saidFor = answerTime;
 }
 void sayLonger(const char* what, const char* value) { say(what, value), saidFor = 7; }
 void say(const char* what, int64_t number, const char* unit) {
     char value[48];
-    Text(value) << number << unit;
+    Text(value) << number << tr(unit);
     say(what, value);
 }
 
 void showScore(const char* name, const char* value, bool isBig) {
     if (scoreCount == size(scores) || !option::of(option::scores)) return;
     Score& s = scores[scoreCount++];
-    s.name = name, s.isBig = isBig;
-    Text(s.value) << value;
+    s.name = tr(name), s.isBig = isBig;
+    Text(s.value) << tr(value);
 }
 void showScore(const char* name, float value, const char* unit, bool isBig) {
     char text[24];
@@ -523,7 +529,7 @@ static uint64_t partyUntil;
 void celebrate(const char* name, float value, const char* unit) {
     party.name = name;
     Text out(party.value);
-    unit[0] == ' ' && unit[1] == 'm' ? out.tenths(value) << unit : out << static_cast<int>(value + 0.5f) << unit;
+    unit[0] == ' ' && unit[1] == 'm' ? out.tenths(value) << unit : out << static_cast<int>(value + 0.5f) << tr(unit);
     partyUntil = nowMs() + 2200;
 }
 
@@ -535,7 +541,7 @@ void clearQuick(int which) {
 void tellQuick(int which, Text& out) {
     const int number = option::of(quicks[which].option);
     const Row* const row = number ? rowOf(number, tabs) : nullptr;
-    out << (row ? row->name : "free");
+    out << (row ? tr(row->name) : "free");
 }
 
 bool menu::isOpen() { return opened; }

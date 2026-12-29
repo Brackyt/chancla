@@ -21,6 +21,7 @@ void Sheet::add(const Figure& f) {
 
 void Sheet::words(const char* text, float x, float y, float w, float size, Color color, Side side, Font font) {
     Layer& l = layer[upper_];
+    text = tr(text);
     if (l.texts == mostWords || !*text || color.alpha <= 0.01f || size < 1) return;
     Words& it = l.words[l.texts++];
     it.x = x, it.y = y, it.w = w, it.size = size, it.color = color, it.side = side, it.font = font;
@@ -29,8 +30,9 @@ void Sheet::words(const char* text, float x, float y, float w, float size, Color
 
 float widthOf(const char* text, float size) {
     float w = 0;
-    for (; *text; text++) {
+    for (text = tr(text); *text; text++) {
         const char c = *text;
+        if ((c & 0xc0) == 0x80) continue; // the second half of a letter with an accent
         w += c == ' ' || c == '.' || c == ',' || c == '\'' || c == 'i' || c == 'l' || c == 'I' || c == '1' ? 0.27f
              : c == 'M' || c == 'W' || c == 'm' || c == 'w' ? 0.68f
              : c >= 'a' && c <= 'z' ? 0.43f : 0.49f;
@@ -39,6 +41,7 @@ float widthOf(const char* text, float size) {
 }
 
 void Sheet::fit(const char* text, float x, float y, float w, float size, Color color, Side side, Font font) {
+    text = tr(text);
     const float wide = widthOf(text, size), smaller = wide > w ? size * w / wide : size;
     // Smaller letters stand on the same line as larger ones would.
     words(text, x, y + (size - smaller) * 0.95f, w, smaller, color, side, font);

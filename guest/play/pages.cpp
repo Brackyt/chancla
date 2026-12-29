@@ -636,6 +636,7 @@ constexpr Page cameraPage("Camera", Icon::Camera, cameraRows);
 constexpr const char* const layoutNames[] = {"Deck", "List", "Classic"};
 constexpr const char* const accentNames[] = {"Sunset", "Volt", "Lagoon", "Flamingo", "Midnight"};
 constexpr const char* const sideNames[] = {"Left", "Right"};
+constexpr const char* const languageNames[] = {"English", "Fran\xc3\xa7" "ais"};
 constexpr const char* const openingNames[] = {"R1 + D-pad Down", "D-pad Down, twice", "L1 + D-pad Down"};
 
 void allOff() {
@@ -677,6 +678,7 @@ constexpr Page quickPage("Quick buttons", Icon::Bolt, quickRows);
 
 constexpr Row settingRows[] = {
     pick("Look", Icon::Eye, opt(option::layout), layoutNames, "Deck: cards at the bottom. List: cards below each other. Classic: a plain panel").then(saveNow),
+    pick("Language", Icon::Globe, opt(option::language), languageNames, "Langue").then(saveNow),
     pick("Colour", Icon::Paint, opt(option::accent), accentNames, "").then(saveNow),
     flip("D-pad only", Icon::UpDown, opt(option::padOnly), "Cross and Circle stay with the game too. The arrows do everything").then(saveNow),
     pick("Side", Icon::Right, opt(option::side), sideNames, "Where List and Classic stand. The game has its stars on the right").then(saveNow),

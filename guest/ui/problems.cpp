@@ -3,10 +3,10 @@
 namespace chancla {
 
 void problem(const char* code, const char* what, const char* why) {
-    char text[Saved::lineSize], shown[48];
+    char text[Saved::lineSize], shown[96];
     Text(text) << code << ' ' << what << ": " << why;
     report("problem ", text);
-    Text(shown) << code << ": " << why;
+    Text(shown) << code << ": " << tr(why);
     sayLonger(what, shown);
     Saved& s = saved();
     // The same thing again and again is one line.

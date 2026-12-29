@@ -79,7 +79,7 @@ enum Way : int { wayAll, wayGroups, wayMakes, wayFavourites, wayRecent, waySearc
 
 // Everything that the look has to know about one row or one entry of a list.
 struct Seen {
-    char name[96], value[40], hint[96];
+    char name[96], value[64], hint[132];
     Icon icon;
     RowKind kind;
     bool isOn, isReady, isStarred, isList, canBeQuick;
@@ -122,7 +122,7 @@ namespace option {
 // Their places in the file on the disk.
 enum : int {
     layout = 0, accent = 1, side = 4, glide, keepOn, spawnInside, spawnReplace, spawnMaxed, spawnColour,
-    spawnAir = 12, pictures_, scores, quick, isSetUp, padOnly, opensWith, quickUp = 20, quickRight, quickLeft, firstKept = 24
+    spawnAir = 12, pictures_, scores, quick, isSetUp, padOnly, opensWith, language, quickUp = 20, quickRight, quickLeft, firstKept = 24
 };
 enum Layout : int { deck, list, classic };
 inline int& of(int which) { return saved().option[which]; }
