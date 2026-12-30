@@ -2,13 +2,13 @@
 
 ## Build 23, 30 December 2026
 
-- **Gun workshop**, under Weapons: sights, muzzles, magazines, stocks, camos, colours and finishes for the gun in your hands, one after the other, with a camera on it and one row that undoes it all. The game saves a gun the way it is. Not tried on a console yet.
+- **Gun workshop**, under Weapons: sights, muzzles, magazines, stocks, camos, colours and finishes for the gun in your hands, one after the other, with a camera on it and one row that undoes it all. The game saves a gun the way it is.
 - Car workshop: shows what is on the vehicle already, parts, paint, finish, neon and stance, before you change anything.
 - Autopilot, Reckless: drives with the style that the game uses to get away from the police, and brakes only for what is right in front.
 
 ## Build 22, 30 December 2026
 
-Everything since build 9. The readme says what was seen on a console and what was not.
+Everything since build 9.
 
 - **Your people**: everybody you bring is in one list. One by one or all together: job, any weapon, attack, heal, clothes, 235 animations, copy, into your vehicle. Somebody from the street can join too. Bodyguards fight whoever attacks you, or whoever you aim at.
 - **Clothes shop**: 6,312 single pieces, with hair, beard, make-up and tattoos, each in every colour the game has, and a camera on you. Twelve looks to keep.
@@ -53,8 +53,6 @@ Everything since build 9. The readme says what was seen on a console and what wa
 - Dominoes: they fall in one go. Each was let go too late, so the falling one hung on it for a second.
 
 ## Build 5, 29 December 2026
-
-Everybody runs has not been tried on a console yet.
 
 - Drives on water: gas, brakes and steering work there, and the vehicle stays level.
 - Everybody runs: people drop what they do first. Who does not flee is sent running to a place far away. W1 and W2 say how far it got.

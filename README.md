@@ -19,7 +19,8 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **Car workshop**: every part that fits your vehicle, seen on it at once, with paint, neon and stance.
 - **Convoy**: vehicles with drivers that come along, and the police as backup.
 - **Building**: 10,721 objects to put down, move, turn and copy, and up to six kept builds.
-- **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, autopilot, doors and switches, driving under water, weapons with aim help, no recoil, no spread and special shots, loadouts, twelve looks of your own, 397 places, weather, time, cameras.
+- **Autopilot**: to your waypoint or just around, calm, or reckless through the traffic.
+- **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, doors and switches, driving under water, weapons with aim help, no recoil, no spread and special shots, loadouts, twelve looks of your own, 397 places, weather, time, cameras.
 - **Three looks**: List, [Deck](pictures/deck.png) at the bottom of the screen, and [Classic](pictures/classic.png), in five colours.
 
 **[Download the newest build](https://github.com/Brackyt/chancla/releases/latest)**. The menu speaks English and French: Settings, Language.
@@ -57,7 +58,7 @@ Chancla checks the version and that everything is in its place before it writes 
 
 - **A newer build** can be sent while an older Chancla runs. That one takes itself out first.
 - **Taking it out**: Settings, Help and problems, About, Take the menu out. Or send `chancla-leave.elf`.
-- After a restart of the game, send it again. Your settings, favourites and garage stay: they are in `/data/chancla/settings.bin` on the console. Builds until 13 have a file of their own there, `saved.bin`, which is read once.
+- After a restart of the game, send it again. Your settings, favourites and garage stay: they are in `/data/chancla/settings.bin` on the console.
 - Do not use it together with another menu. It stops when it finds one.
 
 ## Controls
@@ -80,11 +81,11 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 ## Known problems
 
 - **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
-- **Not tried on a console yet**: the car workshop, the bank vault, no spread, and how zombies strike.
+- **Reckless is not perfect.** It overtakes and gets around who is in the way, and still gets stuck or hits somebody now and then.
 - Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.
-- Many rows have not been tried on a console by anybody yet. What was seen working: getting in and out, the looks, the controls, the ramp car with "2: moves with the car", also with the ramp at the back, the sixth star, Everybody runs, driving on water, and in Toys the huge ramp, looping, flying car, gravity gun, tornado, meteor cars, car bowling, snake and dominoes, the clothes shop, the convoy, riot, and the autopilot flat out. If a row does nothing, that is worth a report.
+- One console, one player: the big things were seen working there, but not every single row. The bank vault, for one, has not been reported yet. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.
-- Money is saved with your game. Back up first.
+- Money and the parts of your guns are saved with your game. Back up first.
 
 ## When something goes wrong
 
@@ -95,7 +96,13 @@ For a report, please give:
 - the game version and what About shows,
 - what you did just before.
 
-The log is `/data/chancla/chancla.log`. `python3 tools/receive.py CONSOLE-ADDRESS --log` brings it to your computer, into `logs/`. It has your firmware and the game's title number in it. Look through it before you post it.
+The log is `/data/chancla/chancla.log`. Get it with FTP, or with this repository and `chancla-log.elf` from the download page:
+
+```sh
+python3 tools/receive.py CONSOLE-ADDRESS --log --elf chancla-log.elf
+```
+
+That puts it into `logs/`. It has your firmware and the game's title number in it. Look through it before you post it.
 
 ## Building it
 
