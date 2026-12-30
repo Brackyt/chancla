@@ -11,56 +11,41 @@ namespace {
 constinit Door door = {};
 uint64_t lastTurn;
 
+uint32_t running() {
+    uint32_t number = 0;
+    routine<void(uint32_t*)>(Fact::ScriptNumber)(&number);
+    return number;
+}
+// Where the game keeps, for each thread, which script it runs. The simulated game has it behind its clock.
+uint64_t threadSlot() {
+    if (link().clock) return link().clock + 8;
+    uint64_t thread = 0;
+#ifdef __x86_64__
+    __asm__("movq %%fs:0, %0" : "=r"(thread));
+#endif
+    return thread - 0x180;
+}
+// The oldest one that is alive. It goes on for as long as the game does.
+uint64_t oldestScript(uint32_t& number) {
+    constexpr int listed = 16;
+    const uint64_t list = game<uint64_t>(Fact::ScriptList);
+    uint64_t best = 0;
+    number = UINT32_MAX;
+    for (uint64_t i = 0; isPointer(list) && i < listed; i++) {
+        const uint64_t script = at<uint64_t>(list + 8 * i);
+        if (!isPointer(script) || at<uint64_t>(script) != live(Fact::ScriptClass)) continue;
+        const uint32_t n = at<uint32_t>(script + 0x350);
+        if (at<uint8_t>(script + 0x34c) == 7 || n == 0 || at<uint64_t>(script + 0x380) == 0 || n >= number) continue;
+        best = script, number = n;
+    }
+    return best;
+}
+
 // Cameras, objects and models that no script asked for are forgotten at once, or crash the game. When we come at a
 // moment where none is at work, we stand in for one that always runs, until our turn is over.
-class AsScript {
-public:
-    AsScript() {
-        constexpr int listed = 16;
-        if (running() != 0 || !have<Fact::ScriptList, Fact::ScriptClass, Fact::ScriptOwner>()) return;
-        slot_ = link().clock ? testSlot() : threadSlot();
-        const uint64_t list = game<uint64_t>(Fact::ScriptList);
-        if (!isPointer(list) || at<uint64_t>(slot_) != 0) { slot_ = 0; return; }
-        uint64_t best = 0;
-        uint32_t number = UINT32_MAX;
-        for (uint64_t i = 0; i < listed; i++) {
-            const uint64_t script = at<uint64_t>(list + 8 * i);
-            if (!isPointer(script) || at<uint64_t>(script) != live(Fact::ScriptClass)) continue;
-            const uint32_t n = at<uint32_t>(script + 0x350);
-            if (at<uint8_t>(script + 0x34c) == 7 || n == 0 || at<uint64_t>(script + 0x380) == 0 || n >= number) continue;
-            best = script, number = n;
-        }
-        if (!best) { slot_ = 0; return; }
-        alignas(16) static uint64_t stand[0xa0 / 8];
-        for (uint64_t& word : stand) word = 0;
-        stand[0] = live(Fact::ScriptOwner), stand[1] = best;
-        putAt(slot_, reinterpret_cast<uint64_t>(stand));
-        if (running() == number) return;
-        putAt<uint64_t>(slot_, 0);
-        slot_ = 0;
-    }
-    ~AsScript() {
-        if (slot_) putAt<uint64_t>(slot_, 0);
-    }
-    AsScript(const AsScript&) = delete;
-    bool isGood() const { return slot_ || running() != 0; }
-
-private:
-    static uint32_t running() {
-        uint32_t number = 0;
-        routine<void(uint32_t*)>(Fact::ScriptNumber)(&number);
-        return number;
-    }
-    // Where the game keeps, for each thread, which script it runs.
-    static uint64_t threadSlot() {
-        uint64_t thread = 0;
-#ifdef __x86_64__
-        __asm__("movq %%fs:0, %0" : "=r"(thread));
-#endif
-        return thread - 0x180;
-    }
-    static uint64_t testSlot() { return link().clock + 8; } // the simulated game has it behind its clock
-    uint64_t slot_ = 0;
+struct AsScript {
+    const SameScript stand{running() == 0};
+    bool isGood() const { return stand.isGood() || running() != 0; }
 };
 
 void turn(Link& l) {
@@ -90,6 +75,21 @@ void turn(Link& l) {
     sheets.hand();
 }
 
+}
+
+SameScript::SameScript(bool isNeeded) {
+    if (!isNeeded || !have<Fact::ScriptList, Fact::ScriptClass, Fact::ScriptOwner>()) return;
+    uint32_t number;
+    const uint64_t script = oldestScript(number);
+    if (!script) return;
+    slot_ = threadSlot(), before_ = at<uint64_t>(slot_);
+    stand_[0] = live(Fact::ScriptOwner), stand_[1] = script;
+    putAt(slot_, reinterpret_cast<uint64_t>(stand_));
+    if (running() == number) return;
+    putAt(slot_, before_), slot_ = 0;
+}
+SameScript::~SameScript() {
+    if (slot_) putAt(slot_, before_);
 }
 
 bool isPaused() { return nowMs() - peek(lastTurn) > 300; }

@@ -34,7 +34,7 @@ void takeOverLooks();
 void useDress(int slot), keepDress(int slot), tellDress(int slot, Text& out);
 // ---- acts.cpp: animations
 void act(int row), stopAct();
-void playClip(Handle who, uint32_t dictionary); // has to be loaded
+void playClip(Handle who, uint32_t dictionary, uint32_t clip = joaat("base"), int ms = -1); // has to be loaded. ms: only once, for that long
 bool clipReady(uint32_t dictionary); // asks for it
 // ---- crew.cpp: the people we brought, one by one or all of them
 enum Job : int { follows, guards, stays, walks, jobCount };
@@ -66,7 +66,7 @@ struct Duel {
 };
 void engage(const Now& n, Duel& d, Handle who, Handle target);
 void watch(const Now& n, Duel& d, Handle who); // in each frame: a shot is over quickly
-void fightOn(const Now& n, Duel& d, Handle who, Handle target, uint32_t gun, int harm, float pace = 3); // a few times a second. gun 0: with the fists
+void fightOn(const Now& n, Duel& d, Handle who, Handle target, uint32_t gun, int harm); // a few times a second. gun 0: with the fists
 void callGuards();
 extern int fights, fightsPolice, guardCount, guardLook, guardGun, guardSafe, guardForm;
 extern const char* const fightNames[3];

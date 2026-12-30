@@ -5,8 +5,9 @@
 namespace chancla::player {
 
 // ---- body.cpp
-extern int godMode, godFair, stamina, lungs, standing, unseen, ignoredByAll, drunk, clean;
+extern int godMode, stamina, lungs, standing, unseen, ignoredByAll, drunk, clean;
 void heal(), armour(), wash();
+void guardFocus(const Now& now, const char* during); // right after loading
 // ---- law.cpp
 extern int neverWanted, stars, holdStars;
 void starsChanged(), watchStars(const Now& now);
@@ -22,7 +23,7 @@ void shout();
 bool isFlying(); // until both feet are on the ground again
 // ---- arms.cpp
 void useWeapon(int row);
-extern int endlessAmmo, noReload, rounds, noRecoil, force;
+extern int endlessAmmo, noReload, rounds, noRecoil, noSpread, force;
 extern const char* const roundNames[8];
 extern int homing, trigger, special;
 extern const char* const homingNames[3];

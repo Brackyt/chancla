@@ -1,5 +1,6 @@
 # The same facts as 01.003.001.txt, for the version before it. NOBODY HAS RUN THIS MENU ON THIS VERSION YET.
-# Where the numbers come from: CREDITS.md.
+# Every number agrees between the tables that have it (CREDITS.md). Parts inside of structures are taken to be the same.
+# Addresses are for an image at `image`; the loader moves them to where the game really is.
 version 01.002.001
 titles  PPSA01547 PPSA38500
 image   0x400000
@@ -159,6 +160,9 @@ native  stamina          option 0x7041890 0x76405de098a97f2f hf
 native  person_flag      option 0x703ee80 0x40be3b9ce6ec01b3 hib
 native  breath           option 0x70534c0 0xd7261add945bd73a hf
 native  focus_meter      option 0x7087cb0 0x74c5d2daf356c98e hif
+native  focus_amount     option 0x7087590 0xcb46515410d66217 hi>f
+native  focus_active     option 0x7080f40 0x82569a0f4e9ddc34 hi>b
+native  focus_enabled    option 0x7081940 0xa062b76b21937a68 hi>b
 native  plate_most       option 0x704b4a0 0x9b2b5774602469a3 hi>f
 native  plate_set        option 0x7043ac0 0xc3357af4a6e5dec9 hfi
 native  may_fall         option 0x703ed40 0xa95ab1d54ed7c88f hb
@@ -286,7 +290,7 @@ native  picture_loaded   option 0x7166690 0xcbefb608075b7a5b k>b
 native  burn             option 0x6f54400 0x5bb297dd3b238be7 hfii
 native  character_now    option 0x707c8d0 0x6bb683fc651cce47 i>i
 native  patrols          option 0x7045570 0xfdb2ac92efd1974d b
-# the law, as tests in the running game show it: wanted_set only ever raises
+# the law: wanted_set only ever raises
 native  wanted_limit     option 0x6fbbea0 0x11dc91e6d75b42d3 i
 native  wanted_off       option 0x6fbf3e0 0xc6e004e4798b2ec7 hb
 native  wanted_is_off    option 0x6fbb3a0 0x607bec74a4846816 h>b
@@ -359,9 +363,8 @@ native  draft_remove     option 0x6fb1940 0x015459341c6a1f83 ii>b
 native  draft_free       option 0x6faeea0 0x8d7fc24751107432 i
 native  piece_slot       option 0x6facab0 0xdd880d8f2b9452e2 i>i
 native  drive_brake      option 0x7131580 0x4cc61ed63bd62311 hhii
-# the companion at the wheel, following like the game does, how somebody fights with the fists
+# the companion at the wheel, following like the game does
 native  drive_auto       option 0x713ef90 0xb79c24d385de0363 hivfi
-native  drive_auto_free  option 0x7151ca0 0x56e97964cdfbf2a6 hb
 native  drive_auto_may   option 0x71c01a0 0x07e9c92eec14d8a4 hb
 native  drive_auto_on    option 0x71b6670 0xba00e44be991c666 hb
 native  drive_auto_is    option 0x7149f10 0xbcc93dce29e0a883 h>b
@@ -371,10 +374,18 @@ native  drive_care       option 0x71a3510 0x1b9c1d158b720c17 hfff
 native  chase_room       option 0x714daf0 0x5341b1229c649bd0 hf
 native  chase_start      option 0x7147680 0xa012fe5ff833dc7f hif
 native  car_racing       option 0x71c0eb0 0x8b9e8081d61ec556 hb
-native  brawl_set        option 0x7045e90 0xd7732a927457c33b hi
-native  brawl_get        option 0x7044710 0xbba013ae1394a641 h>i
-# does somebody hit, how the other one of the two drives
 native  in_melee         option 0x70426a0 0xe152aea6b1df64d3 h>b
-native  drive_preset     option 0x71a05f0 0xf695bb46f6b5fd33 hi
+# doors, what is inside a set of moves, how a weapon shoots
+native  door_of          option 0x6f114f0 0x00d31bce46639701 h>k
+native  door_open        option 0x6f118a0 0xd86113579ec79365 kfbi
+native  door_lock        option 0x6f111f0 0x395269f19e3f424e kbiii
+native  door_closed      option 0x6f104c0 0xeeba5eb63ace1175 k>b
+routine clip_set         option -
+routine weapon_sheet     option 0x1ed7be0
+routine person_part      option -
+routine held_item        option -
+routine door_state       option -
+routine door_layer       option -
+datum   recoil_box       option -
+# what a vehicle was told by the game
 routine car_mind         option -
-routine car_habits       option -

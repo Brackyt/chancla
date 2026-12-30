@@ -7,6 +7,7 @@
 #include "parts.h"
 #include "player.h"
 #include "travel.h"
+#include "world.h"
 
 namespace chancla {
 
@@ -214,7 +215,7 @@ public:
                 const Vec v = away.unit() * speed + upOnly(3 + speed * 0.3f);
                 fling(h, true, v);
                 if (flyingCount_ < most_) flying_[flyingCount_++] = {h, v, n.ms};
-                native(Fact::CamShake, joaat("hand_shake"), 0.8f);
+                world::jolt(0.8f);
             }
         }
         for (int i = 0; i < found; i++) one_[i] = now[i];
@@ -297,7 +298,7 @@ void player::shout() {
             hit++;
         }
     }
-    native(Fact::CamShake, joaat("hand_shake"), 2.0f);
+    world::jolt(2.0f);
     say("Shout", hit, hit == 1 ? " flies" : " fly");
 }
 

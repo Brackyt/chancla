@@ -1,5 +1,25 @@
 # Changelog
 
+## Build 22, 30 December 2026
+
+Everything since build 9. The readme says what was seen on a console and what was not.
+
+- **Your people**: everybody you bring is in one list. One by one or all together: job, any weapon, attack, heal, clothes, 235 animations, copy, into your vehicle. Somebody from the street can join too. Bodyguards fight whoever attacks you, or whoever you aim at.
+- **Clothes shop**: 6,312 single pieces, with hair, beard, make-up and tattoos, each in every colour the game has, and a camera on you. Twelve looks to keep.
+- **Car workshop**: the same for vehicles. One kind of part after another, seen at once, with a camera on the place. Paint, stance, and one row that undoes it all.
+- **Superpowers**: no clip, flying, jetpack, wingsuit, running up walls, super punch, heat vision, and a shout.
+- **Chaos**: zombies that walk up and strike, a riot, a black hole, no gravity, raining animals. Enemies in squads, and survival in waves.
+- **Building**: 10,721 objects to move, turn and copy, and six kept builds.
+- **Vehicles**: a convoy that follows you through traffic, police backup, doors and switches, the sea floor or a submarine, your whole fleet in one list.
+- **Autopilot**: Calm, or Reckless, which overtakes along the route to your waypoint and only brakes late. Behind somebody who does not go, it backs up and takes the other side of the road.
+- **Weapons**: aim help, auto fire, special shots, loadouts, no recoil and no spread.
+- **Travel**: on foot you can move again after a teleport. Walk through doors, and open the bank vault you stand at.
+- **Games**: a checkpoint race, drift and stunt points, top speed, with records.
+- A blow shakes the camera for a moment, and no longer for the rest of the evening.
+- The menu is a list beside the game now. The Deck is still there: Settings, Look.
+- The menu has plain names, a page opens where you left it, and it speaks French too.
+- Everything off switches off everything. What is called off while it loads does not come any more. Settings have a file of their own.
+
 ## Build 9, 29 December 2026
 
 - Huge ramp and looping: every piece goes to its place, and all of them go away again. With many things in the world, the menu took the same piece several times for a new one and lost the others.

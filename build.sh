@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds chancla.elf, chancla-leave.elf that takes it out again, and chancla-dump.elf for tools/receive.py, into out/. Sends nothing anywhere.
+# Builds chancla.elf, chancla-leave.elf that takes it out again, and chancla-dump.elf and chancla-log.elf for tools/receive.py, into out/. Sends nothing anywhere.
 set -eu
 cd "$(dirname "$0")"
 LLVM=${LLVM:-$(brew --prefix llvm@18)/bin}
@@ -27,12 +27,13 @@ if [ "${1:-}" = guest ]; then exit 0; fi
 
 CXX="$PS5_PAYLOAD_SDK/bin/prospero-clang++"
 HOST="-std=c++20 -O2 -fno-exceptions -fno-rtti -Wall -Wextra -Werror -Ibuild/gen -Ishared -Ihost -ffile-prefix-map=$PWD/="
-for f in image inspect session ps5 leave main dumper dump; do go "$CXX" $HOST -c "host/$f.cpp" -o "build/host/$f.o"; done
+for f in image inspect session ps5 leave main dumper dump log; do go "$CXX" $HOST -c "host/$f.cpp" -o "build/host/$f.o"; done
 go "$PS5_PAYLOAD_SDK/bin/prospero-clang" "-DCHANCLA_GUEST=\"build/guest.bin\"" -c host/guest.S -o build/host/guest.o
 finish
 cd build/host
 go "$CXX" -Wl,--strip-debug -o ../../out/chancla.elf main.o guest.o image.o inspect.o session.o ps5.o
 go "$CXX" -Wl,--strip-debug -o ../../out/chancla-dump.elf dump.o dumper.o ps5.o session.o image.o inspect.o
+go "$CXX" -Wl,--strip-debug -o ../../out/chancla-log.elf log.o ps5.o session.o image.o inspect.o
 go "$CXX" -Wl,--strip-debug -o ../../out/chancla-leave.elf leave.o ps5.o session.o image.o inspect.o
 finish
 cd ../../out && shasum -a 256 ./*.elf | tee SHA256SUMS

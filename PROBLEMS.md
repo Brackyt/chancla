@@ -1,6 +1,6 @@
 # Codes on the screen
 
-Settings, Last problems keeps the last ten, also after a restart. Settings, Before the last end shows the last lines before the menu or the game ended.
+Settings, Help and problems, Last problems keeps the last ten, also after a restart. Log of last time, on the same page, shows the last lines before the menu or the game ended.
 
 | Code | Means | What to do |
 |---|---|---|
@@ -16,12 +16,17 @@ Settings, Last problems keeps the last ten, also after a restart. Settings, Befo
 | **M1**, **M2** | the wallet was not found or makes no sense. Nothing was written | report it |
 | **M3**, **M4** | the game refused the money, or it did not arrive | report it |
 | **G1** | a weapon did not come | which one? |
+| **A1** | the game did not bring an animation | which one? |
+| **G2** | somebody of yours did not get the weapon | who, and which weapon? |
+| **K1**, **K2** | a copy of somebody was refused, or was made and not found | report it |
 | **V1**, **P1**, **O1** | a vehicle, person or object did not come, with the reason | which one? |
 | **P2**, **P3** | clothes or another body did not work | which one? |
+| **P4** | Clothes: a piece was not put on, with the reason | which piece, and as whom? |
 | **R1** | Ramp car: four cars in a row met the ramp and stayed on the road, and a line from above does not find anything solid | switch Ramp physics, then Angle. Report which one you had |
 | **R2** | the same, although the ramp is seen as solid | the same |
 | **W1** | Everybody runs: people were told, and none of them runs. The numbers: how many were told, how many of them the game says are fleeing | report the numbers |
 | **W2** | Everybody runs: there are people, but none that may be told | report the numbers |
+| **D1** | the door of a bank vault was unlocked and told to open, and stays shut | which bank? |
 | **T1** | took too long in a frame again and again, switched off | report it |
 | **T2** | no ground found at the end of a trip, back again | where to? |
 | **H1** | full health is not known | report it |

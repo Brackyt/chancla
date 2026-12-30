@@ -1,4 +1,4 @@
-// Stars and the police. What the calls do comes from tests in the running game:
+// Stars and the police. What is known about the calls:
 //   - the game keeps a score, and the stars follow it. `wanted_set` only ever raises. To get to a lower number, everything
 //     has to be cleared first.
 //   - it does not go above the highest number that the game allows at that moment, so that one comes first.

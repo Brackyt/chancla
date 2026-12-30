@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "dumper.h"
+#include "sendlog.h"
 #include "target.h"
 #include "world.h"
 
@@ -31,6 +32,10 @@ int main(int argc, char** argv) {
     console.isHidden = way == "hidden";
     const int line = chancla::connectTo(target);
     if (line < 0) return puts("nobody listens"), 1;
+    if (way == "log") {
+        const bool isSent = chancla::sendLogs(line, target.token, argv[3]);
+        return close(line), puts(isSent ? "fake console: done" : "fake console: not sent"), 0;
+    }
     size_t sent = 0;
     const std::string why = chancla::Dumper(console).run(target.token, [&](const void* bytes, size_t n) {
         if (way == "breaks" && (sent += n) > (20u << 20)) return false;

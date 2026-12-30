@@ -46,6 +46,8 @@ int markPlace(const Vec& where), markOf(Handle who, uint32_t style);
 void unmark(int mark);
 // ---- passage.cpp: doors and gates that are no obstacle
 extern int openDoors;
+void openVault();
 void toCamera(); // camera.cpp
+void jolt(float strength); // a blow that the camera feels, for a moment
 
 }

@@ -111,14 +111,22 @@ void place(const Now& n) {
     if ((eye - middle).size() > far * 6 + 60) eye = to, look = middle;
 }
 
+// A shake goes on until somebody ends it. It starts at 1, as one of an earlier build may still be going.
+constinit uint64_t joltUntil = 1;
+bool isShaking;
+void endShake() { native(Fact::CamShakeEnd, true), isShaking = false, joltUntil = 0; }
+
 void lensFrame(const Now& n) {
     static uint64_t again;
+    if (joltUntil && n.ms < joltUntil) return;
+    if (joltUntil || (isShaking && !shake)) endShake(), again = 0;
     if (!shake || n.ms < again) return;
+    isShaking = true;
     again = n.ms + 500;
     if (!native<bool>(Fact::CamShaking)) native(Fact::CamShake, joaat("hand_shake"), static_cast<float>(shake) / 25);
 }
 
-bool isOn() { return wantsOwn() || number || shake; }
+bool isOn() { return wantsOwn() || number || shake || isShaking || joltUntil; }
 
 void frame(const Now& n) {
     lensFrame(n);
@@ -147,12 +155,17 @@ bool sliderOn[size(sliders)];
 
 const Power cameraPower = {"Camera", isOn, frame, [] {
                                camera = Own, watched = {}, shake = 0, effect = 0;
-                               endCamera();
+                               endCamera(), endShake();
                                for (const Slider& s : sliders) *s.value = 0;
                                lookChanged(), effectChanged();
                                if (firstPerson) firstPerson = 0, firstPersonChanged();
                                return true;
                            }};
+
+void world::jolt(float strength) {
+    native(Fact::CamShake, joaat("hand_shake"), strength);
+    joltUntil = nowMs() + 400;
+}
 
 void world::watch(Handle what, const Vec& from, uint32_t ms, float above) {
     if (camera == Free) return;

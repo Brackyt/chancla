@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Gets the image of the running game from your own console: receive.py CONSOLE-ADDRESS
+"""Gets something from your own console: receive.py CONSOLE-ADDRESS for the image of the running game, and with --log for Chancla's log.
 
-Sends out/chancla-dump.elf to the console's ELF loader and saves what comes back in dumps/. It reads only: nothing changes
+With --log it sends out/chancla-log.elf, and saves the log of now and the one before in logs/. Without it
+it sends out/chancla-dump.elf to the console's ELF loader and saves what comes back in dumps/. It reads only: nothing changes
 in the game or on the console's disk. The file is part of the game, so keep it to yourself.
 """
 import argparse
@@ -22,14 +23,17 @@ def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument("console", help="the console's address in your network, such as 192.168.1.20")
     ask.add_argument("--port", type=int, default=9021, help="of the ELF loader")
-    ask.add_argument("--elf", type=Path, default=root / "out/chancla-dump.elf")
-    ask.add_argument("--to", type=Path, default=root / "dumps", help="folder for the file")
+    ask.add_argument("--log", action="store_true", help="Chancla's own log, not the game")
+    ask.add_argument("--elf", type=Path)
+    ask.add_argument("--to", type=Path, help="folder for the file")
     a = ask.parse_args()
+    a.elf = a.elf or root / ("out/chancla-log.elf" if a.log else "out/chancla-dump.elf")
+    a.to = a.to or root / ("logs" if a.log else "dumps")
     console = socket.gethostbyname(a.console)
 
     elf = a.elf.read_bytes()
     if elf.count(MARK) != 1:
-        sys.exit(f"{a.elf} is not the dump tool")
+        sys.exit(f"{a.elf} is not a tool that sends something back")
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as way:  # sends nothing, only asks which way leads there
         way.connect((console, a.port))
         own = way.getsockname()[0]
@@ -51,12 +55,10 @@ def main():
             line.close()
     line.settimeout(60)
     a.to.mkdir(parents=True, exist_ok=True)
-    save(line, token, a.to)
+    (save_log if a.log else save)(line, token, a.to)
 
 
-def save(line, token, folder):
-    total = hashlib.sha256()
-
+def taker(line):
     def take(size):
         out = bytearray()
         while len(out) < size:
@@ -65,6 +67,24 @@ def save(line, token, folder):
                 sys.exit("it ended too early: see the message on the console. Nothing was saved")
             out += piece
         return bytes(out)
+    return take
+
+
+def save_log(line, token, folder):
+    take = taker(line)
+    if take(8) != b"CHANCLOG" or take(16) != token:
+        sys.exit("this is not from our log tool")
+    texts = [take(struct.unpack("<I", take(4))[0]) for _ in range(2)]
+    for name, text in zip(("chancla.log", "chancla.old.log"), texts):
+        if text:
+            (folder / name).write_bytes(text)
+            print(f"{folder / name}, {len(text.splitlines())} lines")
+    if not any(texts):
+        sys.exit("there is no log on the console yet")
+
+
+def save(line, token, folder):
+    total, take = hashlib.sha256(), taker(line)
 
     first = take(HEAD.size)
     magic, theirs, title, base, version, count = HEAD.unpack(first)

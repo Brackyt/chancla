@@ -49,6 +49,9 @@ void fullyTuned();
 void newPlate();
 void spinPart(int which, int by);
 void tellPart(int which, Text& out);
+// The workshop: the same parts, kind after kind, with a camera on them
+extern int workCamera;
+void spinWork(int, int by), tellWork(int, Text& out), spinWorkPart(int, int by), tellWorkPart(int, Text& out), takeWorkOff(), undoWork();
 int partKinds();
 const char* partKind(int which);
 extern const char* const colourNames[28];
@@ -58,7 +61,7 @@ extern int colour1, colour2, colour3, finish, neon, height, wheelSize, rimSize, 
 void colourChanged(), finishChanged(), neonChanged(), stanceChanged();
 
 // ---- driving (driver.cpp)
-extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes, hop, boost, onWater, underWater, glue, pull, rainbow, rainbowPace, glow, autopilot, seenMode, seenStyle, seenSpeed, seenPreset;
+extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes, hop, boost, onWater, underWater, glue, pull, rainbow, rainbowPace, glow, autopilot;
 extern const char* const underNames[3];
 extern const char* const paceNames[3];
 extern const char* const pullNames[5];
@@ -66,8 +69,8 @@ extern const char* const pullNames[5];
 // of the road and run red lights, but still brake for what they cannot get around.
 inline constexpr int drivesFast = 0x510217;
 void skilled(Handle driver); // the best driver there is, and no racing driver: those take corners too fast
-extern const char* const autopilotNames[4];
-void tellSeen(int, Text& out);
+extern const char* const autopilotNames[2];
 void driveToWaypoint(), driveAround(), autopilotChanged(), stopAutopilot();
+bool isAutopilot(); // it drives right now
 
 }

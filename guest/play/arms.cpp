@@ -8,7 +8,7 @@
 
 namespace chancla {
 
-int player::endlessAmmo, player::noReload, player::rounds, player::noRecoil, player::force, player::homing, player::trigger, player::special;
+int player::endlessAmmo, player::noReload, player::rounds, player::noRecoil, player::noSpread, player::force, player::homing, player::trigger, player::special;
 constexpr const char* const player::homingNames[] = {"Off", "Near the middle", "Anywhere in sight"};
 constexpr const char* const player::triggerNames[] = {"Off", "Who attacks me", "Everybody"};
 constexpr const char* const player::specialNames[] = {"Nothing more", "Take me there", "Throw a car", "Kill at once", "Take it away", "Lift it up"};
@@ -84,7 +84,6 @@ bool wasEndless, wasFull;
 uint8_t recoil;
 bool hasRecoil;
 
-bool isOn() { return gift.isBusy() || waitingCount || endlessAmmo || noReload || rounds || noRecoil || force || homing || isSteering || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
 
 // Where the player aims, and what is there.
 bool aimedAt(const Now& n, float far, Vec& where, Handle& what) {
@@ -103,6 +102,84 @@ uint32_t inHand(Handle who) {
     native<bool>(Fact::WeaponHeld, who, &weapon[0], 0, 0);
     return weapon[0] == bareHands || weapon[0] == emptyHands ? 0 : weapon[0];
 }
+
+// Where the bullets go. Both are numbers of a kind of weapon, so whoever holds the same one gets them too, and the old ones come back.
+//   spread: how far a bullet strays, and how much wider that gets with each shot
+//   recoil: boxes with a lowest and a highest push, one of which is drawn for each shot
+class Steady {
+public:
+    void frame(const Now& n) {
+        if (!noSpread || !noRecoil) giveBack(noSpread != 0, noRecoil != 0);
+        if ((!noSpread && !noRecoil) || n.ms < next_) return;
+        next_ = n.ms + 150;
+        const uint32_t weapon = inHand(n.player);
+        if (!weapon) return;
+        if (noSpread && known(Fact::WeaponSheet))
+            if (const uint64_t sheet = sheetOf(weapon)) still(sheet + 0x20, 1, weapon), still(sheet + 0x4c, 1, weapon);
+        if (noRecoil && have<Fact::PersonPart, Fact::HeldItem, Fact::RecoilBox>() && !n.car) boxes(n);
+    }
+    void giveBack(bool keepsSpread = false, bool keepsRecoil = false) {
+        for (int i = 0; i < count_; i++) {
+            const Kept& k = kept_[i];
+            if (k.weapon ? keepsSpread : keepsRecoil) continue;
+            // Only where the same thing still is.
+            const bool isThere = k.weapon ? sheetOf(k.weapon) == k.sheet : at<uint64_t>(k.place - 0x10) == live(Fact::RecoilBox);
+            for (int v = 0; isThere && v < k.count; v++) putAt(k.place + 4ull * v, k.was[v]);
+            kept_[i--] = kept_[--count_];
+        }
+    }
+    bool isOn() const { return count_ > 0; }
+
+private:
+    struct Kept {
+        uint64_t place, sheet;
+        uint32_t weapon; // 0: a box
+        int count;
+        float was[8];
+    };
+    static uint64_t sheetOf(uint32_t weapon) {
+        const Calling calling(Fact::WeaponSheet);
+        const uint64_t what = routine<uint64_t(uint32_t)>(Fact::WeaponSheet)(weapon), about = isPointer(what) ? at<uint64_t>(what + 0x28) : 0, sheet = isPointer(about) ? at<uint64_t>(about + 0x60) : 0;
+        return isPointer(sheet) ? sheet : 0;
+    }
+    void still(uint64_t place, int count, uint32_t weapon = 0) {
+        for (int i = 0; i < count_; i++)
+            if (kept_[i].place == place) return;
+        if (count_ == size(kept_)) return;
+        Kept k = {place, weapon ? sheetOf(weapon) : 0, weapon, count, {}};
+        for (int i = 0; i < count; i++) {
+            k.was[i] = at<float>(place + 4ull * i);
+            if (!(k.was[i] > -1000 && k.was[i] < 1000)) return; // that is something else
+        }
+        kept_[count_++] = k;
+        for (int i = 0; i < count; i++) putAt(place + 4ull * i, 0.0f);
+    }
+    void boxes(const Now& n) {
+        const Calling calling(Fact::HeldItem);
+        const uint64_t part = routine<uint64_t(uint32_t)>(Fact::PersonPart)(n.body.id()), owner = isPointer(part) ? at<uint64_t>(part + 0x1420) : 0;
+        const uint64_t item = isPointer(owner) ? routine<uint64_t(uint64_t, int)>(Fact::HeldItem)(owner, at<int>(part + 0x14c0)) : 0;
+        constexpr int isWeapon = 8;
+        const uint64_t kind = isPointer(item) ? at<uint64_t>(item) : 0;
+        if (!isPointer(kind) || at<int>(kind - 0x18) != isWeapon) return;
+        const uint64_t weapon = at<uint64_t>(item + 0x40), states = isPointer(weapon) ? at<uint64_t>(weapon + 0xba0) : 0;
+        if (!isPointer(states)) return;
+        const int count = at<int>(states + 0x28);
+        for (int i = 0; i < count && i < 3; i++) {
+            const uint64_t state = at<uint64_t>(states + 0x10 + 8ull * i), pattern = isPointer(state) ? at<uint64_t>(state) : 0, shots = isPointer(pattern) ? at<uint64_t>(pattern + 0x30) : 0;
+            const int rows = isPointer(shots) ? at<uint16_t>(pattern + 0x38) : 0;
+            for (int r = 0; r < rows && r < 40; r++) {
+                const uint64_t list = at<uint64_t>(shots + 0x18ull * r + 8);
+                const int boxes = isPointer(list) ? at<uint16_t>(shots + 0x18ull * r + 0x10) : 0;
+                for (int b = 0; b < boxes && b < 8; b++)
+                    if (const uint64_t box = at<uint64_t>(list + 8ull * b); isPointer(box) && at<uint64_t>(box) == live(Fact::RecoilBox)) still(box + 0x10, 8);
+            }
+        }
+    }
+    Kept kept_[160] = {};
+    int count_ = 0;
+    uint64_t next_ = 0;
+};
+constinit Steady steady = {};
 
 bool isPersonThing(Handle h) {
     const Thing t = exists(h) ? thingOf(h) : Thing();
@@ -296,6 +373,8 @@ void onShot(const Now& n) {
     }
 }
 
+bool isOn() { return gift.isBusy() || waitingCount || endlessAmmo || noReload || rounds || noRecoil || noSpread || steady.isOn() || force || homing || isSteering || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
+
 void frame(const Now& n) {
     if (n.isDead) {
         if (isPushing) isPushing = false, pad::pushForGame(0);
@@ -312,6 +391,7 @@ void frame(const Now& n) {
         if (noRecoil && !hasRecoil && known(Fact::Recoil)) recoil = game<uint8_t>(Fact::Recoil), hasRecoil = true;
         if (hasRecoil) gameSet<uint8_t>(Fact::Recoil, noRecoil ? 0 : recoil), hasRecoil = noRecoil;
     }
+    steady.frame(n);
     aimLock.frame(n);
     pullTrigger(n);
     armOthers(n);
@@ -321,9 +401,10 @@ void frame(const Now& n) {
 
 bool stop() {
     gift.cancel();
-    endlessAmmo = noReload = rounds = noRecoil = force = homing = trigger = special = 0;
+    endlessAmmo = noReload = rounds = noRecoil = noSpread = force = homing = trigger = special = 0;
     if (isPushing) isPushing = false, pad::pushForGame(0);
     aimLock.end();
+    steady.giveBack();
     maker::cancel(thrownCar), waitingCount = 0;
     if (exists(holder) && wasEndless) native(Fact::AmmoEndless, holder, false);
     if (exists(holder) && wasFull) native(Fact::ClipEndless, holder, false);

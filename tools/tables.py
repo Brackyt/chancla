@@ -99,6 +99,9 @@ wear = [(number(r["key"]), text(r["name"])) for r in sorted(rows("outfits"), key
 body.append("struct Outfit { uint32_t key, name; };")
 body.append("inline constexpr Outfit outfitRows[] = {" + ",".join(f"{{{k:#x},{n}}}" for k, n in wear) + "};")
 
+parts = sorted((number(r["key"]), text(r["name"])) for r in rows("parts"))
+body.append("inline constexpr Outfit partRows[] = {" + ",".join(f"{{{k:#x},{n}}}" for k, n in parts) + "}; // in the order of their keys")
+
 for data in (cars, guns, people, things, spots, acts, pieces):
     keys = [d["key"] for d in data]
     if len(set(keys)) != len(keys):
@@ -108,4 +111,4 @@ numbers = ",".join(map(str, pool))
 target.write_text("// Made by tools/tables.py. Do not edit.\n#pragma once\n#include <stdint.h>\nnamespace chancla::tables {\n"
                   "struct Entry { uint64_t key, picture; uint32_t name, second; uint16_t group, make; };\n"
                   + "\n".join(body) + f"\ninline constexpr char pool[] = {{{numbers}}};\n}}\n")
-print(f"tables: {len(cars)} vehicles, {len(guns)} weapons, {len(people)} people, {len(things)} objects, {len(spots)} places, {len(wear)} outfits, {len(acts)} animations, {len(pieces)} pieces to wear, {len(pool) // 1024} KB of names")
+print(f"tables: {len(cars)} vehicles, {len(guns)} weapons, {len(people)} people, {len(things)} objects, {len(spots)} places, {len(wear)} outfits, {len(acts)} animations, {len(pieces)} pieces to wear, {len(parts)} names of vehicle parts, {len(pool) // 1024} KB of names")

@@ -63,6 +63,7 @@ float floorAt(V v) { return isInSea(v) ? -30 : World::ground; }
 using Handler = std::function<void(Call*)>;
 #define E(i) w().extras[handleAt(c, i)]
 
+uint32_t runningScript();
 std::map<Fact, Handler> makeHandlers() {
     std::map<Fact, Handler> h;
     h[Fact::FrameCount] = [](Call* c) { answer(c, w().frameCount); };
@@ -132,7 +133,24 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::CarExplode] = [](Call* c) { E(0).isDead = true; };
     h[Fact::Spin] = [](Call* c) { answer(c, E(0).spin); };
     h[Fact::SetSpin] = [](Call* c) { if (w().frameCount >= E(0).freeFrom) E(0).spin = vectorAt(c, 2); };
-    h[Fact::Freeze] = [](Call* c) { if (E(0).isFrozen && !c->in[2]) E(0).freeFrom = w().frameCount + w().freesAfter; E(0).isFrozen = c->in[2]; };
+    h[Fact::Freeze] = [](Call* c) {
+        Extra& e = E(0);
+        if (w().memory(handleAt(c, 0))[0x30] == 3) { // a person is held for a script, and only that one can let go
+            if (c->in[2]) e.holders.insert(runningScript());
+            else e.holders.erase(runningScript());
+            e.isFrozen = !e.holders.empty();
+            return;
+        }
+        if (E(0).isFrozen && !c->in[2]) E(0).freeFrom = w().frameCount + w().freesAfter;
+        e.isFrozen = c->in[2];
+    };
+    h[Fact::CamShake] = [](Call*) { w().isShaking = true; };
+    h[Fact::CamShaking] = [](Call* c) { answer(c, w().isShaking); };
+    h[Fact::CamShakeEnd] = [](Call*) { w().isShaking = false; };
+    h[Fact::FocusAmount] = [](Call* c) { answer(c, w().focus[c->in[2] & 1]); };
+    h[Fact::FocusActive] = [](Call* c) { answer(c, false); };
+    h[Fact::FocusEnabled] = [](Call* c) { answer(c, true); };
+    h[Fact::FocusMeter] = [](Call* c) { w().focus[c->in[2] & 1] = 80 * f(c->in[3]); };
     h[Fact::Collision] = [](Call* c) { E(0).hasCollision = c->in[2]; };
     h[Fact::Visible] = [](Call* c) { E(0).isVisible = c->in[2]; };
     h[Fact::Alpha] = [](Call* c) { E(0).alpha = static_cast<int>(c->in[2]); };
@@ -260,7 +278,10 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::ClipPlay] = [](Call* c) {
         E(0).clips++;
         const auto* p = reinterpret_cast<const uint8_t*>(c->in[2]);
-        if (get<int32_t>(p, 0x28) != -1 || get<float>(p, 0x14) != 1 || !get<uint32_t>(p, 8)) broken("clip: wrong numbers");
+        const bool isStrike = get<uint32_t>(p, 8) == 0x1bf6ff90; // once, and one that is in the set
+        const uint32_t clip = get<uint32_t>(p, 0xc);
+        if (isStrike ? get<int32_t>(p, 0x28) < 500 || get<uint64_t>(p, 0x38) || clip < 0x500 || clip > 0x502 : get<int32_t>(p, 0x28) != -1 || get<uint64_t>(p, 0x38) != 1) broken("clip: how long?");
+        if (get<float>(p, 0x14) != 1 || !get<uint32_t>(p, 8)) broken("clip: wrong numbers");
     };
     h[Fact::SeatIn] = [](Call* c) {
         const int seat = static_cast<int>(c->in[4]);
@@ -305,7 +326,15 @@ std::map<Fact, Handler> makeHandlers() {
         if (mode < 0 || mode > 6) return;
         E(0).isAuto = w().autopilotWorks, E(0).autoMode = mode;
     };
-    h[Fact::DrivePreset] = [](Call* c) { if (c->in[2] > 32) return broken("a profile that is not there"); if (w().habits) { const int v = static_cast<int>(c->in[2]); std::memcpy(w().habits + 0xe58, &v, 4); } };
+    h[Fact::DoorOf] = [](Call* c) { c->out[0] = w().modelOf(handleAt(c, 0)) == 0x88f8e77793317ce0 ? 0xd00d0000d00d : 0; };
+    h[Fact::DoorClosed] = [](Call* c) { answer(c, !w().isVaultOpen); };
+    h[Fact::DoorLock] = [](Call* c) { if (c->in[4] & 1) w().vaultLocks[c->in[1] ? 8 : 7] = 0; };
+    h[Fact::DoorOpen] = [](Call* c) {
+        if (c->in[0] != 0xd00d0000d00d) return broken("opens a door that is none");
+        bool isLocked = false;
+        for (const uint8_t l : w().vaultLocks) isLocked = isLocked || l;
+        if (!isLocked && f(c->in[1]) < 0) w().isVaultOpen = true;
+    };
     h[Fact::DriveAutoIs] = [](Call* c) { answer(c, E(0).isAuto); };
     h[Fact::DriveEnd] = [](Call* c) { E(0).isAuto = false; };
     h[Fact::DriveChase] = [](Call* c) {
@@ -315,8 +344,6 @@ std::map<Fact, Handler> makeHandlers() {
         if (w().chaseWorks && whom.low) w().extra(car).follows = whom, w().extra(car).pace = 60, w().extra(car).offset = {0, -8, 0};
     };
     h[Fact::ChaseRoom] = [](Call* c) { if (const Handle car = E(0).car; car.low) w().extra(car).offset = {0, -f(c->in[2]), 0}; };
-    h[Fact::BrawlGet] = [](Call* c) { answer(c, static_cast<int>(E(0).brawl)); };
-    h[Fact::BrawlSet] = [](Call* c) { E(0).brawl = static_cast<uint32_t>(c->in[2]); };
     h[Fact::DriveSpeed] = [](Call* c) { if (E(0).car.low && w().extra(E(0).car).pace > 0) w().extra(E(0).car).pace = std::max(0.01f, f(c->in[2])); };
     h[Fact::SideAdd] = [](Call* c) { *reinterpret_cast<uint32_t*>(c->in[1]) = static_cast<uint32_t>(c->in[0]); answer(c, true); };
     h[Fact::SideFeel] = [](Call* c) { if (c->in[0] > 5) broken("feels more than hate"); };
@@ -389,9 +416,8 @@ const std::map<Fact, Handler>& handlers() {
 // Things that only work while a script of the game is at work.
 const std::set<Fact> needScript = {Fact::CamMake, Fact::ModelAsk, Fact::CarExplode, Fact::CrewJoin, Fact::CrewLeave, Fact::KeepEntity};
 uint32_t runningScript() {
-    if (w().running) return w().running;
     const uint64_t stand = *w().threadSlot;
-    return stand ? get<uint32_t>(reinterpret_cast<const uint8_t*>(get<uint64_t>(reinterpret_cast<const uint8_t*>(stand), 8)), 0x350) : 0;
+    return !stand ? w().running : get<uint32_t>(reinterpret_cast<const uint8_t*>(get<uint64_t>(reinterpret_cast<const uint8_t*>(stand), 8)), 0x350);
 }
 
 std::string checkArguments(const char* sign, const Call* c) {
@@ -548,7 +574,88 @@ void keyboardOpen(const uint8_t* r) {
 }
 uint64_t noPointer(uint32_t) { return 0; }
 uint64_t carMind(uint32_t) { return reinterpret_cast<uint64_t>(w().mind); }
-uint64_t carHabits(uint32_t) { return reinterpret_cast<uint64_t>(w().habits); }
+// Parts of vehicles: a list of assets, and a kit that says which of them fit. Three bonnets, two spoilers.
+struct Kit {
+    alignas(16) uint8_t base[0x2000], list[2][0x40], worn[0x400];
+    uint32_t offsets[2][16];
+    uint64_t sets[1], wears[64];
+    uint32_t slots[2], ids[5];
+} kit;
+constexpr uint32_t bonnetSlot = 0x659da09b, spoilerSlot = 0x8cb81681;
+void makeKit() {
+    kit = {};
+    const auto place = [](int i) { return kit.base + 0x100 + 0x80 * i; };
+    static constexpr uint32_t ids[] = {0x0010db33, 0x00436abe, 0x11110003, 0x22220001, 0x22220002};
+    for (int i = 0; i < 5; i++) {
+        uint8_t* const a = place(i);
+        put(a, 0x10, static_cast<const void*>(a + 0x40)), a[0x19] = 1, put(a, 0x1c, ids[i]), put(a, 0x4c, i < 3 ? bonnetSlot : spoilerSlot);
+        kit.offsets[0][i] = static_cast<uint32_t>(a - kit.base), kit.ids[i] = ids[i];
+    }
+    uint8_t *const set = place(6), *const whole = place(8);
+    kit.slots[0] = bonnetSlot, kit.slots[1] = spoilerSlot;
+    put(set, 0x10, static_cast<const void*>(set + 0x40));
+    put(set, 0x54, 2u), put(set, 0x58, static_cast<const void*>(kit.slots)), put(set, 0x64, 5u), put(set, 0x68, static_cast<const void*>(kit.ids));
+    kit.sets[0] = reinterpret_cast<uint64_t>(set);
+    put(whole, 0x1c, 0x7777u), put(whole, 0x5c, 1u), put(whole, 0x60, static_cast<const void*>(kit.sets));
+    kit.offsets[1][0] = static_cast<uint32_t>(whole - kit.base);
+    for (int i = 0; i < 2; i++) put(kit.list[i], 0x14, i ? 1u : 5u), put(kit.list[i], 0x18, static_cast<const void*>(kit.offsets[i]));
+    w().var<uint8_t*>(Fact::PartTable) = kit.list[0], w().var<uint8_t*>(Fact::KitTable) = kit.list[1], w().var<uint8_t*>(Fact::AssetBase) = kit.base;
+}
+uint64_t wornParts(uint32_t id) {
+    if (!w().hasKit) return 0;
+    if (!kit.offsets[0][0]) makeKit();
+    for (const Handle h : w().all(2)) {
+        if (w().idOf(h) != id) continue;
+        uint32_t n = 0;
+        for (int i = 0; i < 5; i++) if (w().extras[h].parts.contains(kit.ids[i])) kit.wears[n++] = reinterpret_cast<uint64_t>(kit.base + kit.offsets[0][i]);
+        put(kit.worn, 0x2e0, 0x7777u), put(kit.worn, 0x304, n), put(kit.worn, 0x308, static_cast<const void*>(kit.wears));
+        return reinterpret_cast<uint64_t>(kit.worn);
+    }
+    return 0;
+}
+// A set of moves, once it is loaded: three of them, in two rows.
+uint64_t clipSet(uint32_t name) {
+    static uint64_t set[16], rows[4], moves[3][3];
+    if (name != 0x1bf6ff90 || w().hasNoStrikes) return 0;
+    for (uint64_t i = 0; i < 3; i++) moves[i][0] = 0x500 + i, moves[i][2] = i == 0 ? reinterpret_cast<uint64_t>(moves[1]) : 0;
+    rows[1] = reinterpret_cast<uint64_t>(moves[0]), rows[3] = reinterpret_cast<uint64_t>(moves[2]);
+    set[9] = reinterpret_cast<uint64_t>(rows), set[10] = 4;
+    return reinterpret_cast<uint64_t>(set);
+}
+// How a weapon shoots: its sheet, and the way from who holds it to the pushes.
+uint64_t weaponSheet(uint32_t id) {
+    static uint64_t what[16], about[16];
+    if (!id) return 0;
+    about[12] = reinterpret_cast<uint64_t>(w().sheet), what[5] = reinterpret_cast<uint64_t>(about);
+    return reinterpret_cast<uint64_t>(what);
+}
+uint64_t somebody[8];
+uint64_t personPart(uint32_t id) {
+    alignas(16) static uint8_t part[0x1500];
+    if (id != w().idOf(w().player)) return 0;
+    put(part, 0x1420, static_cast<const void*>(somebody)), put(part, 0x14c0, 3);
+    return reinterpret_cast<uint64_t>(part);
+}
+uint64_t heldItem(uint64_t who, int place) {
+    alignas(16) static uint8_t weapon[0xc00], states[0x40], state[0x80], pattern[0x40], shots[0x30], item[0x80];
+    static uint64_t kind[8], boxes[1];
+    if (who != reinterpret_cast<uint64_t>(somebody) || place != 3) return broken("asks for somebody else's weapon"), 0;
+    if (!w().extras[w().player].inHand) return 0;
+    kind[0] = 8, put(item, 0, static_cast<const void*>(kind + 3)), put(item, 0x40, static_cast<const void*>(weapon));
+    put(weapon, 0xba0, static_cast<const void*>(states)), put(states, 0x10, static_cast<const void*>(state)), put(states, 0x28, 1), put(state, 0, static_cast<const void*>(pattern));
+    put(pattern, 0x30, static_cast<const void*>(shots)), put(pattern, 0x38, uint16_t{1}), put(shots, 8, static_cast<const void*>(boxes)), put(shots, 0x10, uint16_t{1});
+    boxes[0] = reinterpret_cast<uint64_t>(w().box);
+    const uint64_t kindOf = World::real(w().live(Fact::RecoilBox));
+    std::memcpy(w().box, &kindOf, 8);
+    return reinterpret_cast<uint64_t>(item);
+}
+// The door of a vault: eleven layers may lock it, and it opens to one side only.
+uint64_t doorState(uint64_t door) { return door == 0xd00d0000d00d ? reinterpret_cast<uint64_t>(w().vaultLocks) : 0; }
+void doorLayer(uint64_t state, uint32_t layer, const uint32_t* v, uint32_t) {
+    if (locks < 1) broken("door: without the lock");
+    if (state != reinterpret_cast<uint64_t>(w().vaultLocks) || layer > 11) return broken("door: which layer?");
+    if (v[2] & 1) w().vaultLocks[layer] = 0;
+}
 alignas(16) uint8_t inventoryBody[0x200], inventoryHead[0x40], inventoryStore[0x80];
 int64_t cash;
 uint32_t whose;
@@ -709,7 +816,7 @@ const std::map<Fact, const void*> routines = {
     {Fact::HandleThing, (void*)handleThing}, {Fact::CarMake, (void*)carMake}, {Fact::CarDelete, (void*)removeThing}, {Fact::ThingDelete, (void*)removeThing},
     {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree}, {Fact::DraftLoad, (void*)draftLoad}, {Fact::PersonLook, (void*)personLook},
     {Fact::PersonMake, (void*)personMake}, {Fact::PersonClone, (void*)personClone}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
-    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)noPointer}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::CarHabits, (void*)carHabits}, {Fact::Inventory, (void*)inventory},
+    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::Inventory, (void*)inventory},
     {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}};
 
 }

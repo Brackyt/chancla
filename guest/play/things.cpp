@@ -1,4 +1,5 @@
 #include "things.h"
+#include "parts.h"
 
 namespace chancla {
 
@@ -86,7 +87,11 @@ void hold(Handle h, bool on) {
     if (!on)
         for (Handle& o : held_)
             if (o == h) o = {};
-    if (exists(h)) native(Fact::Freeze, h, on);
+    if (!exists(h)) return;
+    // The game notes which script holds a person, and nobody else can let them go.
+    if (const Thing t = thingOf(h); !t || static_cast<Kind>(at<uint8_t>(t.address() + 0x30)) != Kind::Person) return void(native(Fact::Freeze, h, on));
+    const SameScript script;
+    if (script.isGood()) native(Fact::Freeze, h, on);
 }
 
 void knockOver(Handle person) { native(Fact::Explode, placeOf(person) - Vec{0, 0, 0.5f}, 12, 0, 0.02f, false, true, 0.0f); }

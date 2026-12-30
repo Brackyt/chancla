@@ -6,6 +6,20 @@ namespace chancla {
 
 class Sheet;
 
+// Our code runs in another script of the game each time. What the game notes down for one script, only that script can take back:
+// while one of these exists, it is always the same one.
+class SameScript {
+public:
+    explicit SameScript(bool isNeeded = true);
+    ~SameScript();
+    SameScript(const SameScript&) = delete;
+    bool isGood() const { return slot_ != 0; }
+
+private:
+    uint64_t slot_ = 0, before_ = 0;
+    alignas(16) uint64_t stand_[0xa0 / 8] = {};
+};
+
 // True when no script ran for a while: the pause menu, or a loading screen. Then nothing is shown and no button taken.
 bool isPaused();
 

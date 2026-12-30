@@ -171,7 +171,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("273 of 273"));
+        CHECK(r.console.logHas("276 of 276"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -1038,11 +1038,9 @@ void settingsStay() {
     Run r;
     r.disk.clear(); // the very first time
     r.play([&] {
-        r.open(); // Deck is what comes first
+        r.open(); // List is what comes first
         CHECK(r.shows("TOYS"));
-        r.press(left), r.press(cross), r.frames(20); // Settings is the last one
-        CHECK(r.shows("LOOK"));
-        r.press(up), r.frames(20); // List now, so right is what changes it
+        r.press(up), r.press(cross), r.frames(20); // Settings is the last one
         CHECK(r.shows("List") && r.shows("CHANCLA") + r.shows("SETTINGS") > 0);
         r.press(right), r.frames(20);
         CHECK(r.shows("Settings") && r.shows("Classic"));
@@ -1188,7 +1186,7 @@ void vehicles() {
         CHECK(world().extra(car).isInvincible);
         r.to({"Repair"});
         CHECK(world().calls[Fact::CarFix] == 1);
-        r.to({"Parts", "Fully tuned"}), r.back();
+        r.to({"Car workshop", "Fully tuned"});
         CHECK(world().extra(car).parts.contains(0x587b20f4));
         r.to({"Paint and lights"});
         r.set("Main colour", 1);
@@ -1198,7 +1196,7 @@ void vehicles() {
         r.back();
         r.to({"Stance"});
         r.set("Height", -5);
-        r.back();
+        r.back(2);
         r.to({"Power and grip"}), r.set("Hop on L3", 4);
         world().extra(car).velocity = {0, 20, 0};
         r.press(l3);
@@ -1265,13 +1263,13 @@ void weapons() {
         r.to({"Endless ammo"});
         r.frames(30);
         CHECK(world().last[Fact::AmmoEndless][2] == 1);
-        r.set("Rounds", 1);
+        r.to({"Special shots"}), r.set("Rounds", 1);
         world().var<V>(Fact::CameraAhead) = {0, 0.995f, -0.0999f, 0}; // at the ground ahead
         r.me().flags[-2] = true;
         r.frames(20);
         r.me().flags[-2] = false;
         CHECK(world().calls[Fact::Explode] > 0);
-        r.to({"Take all of them"});
+        r.back(), r.to({"Take all of them"});
         r.frames(2500);
         CHECK(world().calls[Fact::WeaponHas] > 80);
     });
@@ -1287,7 +1285,7 @@ void specialShots() {
         r.me().inHand = pistol, r.me().flags[static_cast<int>(pistol | 0x40000000)] = true;
         const auto somebody = [](float x, float y) { return world().make(3, 0x3333333333333333, {x, y, World::ground + 1}, 0, 3); };
         r.frames(10), r.open();
-        r.to({"Weapons", "Loadouts", "Loadout 1"}), r.frames(10), r.back();
+        r.to({"Weapons", "Loadouts", "Loadout 1"}), r.frames(10), r.back(), r.to({"Aim"});
 
         // A shot beside somebody finds them, one far off does not.
         Handle poor = somebody(101.2f, 210), other = somebody(125, 205);
@@ -1313,7 +1311,7 @@ void specialShots() {
         CHECK(pulls == 0);
         world().setPlace(poor, {100, 210, World::ground + 1}), watch();
         CHECK(pulls >= 4 && !(world().seenByGame & r2));
-        r.set("Auto fire", -2);
+        r.set("Auto fire", -2), r.back(), r.to({"Special shots"});
 
         const Handle car = r.traffic(100, 214);
         world().setPlace(poor, {100, 209, World::ground + 1});
@@ -1331,7 +1329,7 @@ void specialShots() {
 
         // The loadout comes back.
         r.me().flags.clear(), r.me().inHand = 0;
-        r.to({"Loadouts", "Loadout 1"}), r.frames(200);
+        r.back(), r.to({"Loadouts", "Loadout 1"}), r.frames(200);
         CHECK(r.me().inHand == pistol);
     });
 }
@@ -1834,9 +1832,11 @@ void travelling() {
         std::memcpy(mark + 0xd0, at, 8);
         world().var<uint8_t*>(Fact::Waypoint) = mark;
         r.press(cross);
-        r.frames(30);
+        // Our turn comes in another script of the game each time.
+        const auto turns = [&](int n) { for (int i = 0; i < n; i++) world().running = 40 + static_cast<uint32_t>(i) % 7, r.frames(1); world().running = 0; };
+        turns(30);
         CHECK(r.me().isFrozen);
-        r.frames(300);
+        turns(300);
         V p = world().place(world().player);
         CHECK(!r.me().isFrozen && std::abs(p.x - 1500) < 1 && std::abs(p.z - World::ground - 1) < 0.5f);
         r.to({"Back"});
@@ -2726,15 +2726,31 @@ void autopilot() {
             const int pushes = world().calls[Fact::SetVelocity];
             // Without a place to go to: the driver, and no route to follow.
             r.to({"Just drive"});
-            CHECK(last(Fact::DriveAround, 5) == 0x109034 && number(Fact::DriveAround, 4) == 62 && world().calls[Fact::DriveAuto] == 0);
+            CHECK(last(Fact::DriveAround, 5) == 0x180036 && number(Fact::DriveAround, 4) == 62 && world().calls[Fact::DriveAuto] == 0);
             r.set("How it drives", -1), move(30, 10);
             CHECK(last(Fact::DriveAround, 5) == 0x199003 && number(Fact::DriveAround, 4) == 35);
-            // Calm waits at a light. A getaway does not stand around.
+            // Calm waits at a light. Reckless does not stand around.
             const int backed = world().calls[Fact::DriveBrake];
             move(600, 0);
             CHECK(world().calls[Fact::DriveBrake] == backed);
             r.set("How it drives", 1), move(600, 0);
             CHECK(world().calls[Fact::DriveBrake] > backed && last(Fact::DriveBrake, 4) == 3);
+            // It pushes somebody who does not go: back, then around on the other side, then as before.
+            move(60, 20);
+            {
+                const V me = world().place(car);
+                const Handle block = r.traffic(me.x, me.y + 6.5f);
+                const int before = world().calls[Fact::DriveBrake];
+                const auto push = [&](int frames) { for (int i = 0; i < frames; i++) world().setPlace(block, {me.x, world().place(car).y + 6.5f, me.z}), world().extra(car).velocity = world().extra(block).velocity = {0, 2, 0}, r.frames(1); };
+                push(40);
+                CHECK(world().calls[Fact::DriveBrake] == before);
+                push(60);
+                CHECK(world().calls[Fact::DriveBrake] == before + 1);
+                world().setPlace(block, {me.x + 300, me.y, me.z}), move(100, 5);
+                CHECK(last(Fact::DriveAround, 5) == (0x180036 | 0x200));
+                move(420, 20);
+                CHECK(last(Fact::DriveAround, 5) == 0x180036 && world().calls[Fact::DriveBrake] == before + 1);
+            }
             // The player takes over.
             world().stick[0] = 255, r.frames(5), world().stick[0] = 128;
             const int asked = world().calls[Fact::DriveAround];
@@ -2747,15 +2763,16 @@ void autopilot() {
             const float to[2] = {at.x, at.y + 6000};
             std::memcpy(mark + 0xd0, to, 8), world().var<uint8_t*>(Fact::Waypoint) = mark;
             r.to({"Drive me to the waypoint"}), r.frames(2);
-            CHECK(last(Fact::DriveAuto, 2) == 4 && number(Fact::DriveAuto, 5) == 62 && last(Fact::DriveAuto, 6) == 0x109034 && last(Fact::DriveAutoFree, 2) == 1);
+            // Reckless to a place: the driver, along the route.
+            CHECK(world().calls[Fact::DriveAuto] == 0 && last(Fact::DriveAround, 5) == 0x4180036 && last(Fact::DriveAround, 6) == 1);
+            r.set("How it drives", -1), r.frames(2);
+            CHECK(last(Fact::DriveAuto, 2) == 2 && number(Fact::DriveAuto, 5) == 35 && last(Fact::DriveAuto, 6) == 0x4199003);
             move(700, 20);
             CHECK(world().extra(car).isAuto == works && (world().calls[Fact::DriveTo] > 0) == !works);
             if (works) {
                 CHECK(world().calls[Fact::DriveAuto] == 1);
-                r.set("How it drives", -1), move(20, 20);
-                CHECK(last(Fact::DriveAuto, 2) == 2 && number(Fact::DriveAuto, 5) == 35 && last(Fact::DriveAuto, 6) == 0x4199003 && last(Fact::DriveAutoFree, 2) == 0);
-                // Flat out: the driver along the route, and we brake behind somebody slow, not for somebody beside.
-                r.set("How it drives", 2), move(40, 30);
+                // Reckless: the driver along the route, and we brake behind somebody slow, not for somebody beside.
+                r.set("How it drives", 1), move(40, 30);
                 CHECK(!world().extra(car).isAuto && last(Fact::DriveAround, 5) == 0x4180036);
                 const V me = world().place(car);
                 const Handle beside = r.traffic(me.x + 5, me.y + 45);
@@ -2779,6 +2796,63 @@ void autopilot() {
     }
 }
 
+// A blow shakes the camera for a moment. Focus is filled and held while the menu comes in, however it goes: at once or bit by bit.
+void shakesAndFocus() {
+    for (const bool isGone : {false, true}) {
+        Run r;
+        if (isGone) world().focus[0] = 0;
+        world().isShaking = true; // left by a build before
+        r.play([&] {
+            CHECK(!world().isShaking && world().focus[0] == 80 && world().focus[1] == 80);
+            for (int i = 0; i < 60; i++) world().focus[0] *= 0.97f, r.frames(1);
+            CHECK(world().focus[0] == 80);
+            world().focus[0] = 0, r.frames(3);
+            CHECK(world().focus[0] == 80);
+            r.open(), r.to({"Me", "Superpowers", "Shout"}), r.frames(40);
+            CHECK(world().calls[Fact::CamShake] == 1);
+            CHECK(!world().isShaking);
+            r.go({"Camera"}), r.set("Shaking hand", 2), r.frames(40);
+            CHECK(world().isShaking);
+            r.set("Shaking hand", -2), r.frames(10);
+            CHECK(!world().isShaking);
+            r.frames(1400), world().focus[0] = 7, r.frames(3000);
+            CHECK(world().focus[0] == 7); // later on it is the game's own
+        });
+        CHECK(r.console.logHas(isGone ? "focus 0.0 and 80.0" : "focus 60.0 and 80.0") && r.console.logHas("less than before. During: the game or loading") && r.console.logHas("focus 7.0 and 80.0"));
+    }
+}
+
+// The player sits beside the other one, with the police behind them: what the vehicle was told goes into the log.
+void howTheyDrive() {
+    alignas(16) static uint8_t mind[0x100], tree[0x100], order[0x400], road[0x400];
+    const auto put = [](uint8_t* to, size_t place, auto v) { std::memcpy(to + place, &v, sizeof v); };
+    for (uint8_t* p : {order, road}) std::memset(p, 0, 0x400);
+    put(mind, 0x78, tree), put(tree, 0x10, 2u), put(tree, 0x30, order);
+    put(order, 0xd0, 0x1401e2u), put(order, 0x68, 1), put(order, 0x20, road), put(order, 0x248, 4), put(order, 0x140, 0x109035), put(order, 0x1d4, 55.0f);
+    put(road, 0xd0, 0x1ceu), put(road, 0x1d4, 55.0f), put(road, 0x100, 0xc0ffee);
+    const bool isKnown = world().version.rows[static_cast<uint32_t>(Fact::CarMind)].address != 0;
+    for (const bool isLong : {true, false}) { // the pretended log holds only the last lines, so it is read after the short one
+        Run r;
+        put(order, 0x140, 0x109035);
+        r.play([&] {
+            world().mind = mind;
+            const Handle car = r.drive(20), other = world().make(3, 0x3333333333333333, {100, 200, World::ground + 1}, 0, 7);
+            const auto move = [&](int frames) { for (int i = 0; i < frames; i++) world().extra(car).velocity = {0, 20, 0}, r.frames(1); };
+            world().stars = 3, move(80);
+            CHECK(!r.shows("watching how they drive")); // the player drives
+            world().extra(car).driver = other, world().extra(other).car = car, move(40);
+            CHECK(r.shows("watching how they drive") == isKnown);
+            r.traffic(world().place(car).x, world().place(car).y + 14), move(20);
+            put(order, 0x140, 0x109034), move(isLong ? 1300 : 60);
+            world().stars = 0, move(40);
+            CHECK(r.shows("it is in the log") == (isKnown && isLong));
+        });
+        if (isLong) continue;
+        for (const char* line : {"they drive: order 0 kind 1E2 mode 4 style 109035 most 55.0", "they drive: order 1 kind 1CE", "style 109034", "they drive: in 1CE at 100: 00C0FFEE", "they drive: in 1E2 at 260:", "they drive: stars 3 speed ", " turned 0.0 ahead ", " its speed 0.0"})
+            CHECK(r.console.logHas(line) == isKnown);
+    }
+}
+
 void aimLock() {
     for (const bool upIsDown : {false, true}) {
         Run r;
@@ -2786,7 +2860,7 @@ void aimLock() {
             world().setPlace(world().player, {100, 200, World::ground + 1});
             r.me().inHand = 0x362c337e;
             const Handle poor = world().make(3, 0x3333333333333333, {102.5f, 216, World::ground + 1}, 0, 3);
-            r.open(), r.to({"Weapons"}), r.set("Aim help", 1);
+            r.open(), r.to({"Weapons", "Aim"}), r.set("Aim help", 1);
             // A camera that turns with the stick the game sees, and does not feel the first bit of it.
             float yaw = 0, pitch = -0.02f, worst = 0;
             const auto look = [&](int frames, bool isRunning, bool isLooked) {
@@ -2825,7 +2899,7 @@ void aimPicks() {
         // The camera is at 100, 196 and looks ahead. Beside the middle: one close by, one far away with the smaller angle, a bird right in it.
         const Handle close = somebody(101.0f, 206), far = somebody(103, 270), bird = somebody(100, 214);
         *reinterpret_cast<uint32_t*>(*reinterpret_cast<uint8_t**>(world().memory(bird) + 0x20) + 0x264) = 0x11111111;
-        r.open(), r.to({"Weapons"}), r.set("Aim help", 1);
+        r.open(), r.to({"Weapons", "Aim"}), r.set("Aim help", 1);
         const auto look = [&](float x, float y) { const float l = std::hypot(x, y); lookTo(x / l, y / l, -0.12f); };
         // Which way the stick is pushed tells whom it wants.
         const auto pushed = [&] { return world().seenStick[2] - 128; };
@@ -2896,7 +2970,7 @@ void realZombies() {
         world().setPlace(world().player, {100, 200, World::ground + 1});
         std::vector<Handle> close, far;
         for (int i = 0; i < 4; i++) close.push_back(world().make(3, 0x3333333333333333, {95 + 3 * static_cast<float>(i), 210, World::ground + 1}, 0, 3));
-        const auto isUndead = [](Handle h) { return world().extra(h).brawl == 0x2222; };
+        const auto isUndead = [](Handle h) { return world().extra(h).brawl == 0x2222; }; // one of the real ones
         const auto real = [&] {
             int n = 0;
             for (const Handle h : world().all(3)) if (isUndead(h) && std::ranges::find(close, h) == close.end()) n++;
@@ -2905,7 +2979,8 @@ void realZombies() {
         const int before = world().count(3);
         r.open(), r.to({"Toys", "Chaos", "Zombies"}), r.frames(1500);
         CHECK(real() >= 8 && real() <= 20 && r.shows("ZOMBIES"));
-        for (const Handle h : close) CHECK(isUndead(h) && world().extra(h).isDrunk); // learnt it, and stay who they are
+        for (const Handle h : close) CHECK(!isUndead(h) && world().extra(h).isDrunk); // they stay who they are
+        CHECK(world().calls[Fact::Attack] == 0); // nobody has the game's order to fight, which makes them back off
         for (const Handle h : world().all(3)) if (isUndead(h) && std::ranges::find(close, h) == close.end()) CHECK(!world().extra(h).isDrunk);
         CHECK(r.me().health < 80);
         // Somebody who comes along further away is one of them soon.
@@ -2915,7 +2990,7 @@ void realZombies() {
         CHECK(real() >= 8 && real() <= 20);
         r.to({"Zombies"}), r.frames(200);
         CHECK(world().count(3) == before && real() == 0);
-        for (const Handle h : close) CHECK(world().extra(h).brawl == 0x1111 && !world().extra(h).isDrunk && !world().extra(h).isCalm);
+        for (const Handle h : close) CHECK(!world().extra(h).isDrunk && !world().extra(h).isCalm);
     });
     CHECK(r.console.logHas("the real ones are here"));
 }
@@ -2940,100 +3015,104 @@ void fightsOurWay() {
         r.to({"Riot"}), r.frames(60);
         for (const Handle h : people) CHECK(!world().extra(h).isCalm);
     });
-    CHECK(r.console.logHas("zombies: fight our way"));
+    CHECK(r.console.logHas("zombies: struck"));
 }
 
-// The player sits beside the other one, with the police behind them: how they drive is noted, and can be had later.
-void likeTheyDid() {
-    alignas(16) static uint8_t mind[0x100], tree[0x100], order[0x400], along[0x400], road[0x400], habits[0x1000];
-    const auto put = [](uint8_t* to, size_t place, auto v) { std::memcpy(to + place, &v, sizeof v); };
-    for (uint8_t* p : {order, along, road}) std::memset(p, 0, 0x400);
-    put(mind, 0x78, tree), put(tree, 0x10, 2u), put(tree, 0x30, order);
-    put(order, 0xd0, 0x1401e2u), put(order, 0x68, 1), put(order, 0x20, along), put(order, 0x248, 4), put(order, 0x140, 0x109035), put(order, 0x1d4, 55.0f);
-    put(along, 0xd0, 0x1d2u), put(along, 0x68, 1), put(along, 0x20, road), put(along, 0x1d4, 55.0f);
-    put(road, 0xd0, 0x1ceu), put(road, 0x1d4, 55.0f), put(habits, 0xe58, 7);
+// A zombie walks up, strikes with the moves the game has for it, and goes on. With God mode it only looks like it hurts.
+void strikes() {
+    for (const bool hasMoves : {true, false}) {
+        Run r;
+        r.play([&] {
+            world().mayAttackMe = true, world().hasNoStrikes = !hasMoves, world().noModel = {0xfbc06c02c6060292, 0x45ab7e764ce674a0, 0xcf33e8150110e5c8};
+            world().setPlace(world().player, {100, 200, World::ground + 1});
+            for (int i = 0; i < 4; i++) world().make(3, 0x3333333333333333, {97 + 2 * static_cast<float>(i), 208, World::ground + 1}, 0, 3);
+            r.open(), r.to({"Toys", "Chaos", "Zombies"});
+            for (int i = 0; i < 600 && r.me().health == 80; i++) r.frames(2);
+            CHECK(r.me().health < 80 && (world().calls[Fact::ClipPlay] > 0) == hasMoves && (world().calls[Fact::Attack] > 0) == !hasMoves);
+            const int hurts = world().calls[Fact::Hurt];
+            r.me().health = 100000, r.frames(1500);
+            CHECK(world().calls[Fact::Hurt] > hurts); // again and again
+            r.back(2), r.to({"Me", "God mode"}), r.frames(100);
+            const int played = world().calls[hasMoves ? Fact::ClipPlay : Fact::Attack];
+            r.frames(1000);
+            CHECK(world().calls[hasMoves ? Fact::ClipPlay : Fact::Attack] > played && r.me().health > 0);
+            r.back(1), r.to({"Toys", "Chaos", "Zombies"}), r.frames(200);
+        });
+        CHECK(r.console.logHas(hasMoves ? "zombies: ways to strike 3" : "zombies: ways to strike 0") || !hasMoves);
+    }
+}
+
+// No recoil and no spread: numbers of the kind of weapon, which are there again when it is over.
+void steadyAim() {
     Run r;
     r.play([&] {
-        world().mind = mind, world().habits = habits;
-        const Handle car = r.drive(20), other = world().make(3, 0x3333333333333333, {100, 200, World::ground + 1}, 0, 7);
-        const auto last = [](Fact f, int i) { return static_cast<int>(world().last[f][static_cast<size_t>(i)]); };
-        const auto move = [&](int frames) { for (int i = 0; i < frames; i++) world().extra(car).velocity = {0, 20, 0}, r.frames(1); };
-        r.open(), r.to({"This car", "Autopilot"}), r.set("How it drives", 3), r.frames(3);
-        CHECK(r.shows("so like Getaway"));
-        // At the wheel oneself nothing is learnt, and beside them without stars it is only noted.
-        world().stars = 3, move(80);
-        CHECK(!r.shows("km/h"));
-        world().stars = 0, world().extra(car).driver = other, world().extra(other).car = car, move(80);
-        CHECK(!r.shows("Mode 4"));
-        world().stars = 3, move(80);
-        CHECK(r.shows("Mode 4, 198 km/h"));
-        // The player at the wheel again: the same order, and no brakes of our own.
-        world().stars = 0, world().extra(car).driver = world().player, put(habits, 0xe58, 3), r.frames(10);
-        static uint8_t mark[0x200];
-        const V at = world().place(car);
-        const float to[2] = {at.x, at.y + 6000};
-        std::memcpy(mark + 0xd0, to, 8), world().var<uint8_t*>(Fact::Waypoint) = mark;
-        r.to({"Drive me to the waypoint"}), r.frames(2);
-        CHECK(last(Fact::DriveAuto, 2) == 4 && last(Fact::DriveAuto, 6) == 0x109035 && last(Fact::DrivePreset, 2) == 7);
-        const Handle slow = r.traffic(at.x, world().place(car).y + 30);
-        const int before = world().calls[Fact::DriveSpeed];
-        move(20);
-        CHECK(world().calls[Fact::DriveSpeed] == before);
-        // A getaway brakes late for who is in the way, and what the game made of the order hears about it too.
-        r.set("How it drives", -2), world().setPlace(slow, {at.x, world().place(car).y + 25, World::ground + 1}), move(20);
-        float now;
-        std::memcpy(&now, road + 0x1d4, 4);
-        CHECK(world().calls[Fact::DriveSpeed] > before && now < 40 && now > 0);
-        CHECK(last(Fact::DrivePreset, 2) == 3); // its own profile again
-        world().sit(world().player, {}), r.frames(10);
+        World& w = world();
+        const bool hasBoxes = w.version.rows[static_cast<int>(Fact::RecoilBox)].address != 0;
+        w.sheet[8] = 2.5f, w.sheet[19] = 1, w.sheet[20] = 7;
+        for (int i = 4; i < 12; i++) w.box[i] = static_cast<float>(i);
+        r.me().inHand = 0x362c337e;
+        r.open(), r.to({"Weapons", "Aim", "No spread"}), r.frames(30);
+        CHECK(w.sheet[8] == 0 && w.sheet[19] == 0 && w.sheet[20] == 7 && w.box[4] == 4);
+        r.to({"No recoil"}), r.frames(30);
+        for (int i = 4; i < 12; i++) CHECK(w.box[i] == (hasBoxes ? 0 : static_cast<float>(i)));
+        r.to({"No spread"}), r.frames(10);
+        CHECK(w.sheet[8] == 2.5f && w.sheet[19] == 1 && (w.box[5] == 0) == hasBoxes);
+        r.to({"No recoil"}), r.frames(10);
+        for (int i = 4; i < 12; i++) CHECK(w.box[i] == static_cast<float>(i));
+        // Whoever leaves with it on leaves nothing behind either.
+        r.to({"No spread"}), r.frames(30);
+        CHECK(w.sheet[8] == 0);
     });
-    CHECK(r.console.logHas("they drive: profile 7"));
-    CHECK(r.kept().option[60] == 4 && r.kept().option[61] == 0x109035 && r.kept().option[62] == 55 && r.kept().option[63] == 7);
+    CHECK(world().sheet[8] == 2.5f && world().sheet[19] == 1);
 }
 
-// Some only aim at who cannot be hurt. While somebody fights the player, hits do nearly nothing, and that is made good at once.
-void fairFight() {
+void bankVault() {
     Run r;
     r.play([&] {
-        world().mayAttackMe = true;
-        const Handle foe = world().make(3, 0x3333333333333333, {110, 210, World::ground + 1}, 0, 3);
-        r.me().proofs = 0x12;
-        r.open(), r.to({"Me", "God mode"}), r.frames(60);
-        CHECK(r.me().isInvincible && r.me().proofs == 0xff && r.me().scale[7] == 0);
-        world().extra(foe).fights = world().player, r.frames(60);
-        CHECK(!r.me().isInvincible && r.me().proofs == 0x12 && r.me().scale[7] > 0 && r.me().scale[7] < 0.05f);
-        for (int i = 0; i < 20; i++) r.me().health = 5, r.frames(2), CHECK(r.me().health > 50);
-        world().extra(foe).fights = {}, r.frames(500);
-        CHECK(r.me().isInvincible && r.me().proofs == 0xff && r.me().scale[7] == 0);
-        // Whoever wants it whole gets it whole.
-        r.back(1), r.to({"People", "Enemies", "They attack me in God mode"}), world().extra(foe).fights = world().player, r.frames(100);
-        CHECK(r.me().isInvincible && r.me().proofs == 0xff);
-        r.to({"They attack me in God mode"}), r.frames(60);
-        CHECK(!r.me().isInvincible);
-        r.back(2), r.to({"Me", "God mode"}), r.frames(20);
-        CHECK(!r.me().isInvincible && r.me().proofs == 0x12 && r.me().scale[7] == 1);
-    });
-}
-
-// With the fists the game does it, for as long as it does: nobody is told to walk up again, or to attack again, in the middle of it.
-void lettingThemHit() {
-    Run r;
-    r.play([&] {
-        world().mayAttackMe = true, world().meleeWorks = true, world().noModel = {0xfbc06c02c6060292, 0x45ab7e764ce674a0, 0xcf33e8150110e5c8};
+        const bool knowsLayers = world().version.rows[static_cast<int>(Fact::DoorLayer)].address != 0;
         world().setPlace(world().player, {100, 200, World::ground + 1});
-        std::vector<Handle> people;
-        for (int i = 0; i < 4; i++) people.push_back(world().make(3, 0x3333333333333333, {97 + 2 * static_cast<float>(i), 205, World::ground + 1}, 0, 3));
-        r.open(), r.to({"Toys", "Chaos", "Zombies"}), r.frames(200);
-        std::vector<Handle> atIt;
-        for (const Handle h : people) if (world().extra(h).fights == world().player) atIt.push_back(h);
-        CHECK(!atIt.empty());
-        const int hurts = world().calls[Fact::Hurt];
-        for (int i = 0; i < 100; i++) {
-            r.frames(15);
-            for (const Handle h : atIt) CHECK(world().extra(h).fights == world().player && !world().extra(h).follows.low);
+        r.open(), r.to({"Travel", "Open the bank vault"}), r.frames(5);
+        CHECK(r.shows("go near one first") && world().calls[Fact::DoorOpen] == 0);
+        world().make(4, 0x88f8e77793317ce0, {105, 205, World::ground + 1}, 0, 3);
+        world().vaultLocks[7] = 1;
+        if (knowsLayers) world().vaultLocks[3] = 1;
+        r.press(cross), r.frames(250);
+        CHECK(world().isVaultOpen && world().calls[Fact::DoorOpen] == 2 && r.shows("open"));
+        r.press(cross), r.frames(5);
+        CHECK(r.shows("is open already") && world().calls[Fact::DoorOpen] == 2);
+        world().isVaultOpen = false, world().vaultLocks[12] = 1; // one that nobody can take off
+        r.press(cross), r.frames(400);
+        CHECK(!world().isVaultOpen && r.shows("stays shut"));
+    });
+}
+
+void carWorkshop() {
+    Run r;
+    r.play([&] {
+        world().hasKit = true;
+        const Handle car = r.drive();
+        world().extra(car).velocity = {};
+        auto& parts = world().extra(car).parts;
+        parts.insert(0x22220001);
+        r.open(), r.to({"This car", "Car workshop"}), r.set("Kind", 1), r.frames(60);
+        // Only the two kinds that it has, whichever way one turns.
+        for (int i = 0; i < 4; i++) {
+            r.set("Kind", 1), r.frames(3);
+            CHECK(r.shows("Bonnet") || r.shows("Spoiler"));
         }
-        CHECK(world().calls[Fact::Hurt] == hurts);
-        r.to({"Zombies"}), r.frames(100);
+        if (!r.shows("Bonnet")) r.set("Kind", 1), r.frames(3);
+        r.set("Part", 1), r.frames(3);
+        CHECK(parts.contains(0x0010db33) && r.shows("Beefy Five Spoke Donk Rims, 1 / 3") && world().calls[Fact::CamShow] > 0);
+        r.set("Part", 1), r.frames(3);
+        CHECK(parts.contains(0x00436abe) && !parts.contains(0x0010db33));
+        r.to({"Take it off"}), r.frames(3);
+        CHECK(!parts.contains(0x00436abe));
+        r.set("Kind", 1), r.set("Part", 1), r.frames(3);
+        CHECK(parts.contains(0x22220002) && !parts.contains(0x22220001));
+        r.to({"Fully tuned"}), r.frames(3);
+        r.to({"Undo all changes"}), r.frames(3);
+        CHECK(parts.contains(0x22220001) && !parts.contains(0x22220002) && !parts.contains(0x00436abe));
+        r.frames(400);
     });
 }
 
@@ -3337,7 +3416,7 @@ void powersThatMeet() {
 
         // What was chosen for one vehicle does not go onto the next one.
         const Handle a = r.drive();
-        r.go({"This car", "Stance"}), r.set("Height", 5), r.frames(5);
+        r.go({"This car", "Car workshop", "Stance"}), r.set("Height", 5), r.frames(5);
         world().sit(me, {}), world().extra(a).driver = {};
         const Handle b = r.drive(0, {140, 200, World::ground + 0.6f});
         r.frames(20), r.set("Camber", 1), r.frames(5);
@@ -3704,8 +3783,8 @@ std::vector<Test> tests() {
         {"another tool after us", anotherToolComesAfterUs}, {"closed during a power", closedDuringAPower}};
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
-        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"like they did", likeTheyDid}, {"fair fight", fairFight}, {"letting them hit", lettingThemHit}, {"real zombies", realZombies}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"car workshop", carWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

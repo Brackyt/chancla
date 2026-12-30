@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "parts.h"
 #include "toys.h"
+#include "world.h"
 
 namespace chancla {
 
@@ -56,7 +57,7 @@ public:
         native(Fact::Wake, h);
         setVelocity(h, way * speed + Vec{0, 0, 2.5f});
         native(Fact::SetSpin, h, Vec{chance() * 6 - 3, chance() * 6 - 3, chance() * 4 - 2});
-        native(Fact::CamShake, joaat("hand_shake"), 0.6f);
+        world::jolt(0.6f);
         report("gravity gun: thrown, after seconds ", "", static_cast<int64_t>((n.ms - since_) / 1000));
     }
     bool isOn() const { return grab || who_; }

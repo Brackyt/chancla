@@ -42,11 +42,11 @@ bool cast::clipReady(uint32_t dictionary) {
     return false;
 }
 
-void cast::playClip(Handle who, uint32_t dictionary) {
+void cast::playClip(Handle who, uint32_t dictionary, uint32_t clip, int ms) {
     alignas(16) static uint8_t p[0xa0];
     __builtin_memset(p, 0, sizeof p);
     const auto put = [](uint32_t place, auto v) { __builtin_memcpy(p + place, &v, sizeof v); };
-    put(0x08, dictionary), put(0x0c, joaat("base")), put(0x14, 1.0f), put(0x18, 1.0f), put(0x20, 0.4f), put(0x24, 0.4f), put(0x28, -1), put(0x38, uint64_t{1}), put(0x50, 0.4f);
+    put(0x08, dictionary), put(0x0c, clip), put(0x14, 1.0f), put(0x18, 1.0f), put(0x20, 0.4f), put(0x24, 0.4f), put(0x28, ms), put(0x38, uint64_t{ms < 0}), put(0x50, 0.4f); // over and over, or once
     native(Fact::ClipPlay, who, &p[0]);
 }
 

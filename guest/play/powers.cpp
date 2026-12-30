@@ -12,7 +12,7 @@ constexpr const Power* all[] = {&shieldPower, &pardonPower, &bodyPower, &movesPo
                                 &crewPower, &travelPower, &worldPower, &streetPower, &cameraPower, &funPower, &rampPower, &momentsPower, &rewindPower,
                                 &tailPower, &timeStopPower, &echoPower, &dominoPower, &partingPower, &stonePower, &leadPower, &picturePower, &moneyPower, &launchPower,
                                 &loopPower, &grabPower, &stormPower, &bowlPower, &flyPower, &meteorPower, &editorPower, &fleetPower, &heroPower, &actsPower, &controlsPower, &convoyPower, &ufoPower, &chaosPower, &wavesPower,
-                                &marksPower, &passagePower, &gamesPower, &shopPower};
+                                &marksPower, &passagePower, &gamesPower, &shopPower, &watcherPower};
 constexpr int powerCount = size(all);
 static_assert(powerCount <= 32 * 8);
 
@@ -68,6 +68,7 @@ void powers::frame() {
     if (!isStory(moment)) return void(stopAll());
     removeWaiting();
     player::watchStars(moment), world::watchClock(moment);
+    player::guardFocus(moment, "the game or loading");
     Link& l = link();
     for (int i = 0; i < powerCount; i++) {
         if (!isEnding[i] && !all[i]->isOn() && !wasOn[i]) continue;
@@ -80,6 +81,7 @@ void powers::frame() {
             all[i]->frame(moment);
         }
         post(l.doing, 0u);
+        player::guardFocus(moment, all[i]->name);
         watchTime(i, cycles() - start);
     }
 }

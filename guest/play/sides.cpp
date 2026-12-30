@@ -35,7 +35,7 @@ void cast::engage(const Now& n, Duel& d, Handle who, Handle target) {
 void cast::watch(const Now& n, Duel& d, Handle who) {
     if (native<bool>(Fact::IsShooting, who)) d.shotAt = n.ms;
 }
-void cast::fightOn(const Now& n, Duel& d, Handle who, Handle target, uint32_t gun, int harm, float pace) {
+void cast::fightOn(const Now& n, Duel& d, Handle who, Handle target, uint32_t gun, int harm) {
     constexpr uint32_t bareHands = 0xa2719263;
     const Vec at = placeOf(who), to = placeOf(target);
     const float far = (to - at).size(), reach = gun ? 40 : 2.2f;
@@ -60,7 +60,7 @@ void cast::fightOn(const Now& n, Duel& d, Handle who, Handle target, uint32_t gu
         if (gun && isFighting && !d.walks && n.ms - most(d.since, d.shotAt) < 6000) return; // it may find a way itself
         if (d.walks && n.ms - d.toldAt < 1500) return;
         d.walks = true, d.toldAt = n.ms;
-        return native(Fact::GoToThing, who, target, -1, gun ? 6.0f : 0.8f, pace); // first how near, then how fast: 1 walks, 2 runs, 3 sprints
+        return native(Fact::GoToThing, who, target, -1, gun ? 6.0f : 0.8f, 3.0f); // first how near, then how fast: 1 walks, 2 runs, 3 sprints
     }
     // Near enough: the game's order again, for how they stand and swing, and the harm from us.
     if (d.walks || (!isFighting && n.ms - d.toldAt > 1500)) d.walks = false, d.toldAt = n.ms, native(Fact::Attack, who, target, 0, 0, 0, 0);

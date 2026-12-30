@@ -65,6 +65,7 @@ constexpr int entitySize = 0x100;
 
 struct Extra {
     V velocity, spin, angles; // pitch, roll, heading
+    std::set<uint32_t> holders; // scripts that hold this person
     bool isFrozen = false, hasCollision = true, isKept = false, isInvincible = false, isDead = false, isVisible = true, isAwake = true;
     int freeFrom = 0; // the frame from which it can be moved again after it was held
     int proofs = 0, alpha = 255, health = 80, engine = 0;
@@ -146,6 +147,9 @@ public:
     Handle player, lucia;
     std::map<Handle, Extra> extras;
     std::set<uint64_t> noModel;
+    bool isShaking = false;
+    float focus[2] = {60, 80}; // of 80
+    uint8_t* mind = nullptr; // what the game told the vehicle, for who asks
     uint32_t running = 0; // the script that is at work: 0 means we have to stand in for one
     // The law: the game never lowers stars when it is asked for fewer, does not go above
     // what it allows right now, and sends police only while they know where the player is.
@@ -156,8 +160,9 @@ public:
     int scoreMost = 17010; // six stars begin at 17011
     // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
     bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true, chaseWorks = true, autopilotWorks = true, meleeWorks = false;
-    uint8_t* mind = nullptr; // what the game told the vehicle, for who asks
-    uint8_t* habits = nullptr;
+    bool hasKit = false, hasNoStrikes = false, isVaultOpen = false;
+    alignas(16) uint8_t vaultLocks[16] = {};
+    alignas(16) float sheet[32] = {}, box[12] = {};
     std::set<std::pair<Handle, Handle>> passes;
     std::set<Handle> pushed; // who got a speed from us
     bool rampAt(V at, float& height, Handle& which) const;

@@ -1,6 +1,8 @@
 // What a vehicle wears: paint, parts, lights, height. Everything is a part with a number, and a slot that it goes into.
 #include "cars.h"
 #include "menu.h"
+#include "tables.h"
+#include "world.h"
 
 namespace chancla {
 
@@ -119,12 +121,13 @@ private:
 };
 constinit Fitting fitting = {};
 
-constexpr struct { const char* name; uint32_t slot; } kinds[] = {
-    {"Body kit", 0x9bbfb64c}, {"Front bumper", 0xe7a4b1f5}, {"Rear bumper", 0x8d48fd33}, {"Splitter", 0x473ddc0c}, {"Skirts", 0xa0e3ab7f}, {"Diffuser", 0xe646752c},
-    {"Bonnet", 0x659da09b}, {"Grill", 0xf7df3bd4}, {"Wings", 0xef9f3dc2}, {"Mirrors", 0x170c3d78}, {"Roof", 0xbc96a7e5}, {"Roof extras", 0xff4fb4a6},
-    {"Spoiler", 0x8cb81681}, {"Boot", 0xb55e9119}, {"Exhaust", 0x80116e55}, {"Rims", 0x5fbd8e4d}, {"Tyres", 0x90c4ff07}, {"Brake discs", 0x814a6407},
-    {"Calipers", 0xe2f7859b}, {"Livery", 0x805d8f10}, {"Window tint", 0x84fc20a8}, {"Headlights", 0xdba01671}, {"Horn", 0x3e34681f}, {"Engine", 0x1324c9da},
-    {"Suspension", 0xe6de018f}, {"Seats", 0xf977af0d}, {"Steering wheel", 0x74d5e091}, {"Roll cage", 0x75705483}, {"Bull bars", 0x7057084c}, {"Handlebars", 0xf28477ce}};
+enum Seen : uint8_t { Front, Back, Side, Above, Corner, Inside };
+constexpr struct { const char* name; uint32_t slot; Seen seen; } kinds[] = {
+    {"Body kit", 0x9bbfb64c, Corner}, {"Front bumper", 0xe7a4b1f5, Front}, {"Rear bumper", 0x8d48fd33, Back}, {"Splitter", 0x473ddc0c, Front}, {"Skirts", 0xa0e3ab7f, Side}, {"Diffuser", 0xe646752c, Back},
+    {"Bonnet", 0x659da09b, Front}, {"Grill", 0xf7df3bd4, Front}, {"Wings", 0xef9f3dc2, Corner}, {"Mirrors", 0x170c3d78, Corner}, {"Roof", 0xbc96a7e5, Above}, {"Roof extras", 0xff4fb4a6, Above},
+    {"Spoiler", 0x8cb81681, Back}, {"Boot", 0xb55e9119, Back}, {"Exhaust", 0x80116e55, Back}, {"Rims", 0x5fbd8e4d, Side}, {"Tyres", 0x90c4ff07, Side}, {"Brake discs", 0x814a6407, Side},
+    {"Calipers", 0xe2f7859b, Side}, {"Livery", 0x805d8f10, Side}, {"Window tint", 0x84fc20a8, Side}, {"Headlights", 0xdba01671, Front}, {"Horn", 0x3e34681f, Corner}, {"Engine", 0x1324c9da, Front},
+    {"Suspension", 0xe6de018f, Side}, {"Seats", 0xf977af0d, Inside}, {"Steering wheel", 0x74d5e091, Inside}, {"Roll cage", 0x75705483, Inside}, {"Bull bars", 0x7057084c, Front}, {"Handlebars", 0xf28477ce, Corner}};
 
 constexpr uint32_t colours[27][3][2] = {
     {{0x28fca27b, 0x846cae06}, {0x7f7b63bb, 0x287c4416}, {0x1207b54a, 0xcfe696c5}}, {{0x79b22037, 0xec303b62}, {0xfaa46813, 0x16bffa1c}, {0x6f3318e6, 0xab597d7d}},
@@ -165,6 +168,88 @@ void step(Handle car, const char* what, const char* slot, const char* down, cons
     putOn(car, joaat(name));
 }
 
+const char* nameOfPart(uint32_t id) {
+    int low = 0, high = size(tables::partRows);
+    while (low < high) {
+        const int middle = (low + high) / 2;
+        if (tables::partRows[middle].key == id) return tables::pool + tables::partRows[middle].name;
+        tables::partRows[middle].key < id ? low = middle + 1 : high = middle;
+    }
+    return nullptr;
+}
+
+// The workshop: one kind of part after another, seen on the vehicle at once.
+class Workshop {
+public:
+    int kind = 1;
+
+    // Which kinds this vehicle has. One is looked up in each frame, or it would stutter.
+    void frame(const Now& n) {
+        if (n.ms > wakeUntil_ || !n.car || next_ >= size(kinds) || n.carThing.id() != carId_) return;
+        finder_.look(n.car, kinds[next_].slot);
+        many_[next_++] = finder_.count;
+    }
+    bool isOn() const { return nowMs() <= wakeUntil_; }
+    void wake(const Now& n) {
+        wakeUntil_ = n.ms + 15000;
+        if (n.carThing.id() == carId_) return;
+        carId_ = n.carThing.id(), next_ = 0;
+        for (int& m : many_) m = -1;
+    }
+    void spinKind(int by) {
+        for (int i = 0; i < size(kinds); i++) {
+            kind = (kind + by + size(kinds)) % size(kinds);
+            if (many_[kind]) return; // also when it is not known yet
+        }
+    }
+    void film(const Now& n) const {
+        if (!cars::workCamera || !n.car || n.velocity.size() > 1) return;
+        const Thing& t = n.carThing;
+        const Vec low = t.low(), high = t.high();
+        Vec from;
+        switch (kinds[kind].seen) {
+        case Front: from = {high.x * 0.8f, high.y + 2.6f, high.z + 0.2f}; break;
+        case Back: from = {low.x * 0.8f, low.y - 2.6f, high.z + 0.2f}; break;
+        case Side: from = {high.x + 3.2f, high.y * 0.3f, high.z * 0.6f}; break;
+        case Above: from = {high.x + 1.6f, low.y * 0.3f, high.z + 3}; break;
+        case Corner: from = {high.x + 2.4f, high.y + 1.6f, high.z + 0.7f}; break;
+        case Inside: return;
+        }
+        const Vec middle = t.place();
+        Vec eye = t.world(from), hit;
+        if (lineHits(middle, eye, 1, n.car, hit)) eye = middle + (hit - middle) * 0.85f;
+        world::watch(n.car, eye, 5000);
+    }
+    void note(Handle car) { // before the first change
+        if (first_.car == car) return;
+        first_.car = car;
+        if (!cars::copyCar(car, first_.as)) first_ = {};
+    }
+    bool undo(Handle car) {
+        if (first_.car != car) return false;
+        const SavedCar& as = first_.as;
+        static uint32_t goes[SavedCar::mostParts];
+        int count = 0;
+        eachWorn(car, [&](uint64_t asset) {
+            const uint32_t id = at<uint32_t>(asset + 0x1c);
+            bool stays = false;
+            for (uint32_t i = 0; i < as.parts; i++) stays = stays || as.part[i] == id;
+            if (!stays && count < size(goes)) goes[count++] = id;
+        });
+        for (int i = 0; i < count; i++) takeOff(car, goes[i]);
+        cars::dress(car, as);
+        return true;
+    }
+
+private:
+    uint32_t carId_ = 0;
+    int next_ = 0, many_[size(kinds)] = {};
+    uint64_t wakeUntil_ = 0;
+    Fitting finder_ = {};
+    struct { Handle car; SavedCar as; } first_ = {};
+};
+constinit Workshop workshop = {};
+
 uint64_t restlessUntil;
 Handle restless, dressed; // dressed: whose colours and stance the rows show
 bool isOthers() {
@@ -178,13 +263,14 @@ constinit Before before = {};
 }
 
 // A standing vehicle only moves to its new height when it is woken up.
-const Power lookPower = {"Body shop", [] { return restlessUntil != 0 || isOthers(); },
+const Power lookPower = {"Body shop", [] { return restlessUntil != 0 || isOthers() || workshop.isOn(); },
                          [](const Now& n) {
                              // What was chosen for one vehicle is not meant for the next one.
                              if (isOthers()) {
                                  dressed = n.car;
                                  cars::colour1 = cars::colour2 = cars::colour3 = cars::finish = cars::neon = cars::height = cars::wheelSize = cars::rimSize = cars::camber = cars::width = 0;
                              }
+                             workshop.frame(n);
                              if (exists(restless)) native(Fact::Wake, restless);
                              if (n.ms > restlessUntil) restlessUntil = 0;
                          },
@@ -194,7 +280,7 @@ constexpr const char* const cars::colourNames[] = {"Not changed", "Red", "Orange
                                                    "Dark grey", "Grey", "Silver", "White", "Cream", "Beige", "Brown", "Bronze", "Gold", "Dark red", "Dark purple", "Navy blue", "Dark green", "Olive"};
 constexpr const char* const cars::finishNames[] = {"Not changed", "Gloss", "Metallic", "Matte", "Satin", "Matte metallic", "Satin metallic", "Chrome"};
 constexpr const char* const cars::neonNames[] = {"Off", "White", "Purple", "Blue", "Red", "Hot pink", "Gold", "Cyan", "Orange", "Green", "Yellow", "Mint"};
-int cars::colour1, cars::colour2, cars::colour3, cars::finish, cars::neon, cars::height, cars::wheelSize, cars::rimSize, cars::camber, cars::width;
+int cars::workCamera = 1, cars::colour1, cars::colour2, cars::colour3, cars::finish, cars::neon, cars::height, cars::wheelSize, cars::rimSize, cars::camber, cars::width;
 
 void cars::paint(Handle car, int zones, int colour) {
     for (int z = 0; z < 3; z++)
@@ -224,7 +310,7 @@ void cars::paintAsBefore(Handle car, int zones) {
 void cars::colourChanged() {
     const Handle car = mine("Paint");
     if (!car) return;
-    dressed = car, notePaint(car);
+    dressed = car, workshop.note(car), notePaint(car);
     // Whatever says "Not changed" has its own back.
     paintAsBefore(car, (colour1 ? 0 : 1) | (colour2 ? 0 : 2) | (colour3 ? 0 : 4) | (finish ? 0 : 8));
     const int all[] = {colour1, colour2, colour3};
@@ -239,13 +325,13 @@ void cars::finishChanged() {
 void cars::neonChanged() {
     const Handle car = mine("Neon");
     if (!car) return;
-    dressed = car;
+    dressed = car, workshop.note(car);
     for (int i = 0; i < 3; i++) neon ? putOn(car, neons[neon - 1][i]) : takeOff(car, wornIn(car, neonSlots[i]));
 }
 void cars::stanceChanged() {
     const Handle car = mine("Stance");
     if (!car) return;
-    dressed = car;
+    dressed = car, workshop.note(car);
     step(car, "suspension", "suspension", "lower", "raise", height);
     step(car, "wheel_size", "wheel_size", "decrease", "increase", wheelSize);
     step(car, "rim_size", "wheel_rim_size", "decrease", "increase", rimSize);
@@ -267,13 +353,15 @@ void cars::tellPart(int which, Text& out) {
     int now = 0;
     for (int i = 0; i < fitting.count; i++)
         if (fitting.part[i] == worn) now = i + 1;
-    now ? out << now << " / " << fitting.count : out << "standard";
+    if (!now) return void(out << "standard");
+    if (const char* const name = nameOfPart(worn)) out << name << ", ";
+    out << now << " / " << fitting.count;
 }
 
 void cars::spinPart(int which, int by) {
     const Handle car = mine(kinds[which].name);
     if (!car) return;
-    fitting.look(car, kinds[which].slot);
+    workshop.note(car), fitting.look(car, kinds[which].slot);
     if (fitting.count == 0) return;
     const uint32_t worn = wornIn(car, fitting.slot);
     int now = 0;
@@ -284,6 +372,36 @@ void cars::spinPart(int which, int by) {
     if (now) putOn(car, fitting.part[now - 1]);
     constexpr uint32_t rims = 0x5fbd8e4d, rearRims = 0xcd3c05e8;
     if (fitting.slot == rims) takeOff(car, wornIn(car, rearRims)); // or the rear keeps the old ones
+}
+
+void cars::spinWork(int, int by) {
+    const Now& n = powers::now();
+    if (!mine("Workshop")) return;
+    workshop.wake(n), workshop.spinKind(by), fitting.look(n.car, kinds[workshop.kind].slot), workshop.film(n);
+}
+void cars::tellWork(int, Text& out) { out << tr(kinds[workshop.kind].name); }
+void cars::spinWorkPart(int, int by) {
+    const Now& n = powers::now();
+    if (!mine("Workshop")) return;
+    workshop.wake(n), spinPart(workshop.kind, by), workshop.film(n);
+    if (!fitting.count) say(kinds[workshop.kind].name, "this vehicle has none");
+}
+void cars::tellWorkPart(int, Text& out) { tellPart(workshop.kind, out); }
+void cars::takeWorkOff() {
+    const Now& n = powers::now();
+    if (!mine("Workshop")) return;
+    const uint32_t worn = wornIn(n.car, kinds[workshop.kind].slot);
+    if (!worn) return say(kinds[workshop.kind].name, "nothing on it");
+    workshop.wake(n), workshop.note(n.car), takeOff(n.car, worn), workshop.film(n);
+    say(kinds[workshop.kind].name, "off");
+}
+void cars::undoWork() {
+    const Handle car = mine("Workshop");
+    if (!car) return;
+    if (!workshop.undo(car)) return say("Workshop", "nothing was changed yet");
+    colour1 = colour2 = colour3 = finish = neon = height = wheelSize = rimSize = camber = width = 0;
+    restless = car, restlessUntil = nowMs() + 1500;
+    say("Workshop", "as before");
 }
 
 bool cars::copyCar(Handle car, SavedCar& out) {
@@ -307,6 +425,7 @@ void cars::dress(Handle car, const SavedCar& as) {
 void cars::fullyTuned() {
     const Handle car = mine("Tuning");
     if (!car) return;
+    workshop.note(car);
     static constexpr uint32_t best[] = {0xe9c70ed1, 0x03b0dbd7, 0x20d4dd0a, 0x587b20f4}; // brakes, turbo, gearbox, nitro
     for (const uint32_t part : best) putOn(car, part);
     say("Tuning", "brakes, turbo, gearbox, nitro");

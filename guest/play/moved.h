@@ -29,6 +29,7 @@ inline constexpr Moved movedRows[] = {
     {quickNumber("Objects", "Remove all"), quickNumber("Build", "Take all away")},
     {quickNumber("Objects", "Remove the last"), quickNumber("Build", "Take the last one away")},
     {quickNumber("Objects", "They stay put"), quickNumber("Build", "They stay put")},
+    {quickNumber("Parts", "Fully tuned"), quickNumber("Car workshop", "Fully tuned")},
     {quickNumber("People", "Clean up"), quickNumber("Me", "Clean up")},
     {quickNumber("People", "Copy myself"), quickNumber("Bodyguards", "Copy myself")},
     {quickNumber("People", "Everybody goes home"), quickNumber("Your people", "Take everybody away")},
@@ -47,7 +48,7 @@ inline constexpr Moved movedRows[] = {
     {quickNumber("Tuning", "Drift"), quickNumber("Power and grip", "Drift")},
     {quickNumber("Tuning", "Drives on water"), quickNumber("This car", "Drives on water")},
     {quickNumber("Tuning", "Endless fuel"), quickNumber("This car", "Endless fuel")},
-    {quickNumber("Tuning", "Fully tuned"), quickNumber("Parts", "Fully tuned")},
+    {quickNumber("Tuning", "Fully tuned"), quickNumber("Car workshop", "Fully tuned")},
     {quickNumber("Tuning", "Glued to the road"), quickNumber("Power and grip", "Glued to the road")},
     {quickNumber("Tuning", "Just drive"), quickNumber("Autopilot", "Just drive")},
     {quickNumber("Tuning", "New plate"), quickNumber("Paint and lights", "New plate")},
@@ -60,6 +61,8 @@ inline constexpr Moved movedRows[] = {
     {quickNumber("Vehicles", "Into the last one"), quickNumber("Your vehicles", "Into the last one")},
     {quickNumber("Vehicles", "Remove the last"), quickNumber("Your vehicles", "Take the last one away")},
     {quickNumber("Vehicles", "Remove this one"), quickNumber("Your vehicles", "Take this one away")},
+    {quickNumber("Weapons", "No recoil"), quickNumber("Aim", "No recoil")},
+    {quickNumber("Weapons", "No spread"), quickNumber("Aim", "No spread")},
     {quickNumber("Your people", "Hands free"), quickNumber("Your people", "Put weapons away")},
 };
 

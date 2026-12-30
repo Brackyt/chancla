@@ -6,6 +6,7 @@
 #include "menu.h"
 #include "parts.h"
 #include "player.h"
+#include "world.h"
 
 namespace chancla {
 
@@ -83,7 +84,7 @@ void slamDown(const Now& n) {
         setVelocity(h, velocityOf(h) + Vec{away.x * strong, away.y * strong, strong * 0.55f});
     }
     native(Fact::Explode, n.place - Vec{0, 0, 0.9f}, 12, 0, 0.02f, false, true, 0.6f); // a push that harms nobody
-    native(Fact::CamShake, joaat("hand_shake"), 1.4f);
+    world::jolt(1.4f);
     celebrate("Ground slam", highest, " m");
 }
 

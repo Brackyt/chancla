@@ -761,8 +761,6 @@ Rim size	Taille des jantes
 Camber	Carrossage
 How the wheels lean	L'inclinaison des roues
 How far apart the wheels are	L'écart entre les roues
-What fits this vehicle, one after another	Ce qui va sur ce véhicule, l'un après l'autre
-Parts	Pièces
 Engine off	Moteur coupé
 It stays off	Il reste coupé
 Nobody pulls you out	Personne ne te sort de là
@@ -1279,7 +1277,6 @@ Lying	Allongé
 Sport	Sport
 At work	Au travail
 Language	Langue
-Flat out	À fond
 you are there	tu y es
 Around you now	Autour de toi
 People and vehicles of the street, # m around you	Gens et véhicules de la rue, à # m autour de toi
@@ -1425,10 +1422,8 @@ Tap L# to jump	Un coup sur L# pour sauter
 Power and grip	Puissance et adhérence
 No damage, no dents, no flat tyres. For any vehicle you drive	Aucun dégât, aucun pneu crevé. Pour tout véhicule que tu conduis
 No dirt on it	Aucune saleté
-It drives itself, calm or in a hurry	Elle conduit seule, calme ou pressée
 Engine, top speed, brakes, drift, boost, hop	Moteur, vitesse, freins, drift, boost, saut
 Colours, finish, neon, plate	Couleurs, finition, néon, plaque
-Fully tuned, or # kinds one by one	Tout au maximum, ou # types un par un
 This car	Ce véhicule
 Each shot also	Chaque tir aussi
 Auto fire	Tir automatique
@@ -1505,7 +1500,9 @@ A grey row says what it needs when you press it	Une ligne grise dit ce qu'il lui
 How to use it	Mode d'emploi
 The buttons, in six lines	Les boutons, en six lignes
 Help and problems	Aide et problèmes
-Deck: cards at the bottom. List: cards below each other. Classic: a panel	Deck : cartes en bas. List : cartes en colonne. Classic : un panneau
+List: cards below each other. Deck: cards at the bottom. Classic: a panel	List : cartes en colonne. Deck : cartes en bas. Classic : un panneau
+watching how they drive	regarde comment ça conduit
+seen, it is in the log	vu, c'est dans le journal
 Of the menu	Du menu
 Where List and Classic stand	Où se placent List et Classic
 How it opens, quick buttons, D-pad only, touch pad	Ouverture, boutons rapides, croix seule, pavé tactile
@@ -1518,14 +1515,31 @@ made for Jason	fait pour Jason
 made for Lucia	fait pour Lucia
 Jump #	Sauter #
 The ones from Street Trash, and everybody on the street. They come for you	Ceux de Street Trash, et tous les passants. Ils viennent pour toi
-Getaway	Fuite
-Getaway: brakes for nobody it can get around. Flat out follows the route like that	Fuite : ne freine que s'il ne peut pas contourner. À fond : pareil, sur l'itinéraire
-Like they did	Comme ton partenaire
-Seen from the other one	Vu chez ton partenaire
-Get stars, let the other one drive you. It is remembered for Like they did	Prends des étoiles et laisse conduire ton partenaire. Sert à Comme ton partenaire
-They attack me in God mode	On m'attaque en Invincible
-They shoot and hit, and you stay at full health. Off: they may only aim	On te tire dessus, ta santé reste pleine. Désactivé : on ne fait parfois que viser
-Switch God mode on first	Active d'abord Invincible
-not seen yet, so like Getaway	pas encore vu, donc comme Fuite
-saw how they drive. Try Like they did	a vu sa conduite. Essaie Comme ton partenaire
-Not yet	Pas encore
+Reckless	Sans limites
+Car workshop	Atelier auto
+Parts, paint and stance, with a camera on them	Pièces, peinture et hauteur, avec une caméra dessus
+Bumpers, bonnet, spoiler, rims and more. Only what this vehicle has	Pare-chocs, capot, aileron, jantes et plus. Seulement ce que ce véhicule a
+Part	Pièce
+Left and right: the next one, at once on your vehicle	Gauche et droite : la suivante, tout de suite sur ton véhicule
+Back to what it is without	Comme sans la pièce
+Parts, paint and stance, as it was before the first change	Pièces, peinture et hauteur, comme avant le premier changement
+Shows the place of the part. Stand still for it	Montre l'endroit de la pièce. À l'arrêt
+Your aim does not climb. Whoever has the same weapon gets it too	Ta visée ne monte plus. Pareil pour ceux qui ont la même arme
+No spread	Sans dispersion
+Every bullet goes to the middle. Whoever has the same weapon gets it too	Chaque balle va au milieu. Pareil pour ceux qui ont la même arme
+Open the bank vault	Ouvrir le coffre de la banque
+The nearest one within # m. It is unlocked, and swings open	Le plus proche à moins de # m. Il se déverrouille et s'ouvre
+Bank vault	Coffre de banque
+the door stays shut	la porte reste fermée
+go near one first, within # m	approche-toi d'abord, à moins de # m
+opening	ouverture
+is open already	est déjà ouvert
+Workshop	Atelier
+this vehicle has none	ce véhicule n'en a pas
+nothing on it	rien dessus
+Reckless overtakes, and only brakes late	Sans limites double, et ne freine que tard
+It drives itself, calm or reckless	Il conduit tout seul, calme ou sans limites
+Aim	Visée
+Special shots	Tirs spéciaux
+Aim help, auto fire, no recoil, no spread	Aide à la visée, tir auto, sans recul, sans dispersion
+What a shot does where it lands, and to whom	Ce que fait un tir là où il arrive, et à qui

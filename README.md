@@ -4,16 +4,24 @@
 
 A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing while it is open.
 
-![The Deck, at the bottom of the screen](pictures/deck.png)
+![The menu, as a list beside the game](pictures/list.png)
 
 - **Ramp car**: a solid ramp in front of your car, at the back, or both. The traffic drives up on it, and the game's own physics does the rest.
 - **Huge ramp**: up to 90 m of ramp in front of you, whenever you want. And a **looping**, up to 40 m high.
-- **Flying car, gravity gun, tornado, meteor cars, car bowling.**
+- **Flying car, UFO with a beam, gravity gun, tornado, meteor cars, car bowling.**
+- **Superpowers**: fly, no clip, jetpack, wingsuit, run up walls, super punch, heat vision, a shout that clears the street.
+- **Chaos**: zombies, a riot, a black hole, no gravity, raining animals, squads that come for you.
+- **Games**: checkpoint race, survival in waves, drift and stunt points, top speed, with your records.
 - **Toys**: rewind the last 20 seconds, stop time, keep a moment and come back to it, a snake of cars, copies of what you just drove, dominoes, a skipping stone, a parade.
-- **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, tuning, weapons, people, objects, 397 places, weather, time, cameras.
-- **Three looks**: Deck, [List](pictures/list.png) and [Classic](pictures/classic.png), in five colours.
+- **Your people**: bodyguards who fight for you, copies of yourself, and everybody else you bring, managed one by one or all together: weapon, job, clothes, 235 animations. Or take over anybody on the street, animals too.
+- **Clothes shop**: 6,312 single pieces, from hats to tattoos, hair and beards, in every colour, with a camera on you while you choose.
+- **Car workshop**: every part that fits your vehicle, seen on it at once, with paint, neon and stance.
+- **Convoy**: vehicles with drivers that come along, and the police as backup.
+- **Building**: 10,721 objects to put down, move, turn and copy, and up to six kept builds.
+- **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, autopilot, doors and switches, driving under water, weapons with aim help, no recoil, no spread and special shots, loadouts, twelve looks of your own, 397 places, weather, time, cameras.
+- **Three looks**: List, [Deck](pictures/deck.png) at the bottom of the screen, and [Classic](pictures/classic.png), in five colours.
 
-**[Download the newest build](https://github.com/Brackyt/chancla/releases/latest)**. Everything it says on the screen is in English.
+**[Download the newest build](https://github.com/Brackyt/chancla/releases/latest)**. The menu speaks English and French: Settings, Language.
 
 ## What you need
 
@@ -47,45 +55,46 @@ Chancla checks the version and that everything is in its place before it writes 
 3. Go back into the game. "Chancla: Ready" comes up. Press **R1 + D-pad Down**.
 
 - **A newer build** can be sent while an older Chancla runs. That one takes itself out first.
-- **Taking it out**: Settings, About, Take the menu out. Or send `chancla-leave.elf`.
-- After a restart of the game, send it again. Your settings, favourites and garage stay: they are in `/data/chancla/` on the console.
+- **Taking it out**: Settings, Help and problems, About, Take the menu out. Or send `chancla-leave.elf`.
+- After a restart of the game, send it again. Your settings, favourites and garage stay: they are in `/data/chancla/settings.bin` on the console. Builds until 13 have a file of their own there, `saved.bin`, which is read once.
 - Do not use it together with another menu. It stops when it finds one.
 
 ## Controls
 
-| | Deck | List and Classic |
+| | List and Classic | Deck |
 |---|---|---|
 | Open, close | R1 + D-pad Down | the same |
-| Another row | Left, Right | Up, Down |
-| Change a value | Up, Down. Hold for faster | Left, Right. Hold for faster |
+| Another row | Up, Down | Left, Right |
+| Change a value | Left, Right. Hold for faster | Up, Down. Hold for faster |
 | Select | Cross | Cross |
 | Back, close | Circle | Circle |
-| Ten at once in a long list | Up, Down | Left, Right |
+| Ten at once in a long list | Left, Right | Up, Down |
 | Favourite | hold Cross in a list | the same |
 | Quick button | hold Cross on a switch or an action | the same |
 
-**Quick buttons** work while the menu is closed. Hold Cross on a switch or an action and it goes to R1 + D-pad Up; hold again for Right, then Left, then none. Settings, Quick buttons shows them.
+**Quick buttons** work while the menu is closed. Hold Cross on a switch or an action and it goes to R1 + D-pad Up; hold again for Right, then Left, then none. Settings, Buttons, Quick buttons shows them. A row that is greyed out says what it needs when you press it.
 
-Everything else stays with the game, also while the menu is open. With "D-pad only" in Settings, Cross and Circle do too.
+Everything else stays with the game, also while the menu is open. With "D-pad only" in Settings, Buttons, Cross and Circle do too.
 
 ## Known problems
 
-- **Everybody runs** did nothing on the console in builds 2 to 4. Build 5 does it in another way, not tried on a console yet. W1 or W2 on the screen say how far it got.
 - **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
-- Many rows have not been tried on a console by anybody yet. What was seen working: getting in and out, the looks, the controls, the ramp car with "2: moves with the car", also with the ramp at the back, the sixth star, driving on water, and in Toys the huge ramp, looping, flying car, gravity gun, tornado, meteor cars, car bowling, snake and dominoes. If a row does nothing, that is worth a report.
+- **Not tried on a console yet**: the car workshop, the bank vault, no spread, and how zombies strike.
+- Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.
+- Many rows have not been tried on a console by anybody yet. What was seen working: getting in and out, the looks, the controls, the ramp car with "2: moves with the car", also with the ramp at the back, the sixth star, Everybody runs, driving on water, and in Toys the huge ramp, looping, flying car, gravity gun, tornado, meteor cars, car bowling, snake and dominoes, the clothes shop, the convoy, riot, and the autopilot flat out. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.
 - Money is saved with your game. Back up first.
 
 ## When something goes wrong
 
-A short message with a code comes up, such as `R2: cars do not ride up`. **Settings, Last problems** keeps the last ten, also after a restart. [PROBLEMS.md](PROBLEMS.md) says what each code means.
+A short message with a code comes up, such as `R2: cars do not ride up`. **Settings, Help and problems, Last problems** keeps the last ten, also after a restart. [PROBLEMS.md](PROBLEMS.md) says what each code means.
 
 For a report, please give:
 - the code and its whole line,
 - the game version and what About shows,
 - what you did just before.
 
-The log is `/data/chancla/chancla.log`. It has your firmware and the game's title number in it. Look through it before you post it.
+The log is `/data/chancla/chancla.log`. `python3 tools/receive.py CONSOLE-ADDRESS --log` brings it to your computer, into `logs/`. It has your firmware and the game's title number in it. Look through it before you post it.
 
 ## Building it
 
@@ -94,7 +103,7 @@ Tried on macOS with Apple silicon.
 ```sh
 brew install llvm@18 cmake
 sh get-sdk.sh     # once: fetches and builds the PS5 payload SDK, a few minutes
-sh build.sh       # out/chancla.elf, out/chancla-leave.elf, out/chancla-dump.elf
+sh build.sh       # out/chancla.elf, out/chancla-leave.elf, out/chancla-dump.elf, out/chancla-log.elf
 ```
 
 Tests run in a pretended game on the computer:
@@ -102,7 +111,7 @@ Tests run in a pretended game on the computer:
 ```sh
 sh test-native.sh                        # all of them, with checks for every access of memory
 VERSION=01.002.001 sh test-native.sh     # the same in the other version of the game
-sh test-receive.sh                       # the dump tool. After the first one
+sh test-receive.sh                       # the tools that fetch something. After the first one
 sh test.sh                               # the very bytes that go to the console. Needs Rosetta
 sh one.sh "ramp car"                     # one test
 ```
@@ -118,7 +127,8 @@ They show that our own part does what it should. They cannot show what the real 
 | `guest/look` | the three looks. They get a Scene and fill a Sheet, and know nothing else |
 | `guest/play` | what it does. One file for each power; `powers.h` says what a power is, `pages.cpp` has every row of the menu |
 | `facts/` | the addresses, one file for each version of the game |
-| `data/` | names and keys of vehicles, people, weapons, objects, places and outfits |
+| `data/` | names and keys of vehicles, people, weapons, objects, places, outfits and animations |
+| `lang/` | the languages, one file each. `python3 tools/words.py` lists what is missing in them |
 | `sim/` | the pretended game and the tests |
 
 **Another version of the game** needs a file in `facts/`. Natives are also looked for by their id when they are not at their place; the other addresses are not. To find those you need the code of that version, from your own console:
