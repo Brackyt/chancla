@@ -88,6 +88,12 @@ constexpr int quickNumber(const char* page, const char* row) {
 bool isQuickThere(int number); // whether a row has this number
 void clearQuick(int which);
 void tellQuick(int which, Text& out);
+// The quick wheel: hold the buttons that open the menu, choose with the right stick, let go. After the quick buttons are
+// taken, holding select on a row puts it here.
+void clearWheel(int place);
+void tellWheel(int place, Text& out);
+extern int wheelIsOn;
+void wheelChanged();
 extern const Page tabs; // its rows are the folders of the first level
 
 // What a Browse row starts with.

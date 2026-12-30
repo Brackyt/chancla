@@ -7,7 +7,7 @@
 namespace chancla {
 
 struct Stop {
-    const Page* page;       // one of the two
+    const Page* page;       // one of the two. None: what the search over the whole menu found
     const Catalog* catalog;
     Way way;
     int which;
@@ -39,6 +39,7 @@ struct Scene {
     float saidFor;
     const Score* score;
     int scores;
+    bool onBar = false; // the search bar is chosen, and none of the rows
 
     const Stop& here() const { return path[depth]; }
 };
@@ -52,6 +53,14 @@ void paintDeck(const Scene& scene, Sheet& sheet);  // the main one: cards at the
 void paintStack(const Scene& scene, Sheet& sheet); // List: such cards below each other
 void paintClassic(const Scene& scene, Sheet& sheet);
 void paintScores(const Scene& scene, Sheet& sheet); // also without the menu
+struct WheelScene {
+    float open; // 0 to 1
+    int chosen; // -1: none
+    const Seen* place; // all of them, from the top and to the right. Without a name: free
+};
+void paintWheel(const WheelScene& wheel, Sheet& sheet);
+inline constexpr const char* const barText = "Search the whole menu";
+inline constexpr const char* const barHint = "Type what you look for: a switch, a car, a person, a place";
 
 // How long an answer stays, in seconds.
 inline constexpr float answerTime = 2.6f;

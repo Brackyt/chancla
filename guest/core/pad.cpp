@@ -20,7 +20,7 @@ uint32_t toys[4]; // while a toy says so
 uint32_t latched; // until released
 uint32_t pushed;  // by a power, not by a finger
 uint32_t steered; // the right stick, by a power: 0x10000 and both bytes
-bool sticksTaken;
+bool sticksTaken, rightTaken;
 uint32_t stickBytes = 0x80808080, triggerBytes;
 
 // Where the fingers are comes from the layout of the older console, which nobody has tried on this one. So a finger only
@@ -100,6 +100,7 @@ void steerForGame(bool on, float x, float y) {
     post(steered, on ? 0x10000 | byte(x) | byte(y) << 8 : 0u);
 }
 void keepSticks(bool on) { post(sticksTaken, on); }
+void keepRightStick(bool on) { post(rightTaken, on); }
 }
 
 extern "C" void chancla_after_pad(int handle, uint8_t* sample, int result) {
@@ -137,6 +138,7 @@ extern "C" void chancla_after_pad(int handle, uint8_t* sample, int result) {
         sample[l2] = sample[r2] = 0;
         buttons &= ~(button::l2 | button::r2);
     }
+    else if (peek(rightTaken) && sample[connected]) sample[6] = sample[7] = 0x80;
     else if (const uint32_t s = peek(steered); s && sample[connected] && (now & button::l2)) {
         constexpr int rightStick = 6, byHand = 90;
         const int x = sample[rightStick] - 128, y = sample[rightStick + 1] - 128;

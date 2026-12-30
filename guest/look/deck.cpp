@@ -131,7 +131,7 @@ void row(Sheet& sheet, const Stop& stop, const Scene& s, float glide, bool isPre
         for (int side = far ? -1 : 1; side <= 1; side += 2) {
             const int i = near + far * side;
             if (i < 0 || i >= count) continue;
-            const float d = static_cast<float>(i) - glide, near1 = clamp(1 - size(d), 0, 1), focus = isPreview ? 0 : ease(near1);
+            const float d = static_cast<float>(i) - glide, near1 = clamp(1 - size(d), 0, 1), focus = isPreview || s.onBar ? 0 : ease(near1);
             const float push = clamp(d, -1, 1) * (bigW - cardW) / 2 * (isPreview ? 0 : 1), late = size(d) * 0.09f;
             const float comes = ease(clamp(s.open * 1.5f - late, 0, 1)), turns = isPreview ? 1 : ease(clamp(s.turn * 1.5f - late, 0, 1));
             Card c;
@@ -143,11 +143,12 @@ void row(Sheet& sheet, const Stop& stop, const Scene& s, float glide, bool isPre
             if (c.alpha < 0.02f) continue;
             Seen seen;
             see(stop, i, seen);
-            card(sheet, c, seen, s, !isPreview && i == stop.cursor);
+            card(sheet, c, seen, s, !isPreview && !s.onBar && i == stop.cursor);
         }
-    if (isPreview || count == 0) return;
+    if ((isPreview && !s.onBar) || count == 0) return;
     Seen seen;
     see(stop, stop.cursor, seen);
+    if (s.onBar) Text(seen.hint) << tr(barHint);
     if (seen.hint[0]) {
         const float x = clamp(middle, 480, 1440);
         const float w = least(widthOf(seen.hint, 20) + 40, 940.0f), y = floorY - bigH - (s.hold > 0 ? 86 : 46), a = s.open * ease(s.turn);
@@ -167,19 +168,25 @@ void row(Sheet& sheet, const Stop& stop, const Scene& s, float glide, bool isPre
 void ground(Sheet& sheet, const Scene& s) {
     const float a = s.open, tabW = 1500 / static_cast<float>(countOf(s.path[0])), left = 210;
     const Theme& t = theme();
+    // The search bar stands behind the tabs.
+    constexpr float barX = 1732, barW = 150;
+    if (s.onBar) sheet.slab(barX - 4, tabY - 4, barW + 8, tabH + 8, lean, {white, a}), sheet.slab(barX, tabY, barW, tabH, lean, {t.from, a}, {t.to, a});
+    else sheet.slab(barX, tabY, barW, tabH, lean, {dark, 0.72f * a});
+    sheet.icon(Icon::Search, barX + 14, tabY + 11, 20, {s.onBar ? t.ink : t.to, a});
+    sheet.fit("SEARCH", barX + 40, tabY + 10, barW - 54, 20, {s.onBar ? t.ink : 0xd5d3df, a});
     sheet.slab(left - 78, tabY, 58, tabH, lean, {t.from, a}, {t.to, a});
     sheet.icon(Icon::Slipper, left - 64, tabY + 6, 30, {t.ink, a});
     if (s.depth <= 1) {
         const float at = s.depth == 0 ? s.glide : static_cast<float>(s.path[0].cursor);
         sheet.slab(left - 14, tabY, 1528, tabH, lean, {dark, 0.72f * a}, {dusk, 0.6f * a});
-        sheet.slab(left + at * tabW, tabY, tabW, tabH, lean, {t.from, a}, {t.to, a});
-        if (s.depth == 0) sheet.slab(left + at * tabW, tabY + tabH + 3, tabW, 4, lean, {white, a});
+        if (!s.onBar) sheet.slab(left + at * tabW, tabY, tabW, tabH, lean, {t.from, a}, {t.to, a});
+        if (s.depth == 0 && !s.onBar) sheet.slab(left + at * tabW, tabY + tabH + 3, tabW, 4, lean, {white, a});
         for (int i = 0; i < countOf(s.path[0]); i++) {
             Seen seen;
             see(s.path[0], i, seen);
             char name[48];
             shout(name, seen.name);
-            const float on = clamp(1 - size(static_cast<float>(i) - at), 0, 1);
+            const float on = s.onBar ? 0 : clamp(1 - size(static_cast<float>(i) - at), 0, 1);
             sheet.fit(name, left + static_cast<float>(i) * tabW + 8, tabY + 9, tabW - 16, 20, {blend(0xd5d3df, t.ink, on), a}, Side::Middle);
         }
         return;
@@ -203,7 +210,7 @@ void buttons(Sheet& sheet, const Scene& s) {
     Hint hints[6];
     int n = 0;
     Seen r = {};
-    if (s.count) see(s.here(), s.here().cursor, r);
+    if (s.count && !s.onBar) see(s.here(), s.here().cursor, r);
     const bool canChange = r.kind == RowKind::Dial || r.kind == RowKind::Pick || r.kind == RowKind::Spin, isUsual = s.isUsual;
     const char* const uses = r.isList ? "USE" : r.kind == RowKind::Folder || r.kind == RowKind::Browse ? "OPEN" : "SELECT";
     if (s.isEditing) {
@@ -211,7 +218,7 @@ void buttons(Sheet& sheet, const Scene& s) {
     } else {
         hints[n++] = {Icon::LeftRight, "MOVE"};
         if (isUsual && canChange) hints[n++] = {Icon::UpDown, "CHANGE"};
-        if (isUsual && !s.here().page && s.count > 10) hints[n++] = {Icon::UpDown, "JUMP 10"};
+        if (isUsual && s.here().catalog && s.count > 10) hints[n++] = {Icon::UpDown, "JUMP 10"};
         if (!(isUsual && canChange)) hints[n++] = {isUsual ? Icon::Cross : Icon::Up, uses};
         if (r.canBeQuick) hints[n++] = {Icon::Bolt, "HOLD: QUICK BUTTON"};
         if (r.isList) hints[n++] = {Icon::Star, isUsual ? "HOLD CROSS: FAVOURITE" : "HOLD UP: FAVOURITE"};
@@ -269,7 +276,7 @@ void paintDeck(const Scene& s, Sheet& sheet) {
 // ---- List: such cards below each other
 namespace {
 
-constexpr float stackW = 500, rowH = 50, rowBig = 74, gap = 5, stackTop = 200;
+constexpr float stackW = 500, rowH = 50, rowBig = 74, gap = 5, titleTop = 108, barTop = 180, barH = 36, stackTop = 226;
 constexpr int stackRows = 11;
 
 void rowCard(Sheet& sheet, float x, float y, float w, float h, float focus, float alpha, float leaning, const Seen& r, const Scene& s, bool isChosen) {
@@ -335,29 +342,38 @@ void paintStack(const Scene& s, Sheet& sheet) {
         const bool isRight = option::of(option::side) == 1;
         const float x = (isRight ? 1920 - 96 - stackW : 96) + (isRight ? 60 : -60) * (1 - ease(a)), rows = static_cast<float>(least(s.count, stackRows));
         const float first = clamp(s.glide - static_cast<float>(stackRows / 2), 0, static_cast<float>(most(0, s.count - stackRows)));
-        const float height = rows * (rowH + gap) + rowBig - rowH;
+        const float grows = s.onBar ? 0 : rowBig - rowH, height = rows * (rowH + gap) + grows;
         // Where we are.
         char title[100], text[48];
         shout(title, titleOf(s.here()));
-        sheet.slab(x, stackTop - 92, stackW, 66, lean, {t.from, a}, {t.to, a}, 14);
-        sheet.icon(Icon::Slipper, x + 24, stackTop - 80, 42, {t.ink, a});
-        sheet.fit(title, x + 76, stackTop - 84, stackW - 200, 44, {t.ink, a * ease(s.turn)}, Side::Left, Font::Heavy);
+        sheet.slab(x, titleTop, stackW, 66, lean, {t.from, a}, {t.to, a}, 14);
+        sheet.icon(Icon::Slipper, x + 24, titleTop + 12, 42, {t.ink, a});
+        sheet.fit(title, x + 76, titleTop + 8, stackW - 200, 44, {t.ink, a * ease(s.turn)}, Side::Left, Font::Heavy);
         Text(text) << s.here().cursor + (s.count > 0) << " / " << s.count;
-        sheet.words(text, x + stackW - 170, stackTop - 72, 146, 22, {t.ink, 0.85f * a}, Side::Right);
-        if (s.depth > 1) sheet.fit(titleOf(s.path[s.depth - 1]), x + stackW - 200, stackTop - 88, 180, 15, {t.ink, 0.6f * a}, Side::Right);
+        sheet.words(text, x + stackW - 170, titleTop + 20, 146, 22, {t.ink, 0.85f * a}, Side::Right);
+        if (s.depth > 1) sheet.fit(titleOf(s.path[s.depth - 1]), x + stackW - 200, titleTop + 4, 180, 15, {t.ink, 0.6f * a}, Side::Right);
+        // The search bar: up from the first row.
+        if (s.onBar) {
+            sheet.slab(x - 4, barTop - 4, stackW + 8, barH + 8, lean, {white, a}, 10);
+            sheet.slab(x, barTop, stackW, barH, lean, {blend(t.from, white, s.punch), a}, {t.to, a}, 8);
+        } else {
+            sheet.slab(x, barTop, stackW, barH, lean, {dark, 0.8f * a}, {dusk, 0.66f * a}, 8);
+        }
+        sheet.icon(Icon::Search, x + 26, barTop + 9, 19, {s.onBar ? t.ink : t.to, a});
+        sheet.words(barText, x + 58, barTop + 7, stackW - 90, 20, {s.onBar ? t.ink : grey, a});
         if (!s.count) sheet.words("NOTHING HERE YET", x + 26, stackTop, stackW, 24, {white, 0.8f * a});
         const float whip = clamp(s.speed * 0.012f, -0.2f, 0.2f);
         Seen chosen = {};
         // The chosen one last, so that it lies over the others.
         for (int pass = 0; pass < 2; pass++)
             for (int i = static_cast<int>(first); i < s.count && static_cast<float>(i) < first + rows + 0.5f; i++) {
-                const bool isChosen = i == s.here().cursor;
+                const bool isChosen = i == s.here().cursor && !s.onBar;
                 if (isChosen != (pass == 1)) continue;
-                const float d = static_cast<float>(i) - s.glide, focus = ease(clamp(1 - size(d), 0, 1)), place = static_cast<float>(i) - first;
+                const float d = static_cast<float>(i) - s.glide, focus = s.onBar ? 0 : ease(clamp(1 - size(d), 0, 1)), place = static_cast<float>(i) - first;
                 const float late = size(d) * 0.05f, comes = ease(clamp(a * 1.4f - late, 0, 1)) * ease(clamp(s.turn * 1.4f - late, 0, 1));
                 const float edge = clamp(1 + place * 2, 0, 1) * clamp((rows - place) * 2 - 0.4f, 0, 1);
                 // Rows below the chosen one move down, as it is higher than they are.
-                const float y = stackTop + place * (rowH + gap) + (d > 0 ? least(d, 1.0f) * (rowBig - rowH) : 0);
+                const float y = stackTop + place * (rowH + gap) + (d > 0 ? least(d, 1.0f) * grows : 0);
                 const float slide = (1 - ease(clamp(s.turn * 1.4f - late, 0, 1))) * 60 * static_cast<float>(s.direction);
                 Seen r;
                 see(s.here(), i, r);
@@ -376,6 +392,7 @@ void paintStack(const Scene& s, Sheet& sheet) {
             if (pictures::isReady(chosen.picture)) sheet.slab(px - 158, py - 88, 316, 176, lean * 0.6f, {dark, 0.82f * a}, {dusk, 0.7f * a}, 14);
             pictures::show(chosen.picture, px, py, chosen.isSquare ? 142 : 284, 142, a);
         }
+        if (s.onBar) Text(chosen.hint) << tr(barHint);
         // What it does, and what the buttons do.
         const float more = linesOf(chosen.hint, stackW - 44, 18) > 1 ? 22 : 0;
         float below = stackTop + height + 8;
@@ -390,11 +407,34 @@ void paintStack(const Scene& s, Sheet& sheet) {
         buttonAt(sheet, at, below + 41, s.isUsual ? Icon::Cross : Icon::Right, chosen.isList ? "USE" : "SELECT", a);
         buttonAt(sheet, at, below + 41, s.isUsual ? Icon::Circle : Icon::Left, s.depth ? "BACK" : "CLOSE", a);
         if (canChange && (s.isUsual || s.isEditing)) buttonAt(sheet, at, below + 41, Icon::LeftRight, "CHANGE", a);
-        if (s.isUsual && !s.here().page && s.count > 10) buttonAt(sheet, at, below + 41, Icon::LeftRight, "JUMP 10", a);
+        if (s.isUsual && s.here().catalog && s.count > 10) buttonAt(sheet, at, below + 41, Icon::LeftRight, "JUMP 10", a);
         if (chosen.canBeQuick) buttonAt(sheet, at, below + 41, Icon::Bolt, "HOLD: QUICK BUTTON", a);
         if (chosen.isList) buttonAt(sheet, at, below + 41, s.isUsual ? Icon::Cross : Icon::Right, "HOLD: FAVOURITE", a);
     }
     if (s.said) answer(sheet, s);
+}
+
+// Eight places around the middle of the screen, from the top and to the right.
+void paintWheel(const WheelScene& w, Sheet& sheet) {
+    constexpr float x = 960, y = 540, outer = 290, thick = 150;
+    const Theme& t = theme();
+    const float a = ease(w.open), grow = 0.86f + 0.14f * a;
+    sheet.useLayer(1);
+    for (int i = 0; i < Saved::wheelPlaces; i++) {
+        const Seen& p = w.place[i];
+        const bool isChosen = i == w.chosen, isFree = !p.name[0];
+        const float at = static_cast<float>(i) / Saved::wheelPlaces, half = 0.5f / Saved::wheelPlaces - 0.004f, radius = (outer + (isChosen ? 16 : 0)) * grow;
+        sheet.arc(x, y, radius, thick * grow, at - half, at + half, isChosen ? Color{t.from, 0.95f * a} : Color{dark, 0.8f * a});
+        if (p.isOn && !isChosen) sheet.arc(x, y, radius, 7, at - half, at + half, {t.to, a});
+        const float middle = radius - thick * grow / 2, px = x + sine(at * 2 * pi) * middle, py = y - cosine(at * 2 * pi) * middle, strong = a * (isFree || !p.isReady ? 0.45f : 1);
+        sheet.icon(isFree ? Icon::Plus : p.icon, px - 19, py - 32, 38, {isChosen ? t.ink : t.to, strong});
+        sheet.fit(isFree ? "free" : p.name, px - 62, py + 12, 124, 19, {isChosen ? t.ink : white, strong}, Side::Middle);
+    }
+    sheet.dot(x, y, 122 * grow, {dark, 0.72f * a});
+    if (w.chosen < 0) return sheet.words("RIGHT STICK", x - 110, y - 12, 220, 21, {grey, a}, Side::Middle);
+    const Seen& p = w.place[w.chosen];
+    sheet.fit(p.name[0] ? p.name : "free", x - 104, y - 26, 208, 27, {white, a}, Side::Middle);
+    if (p.value[0]) sheet.words(p.value, x - 104, y + 8, 208, 21, {t.to, a}, Side::Middle);
 }
 
 void paintScores(const Scene& s, Sheet& sheet) {

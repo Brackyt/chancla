@@ -52,6 +52,8 @@ void keepUntilReleased(uint32_t buttons);
 void pushForGame(uint32_t buttons);
 // The game believes that the right stick is there. The player's own hand is stronger.
 void steerForGame(bool on, float x, float y);
+// The game does not see the right stick, so the camera stands still.
+void keepRightStick(bool on);
 // The game does not see the sticks and triggers either, as for a camera that flies.
 void keepSticks(bool on);
 }

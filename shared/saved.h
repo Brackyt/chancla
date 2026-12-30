@@ -93,6 +93,10 @@ struct Saved {
     // ---- since build 24
     static constexpr int tunings = 3;
     SavedTuning tuning, keptTuning[tunings]; // the one of now, and those that were kept
+    // ---- since 1.1.0
+    static constexpr int wheelPlaces = 8;
+    int32_t wheel[wheelPlaces];  // the quick wheel, from the top and to the right, each as a quick button has it. 0: free
+    int32_t isWheelSet, isWheelOff, spare[22];
 
     static uint32_t sumOf(const uint8_t* file, uint32_t size) { // a whole file, from its first byte
         uint32_t s = 2166136261u;
@@ -112,7 +116,7 @@ struct Saved {
 };
 static_assert(offsetof(Saved, build) == 25400 && offsetof(Saved, moveFavourite) == 49448 && offsetof(Saved, pieceFavourite) == 51208, "what older builds wrote has to stay where it is");
 inline bool Saved::isGood(uint64_t size) const {
-    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, tuning) || size == offsetof(Saved, dress) + dressesOf13 * sizeof(SavedDress) || size == offsetof(Saved, pieceFavourite) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
+    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, wheel) || size == offsetof(Saved, tuning) || size == offsetof(Saved, dress) + dressesOf13 * sizeof(SavedDress) || size == offsetof(Saved, pieceFavourite) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
 }
 
 }

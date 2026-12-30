@@ -40,6 +40,8 @@ bool toggleFavourite(const Catalog& c, int row); // the new state
 void remember(const Catalog& c, int row);
 int countOf(const Catalog& c, Way way, int which);
 void setSearch(const char* text);
+// Every word that was typed is somewhere in these texts. Accents and capitals make no difference.
+bool fitsSearch(const char* const* texts, int count);
 const char* searched();
 
 }

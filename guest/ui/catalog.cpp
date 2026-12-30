@@ -12,28 +12,45 @@ char query[40];
 uint64_t* favourites(const Catalog& c) { return c.store < Saved::lists ? saved().favourite[c.store] : c.store == Saved::lists ? saved().moveFavourite : saved().pieceFavourite; }
 uint64_t* recents(const Catalog& c) { return c.store < Saved::lists ? saved().recent[c.store] : c.store == Saved::lists ? saved().moveRecent : saved().pieceRecent; }
 
+// The next letter, small and without its accent. `text` goes on behind it.
+char plain(const char*& text) {
+    const char c = *text++;
+    if (static_cast<uint8_t>(c) != 0xc3 || !*text) return lower(c);
+    static constexpr char base[] = "aaaaaaaceeeeiiiidnooooo/ouuuuyts"; // from A with a grave accent on
+    return base[static_cast<uint8_t>(*text++) & 0x1f];
+}
 bool contains(const char* text, const char* word, int size) {
-    for (; *text; text++) {
+    if (size == 0) return true;
+    while (*text) {
+        const char* at = text;
         int i = 0;
-        while (i < size && lower(text[i]) == lower(word[i])) i++;
+        while (i < size && *at && plain(at) == lower(word[i])) i++;
         if (i == size) return true;
-        if (!text[i]) return false;
+        plain(text);
     }
-    return size == 0;
+    return false;
 }
 
 // Every word has to be somewhere in the name, the make or the group.
 bool matches(const Catalog& c, int row) {
+    const char* const texts[] = {c.name(row), c.second(row), pool + c.groups[c.rows[row].group]};
+    return fitsSearch(texts, size(texts));
+}
+
+}
+
+bool fitsSearch(const char* const* texts, int count) {
+    bool hasWord = false;
     for (const char* w = query; *w;) {
         while (*w == ' ') w++;
         int n = 0;
         while (w[n] && w[n] != ' ') n++;
-        if (n && !contains(c.name(row), w, n) && !contains(c.second(row), w, n) && !contains(pool + c.groups[c.rows[row].group], w, n)) return false;
-        w += n;
+        bool isThere = n == 0;
+        for (int i = 0; i < count && !isThere; i++) isThere = contains(texts[i], w, n);
+        if (!isThere) return false;
+        hasWord = hasWord || n > 0, w += n;
     }
-    return *query != 0;
-}
-
+    return hasWord;
 }
 
 int Catalog::find(uint64_t key) const {
@@ -64,7 +81,7 @@ int countOf(const Catalog& c, Way way, int which) {
         for (int i = 0; i < (way == wayFavourites ? Saved::mostStars : Saved::mostRecent); i++) n += keys[i] != 0;
         return n;
     }
-    for (int i = 0; i < c.count; i++) n += (way == wayAll || (way == wayGroup && c.rows[i].group == which) || (way == wayMake && c.rows[i].make == which)) && (!c.isShown || c.isShown(i));
+    for (int i = 0; i < c.count; i++) n += (way == wayAll || (way == wayGroup && c.rows[i].group == which) || (way == wayMake && c.rows[i].make == which) || (way == waySearch && matches(c, i))) && (!c.isShown || c.isShown(i));
     return n;
 }
 
