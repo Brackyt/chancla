@@ -9,8 +9,9 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **Ramp car**: a solid ramp in front of your car, at the back, or both. The traffic drives up on it, and the game's own physics does the rest.
 - **Huge ramp**: up to 90 m of ramp in front of you, whenever you want. And a **looping**, up to 40 m high.
 - **Flying car, UFO with a beam, gravity gun, tornado, meteor cars, car bowling.**
-- **Superpowers**: fly, no clip, jetpack, wingsuit, run up walls, super punch, heat vision, a shout that clears the street.
-- **Chaos**: zombies, a riot, a black hole, no gravity, raining animals, squads that come for you.
+- **Superpowers**, one by one or as seven hero sets: fly, no clip, jetpack, wingsuit, run up walls, super punch, heat vision, a shout that clears the street.
+- **Chaos**: a chaos mode with something new every few seconds, zombies, a riot, an earthquake, a hurricane, a purge night, a black hole, no gravity, raining animals, squads that come for you.
+- **Portals**, with a gun for them, and **giant or tiny**: you, your car, everybody.
 - **Games**: checkpoint race, survival in waves, drift and stunt points, top speed, with your records.
 - **Toys**: rewind the last 20 seconds, stop time, keep a moment and come back to it, a snake of cars, copies of what you just drove, dominoes, a skipping stone, a parade.
 - **Your people**: bodyguards who fight for you, copies of yourself, and everybody else you bring, managed one by one or all together: weapon, job, clothes, 235 animations. Or take over anybody on the street, animals too.
@@ -21,6 +22,7 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **Building**: 10,721 objects to put down, move, turn and copy, and up to six kept builds.
 - **Autopilot**: to your waypoint or just around, calm, or reckless through the traffic. Or your own driver, with a tuner for everything it can be told.
 - **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, doors and switches, driving under water, weapons with aim help, no recoil, no spread and special shots, loadouts, twelve looks of your own, 397 places, no restricted areas, weather, time, cameras.
+- **Search** over the whole menu, and a **quick wheel** for eight things while you play.
 - **Three looks**: List, [Deck](pictures/deck.png) at the bottom of the screen, and [Classic](pictures/classic.png), in five colours.
 
 **[Download the newest build](https://github.com/Brackyt/chancla/releases/latest)**. The menu speaks English and French: Settings, Language.
@@ -29,22 +31,22 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 
 | | |
 |---|---|
-| Console | a PS5 with a jailbreak and an ELF loader that takes files at port 9021 |
-| Game | GTA VI, story mode, one of the versions below, as a copy whose code can be read. It was tried with one repackaged copy on firmware 14.23. Official copies on 14.40 and 14.42 are said to hide their code. We have not tried one: Chancla should see it, say so and stop |
+| Console | a PS5 with a jailbreak and something that starts payloads, such as [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager) |
+| Game | GTA VI, story mode, one of the versions below. It was tried with one repackaged copy on firmware 14.23. Official copies on 14.40 and 14.42 are said to hide their code. For them Chancla needs **kstuff**, and nobody has tried it there yet: please tell how it went, with the log |
 | Before the first time | a backup of your saves |
 
 | Game version | |
 |---|---|
 | 01.003.001 | works, seen on a console |
 | 01.002.001 | **untested.** The addresses are in it and agree between several sources, but nobody has run Chancla on it. If you do, please tell how it went |
-| any other | it says so and stops. Nothing is written |
+| any other | it says so and stops. Nothing is written. Everything is in another place in each version, so it could only crash. Report it with the log, and it can be added |
 
 Chancla checks the version and that everything is in its place before it writes anything. If something is not, it stops and says why.
 
 ## Starting it
 
 1. Start the game and load your story.
-2. Send `chancla.elf` to the console:
+2. Start `chancla.elf` on the console. With [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager): open it, **Upload ELF Payload**, choose the file, start it. Any other tool that sends payloads does it too, or by hand to port 9021:
 
    ```sh
    nc -w 1 CONSOLE-ADDRESS 9021 < chancla.elf
@@ -55,6 +57,14 @@ Chancla checks the version and that everything is in its place before it writes 
    python3 -c "import socket; s=socket.create_connection(('CONSOLE-ADDRESS',9021)); s.sendall(open('chancla.elf','rb').read()); s.close()"
    ```
 3. Go back into the game. "Chancla: Ready" comes up. Press **R1 + D-pad Down**.
+
+**Install and update from the console itself**: in Payload Manager open Settings, Manage Sources, Add Source, and type
+
+```
+https://raw.githubusercontent.com/Brackyt/chancla/main/payloads.json
+```
+
+Chancla is in its list from then on, and a new version shows up there as an update.
 
 - **A newer build** can be sent while an older Chancla runs. That one takes itself out first.
 - **Taking it out**: Settings, Help and problems, About, Take the menu out. Or send `chancla-leave.elf`.
@@ -72,9 +82,14 @@ Chancla checks the version and that everything is in its place before it writes 
 | Back, close | Circle | Circle |
 | Ten at once in a long list | Left, Right | Up, Down |
 | Favourite | hold Cross in a list | the same |
-| Quick button | hold Cross on a switch or an action | the same |
+| Quick button, quick wheel | hold Cross on a switch or an action | the same |
+| Search everything | Up from the first row | Left from the first card, or Up |
 
-**Quick buttons** work while the menu is closed. Hold Cross on a switch or an action and it goes to R1 + D-pad Up; hold again for Right, then Left, then none. Settings, Buttons, Quick buttons shows them. A row that is greyed out says what it needs when you press it.
+**Quick buttons** work while the menu is closed. Hold Cross on a switch or an action and it goes to R1 + D-pad Up; hold again for Right, then Left, then the quick wheel. Settings, Buttons shows them.
+
+**Quick wheel**: hold R1 + D-pad Down, choose with the right stick, let go. In the middle nothing happens.
+
+A row that is greyed out says what it needs when you press it.
 
 Everything else stays with the game, also while the menu is open. With "D-pad only" in Settings, Buttons, Cross and Circle do too.
 
@@ -82,6 +97,7 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 
 - **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
 - **Reckless is not perfect.** It drives like your partner in a chase, and still gets stuck or hits somebody now and then. In game version 01.002.001 it goes to a waypoint with a plainer driver.
+- **Giant and tiny is only for the eye**, and new: hits, doors and roads keep their size.
 - Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.
 - One console, one player: the big things were seen working there, but not every single row. The bank vault, for one, has not been reported yet. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.
