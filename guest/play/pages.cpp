@@ -556,6 +556,7 @@ constexpr Row travelRows[] = {
     act("Unstuck", Icon::Up, travel::up, "3 m up and ahead"),
     flip("Walk through doors", Icon::Key, world::openDoors, "And drive through gates, also when they are locked").needs(with<Fact::Collision, Fact::Alpha>),
     act("Open the bank vault", Icon::Key, world::openVault, "The nearest one within 25 m. It is unlocked, and swings open").needs(with<Fact::DoorOf, Fact::DoorOpen, Fact::DoorLock, Fact::DoorClosed>),
+    flip("No restricted areas", Icon::Shield, world::noLimits, "Weapons and car theft also where the game forbids them").needs(with<Fact::LimitsOff>),
     flip("Take the vehicle", Icon::Car, travel::withCar, "Off: you go alone"),
     folder("Moments", Icon::Clock, momentPage, "Your own places, with everything around them"),
 };

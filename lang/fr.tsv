@@ -1530,6 +1530,9 @@ Every bullet goes to the middle. Whoever has the same weapon gets it too	Chaque 
 Open the bank vault	Ouvrir le coffre de la banque
 The nearest one within # m. It is unlocked, and swings open	Le plus proche à moins de # m. Il se déverrouille et s'ouvre
 Bank vault	Coffre de banque
+No restricted areas	Aucune zone interdite
+Weapons and car theft also where the game forbids them	Armes et vol de voitures même là où le jeu les interdit
+some limits are still there	certaines interdictions restent
 the door stays shut	la porte reste fermée
 go near one first, within # m	approche-toi d'abord, à moins de # m
 opening	ouverture

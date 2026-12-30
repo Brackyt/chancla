@@ -20,7 +20,7 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **Convoy**: vehicles with drivers that come along, and the police as backup.
 - **Building**: 10,721 objects to put down, move, turn and copy, and up to six kept builds.
 - **Autopilot**: to your waypoint or just around, calm, or reckless through the traffic. Or your own driver, with a tuner for everything it can be told.
-- **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, doors and switches, driving under water, weapons with aim help, no recoil, no spread and special shots, loadouts, twelve looks of your own, 397 places, weather, time, cameras.
+- **The usual**: god mode, stars, jumps, 325 vehicles by class and make with search and favourites, a garage, doors and switches, driving under water, weapons with aim help, no recoil, no spread and special shots, loadouts, twelve looks of your own, 397 places, no restricted areas, weather, time, cameras.
 - **Three looks**: List, [Deck](pictures/deck.png) at the bottom of the screen, and [Classic](pictures/classic.png), in five colours.
 
 **[Download the newest build](https://github.com/Brackyt/chancla/releases/latest)**. The menu speaks English and French: Settings, Language.

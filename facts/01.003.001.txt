@@ -397,3 +397,7 @@ datum   item_catalog     option 0xe009f40
 datum   text_files       option 0xea87968
 datum   text_plain       option 0xa713e10
 datum   text_forms       option 0xa713e70
+# places with limits: the switch that lifts them all, and whether one of them holds where the player is
+native  limits_off       option 0x6ec2250 0x0888feccdb7e6084 b
+native  limit_here       option 0x6f9f720 0x61a08cbc8e835091 bi>b
+datum   limits_are_off   option 0xb32bb90

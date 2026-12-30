@@ -340,6 +340,15 @@ std::map<Fact, Handler> makeHandlers() {
         for (const uint8_t l : w().vaultLocks) isLocked = isLocked || l;
         if (!isLocked && f(c->in[1]) < 0) w().isVaultOpen = true;
     };
+    h[Fact::LimitsOff] = [](Call* c) {
+        w().limitsOff = static_cast<uint32_t>(c->in[0]) != 0;
+        if (w().version.rows[static_cast<int>(Fact::LimitsAreOff)].address) w().var<uint8_t>(Fact::LimitsAreOff) = w().limitsOff;
+    };
+    h[Fact::LimitHere] = [](Call* c) {
+        const int which = static_cast<int>(c->in[1]);
+        if (which < 0 || which >= 96) return broken("asks for a limit that does not exist");
+        answer(c, !(c->in[0] & 0xff) && (w().stubborn.contains(which) || (w().limits.contains(which) && !w().limitsOff)));
+    };
     h[Fact::DriveAutoIs] = [](Call* c) { answer(c, E(0).isAuto); };
     h[Fact::DriveEnd] = [](Call* c) { E(0).isAuto = false, w().fleeing = 0; };
     h[Fact::DriveChase] = [](Call* c) {

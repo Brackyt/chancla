@@ -30,6 +30,7 @@ Settings, Help and problems, Last problems keeps the last ten, also after a rest
 | **W1** | Everybody runs: people were told, and none of them runs. The numbers: how many were told, how many of them the game says are fleeing | report the numbers |
 | **W2** | Everybody runs: there are people, but none that may be told | report the numbers |
 | **D1** | the door of a bank vault was unlocked and told to open, and stays shut | which bank? |
+| **L1** | No restricted areas: the game was told to lift its limits, and some still hold where you stand | report where you were, with the log |
 | **T1** | took too long in a frame again and again, switched off | report it |
 | **T2** | no ground found at the end of a trip, back again | where to? |
 | **H1** | full health is not known | report it |

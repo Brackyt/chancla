@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0, not released yet
+
+- **No restricted areas**, under Travel: weapons and stealing cars also where the game forbids them. The limits are back when you switch it off.
+
 ## 1.0.0, 30 December 2026
 
 - **Driving tuner**, under This car, Autopilot: make your own driver, also while it drives. Speed, bends, brakes, how bold it is, and what it stops for or drives around. Four to start from, and three of your own to keep. It counts speed, hits and how often it got stuck, for this trip and the one before.

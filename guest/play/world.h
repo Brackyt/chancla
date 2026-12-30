@@ -47,6 +47,7 @@ void unmark(int mark);
 // ---- passage.cpp: doors and gates that are no obstacle
 extern int openDoors;
 void openVault();
+extern int noLimits; // limits.cpp
 void toCamera(); // camera.cpp
 void jolt(float strength); // a blow that the camera feels, for a moment
 

@@ -172,6 +172,8 @@ public:
     bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true, chaseWorks = true, autopilotWorks = true, meleeWorks = false;
     bool hasOwnBonnet = false, hasKit = false, hasNoStrikes = false, isVaultOpen = false;
     alignas(16) uint8_t vaultLocks[16] = {};
+    std::set<int> limits, stubborn; // of the place where the player is, and those that no switch lifts
+    bool limitsOff = false;
     alignas(16) float sheet[32] = {}, box[12] = {};
     std::set<std::pair<Handle, Handle>> passes;
     std::set<Handle> pushed; // who got a speed from us

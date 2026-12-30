@@ -171,7 +171,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("280 of 280"));
+        CHECK(r.console.logHas("282 of 282"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -3171,6 +3171,43 @@ void bankVault() {
     });
 }
 
+// The limits of a place are lifted by the game's own switch, and are there again afterwards.
+void restrictedAreas() {
+    Run r;
+    r.play([&] {
+        World& w = world();
+        const bool canSee = w.version.rows[static_cast<int>(Fact::LimitsAreOff)].address != 0;
+        w.limits = {5, 18, 64};
+        r.open(), r.frames(60);
+        CHECK(!w.limitsOff && w.calls[Fact::LimitsOff] == 0);
+        r.to({"Travel", "No restricted areas"}), r.frames(200);
+        CHECK(w.limitsOff && !r.shows("still there"));
+        if (canSee) CHECK(w.calls[Fact::LimitsOff] == 1);
+        // A script puts them back: not for long.
+        w.limitsOff = false;
+        if (canSee) w.var<uint8_t>(Fact::LimitsAreOff) = 0;
+        r.frames(40);
+        CHECK(w.limitsOff);
+        r.press(cross), r.frames(20);
+        CHECK(!w.limitsOff);
+        // The story lifted them itself: that is not ours to undo.
+        if (canSee) {
+            w.limitsOff = true, w.var<uint8_t>(Fact::LimitsAreOff) = 1;
+            r.press(cross), r.frames(60), r.press(cross), r.frames(20);
+            CHECK(w.limitsOff);
+            w.limitsOff = false, w.var<uint8_t>(Fact::LimitsAreOff) = 0;
+        }
+        // One that stays is told.
+        w.stubborn = {33};
+        r.press(cross);
+        bool isTold = false;
+        for (int i = 0; i < 40; i++) r.frames(5), isTold = isTold || r.shows("still there");
+        CHECK(w.limitsOff && isTold);
+    });
+    CHECK(r.console.logHas("limits here: 5 18 64") && r.console.logHas("limits here, lifted: none") && r.console.logHas("limits here, lifted: 33"));
+    CHECK(!world().limitsOff); // whoever leaves with it on leaves nothing behind
+}
+
 void carWorkshop() {
     Run r;
     r.play([&] {
@@ -3923,7 +3960,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones
