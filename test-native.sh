@@ -9,7 +9,7 @@ set -- "${1:-}" $(python3 -c "import struct;h=struct.unpack('<9I',open('build/gu
 FLAGS="-DCHANCLA_SIZE=$2 -DCHANCLA_AT=$3 -DCHANCLA_AT_TEXT=\"$3\" -std=c++20 -O1 -g -DSIM_NATIVE -fbracket-depth=600 -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-sanitize=vptr,function -Wall -Wextra -Wno-cast-function-type-mismatch -Wno-unused-parameter -Ibuild/gen -Ishared"
 jobs=
 rm -f build/native/*.o
-for f in guest/*/*.cpp sim/*.cpp host/image.cpp host/inspect.cpp host/session.cpp host/dumper.cpp; do
+for f in guest/*/*.cpp sim/*.cpp host/image.cpp host/inspect.cpp host/pages.cpp host/session.cpp host/dumper.cpp; do
   o="build/native/$(echo "$f" | tr '/' '_' | sed 's/cpp$/o/')"
   case $f in guest/*) OURS="-Iguest/core -Iguest/ui -Iguest/play" ;; *) OURS="-Ihost -Isim" ;; esac
   c++ $FLAGS $OURS -c "$f" -o "$o" & jobs="$jobs $!"

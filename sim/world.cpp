@@ -1620,7 +1620,8 @@ std::vector<chancla::Range> SimConsole::map(int) {
     for (const chancla::Range& r : roomRanges())
         if (r.start != games_) all.push_back(r);
 #endif
-    if (games_) all.push_back({games_, games_ + size_, protection_});
+    if (games_ && codeOnly_) all.push_back({games_, games_ + codeOnly_, 5}), all.push_back({games_ + codeOnly_, games_ + size_, 3});
+    else if (games_) all.push_back({games_, games_ + size_, protection_});
     return all;
 }
 
@@ -1641,6 +1642,7 @@ bool SimConsole::write(int, uint64_t to, uint64_t value) {
     writes++;
     if (isDead) writesWhenDead++;
     if (!step() || isDead) return false;
+    if (isHidden && (!toldHidden || to < World::base + codeSize)) broken("hidden code: written the way that takes the console down");
     const uint64_t ours = realOurs(to, 8);
     __atomic_store_n(reinterpret_cast<uint64_t*>(ours ? ours : World::real(to)), value, __ATOMIC_SEQ_CST);
     return true;
@@ -1648,6 +1650,7 @@ bool SimConsole::write(int, uint64_t to, uint64_t value) {
 bool SimConsole::writeCode(int, uint64_t to, const void* from, size_t size) {
     writes++;
     if (isDead) writesWhenDead++;
+    if (isHidden) broken("hidden code: somebody wanted to change it");
     if (to % 0x1000 + size > 0x1000) world().broken.push_back("code across two pages");
     if (!step() || isDead || !codeWritable) return false;
     // For tools/run_bytes.py, which has another look at them.
@@ -1717,6 +1720,15 @@ bool SimConsole::allowRunning(int, uint64_t start, size_t size) {
     return true;
 #endif
     return mprotect(reinterpret_cast<void*>(start), size, PROT_READ | PROT_WRITE | PROT_EXEC) == 0;
+}
+
+bool SimConsole::allowRunningOnly(int, uint64_t start, size_t code) {
+    if (!step() || isDead || !runAllowed || !kstuff || start != games_ || code >= size_ || code % 0x4000) return false;
+    codeOnly_ = code;
+#ifdef SIM_NATIVE
+    return true;
+#endif
+    return mprotect(reinterpret_cast<void*>(start), code, PROT_READ | PROT_EXEC) == 0;
 }
 
 // What a system function does when the bytes of the loader call it.

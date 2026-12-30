@@ -53,16 +53,19 @@ Verdict Inspector::lookAt(Game& game, std::string& why) {
 
     uint8_t first[0x100];
     const bool isRead = console_.readSurely(game.pid, game.base, first, sizeof first);
-    if (!isRead || std::ranges::count(first, 0) == sizeof first)
-        return why = "its code cannot be read", Verdict::Hidden;
+    game.isHidden = !isRead || std::ranges::count(first, 0) == sizeof first;
+    if (game.isHidden) console_.codeIsHidden(game.pid); // before anything else: only what never touches code from now on
     game.missing.reset();
     game.found.clear();
     game.oldLink = 0;
-    const Verdict call = checkCall(game, why);
+    const Verdict call = game.isHidden ? game.isCallFree = false, Verdict::Good : checkCall(game, why);
     if (call != Verdict::Good) return call;
     const Verdict slots = checkSlots(game, why);
     if (slots != Verdict::Good) return slots;
-    if (!checkNatives(game, why) || !checkRoutines(game, why) || !checkData(game, why)) return Verdict::Wrong;
+    // Without its code the natives cannot be asked for their ids. That a function starts at each of their places, and that the
+    // code has the size of this version and the slots their routines, has to do.
+    if ((!game.isHidden && !checkNatives(game, why)) || !checkRoutines(game, why) || !checkData(game, why)) return Verdict::Wrong;
+    if (game.isHidden) console_.log("its code is hidden: only its data is used");
     why = game.missing.none() ? "everything is in its place" : "all that is needed is in its place, " + std::to_string(game.missing.count()) + " options are not";
     return Verdict::Good;
 }
@@ -111,9 +114,10 @@ Verdict Inspector::checkSlots(Game& game, std::string& why) {
         const uint64_t jump = game.version->live(row.extra, game.base), slot = game.at(fact);
         uint8_t code[6];
         int32_t distance = 0;
-        const bool isRead = console_.readSurely(game.pid, jump, code, sizeof code);
-        std::memcpy(&distance, code + 2, 4);
-        if (!isRead || code[0] != 0xff || code[1] != 0x25 || jump + 6 + static_cast<uint64_t>(int64_t{distance}) != slot) {
+        const bool isRead = !game.isHidden && console_.readSurely(game.pid, jump, code, sizeof code);
+        if (isRead) std::memcpy(&distance, code + 2, 4);
+        if (game.isHidden) {}
+        else if (!isRead || code[0] != 0xff || code[1] != 0x25 || jump + 6 + static_cast<uint64_t>(int64_t{distance}) != slot) {
             why = std::string("no jump uses ") + nameOf(fact);
             result = Verdict::Wrong;
             return;

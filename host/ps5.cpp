@@ -20,10 +20,12 @@
 #include <ps5/mdbg.h>
 
 #include "fact_tables.h"
+#include "pages.h"
 
 extern "C" {
 int sceKernelGetAppInfo(int pid, void* info);
 int sceKernelSendNotificationRequest(int device, void* request, size_t size, int blocking);
+extern const unsigned long KERNEL_ADDRESS_DMAP_BASE; // of the SDK, which does not declare it
 }
 
 namespace chancla {
@@ -64,6 +66,27 @@ private:
 };
 
 constexpr size_t leastProcess = 512, leastMemory = 64; // all fields that are used are in there
+
+class Kernel final : public KernelMemory {
+public:
+    bool read(uint64_t at, void* to, size_t size) override { return kernel_copyout(static_cast<intptr_t>(at), to, size) == 0; }
+    bool write(uint64_t at, const void* from, size_t size) override { return kernel_copyin(from, static_cast<intptr_t>(at), size) == 0; }
+    // Where the first table of a process is. 0: not where it should be, so the places are not right for this firmware.
+    uint64_t tableOf(int pid) {
+        constexpr uint64_t inMap = 0x20;
+        uint64_t space = 0, table[2] = {}; // as the kernel sees it, and its physical address
+        const auto process = static_cast<uint64_t>(kernel_get_proc(pid));
+        if (!process || !read(process + static_cast<uint64_t>(KERNEL_OFFSET_PROC_P_VMSPACE), &space, sizeof space) || !space) return 0;
+        if (!read(space + static_cast<uint64_t>(KERNEL_OFFSET_VMSPACE_VM_PMAP) + inMap, table, sizeof table)) return 0;
+        return table[1] && table[0] - table[1] == KERNEL_ADDRESS_DMAP_BASE ? table[1] : 0;
+    }
+};
+
+#ifdef CHANCLA_ACT_HIDDEN
+constexpr bool actsHidden = true; // to try the way for hidden code on a copy that shows it
+#else
+constexpr bool actsHidden = false;
+#endif
 
 Answer systemCall(uint64_t number, uint64_t a, uint64_t b, uint64_t c) {
     register uint64_t r10 __asm__("r10") = 0;
@@ -117,6 +140,17 @@ std::vector<Range> Ps5::map(int pid) {
 bool Ps5::read(int pid, uint64_t from, void* to, size_t size) {
     constexpr uint64_t page = 0x1000;
     auto* out = static_cast<uint8_t*>(to);
+    if (actsHidden) {
+        static int whose;
+        static Range code;
+        if (whose != pid) {
+            code = {base(pid), base(pid), 0};
+            for (const Range& r : map(pid))
+                if (r.start == code.end && (r.protection & PROT_EXEC)) code.end = r.end;
+            if (code.end > code.start) whose = pid;
+        }
+        if (from < code.end && from + size > code.start) return std::memset(to, 0, size), true;
+    }
     if (mdbg_copyout(pid, static_cast<intptr_t>(from), out, size) == 0) return true;
     while (size) {
         const size_t part = std::min<uint64_t>(size, page - from % page);
@@ -127,8 +161,9 @@ bool Ps5::read(int pid, uint64_t from, void* to, size_t size) {
 }
 
 // The slots are in pages that the game itself may only read. The first way respects that or not, depending on the
-// firmware. The second goes around it. It must never be used on a copy that hides its code: Inspector stops before.
+// firmware. The second goes around it. It must never be used on a copy that hides its code: that has a way of its own.
 bool Ps5::write(int pid, uint64_t to, uint64_t value) {
+    if (hidden_ == pid) return writeHidden(pid, to, value);
     const auto isThere = [&] { return this->value<uint64_t>(pid, to) == value; };
     if (mdbg_copyin(pid, &value, static_cast<intptr_t>(to), sizeof value) == 0 && isThere()) {
         log("write: by the debugger's call");
@@ -141,10 +176,35 @@ bool Ps5::write(int pid, uint64_t to, uint64_t value) {
     return false;
 }
 
+// kstuff lets the game open the page for writing and hold it in memory, which gives it a page of its own. Then the eight bytes
+// are written where the kernel sees them, after its tables said that they are data.
+bool Ps5::writeHidden(int pid, uint64_t to, uint64_t value) {
+    constexpr uint64_t page = 0x4000;
+    const auto before = this->value<uint64_t>(pid, to);
+    if (!before) return false;
+    if (*before == value) return true;
+    int protection = 0;
+    for (const Range& r : map(pid))
+        if (to >= r.start && to < r.end) protection = r.protection;
+    if (!(protection & PROT_READ) || protection & PROT_EXEC) return log("write: " + hex(to) + " is not data"), false;
+    const uint64_t start = to & ~(page - 1);
+    const bool isClosed = !(protection & PROT_WRITE);
+    if (isClosed && !remote(pid, Remote::Protect, {start, page, PROT_READ | PROT_WRITE, 0, 0, 0}).isGood) return log("write: the page does not open"), false;
+    const char* why = "the page is not held";
+    if (remote(pid, Remote::Lock, {start, page, 0, 0, 0, 0}).isGood) {
+        Kernel kernel;
+        const uint64_t own = kernel.tableOf(getpid()), other = kernel.tableOf(pid);
+        why = own && other ? PageWriter(kernel, KERNEL_ADDRESS_DMAP_BASE, own, other).write(to, *before, value) : "the tables are not where they should be";
+    }
+    if (isClosed && !remote(pid, Remote::Protect, {start, page, static_cast<uint64_t>(protection), 0, 0, 0}).isGood) log("write: the page at " + hex(start) + " stays open");
+    log(std::string("write: by the tables: ") + (why ? why : "good"));
+    return !why && this->value<uint64_t>(pid, to) == value;
+}
+
 // The third way opens the protection of the code for a moment.
 bool Ps5::writeCode(int pid, uint64_t to, const void* from, size_t size) {
     constexpr uint64_t page = 0x1000;
-    if (size == 0 || to % page + size > page) return false;
+    if (hidden_ == pid || size == 0 || to % page + size > page) return false;
     const auto isThere = [&] {
         std::vector<uint8_t> now(size);
         return readSurely(pid, to, now.data(), size) && std::memcmp(now.data(), from, size) == 0;
@@ -212,6 +272,20 @@ bool Ps5::allowRunning(int pid, uint64_t start, size_t size) {
         for (const Range& r : map(pid))
             if (r.start <= start && r.end >= start + size && r.protection == 7) return true;
     }
+    return false;
+}
+
+// The system does not let memory run that was written before, so its own record is changed. That is for a whole mapping, and
+// taking away the right to write first gives these pages one of their own.
+bool Ps5::allowRunningOnly(int pid, uint64_t start, size_t code) {
+    const auto isAlone = [&](int protection) {
+        for (const Range& r : map(pid))
+            if (r.start == start && r.end == start + code) return r.protection == protection;
+        return false;
+    };
+    if (!remote(pid, Remote::Protect, {start, code, PROT_READ, 0, 0, 0}).isGood || !isAlone(PROT_READ)) return log("place: the code has no mapping of its own"), false;
+    for (int tries = 0; tries < 20; tries++, sleep(50))
+        if (kernel_mprotect(pid, static_cast<intptr_t>(start), code, PROT_READ | PROT_EXEC) == 0 && isAlone(PROT_READ | PROT_EXEC)) return true;
     return false;
 }
 

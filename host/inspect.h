@@ -15,6 +15,7 @@ struct Game {
     uint64_t base = 0;
     const Version* version = nullptr;
     std::bitset<factCount> missing; // options that are not where they should be: they are greyed out in the menu
+    bool isHidden = false;          // its code can be run, but neither read nor changed: an official copy on some firmwares
     bool isCallFree = false;        // the call that brings us our frames is the game's own
     uint64_t oldLink = 0;           // a build of ours is in there that has lost its loader: where its Link is
 
@@ -33,7 +34,6 @@ enum class Verdict {
     Starting, // not everything is loaded yet: ask again
     Closed,
     Unknown,  // another version
-    Hidden,   // a copy that does not let its code be read
     Wrong,    // the right version by its size, but something is not in its place
     Occupied, // another tool is in one of our places
     Ours,     // an older build of ours is

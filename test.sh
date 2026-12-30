@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 sh build.sh guest
 mkdir -p build/pictures build/sim.o
 jobs=
-for f in sim/world.cpp sim/tests.cpp host/image.cpp host/inspect.cpp host/session.cpp; do
+for f in sim/world.cpp sim/tests.cpp host/image.cpp host/inspect.cpp host/pages.cpp host/session.cpp; do
   c++ -arch x86_64 -std=c++20 -O1 -g -Wall -Wextra -Wno-cast-function-type-mismatch -Ibuild/gen -Ishared -Ihost -Isim -c "$f" -o "build/sim.o/$(basename "$f" .cpp).o" & jobs="$jobs $!"
 done
 for j in $jobs; do wait "$j" || exit 1; done

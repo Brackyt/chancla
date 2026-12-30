@@ -231,6 +231,8 @@ public:
     std::vector<chancla::Range> map(int pid) override;
     bool read(int pid, uint64_t from, void* to, size_t size) override;
     bool write(int pid, uint64_t to, uint64_t value) override;
+    void codeIsHidden(int) override { toldHidden = true; }
+    bool toldHidden = false;
     bool writeCode(int pid, uint64_t to, const void* from, size_t size) override;
     uint64_t systemFunction(int pid, const char* name) override;
     bool hasKstuff() override { return step() && kstuff; }
@@ -238,6 +240,7 @@ public:
     chancla::Shared share(size_t size) override;
     void unname(const chancla::Shared&) override { named = false; }
     bool allowRunning(int pid, uint64_t start, size_t size) override;
+    bool allowRunningOnly(int pid, uint64_t start, size_t code) override;
     bool takeLock() override { return !isLocked; }
     void askLeave() override { askedOther++; }
     size_t readSaved(void* to, size_t size) override;
@@ -282,6 +285,7 @@ private:
     uint64_t mine_ = 0, games_ = 0;
     size_t size_ = 0;
     int protection_ = 3;
+    size_t codeOnly_ = 0; // the first part of our memory, when it can be run and not written
     std::string name_;
 };
 

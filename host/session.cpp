@@ -111,8 +111,7 @@ std::optional<Outcome> Session::waitForGame() {
             if ((loadingFor += poll) <= loading) continue;
             say("The game does not look as expected (" + why + "). Nothing was changed.");
             return Outcome::Refused;
-        case Verdict::Unknown: say("This version of the game is not known. Nothing was changed."); return Outcome::Refused;
-        case Verdict::Hidden: say("This copy of the game hides its code, which is not supported. Nothing was changed."); return Outcome::Refused;
+        case Verdict::Unknown: say("This version of the game is new to Chancla. Nothing was changed. Please report it, with the log."); return Outcome::Refused;
         case Verdict::Occupied: say("Another menu is in the game. Restart the game without it. Nothing was changed."); return Outcome::Refused;
         case Verdict::Wrong: say("Something in the game is not where it should be. Nothing was changed. See the log."); return Outcome::Refused;
         }
@@ -210,7 +209,7 @@ void Session::fillLink() {
     l.cyclesPerMs = console_.cyclesPerMs();
     l.clock = console_.testClock();
     snprintf(l.version, sizeof l.version, "%s", game_.version->name);
-    l.isTried = game_.version->isTried;
+    l.isTried = game_.version->isTried && !game_.isHidden;
     snprintf(l.build, sizeof l.build, "%s", buildName);
     loadSaved();
     console_.log("place: " + std::to_string(image_.size() / 1024) + " KB at " + hex(there_) + ", " + std::to_string(l.cyclesPerMs) + " cycles in a ms");
@@ -332,7 +331,30 @@ std::string Session::placeByKstuff() {
     return "";
 }
 
+// It may still be starting.
+bool Session::waitForKstuff() {
+    constexpr int patience = 20 * second;
+    for (int waited = 0; waited < patience && isAlive(); waited += second) {
+        if (console_.hasKstuff()) return true;
+        if (waited == 0) say("This copy of the game needs kstuff. Waiting for it.");
+        console_.sleep(second);
+    }
+    return false;
+}
+
 std::string Session::makeRunnable() {
+    if (game_.isHidden) {
+        const uint64_t code = image_.codeSize();
+        if (!console_.allowRunningOnly(game_.pid, there_, code)) return "the code may not run";
+        int first = 0, rest = 0;
+        for (const Range& r : console_.map(game_.pid)) {
+            if (r.start <= there_ && r.end >= there_ + code) first = r.protection;
+            if (r.start <= there_ + code && r.end >= there_ + image_.size()) rest = r.protection;
+        }
+        if (first != 5 || rest != readWrite) return "the code may not run: protection " + std::to_string(first) + " and " + std::to_string(rest);
+        console_.log("place: the code may run, and nothing else");
+        return "";
+    }
     const auto mine = [&] {
         for (const Range& r : console_.map(game_.pid))
             if (r.start <= there_ && r.end >= there_ + image_.size()) return r.protection;
@@ -347,7 +369,10 @@ std::string Session::makeRunnable() {
 std::optional<Outcome> Session::place() {
     memory_ = console_.share(image_.size());
     std::string why = memory_.here ? "" : "the console gave no memory";
-    if (why.empty()) {
+    if (why.empty() && game_.isHidden) {
+        console_.log("place: with kstuff, as the code is hidden");
+        why = waitForKstuff() ? placeByKstuff() : "kstuff does not answer";
+    } else if (why.empty()) {
         console_.log("place: by the game's own thread");
         why = placeByGame();
         if (!why.empty() && why != "stuck" && isAlive()) {
@@ -365,6 +390,7 @@ std::optional<Outcome> Session::place() {
     if (why.empty()) return std::nullopt;
     console_.log("place: " + why);
     if (!isAlive()) return Outcome::GameClosed;
+    if (game_.isHidden && why == "kstuff does not answer") return say("This copy of the game needs kstuff. Start it, then send this again. Nothing was changed."), Outcome::NotPlaced;
     say(why == "stuck" ? "Could not get in cleanly. Please close the game. See the log." : "Could not get in. Everything is as it was. See the log.");
     return Outcome::NotPlaced;
 }
@@ -527,7 +553,7 @@ std::optional<Outcome> Session::climb() {
     const size_t off = game_.missing.count();
     static constexpr const char* openings[] = {"R1 + D-pad Down opens.", "Tap D-pad Down twice to open.", "L1 + D-pad Down opens."};
     const int how = l.saved.option[18]; // option::opensWith
-    say(std::string("Ready. ") + openings[how >= 0 && how < 3 ? how : 0] + (game_.version->isTried ? "" : " Nobody has tried it on this game version yet.") + (off ? " " + std::to_string(off) + " options are off." : ""));
+    say(std::string("Ready. ") + openings[how >= 0 && how < 3 ? how : 0] + (game_.isHidden ? " Nobody has reported yet how it goes on an official copy." : game_.version->isTried ? "" : " Nobody has tried it on this game version yet.") + (off ? " " + std::to_string(off) + " options are off." : ""));
     return std::nullopt;
 }
 

@@ -20,7 +20,7 @@ enum class Outcome {
     HalfLeft,       // as Left, but not everything could be undone
 };
 
-inline constexpr char buildName[] = "1.1.0 test 1";
+inline constexpr char buildName[] = "1.1.0 test 2";
 
 class Session {
 public:
@@ -36,6 +36,7 @@ private:
     std::string placeByGame();  // the game itself opens our memory, led there by one of its calls for a moment
     std::string placeByKstuff();
     std::string makeRunnable();
+    bool waitForKstuff();
     std::optional<Outcome> place();
     uint64_t freePlace() const;
 

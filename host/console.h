@@ -25,7 +25,7 @@ struct Shared {
 };
 
 // System calls that kstuff lets the game make for us.
-enum class Remote : uint32_t { Close = 6, GetPid = 20, Protect = 74, Map = 477, OpenShared = 482 };
+enum class Remote : uint32_t { Close = 6, GetPid = 20, Protect = 74, Lock = 203, Map = 477, OpenShared = 482 };
 
 struct Answer {
     bool isGood;
@@ -51,6 +51,8 @@ public:
     }
     // Eight bytes at once, and looks whether they arrived.
     virtual bool write(int pid, uint64_t to, uint64_t value) = 0;
+    // This copy of the game hides its code: from now on only the ways that never touch code are used.
+    virtual void codeIsHidden(int pid) = 0;
     // Into the game's code, only of a copy that lets its code be read. Within one part of 0x1000 bytes.
     virtual bool writeCode(int pid, uint64_t to, const void* from, size_t size) = 0;
     // Where the game has a function of the system. 0: nowhere.
@@ -62,6 +64,9 @@ public:
     virtual void unname(const Shared& memory) = 0;
     // Lets the game read, write and run a part of its memory. Waits and tries again when it does not work at once.
     virtual bool allowRunning(int pid, uint64_t start, size_t size) = 0;
+
+    // The same for a copy that hides its code, with kstuff: the first part can be read and run, the rest read and written.
+    virtual bool allowRunningOnly(int pid, uint64_t start, size_t code) = 0;
 
     virtual bool takeLock() = 0; // false when another loader of ours is at work
     virtual void askLeave() = 0; // that other one
