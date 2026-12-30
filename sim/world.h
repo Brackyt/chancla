@@ -154,6 +154,12 @@ public:
     bool gunRefuses = false;
     int gunLists = 0;
     uint8_t* mind = nullptr; // what the game told the vehicle, for who asks
+    // Getting away: the order, the flight, the way along the roads, and the next meters. Each hands its style and speed down.
+    int fleeing = 0;
+    alignas(16) uint8_t fleeMind[0x100] = {}, fleeTree[0x100] = {}, fleeTask[4][0x300] = {};
+    void flee(int style, float speed), fleeFrame();
+    int fleeStyle(int which) const;
+    float fleeSpeed(int which) const;
     uint32_t running = 0; // the script that is at work: 0 means we have to stand in for one
     // The law: the game never lowers stars when it is asked for fewer, does not go above
     // what it allows right now, and sends police only while they know where the player is.

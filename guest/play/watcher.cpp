@@ -5,24 +5,21 @@
 
 namespace chancla {
 
+cars::Orders::Orders(Thing car) {
+    const uint64_t mind = car && known(Fact::CarMind) ? routine<uint64_t(uint32_t)>(Fact::CarMind)(car.id()) : 0, tree = isPointer(mind) ? at<uint64_t>(mind + 0x78) : 0;
+    if (!isPointer(tree)) return;
+    const uint32_t slot = at<uint32_t>(tree + 0x10);
+    for (uint64_t task = slot < 8 ? at<uint64_t>(tree + 0x20 + 8ull * slot) : 0; isPointer(task) && count < size(one); task = at<uint64_t>(task + 0x20)) {
+        const uint32_t kind = at<uint32_t>(task + 0xd0) & 0x7ff;
+        if (kind < 0x1c0 || kind > 0x240) return; // nothing about driving
+        one[count++] = {task, kind};
+        if (at<int>(task + 0x68) <= 0) return;
+    }
+}
+
 namespace {
 
-// What a vehicle was told: the order itself, and what that is made of further down.
-struct Orders {
-    struct One { uint64_t place; uint32_t kind; } one[6];
-    int count = 0;
-    explicit Orders(Thing car) {
-        const uint64_t mind = car ? routine<uint64_t(uint32_t)>(Fact::CarMind)(car.id()) : 0, tree = isPointer(mind) ? at<uint64_t>(mind + 0x78) : 0;
-        if (!isPointer(tree)) return;
-        const uint32_t slot = at<uint32_t>(tree + 0x10);
-        for (uint64_t task = slot < 8 ? at<uint64_t>(tree + 0x20 + 8ull * slot) : 0; isPointer(task) && count < size(one); task = at<uint64_t>(task + 0x20)) {
-            const uint32_t kind = at<uint32_t>(task + 0xd0) & 0x7ff;
-            if (kind < 0x1c0 || kind > 0x240) return; // nothing about driving
-            one[count++] = {task, kind};
-            if (at<int>(task + 0x68) <= 0) return;
-        }
-    }
-};
+using cars::Orders;
 
 class Watcher {
 public:

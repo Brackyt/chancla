@@ -1589,7 +1589,6 @@ This gun, as it was before the first change	Cette arme, comme avant le premier c
 Shows the gun. Stand still for it	Montre l'arme. Reste immobile
 Sights, muzzles, magazines, camos and colours for the gun in your hands	Viseurs, chargeurs, camouflages et couleurs pour l'arme en main
 Mine	Ma conduite
-the getaway picks its own way	la fuite choisit sa route
 The getaway has its own habits	La fuite a ses propres habitudes
 Stops for vehicles	S'arrête pour les véhicules
 It waits behind them	Il attend derrière
@@ -1611,18 +1610,18 @@ Small roads	Petites routes
 Those the traffic does not use	Celles que le trafic n'utilise pas
 Road habits	Habitudes de conduite
 Free: keeps how Mine drives now. Kept: brings it back	Libre : garde ta conduite actuelle. Gardé : la remet
-The same numbers as Reckless	Les mêmes chiffres que Sans limites
+The getaway, the way your partner flees	La fuite, comme ton partenaire quand il s'échappe
 The getaway	La fuite
-The order your partner flees with, and nothing of ours. No destination	L'ordre de fuite de ton partenaire, rien de nous. Sans destination
+The usual driver	Le pilote habituel
 Race driver	Pilote de course
-Bends at # %, brakes at # %	Virages à # %, freins à # %
+The getaway with bends at # %, brakes at # %	La fuite avec virages à # %, freins à # %
 Around everything	Contourne tout
-Reckless, and it steers around people and things too	Sans limites, et contourne aussi les gens et les objets
+The usual driver, around people and things too	Le pilote habituel, contourne aussi les gens et les objets
 My driving #	Ma conduite #
 Start from	Point de départ
 Ready-made ones, and three of your own	Des réglages prêts, et trois à toi
 Who drives	Qui conduit
-The getaway flees like your partner and picks its own way	La fuite roule comme ton partenaire et choisit sa route
+The getaway drives like your partner in a chase	La fuite roule comme ton partenaire poursuivi
 Highest speed	Vitesse maximale
 The driver slows down for bends by itself	Il ralentit tout seul dans les virages
 Speed in bends	Vitesse en virage
@@ -1641,9 +1640,9 @@ This trip	Ce trajet
 Drive the same way twice to compare	Fais deux fois la même route pour comparer
 The trip before	Le trajet d'avant
 Driving tuner	Réglage de conduite
-Reckless overtakes, and only brakes late. Mine: from the tuner	Sans limites double et freine tard. Ma conduite : tes réglages
+Reckless: like your partner in a chase. Mine: from the tuner	Sans limites : comme ton partenaire poursuivi. Ma conduite : tes réglages
 Make your own driver, also while it drives	Crée ton pilote, même pendant qu'il roule
-The driver, along the route	Le pilote, sur l'itinéraire
+In a hurry. This one has road habits to change	Pressé. Celui-ci a des habitudes à changer
 Late	Tard
 In time	À temps
 Early	Tôt

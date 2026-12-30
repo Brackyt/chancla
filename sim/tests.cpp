@@ -2723,10 +2723,14 @@ void autopilot() {
             const auto move = [&](int frames, float speed) { for (int i = 0; i < frames; i++) world().extra(car).velocity = {0, speed, 0}, r.frames(1); };
             r.open();
             r.to({"This car", "Autopilot"}), r.set("How it drives", 1);
+            const auto near_ = [](float a, float b) { return std::abs(a - b) < 0.01f; };
             const int pushes = world().calls[Fact::SetVelocity];
-            // Without a place to go to: the driver, and no route to follow.
-            r.to({"Just drive"});
-            CHECK(last(Fact::DriveAround, 5) == 0x40389204 && number(Fact::DriveAround, 4) == 62 && world().calls[Fact::DriveAuto] == 0);
+            // Reckless without a place to go to: the order that the other one flees with, and no route in it.
+            r.to({"Just drive"}), move(30, 20);
+            CHECK(last(Fact::DriveAuto, 2) == 4 && last(Fact::DriveAuto, 6) == 0x199003 && near_(number(Fact::DriveAuto, 5), 400 / 3.6f) && world().calls[Fact::DriveAround] == 0);
+            CHECK(!works || !(world().fleeStyle(2) & 0x4000000));
+            // Where the game does not take it, the driver is told.
+            if (!works) move(500, 20), CHECK(last(Fact::DriveAround, 5) == 0x40389204 && number(Fact::DriveAround, 4) == 62);
             r.set("How it drives", -1), move(30, 10);
             CHECK(last(Fact::DriveAround, 5) == 0x199003 && number(Fact::DriveAround, 4) == 35);
             // Calm waits at a light. Reckless does not stand around.
@@ -2735,11 +2739,12 @@ void autopilot() {
             CHECK(world().calls[Fact::DriveBrake] == backed);
             r.set("How it drives", 1), move(600, 0);
             CHECK(world().calls[Fact::DriveBrake] > backed && last(Fact::DriveBrake, 4) == 3);
-            // It does not get going: from then on the plainer way of driving, until the next trip.
+            // The driver does not get going: from then on the plainer way of driving, until the next trip.
+            const int told = world().calls[Fact::DriveAround];
             move(1300, 3);
-            CHECK(last(Fact::DriveAround, 5) == 0x180036);
-            r.to({"Just drive"}), move(60, 20);
-            CHECK(last(Fact::DriveAround, 5) == 0x40389204);
+            CHECK(works ? world().calls[Fact::DriveAround] == told : last(Fact::DriveAround, 5) == 0x180036);
+            r.to({"Just drive"}), move(works ? 60 : 500, 20);
+            CHECK(world().extra(car).isAuto == works && (works || last(Fact::DriveAround, 5) == 0x40389204));
             // It pushes somebody who does not go: back, then around on the other side, then as before.
             move(60, 20);
             {
@@ -2751,10 +2756,8 @@ void autopilot() {
                 CHECK(world().calls[Fact::DriveBrake] == before);
                 push(60);
                 CHECK(world().calls[Fact::DriveBrake] == before + 1);
-                world().setPlace(block, {me.x + 300, me.y, me.z}), move(100, 5);
-                CHECK(last(Fact::DriveAround, 5) == 0x40389204);
-                move(420, 20);
-                CHECK(last(Fact::DriveAround, 5) == 0x40389204 && world().calls[Fact::DriveBrake] == before + 1);
+                world().setPlace(block, {me.x + 300, me.y, me.z}), move(520, 20);
+                CHECK(world().extra(car).isAuto == works && world().calls[Fact::DriveBrake] == before + 1);
             }
             // The player takes over.
             world().stick[0] = 255, r.frames(5), world().stick[0] = 128;
@@ -2767,17 +2770,32 @@ void autopilot() {
             const V at = world().place(car);
             const float to[2] = {at.x, at.y + 6000};
             std::memcpy(mark + 0xd0, to, 8), world().var<uint8_t*>(Fact::Waypoint) = mark;
-            r.to({"Drive me to the waypoint"}), r.frames(2);
-            // Reckless to a place: the driver, along the route.
-            CHECK(world().calls[Fact::DriveAuto] == 0 && last(Fact::DriveAround, 5) == 0x44389204 && last(Fact::DriveAround, 6) == 1);
+            const bool isSeen = world().version.rows[static_cast<uint32_t>(Fact::CarMind)].address != 0;
+            r.to({"Drive me to the waypoint"}), move(10, 20);
+            if (isSeen && works) {
+                // Reckless to a place: the same order, with the route switched on inside. Again when the game makes it anew.
+                CHECK(world().extra(car).isAuto && last(Fact::DriveAuto, 6) == 0x199003 && world().fleeStyle(0) == 0x199003);
+                CHECK(world().fleeStyle(1) == 0x44389204 && world().fleeStyle(2) == 0x44389204 && near_(world().fleeSpeed(2), 400 / 3.6f));
+                world().flee(0x199003, 256), move(5, 20);
+                CHECK(world().fleeStyle(2) == 0x44389204 && near_(world().fleeSpeed(2), 400 / 3.6f));
+                // It goes somewhere else: the driver takes over.
+                const V here = world().place(car);
+                world().setPlace(car, {here.x, here.y - 1200, here.z}), move(10, 20);
+                CHECK(!world().extra(car).isAuto && last(Fact::DriveAround, 5) == 0x44389204 && last(Fact::DriveAround, 6) == 1);
+                world().setPlace(car, here);
+            } else {
+                if (isSeen) move(500, 20);
+                CHECK(last(Fact::DriveAround, 5) == 0x44389204 && last(Fact::DriveAround, 6) == 1 && number(Fact::DriveAround, 4) == 62);
+            }
+            const int orders = world().calls[Fact::DriveAuto];
             r.set("How it drives", -1), r.frames(2);
             CHECK(last(Fact::DriveAuto, 2) == 2 && number(Fact::DriveAuto, 5) == 35 && last(Fact::DriveAuto, 6) == 0x4199003);
             move(700, 20);
             CHECK(world().extra(car).isAuto == works && (world().calls[Fact::DriveTo] > 0) == !works);
             if (works) {
-                CHECK(world().calls[Fact::DriveAuto] == 1);
-                // Reckless: the driver along the route, and we brake behind somebody slow, not for somebody beside.
-                r.set("How it drives", 1), move(40, 30);
+                CHECK(world().calls[Fact::DriveAuto] == orders + 1);
+                // The usual driver along the route: we brake behind somebody slow, not for somebody beside.
+                r.to({"Driving tuner", "Start from"}), r.to({"The usual driver"}), r.back(), r.back(), move(60, 30);
                 CHECK(!world().extra(car).isAuto && last(Fact::DriveAround, 5) == 0x44389204);
                 const V me = world().place(car);
                 const Handle beside = r.traffic(me.x + 5, me.y + 45);
@@ -2787,11 +2805,18 @@ void autopilot() {
                 world().setPlace(beside, {me.x, world().place(car).y + 28, me.z}), move(20, 30);
                 CHECK(world().calls[Fact::DriveSpeed] > slowed && number(Fact::DriveSpeed, 2) < 25 && number(Fact::DriveSpeed, 2) > 0);
                 world().setPlace(beside, {me.x + 300, me.y, me.z}), move(400, 30);
-                CHECK(number(Fact::DriveSpeed, 2) == 62);
+                CHECK(near_(number(Fact::DriveSpeed, 2), 220 / 3.6f));
             }
             const V now = world().place(car);
             world().setPlace(car, {to[0], to[1] - 5, now.z}), r.frames(10);
             CHECK(r.shows("you are there") && !world().extra(car).isAuto);
+            // Past it, beside the road: that is as near as it gets. And slower before.
+            if (works && isSeen) {
+                r.set("How it drives", -1), world().setPlace(car, {to[0] + 25, to[1] - 100, now.z}), r.to({"Drive me to the waypoint"}), move(150, 20);
+                CHECK(world().fleeSpeed(2) < 40);
+                move(200, 20);
+                CHECK(r.shows("you are there") && !world().extra(car).isAuto);
+            }
             // Getting out ends it as well.
             world().setPlace(car, now), r.to({"Drive me to the waypoint"}), r.frames(2);
             world().sit(world().player, {}), world().extra(car).driver = {}, r.frames(20);
@@ -2812,7 +2837,7 @@ void drivingTuner() {
         const auto move = [&](int frames, float speed) { for (int i = 0; i < frames; i++) world().extra(car).velocity = {0, speed, 0}, r.frames(1); };
         r.open(), r.to({"This car", "Autopilot"}), r.set("How it drives", 1), r.to({"Just drive"}), move(30, 20);
         CHECK(world().calls[Fact::DriveCare] == 0); // Reckless takes the car as it is
-        r.to({"Driving tuner"});
+        r.to({"Driving tuner", "Start from"}), r.to({"The usual driver"}), r.back(), move(60, 20);
         const int before = world().calls[Fact::DriveAround];
         // A few steps in a row are one new order, and from then on it is Mine that drives.
         r.set("Speed in bends", 4), r.set("Trust in the brakes", -2), move(60, 20);
@@ -2832,7 +2857,7 @@ void drivingTuner() {
         CHECK(world().calls[Fact::DriveSpeed] == slowed);
         world().setPlace(slow, {me.x + 300, me.y, me.z});
         // Kept, then something else, then back.
-        r.to({"Start from", "My driving 1"}), r.to({"The getaway"}), move(60, 20);
+        r.to({"Start from", "My driving 1"}), r.to({"Reckless"}), move(60, 20);
         CHECK(last(Fact::DriveAuto, 2) == 4 && last(Fact::DriveAuto, 6) == 0x199003 && world().extra(car).isAuto);
         r.back(), r.to({"Road habits", "Around things"});
         CHECK(r.shows("own habits"));

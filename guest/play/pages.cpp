@@ -304,17 +304,17 @@ constexpr Row habitRows[] = {
 constexpr Page habitPage("Road habits", Icon::Car, habitRows);
 #define TUNING(n, i) slot(n, Icon::Key, onSlot<cars::useTuning, cars::keepTuning, chancla_link.saved.keptTuning>, cars::tellTuning, i, "Free: keeps how Mine drives now. Kept: brings it back")
 constexpr Row startRows[] = {
-    slot("Reckless", Icon::Fire, cars::startTuning, nullptr, 0, "The same numbers as Reckless"),
-    slot("The getaway", Icon::Star, cars::startTuning, nullptr, 1, "The order your partner flees with, and nothing of ours. No destination"),
-    slot("Race driver", Icon::Flag, cars::startTuning, nullptr, 2, "Bends at 150 %, brakes at 130 %"),
-    slot("Around everything", Icon::Split, cars::startTuning, nullptr, 3, "Reckless, and it steers around people and things too"),
+    slot("Reckless", Icon::Fire, cars::startTuning, nullptr, 0, "The getaway, the way your partner flees"),
+    slot("Race driver", Icon::Flag, cars::startTuning, nullptr, 1, "The getaway with bends at 150 %, brakes at 130 %"),
+    slot("The usual driver", Icon::Person, cars::startTuning, nullptr, 2, "In a hurry. This one has road habits to change"),
+    slot("Around everything", Icon::Split, cars::startTuning, nullptr, 3, "The usual driver, around people and things too"),
     TUNING("My driving 1", 0), TUNING("My driving 2", 1), TUNING("My driving 3", 2),
     SLOT_MODE,
 };
 constexpr Page startPage("Start from", Icon::Rewind, startRows);
 constexpr Row tuneRows[] = {
     folder("Start from", Icon::Rewind, startPage, "Ready-made ones, and three of your own"),
-    pick("Who drives", Icon::Person, TUNE(who), cars::whoNames, "The getaway flees like your partner and picks its own way").then(cars::tuningChanged),
+    pick("Who drives", Icon::Person, TUNE(who), cars::whoNames, "The getaway drives like your partner in a chase").then(cars::tuningChanged),
     dial("Highest speed", Icon::Bolt, TUNE(fastest), 60, 400, 10, " km/h", "The driver slows down for bends by itself").then(cars::tuningChanged),
     dial("Speed in bends", Icon::Wheel, TUNE(bends), 50, 200, 5, " %", "How much grip the driver counts on. 100: as the game has it").then(cars::tuningChanged).needs(with<Fact::DriveCare>),
     dial("Trust in the brakes", Icon::Wheel, TUNE(brakes), 50, 200, 5, " %", "More: the driver brakes later before a bend").then(cars::tuningChanged).needs(with<Fact::DriveCare>),
@@ -331,7 +331,7 @@ constexpr Page tunePage("Driving tuner", Icon::Gear, tuneRows);
 constexpr Row pilotRows[] = {
     act("Drive me to the waypoint", Icon::Pin, cars::driveToWaypoint, "Set one on the map first. Steer or brake to take over").needs(with<Fact::DriveTo>).when(inCar, "Sit in a vehicle first"),
     act("Just drive", Icon::Play, cars::driveAround, "Anywhere. Steer or brake to take over").needs(with<Fact::DriveAround>).when(inCar, "Sit in a vehicle first"),
-    pick("How it drives", Icon::Gear, cars::autopilot, cars::autopilotNames, "Reckless overtakes, and only brakes late. Mine: from the tuner").then(cars::autopilotChanged),
+    pick("How it drives", Icon::Gear, cars::autopilot, cars::autopilotNames, "Reckless: like your partner in a chase. Mine: from the tuner").then(cars::autopilotChanged),
     folder("Driving tuner", Icon::Wrench, tunePage, "Make your own driver, also while it drives"),
     act("Stop", Icon::Box, cars::stopAutopilot, "You drive again"),
 };

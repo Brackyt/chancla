@@ -329,6 +329,7 @@ std::map<Fact, Handler> makeHandlers() {
         if (const uint8_t* car = w().memory(handleAt(c, 0)); !car || car[0x30] != 2) return broken("the autopilot wants a vehicle");
         if (mode < 0 || mode > 6) return;
         E(0).isAuto = w().autopilotWorks, E(0).autoMode = mode;
+        if (mode == 4 && w().autopilotWorks) w().flee(static_cast<int>(c->in[6]), f(c->in[5]));
     };
     h[Fact::DoorOf] = [](Call* c) { c->out[0] = w().modelOf(handleAt(c, 0)) == 0x88f8e77793317ce0 ? 0xd00d0000d00d : 0; };
     h[Fact::DoorClosed] = [](Call* c) { answer(c, !w().isVaultOpen); };
@@ -340,7 +341,7 @@ std::map<Fact, Handler> makeHandlers() {
         if (!isLocked && f(c->in[1]) < 0) w().isVaultOpen = true;
     };
     h[Fact::DriveAutoIs] = [](Call* c) { answer(c, E(0).isAuto); };
-    h[Fact::DriveEnd] = [](Call* c) { E(0).isAuto = false; };
+    h[Fact::DriveEnd] = [](Call* c) { E(0).isAuto = false, w().fleeing = 0; };
     h[Fact::DriveChase] = [](Call* c) {
         const Handle car = E(0).car, whom = E(2).car;
         if (!car.low || !(w().extra(car).driver == handleAt(c, 0))) return broken("chases without a vehicle");
@@ -1447,7 +1448,25 @@ uint32_t World::readPad(int handle, uint32_t held) {
     return seen & 0x7fffffff;
 }
 
+void World::flee(int style, float speed) {
+    const auto put = [](uint8_t* to, size_t place, auto v) { std::memcpy(to + place, &v, sizeof v); };
+    static constexpr uint32_t kinds[] = {0x1e2, 0x1d2, 0x1ce, 0x203};
+    put(fleeMind, 0x78, fleeTree), put(fleeTree, 0x10, 1u), put(fleeTree, 0x28, fleeTask[0]);
+    for (int i = 0; i < 4; i++) {
+        put(fleeTask[i], 0xd0, 0x140000u | kinds[i]), put(fleeTask[i], 0x68, i < 3), put(fleeTask[i], 0x20, i < 3 ? fleeTask[i + 1] : nullptr);
+        put(fleeTask[i], 0x140, i ? 0x40389204 : style), put(fleeTask[i], 0x1d4, speed);
+    }
+    put(fleeTask[0], 0x248, 4), mind = fleeMind, fleeing = 1;
+}
+int World::fleeStyle(int which) const { int v; return std::memcpy(&v, fleeTask[which] + 0x140, 4), v; }
+float World::fleeSpeed(int which) const { float v; return std::memcpy(&v, fleeTask[which] + 0x1d4, 4), v; }
+void World::fleeFrame() {
+    if (!fleeing) return void(mind = mind == fleeMind ? nullptr : mind);
+    const int style = fleeStyle(1) | 0x40000000, next = style | 0x40000;
+    std::memcpy(fleeTask[2] + 0x140, &style, 4), std::memcpy(fleeTask[3] + 0x140, &next, 4), std::memcpy(fleeTask[2] + 0x1d4, fleeTask[1] + 0x1d4, 4);
+}
 void World::frame() {
+    fleeFrame();
     auto& flip = var<uint32_t>(Fact::FrameFlip);
     flip ^= 1;
     var<uint32_t>(Fact::FrameShown) = flip ^ 1;

@@ -83,7 +83,15 @@ struct Manner {
     bool backsUp;     // when it is stuck
 };
 constexpr int alongTheRoute = 0x4000000, otherSide = 0x200; // of the road, against the traffic
-constexpr int getaway = 4; // the mode of the order that the other one of the two flees with. It has no destination
+constexpr int getaway = 4, getawayStyle = 0x199003; // the order that the other one of the two flees with. It has no destination of its own
+// What a vehicle was told: the order itself, and what that is made of further down.
+struct Orders {
+    enum Kind : uint32_t { flee = 0x1d2, bend = 0x203 }; // getting away, and the way through the next few meters
+    static constexpr uint32_t style = 0x140, speed = 0x1d4;
+    struct One { uint64_t place; uint32_t kind; } one[6];
+    int count = 0;
+    explicit Orders(Thing car);
+};
 void tellTrip(int which, Text& out); // 0: this one or the last, 1: the one before
 
 // ---- the player's own way of driving (tuner.cpp)

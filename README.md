@@ -81,7 +81,7 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 ## Known problems
 
 - **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
-- **Reckless is not perfect.** It overtakes and gets around who is in the way, and still gets stuck or hits somebody now and then.
+- **Reckless is not perfect.** It drives like your partner in a chase, and still gets stuck or hits somebody now and then. In game version 01.002.001 it goes to a waypoint with a plainer driver.
 - Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.
 - One console, one player: the big things were seen working there, but not every single row. The bank vault, for one, has not been reported yet. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.

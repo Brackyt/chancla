@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 25, 30 December 2026
+
+- Autopilot, Reckless: drives with the very order that your partner flees with, and now takes your route to the waypoint with it. If it goes somewhere else all the same, the usual driver takes over.
+- Driving tuner: the getaway goes to your waypoint too, Race driver is made from it, and the driver that Reckless had before is there as "The usual driver".
+- Autopilot: stops when it has driven past a waypoint beside the road.
+
 ## Build 24, 30 December 2026
 
 - **Driving tuner**, under This car, Autopilot: make your own driver, also while it drives. Speed, bends, brakes, how bold it is, and what it stops for or drives around. Four to start from, among them the order that your partner flees with, and three of your own to keep. It counts speed, hits and how often it got stuck, for this trip and the one before.
