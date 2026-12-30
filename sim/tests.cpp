@@ -2836,7 +2836,11 @@ void drivingTuner() {
         const auto near_ = [](float a, float b) { return std::abs(a - b) < 0.01f; };
         const auto move = [&](int frames, float speed) { for (int i = 0; i < frames; i++) world().extra(car).velocity = {0, speed, 0}, r.frames(1); };
         r.open(), r.to({"This car", "Autopilot"}), r.set("How it drives", 1), r.to({"Just drive"}), move(30, 20);
-        CHECK(world().calls[Fact::DriveCare] == 0); // Reckless takes the car as it is
+        // Reckless races, and brakes later. Calm takes the car as it is, and does not race.
+        CHECK(near_(number(Fact::DriveCare, 2), 1.3f) && near_(number(Fact::DriveCare, 4), 1) && near_(number(Fact::DriveRace, 2), 1) && near_(number(Fact::DrivePush, 2), 1));
+        r.set("How it drives", -1), move(60, 20);
+        CHECK(near_(number(Fact::DriveCare, 2), 1) && near_(number(Fact::DriveCare, 4), 1) && near_(number(Fact::DriveRace, 2), 0) && near_(number(Fact::DrivePush, 2), 0));
+        r.set("How it drives", 1), move(60, 20);
         r.to({"Driving tuner", "Start from"}), r.to({"The usual driver"}), r.back(), move(60, 20);
         const int before = world().calls[Fact::DriveAround];
         // A few steps in a row are one new order, and from then on it is Mine that drives.
@@ -2859,6 +2863,7 @@ void drivingTuner() {
         // Kept, then something else, then back.
         r.to({"Start from", "My driving 1"}), r.to({"Reckless"}), move(60, 20);
         CHECK(last(Fact::DriveAuto, 2) == 4 && last(Fact::DriveAuto, 6) == 0x199003 && world().extra(car).isAuto);
+        CHECK(near_(number(Fact::DriveCare, 2), 1.3f) && near_(number(Fact::DriveCare, 4), 1) && near_(number(Fact::DriveRace, 2), 1));
         r.back(), r.to({"Road habits", "Around things"});
         CHECK(r.shows("own habits"));
         r.back(), r.to({"Start from", "My driving 1"}), move(60, 20);

@@ -246,7 +246,7 @@ constexpr int asTheyFlee = 0x40389204, plainer = 0x180036;
 enum Way : int { calm, reckless, mine };
 Manner manner() {
     if (autopilot == mine) return tuned();
-    if (autopilot == reckless) return {getaway, 400 / 3.6f, getawayStyle, 1, 0, 1, 1, 0, true};
+    if (autopilot == reckless) return recklessly();
     return {2, 35, 0x4199003, 0, 0, 1, 1, 0, true};
 }
 

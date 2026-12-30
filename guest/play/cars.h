@@ -100,7 +100,7 @@ enum : int { who, fastest, push, race, brake, brakes, bends, backsUp, firstHabit
 }
 extern const char* const whoNames[2];
 extern const char* const brakeNames[4];
-Manner tuned();
+Manner tuned(), recklessly();
 void setUpTuning(), tuningChanged(), startTuning(int which), useTuning(int slot), keepTuning(int slot), tellTuning(int slot, Text& out);
 bool hasHabits(); // the getaway has its own
 

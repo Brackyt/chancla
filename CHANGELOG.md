@@ -1,5 +1,9 @@
 # Changelog
 
+## Build 26, 30 December 2026
+
+- Autopilot, Reckless: faster. It drives as a racer now and trusts the brakes more, with settings found on the road with the driving tuner.
+
 ## Build 25, 30 December 2026
 
 - Autopilot, Reckless: drives with the very order that your partner flees with, and now takes your route to the waypoint with it. If it goes somewhere else all the same, the usual driver takes over.

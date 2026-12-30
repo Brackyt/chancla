@@ -18,7 +18,7 @@ constexpr int always = 0x40109000;
 
 constexpr int starts[][tune::count] = {
     // who, km/h, push, race, our brake, brakes, bends, backs up | stops: cars, people, lights | around: cars, parked, people, things | wrong side, lanes, shortcuts, small roads
-    {1, 400, 100, 0, 0, 100, 100, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1},     // as Reckless: the order of the other one of the two
+    {1, 400, 100, 100, 0, 130, 100, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1},   // Reckless: the order of the other one of the two, racing, and later on the brakes
     {1, 400, 100, 100, 0, 130, 150, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1},   // the same, faster through bends
     {0, 220, 100, 0, 1, 100, 100, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1},     // the usual driver, in a hurry
     {0, 220, 100, 0, 1, 100, 100, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1},     // around everything
@@ -29,6 +29,12 @@ constexpr int styleOf(const int* v) {
     return style;
 }
 static_assert(styleOf(starts[2]) == 0x40389204 && tune::count <= SavedTuning::most);
+
+cars::Manner mannerOf(const int* v) {
+    const auto part = [&](int which) { return static_cast<float>(v[which]) / 100; };
+    const bool flees = v[tune::who] != 0;
+    return {flees ? cars::getaway : 0, static_cast<float>(v[tune::fastest]) / 3.6f, flees ? cars::getawayStyle : styleOf(v), part(tune::push), part(tune::race), part(tune::brakes), part(tune::bends), v[tune::brake], v[tune::backsUp] != 0};
+}
 
 void take(const int* from) {
     SavedTuning& t = saved().tuning;
@@ -43,12 +49,8 @@ void cars::setUpTuning() {
     const Saving saving;
     take(starts[0]);
 }
-cars::Manner cars::tuned() {
-    const int* v = saved().tuning.value;
-    const auto part = [&](int which) { return static_cast<float>(v[which]) / 100; };
-    const bool flees = !hasHabits();
-    return {flees ? getaway : 0, static_cast<float>(v[tune::fastest]) / 3.6f, flees ? getawayStyle : styleOf(v), part(tune::push), part(tune::race), part(tune::brakes), part(tune::bends), v[tune::brake], v[tune::backsUp] != 0};
-}
+cars::Manner cars::tuned() { return mannerOf(saved().tuning.value); }
+cars::Manner cars::recklessly() { return mannerOf(starts[0]); }
 bool cars::hasHabits() { return !saved().tuning.value[tune::who]; }
 void cars::startTuning(int which) {
     take(starts[which]), tuningChanged();

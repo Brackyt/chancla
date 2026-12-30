@@ -304,8 +304,8 @@ constexpr Row habitRows[] = {
 constexpr Page habitPage("Road habits", Icon::Car, habitRows);
 #define TUNING(n, i) slot(n, Icon::Key, onSlot<cars::useTuning, cars::keepTuning, chancla_link.saved.keptTuning>, cars::tellTuning, i, "Free: keeps how Mine drives now. Kept: brings it back")
 constexpr Row startRows[] = {
-    slot("Reckless", Icon::Fire, cars::startTuning, nullptr, 0, "The getaway, the way your partner flees"),
-    slot("Race driver", Icon::Flag, cars::startTuning, nullptr, 1, "The getaway with bends at 150 %, brakes at 130 %"),
+    slot("Reckless", Icon::Fire, cars::startTuning, nullptr, 0, "The getaway, racing, with brakes at 130 %"),
+    slot("Race driver", Icon::Flag, cars::startTuning, nullptr, 1, "Reckless with bends at 150 %"),
     slot("The usual driver", Icon::Person, cars::startTuning, nullptr, 2, "In a hurry. This one has road habits to change"),
     slot("Around everything", Icon::Split, cars::startTuning, nullptr, 3, "The usual driver, around people and things too"),
     TUNING("My driving 1", 0), TUNING("My driving 2", 1), TUNING("My driving 3", 2),
