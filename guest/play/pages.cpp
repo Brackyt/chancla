@@ -285,10 +285,54 @@ constexpr Row controlRows[] = {
 };
 constexpr Page controlPage("Doors and switches", Icon::Key, controlRows);
 
+namespace tune = cars::tune;
+#define TUNE(which) chancla_link.saved.tuning.value[tune::which]
+#define HABIT(name, icon, i, hint) flip(name, icon, chancla_link.saved.tuning.value[tune::firstHabit + i], hint).then(cars::tuningChanged).when(cars::hasHabits, "The getaway has its own habits")
+constexpr Row habitRows[] = {
+    HABIT("Stops for vehicles", Icon::Car, 0, "It waits behind them"),
+    HABIT("Stops for people", Icon::Person, 1, ""),
+    HABIT("Stops at red lights", Icon::Sun, 2, ""),
+    HABIT("Around vehicles", Icon::Split, 3, "It overtakes. The most important one"),
+    HABIT("Around parked ones", Icon::Split, 4, ""),
+    HABIT("Around people", Icon::Crowd, 5, ""),
+    HABIT("Around things", Icon::Box, 6, "Poles, bins, fences"),
+    HABIT("Against the traffic", Icon::Fire, 7, "It may take the wrong side of the road"),
+    HABIT("Changes lanes", Icon::UpDown, 8, "For what is in the way"),
+    HABIT("Shortcuts", Icon::Bolt, 9, "Over parking lots and the like"),
+    HABIT("Small roads", Icon::Pin, 10, "Those the traffic does not use"),
+};
+constexpr Page habitPage("Road habits", Icon::Car, habitRows);
+#define TUNING(n, i) slot(n, Icon::Key, onSlot<cars::useTuning, cars::keepTuning, chancla_link.saved.keptTuning>, cars::tellTuning, i, "Free: keeps how Mine drives now. Kept: brings it back")
+constexpr Row startRows[] = {
+    slot("Reckless", Icon::Fire, cars::startTuning, nullptr, 0, "The same numbers as Reckless"),
+    slot("The getaway", Icon::Star, cars::startTuning, nullptr, 1, "The order your partner flees with, and nothing of ours. No destination"),
+    slot("Race driver", Icon::Flag, cars::startTuning, nullptr, 2, "Bends at 150 %, brakes at 130 %"),
+    slot("Around everything", Icon::Split, cars::startTuning, nullptr, 3, "Reckless, and it steers around people and things too"),
+    TUNING("My driving 1", 0), TUNING("My driving 2", 1), TUNING("My driving 3", 2),
+    SLOT_MODE,
+};
+constexpr Page startPage("Start from", Icon::Rewind, startRows);
+constexpr Row tuneRows[] = {
+    folder("Start from", Icon::Rewind, startPage, "Ready-made ones, and three of your own"),
+    pick("Who drives", Icon::Person, TUNE(who), cars::whoNames, "The getaway flees like your partner and picks its own way").then(cars::tuningChanged),
+    dial("Highest speed", Icon::Bolt, TUNE(fastest), 60, 400, 10, " km/h", "The driver slows down for bends by itself").then(cars::tuningChanged),
+    dial("Speed in bends", Icon::Wheel, TUNE(bends), 50, 200, 5, " %", "How much grip the driver counts on. 100: as the game has it").then(cars::tuningChanged).needs(with<Fact::DriveCare>),
+    dial("Trust in the brakes", Icon::Wheel, TUNE(brakes), 50, 200, 5, " %", "More: the driver brakes later before a bend").then(cars::tuningChanged).needs(with<Fact::DriveCare>),
+    pick("Brakes for traffic", Icon::Shield, TUNE(brake), cars::brakeNames, "Our own brake, for who is right in front").then(cars::tuningChanged),
+    dial("Pushy", Icon::Fire, TUNE(push), 0, 100, 10, " %", "How bold the driver is").then(cars::tuningChanged),
+    dial("Race driver", Icon::Flag, TUNE(race), 0, 100, 10, " %", "What the game calls racing. Try it").then(cars::tuningChanged),
+    flip("Backs up when stuck", Icon::Rewind, TUNE(backsUp), "And then around").then(cars::tuningChanged),
+    folder("Road habits", Icon::Car, habitPage, "What it stops for and what it drives around. Try them one by one"),
+    fact("This trip", Icon::Clock, cars::tellTrip, 0, "Drive the same way twice to compare"),
+    fact("The trip before", Icon::Clock, cars::tellTrip, 1, "Drive the same way twice to compare"),
+};
+constexpr Page tunePage("Driving tuner", Icon::Gear, tuneRows);
+
 constexpr Row pilotRows[] = {
     act("Drive me to the waypoint", Icon::Pin, cars::driveToWaypoint, "Set one on the map first. Steer or brake to take over").needs(with<Fact::DriveTo>).when(inCar, "Sit in a vehicle first"),
     act("Just drive", Icon::Play, cars::driveAround, "Anywhere. Steer or brake to take over").needs(with<Fact::DriveAround>).when(inCar, "Sit in a vehicle first"),
-    pick("How it drives", Icon::Gear, cars::autopilot, cars::autopilotNames, "Reckless overtakes, and only brakes late").then(cars::autopilotChanged),
+    pick("How it drives", Icon::Gear, cars::autopilot, cars::autopilotNames, "Reckless overtakes, and only brakes late. Mine: from the tuner").then(cars::autopilotChanged),
+    folder("Driving tuner", Icon::Wrench, tunePage, "Make your own driver, also while it drives"),
     act("Stop", Icon::Box, cars::stopAutopilot, "You drive again"),
 };
 constexpr Page pilotPage("Autopilot", Icon::Pin, pilotRows);
@@ -816,6 +860,7 @@ void option::save() {
 }
 
 void option::setUp() {
+    cars::setUpTuning();
     static constexpr int quickOptions[] = {quickUp, quickRight, quickLeft};
     if (!of(isSetUp)) {
         const Saving saving;

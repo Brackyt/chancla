@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 24, 30 December 2026
+
+- **Driving tuner**, under This car, Autopilot: make your own driver, also while it drives. Speed, bends, brakes, how bold it is, and what it stops for or drives around. Four to start from, among them the order that your partner flees with, and three of your own to keep. It counts speed, hits and how often it got stuck, for this trip and the one before.
+- Autopilot, Reckless: brakes and takes bends as well as the car can. Until now it held back a little.
+- A car that the autopilot drove is given back as it was, also when you get out during the trip.
+
 ## Build 23, 30 December 2026
 
 - **Gun workshop**, under Weapons: sights, muzzles, magazines, stocks, camos, colours and finishes for the gun in your hands, one after the other, with a camera on it and one row that undoes it all. The game saves a gun the way it is.

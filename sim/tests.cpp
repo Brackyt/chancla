@@ -1707,7 +1707,7 @@ void olderSettingsOf(uint32_t size) {
     CHECK(now.option[1] == 3 && now.car[2].model == 0x1111111111111111 && now.favourite[0][0] == 77 && now.build[0].count == 0 && now.look[0].model == 0);
 }
 void olderSettings() {
-    olderSettingsOf(offsetof(chancla::Saved, build)), olderSettingsOf(offsetof(chancla::Saved, moveFavourite)), olderSettingsOf(offsetof(chancla::Saved, pieceFavourite));
+    olderSettingsOf(offsetof(chancla::Saved, build)), olderSettingsOf(offsetof(chancla::Saved, moveFavourite)), olderSettingsOf(offsetof(chancla::Saved, pieceFavourite)), olderSettingsOf(offsetof(chancla::Saved, tuning));
 }
 
 bool isWholeText(const std::string& t) {
@@ -2801,6 +2801,56 @@ void autopilot() {
     }
 }
 
+// The player's own way of driving: every number gets to the game, while it drives, and stays on the disk.
+void drivingTuner() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive(10);
+        const auto last = [](Fact f, int i) { return static_cast<int>(world().last[f][static_cast<size_t>(i)]); };
+        const auto number = [](Fact f, int i) { return std::bit_cast<float>(static_cast<uint32_t>(world().last[f][static_cast<size_t>(i)])); };
+        const auto near_ = [](float a, float b) { return std::abs(a - b) < 0.01f; };
+        const auto move = [&](int frames, float speed) { for (int i = 0; i < frames; i++) world().extra(car).velocity = {0, speed, 0}, r.frames(1); };
+        r.open(), r.to({"This car", "Autopilot"}), r.set("How it drives", 1), r.to({"Just drive"}), move(30, 20);
+        CHECK(world().calls[Fact::DriveCare] == 0); // Reckless takes the car as it is
+        r.to({"Driving tuner"});
+        const int before = world().calls[Fact::DriveAround];
+        // A few steps in a row are one new order, and from then on it is Mine that drives.
+        r.set("Speed in bends", 4), r.set("Trust in the brakes", -2), move(60, 20);
+        CHECK(near_(number(Fact::DriveCare, 2), 0.9f) && near_(number(Fact::DriveCare, 4), 1.2f) && last(Fact::DriveAround, 5) == 0x40389204);
+        CHECK(world().calls[Fact::DriveAround] > before && world().calls[Fact::DriveAround] <= before + 3);
+        r.set("Highest speed", 3), r.set("Pushy", -5), move(60, 20);
+        CHECK(near_(number(Fact::DriveAround, 4), 250 / 3.6f) && near_(number(Fact::DrivePush, 2), 0.5f));
+        r.to({"Road habits"}), r.to({"Around things"}), r.to({"Against the traffic"}), move(60, 20);
+        CHECK(last(Fact::DriveAround, 5) == ((0x40389204 | 0x20) & ~0x200));
+        r.back();
+        // Without our brake, nobody in front changes the speed.
+        const V me = world().place(car);
+        const Handle slow = r.traffic(me.x, me.y + 30);
+        r.set("Brakes for traffic", -1), move(60, 20);
+        const int slowed = world().calls[Fact::DriveSpeed];
+        world().setPlace(slow, {me.x, world().place(car).y + 28, me.z}), move(20, 30);
+        CHECK(world().calls[Fact::DriveSpeed] == slowed);
+        world().setPlace(slow, {me.x + 300, me.y, me.z});
+        // Kept, then something else, then back.
+        r.to({"Start from", "My driving 1"}), r.to({"The getaway"}), move(60, 20);
+        CHECK(last(Fact::DriveAuto, 2) == 4 && last(Fact::DriveAuto, 6) == 0x199003 && world().extra(car).isAuto);
+        r.back(), r.to({"Road habits", "Around things"});
+        CHECK(r.shows("own habits"));
+        r.back(), r.to({"Start from", "My driving 1"}), move(60, 20);
+        CHECK(!world().extra(car).isAuto && last(Fact::DriveAround, 5) == ((0x40389204 | 0x20) & ~0x200) && near_(number(Fact::DriveCare, 4), 1.2f));
+        // Two hits, and what the page says about it.
+        move(100, 30), move(100, 5), move(100, 30), move(100, 5);
+        r.back();
+        CHECK(r.find("This trip") && r.shows(" 2 hits, 0 stuck"));
+        // Off again: the car is as it was.
+        r.back(), r.to({"Stop"});
+        CHECK(near_(number(Fact::DriveCare, 2), 1) && near_(number(Fact::DriveCare, 4), 1));
+    });
+    const chancla::Saved s = r.kept();
+    CHECK(s.tuning.value[1] == 250 && s.tuning.value[6] == 120 && s.keptTuning[0].isUsed == 1 && s.keptTuning[0].value[6] == 120 && s.keptTuning[1].isUsed == 0);
+    CHECK(r.console.logHas("this trip: ") && r.console.logHas(" 2 hits, 0 stuck"));
+}
+
 // A blow shakes the camera for a moment. Focus is filled and held while the menu comes in, however it goes: at once or bit by bit.
 void shakesAndFocus() {
     for (const bool isGone : {false, true}) {
@@ -3843,7 +3893,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

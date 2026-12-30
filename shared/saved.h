@@ -44,6 +44,11 @@ struct SavedDress {
     uint32_t count, outfit; // without pieces: a whole outfit, for this body
     uint64_t piece[most];
 };
+// How the autopilot drives when it drives "Mine". What each number is: tune in cars.h.
+struct SavedTuning {
+    static constexpr int most = 24;
+    int32_t isUsed, value[most];
+};
 struct SavedGuns {
     static constexpr int most = 62;
     uint32_t count, inHand; // 0: free
@@ -85,6 +90,9 @@ struct Saved {
     static constexpr int dresses = 12, dressesOf13 = 4; // since build 16 there are 12
     uint64_t pieceFavourite[mostStars], pieceRecent[mostRecent]; // the seventh list
     SavedDress dress[dresses];
+    // ---- since build 24
+    static constexpr int tunings = 3;
+    SavedTuning tuning, keptTuning[tunings]; // the one of now, and those that were kept
 
     static uint32_t sumOf(const uint8_t* file, uint32_t size) { // a whole file, from its first byte
         uint32_t s = 2166136261u;
@@ -104,7 +112,7 @@ struct Saved {
 };
 static_assert(offsetof(Saved, build) == 25400 && offsetof(Saved, moveFavourite) == 49448 && offsetof(Saved, pieceFavourite) == 51208, "what older builds wrote has to stay where it is");
 inline bool Saved::isGood(uint64_t size) const {
-    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, dress) + dressesOf13 * sizeof(SavedDress) || size == offsetof(Saved, pieceFavourite) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
+    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, tuning) || size == offsetof(Saved, dress) + dressesOf13 * sizeof(SavedDress) || size == offsetof(Saved, pieceFavourite) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
 }
 
 }

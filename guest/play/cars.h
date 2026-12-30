@@ -70,8 +70,30 @@ extern const char* const pullNames[5];
 // of the road and run red lights, but still brake for what they cannot get around.
 inline constexpr int drivesFast = 0x510217;
 void skilled(Handle driver); // the best driver there is, and no racing driver: those take corners too fast
-extern const char* const autopilotNames[2];
+extern const char* const autopilotNames[3];
 void driveToWaypoint(), driveAround(), autopilotChanged(), stopAutopilot();
 bool isAutopilot(); // it drives right now
+struct Manner {
+    int mode;         // of the order that the vehicle gets. 0: the driver is told, not the vehicle
+    float speed;      // m/s, at most
+    int style;
+    float push, race; // of the driver, 0 to 1
+    float brakes, bends; // how hard the driver thinks the vehicle can brake, and how fast it can take a bend. 1: as it is
+    int brake;        // ours, for what is in front: brakeNames
+    bool backsUp;     // when it is stuck
+};
+constexpr int alongTheRoute = 0x4000000, otherSide = 0x200; // of the road, against the traffic
+constexpr int getaway = 4; // the mode of the order that the other one of the two flees with. It has no destination
+void tellTrip(int which, Text& out); // 0: this one or the last, 1: the one before
+
+// ---- the player's own way of driving (tuner.cpp)
+namespace tune {
+enum : int { who, fastest, push, race, brake, brakes, bends, backsUp, firstHabit, habits = 11, count = firstHabit + habits };
+}
+extern const char* const whoNames[2];
+extern const char* const brakeNames[4];
+Manner tuned();
+void setUpTuning(), tuningChanged(), startTuning(int which), useTuning(int slot), keepTuning(int slot), tellTuning(int slot, Text& out);
+bool hasHabits(); // the getaway has its own
 
 }

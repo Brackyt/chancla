@@ -8,7 +8,7 @@ namespace chancla {
 int cars::safe, cars::clean, cars::fuel, cars::tyres, cars::topSpeed, cars::enginePower = 100, cars::grip = 100, cars::drift, cars::brakes = 100, cars::hop, cars::boost, cars::onWater, cars::underWater,
     cars::glue, cars::pull, cars::rainbow, cars::rainbowPace = 1, cars::glow, cars::autopilot;
 constexpr const char* const cars::underNames[] = {"Off", "On the sea floor", "Like a submarine"};
-constexpr const char* const cars::autopilotNames[] = {"Calm", "Reckless"};
+constexpr const char* const cars::autopilotNames[] = {"Calm", "Reckless", "Mine"};
 constexpr const char* const cars::paceNames[] = {"Slow", "Medium", "Fast"};
 constexpr const char* const cars::pullNames[] = {"Earth", "Moon", "Mars", "Feather", "Heavy"};
 
@@ -240,39 +240,53 @@ void move(const Now& n) {
 
 // It drives by itself. Calm is the order that the game gives a vehicle whose driver is the other one of the two. Reckless is the
 // driver on the player's route with a style that overtakes. The speed is only the upper end.
-struct Manner {
-    int mode; // 0: the driver is told, not the vehicle
-    float speed; // m/s, at most
-    int style;
-    float push;
-};
-constexpr int alongTheRoute = 0x4000000, otherSide = 0x200; // of the road, against the traffic
 // Reckless: read from the game while it drove the two away from the police. They pass three meters beside what is in the way at
 // 35 m/s. The plainer one is for a vehicle that does not get going like that.
 constexpr int asTheyFlee = 0x40389204, plainer = 0x180036;
-constexpr Manner manners[] = {{2, 35, 0x4199003, 0}, {0, 62, asTheyFlee, 1}};
-const Manner& manner() { return manners[most(0, least(autopilot, size(manners) - 1))]; }
+enum Way : int { calm, reckless, mine };
+Manner manner() {
+    if (autopilot == mine) return tuned();
+    if (autopilot == reckless) return {0, 62, asTheyFlee, 1, 0, 1, 1, 1, true};
+    return {2, 35, 0x4199003, 0, 0, 1, 1, 0, true};
+}
+
+// How a trip went, to compare one way of driving with another.
+struct Trip {
+    uint32_t ms;
+    float way;
+    int hits, stuck;
+    void tell(Text& out) const {
+        if (ms < 1000) return void(out << "-");
+        out << static_cast<int>(way / static_cast<float>(ms) * 3600) << " km/h, " << hits << (hits == 1 ? " hit, " : " hits, ") << stuck << " stuck";
+    }
+};
+Trip trips[2];
+
 class Pilot {
 public:
     void start(const Now& n, const Vec& to, bool hasEnd) {
-        to_ = to, hasEnd_ = hasEnd, isPlain_ = false, startedAt_ = toldAt_ = movedAt_ = n.ms, way_ = fastest_ = 0, from_ = n.place, nextLine_ = n.ms + 10000, backUntil_ = roundUntil_ = pushesSince_ = 0, tries_ = 0, isPlainer_ = false;
+        to_ = to, hasEnd_ = hasEnd, isPlain_ = false, startedAt_ = toldAt_ = movedAt_ = n.ms, way_ = fastest_ = 0, from_ = n.place, nextLine_ = n.ms + 10000, backUntil_ = roundUntil_ = pushesSince_ = changedAt_ = 0, tries_ = 0, isPlainer_ = false;
+        if (trips[0].ms >= 1000) trips[1] = trips[0];
+        trips[0] = {}, sampledAt_ = n.ms, sampled_ = n.velocity.size();
         order(n);
     }
+    void changed(const Now& n) { changedAt_ = n.ms; } // told again once the player leaves the row alone for a moment
     void order(const Now& n) {
         constexpr int usual = 3; // of the ways to look for a road
         Manner m = manner();
-        if (!m.mode && isPlainer_) m.style = plainer;
+        if (isPlainer_ && autopilot == reckless) m.style = plainer;
         if (roundUntil_) m.style |= otherSide;
         constexpr int boat = 9;
         const bool isBoat = n.carThing.carType() == boat;
         if (isAuto_) stopAuto();
-        toldAt_ = n.ms, given_ = m.speed;
+        toldAt_ = n.ms, given_ = m.speed, changedAt_ = 0;
         skilled(n.player), native(Fact::DrivePush, n.player, m.push);
+        if (m.race > 0) native(Fact::DriveRace, n.player, m.race);
         if (isBoat) return void(hasEnd_ ? native(Fact::DriveTo, n.player, n.car, to_, 28.0f, drivesFast, usual, 10.0f, 12.0f, 0, 0) : native(Fact::DriveAround, n.player, n.car, 28.0f, drivesFast, 0));
-        careful(n.car, !m.mode);
-        if (hasEnd_ && m.mode && !isPlain_ && have<Fact::DriveAuto, Fact::DriveAutoOn, Fact::DriveEnd>()) {
+        trust(n.car, m.brakes, m.bends);
+        if ((hasEnd_ || m.mode == getaway) && m.mode && !isPlain_ && have<Fact::DriveAuto, Fact::DriveAutoOn, Fact::DriveEnd>()) {
             isAuto_ = true, on_ = n.car;
-            native(Fact::DriveAutoMay, n.car, true), native(Fact::DriveAuto, n.car, m.mode, to_, m.speed, m.style);
+            native(Fact::DriveAutoMay, n.car, true), native(Fact::DriveAuto, n.car, m.mode, hasEnd_ ? to_ : n.place + n.carThing.forward() * 200, m.speed, m.style);
             native(Fact::DriveAutoOn, n.car, true);
         } else {
             const int style = hasEnd_ ? m.style | alongTheRoute : m.style & ~alongTheRoute;
@@ -280,20 +294,29 @@ public:
             else native(Fact::DriveAround, n.player, n.car, m.speed, style, hasEnd_);
             if (!isPlain_) native(Fact::DriveStyle, n.player, style);
         }
+        char room[110];
+        Text t(room);
+        t << "mode " << m.mode << " style ", t.hex(static_cast<uint32_t>(m.style)), t << " most " << static_cast<int>(m.speed) << " push ", t.tenths(m.push), t << " race ", t.tenths(m.race);
+        t << " brakes ", t.tenths(m.brakes), t << " bends ", t.tenths(m.bends), t << " our brake " << m.brake << " backs up " << (m.backsUp ? 1 : 0);
+        report("autopilot: ", t.c_str());
     }
     // false: it has arrived
     bool frame(const Now& n) {
         constexpr int backwards = 3;
+        const Manner m = manner();
+        const bool isBold = autopilot != calm;
         const float left = hasEnd_ ? (to_ - n.place).flat() : 1e6f, speed = n.velocity.size();
         if (speed > 1.5f) movedAt_ = n.ms;
         // A waypoint beside the road cannot be reached. Standing still near it is as good as it gets.
         if (left < 14 || (left < 90 && n.ms - movedAt_ > 5000)) return false;
         way_ += speed * n.gameSeconds, fastest_ = most(fastest_, speed);
+        measure(n, speed);
         if (n.ms > nextLine_) line(n);
         if (backUntil_) { // out of what it stands in front of, and then on
             if (n.ms > backUntil_) backUntil_ = 0, movedAt_ = n.ms, order(n);
             return true;
         }
+        if (changedAt_ && n.ms - changedAt_ > 500) isPlain_ = false, startedAt_ = n.ms, from_ = n.place, order(n);
         // The game's autopilot does not take every car everywhere. Then the driver is told.
         if (isAuto_ && !isPlain_ && n.ms - startedAt_ > 6000 && (n.place - from_).flat() < 4) isPlain_ = true, report("autopilot: the car does not go by itself, the driver does"), order(n);
         if (isAuto_ && known(Fact::DriveAutoIs) && n.ms - toldAt_ > 2000 && !native<bool>(Fact::DriveAutoIs, n.car)) {
@@ -302,33 +325,53 @@ public:
         }
         if (roundUntil_ && n.ms > roundUntil_) roundUntil_ = 0, order(n);
         // It pushes somebody who does not go: back, and then around, on the other side of the road if need be.
-        if (!manner().mode && pushesSince_ && n.ms - pushesSince_ > 1000) {
+        if (isBold && m.backsUp && pushesSince_ && n.ms - pushesSince_ > 1000) {
             report("autopilot: behind somebody who does not go, around them");
             const uint32_t back = roundUntil_ ? 2200 : 1400; // the second time from further away
-            pushesSince_ = 0, roundUntil_ = n.ms + back + 6000, backUntil_ = n.ms + back + 100;
+            stopAuto(), trips[0].stuck++, pushesSince_ = 0, roundUntil_ = n.ms + back + 6000, backUntil_ = n.ms + back + 100;
             native(Fact::DriveBrake, n.player, n.car, backwards, back);
             return true;
         }
-        const uint64_t patience = autopilot ? 4500 : 25000; // calm, it waits at lights
-        if (n.ms - movedAt_ > patience) {
+        const uint64_t patience = isBold ? 4500 : 25000; // calm, it waits at lights
+        if (m.backsUp && n.ms - movedAt_ > patience) {
             report("autopilot: stood still, backs up");
-            stopAuto(), backUntil_ = n.ms + 1400;
+            stopAuto(), trips[0].stuck++, backUntil_ = n.ms + 1400;
             native(Fact::DriveBrake, n.player, n.car, backwards, 1300);
         }
-        if (!manner().mode && n.ms >= nextLook_) nextLook_ = n.ms + 200, brake(n, left);
+        if (isBold && n.ms >= nextLook_) nextLook_ = n.ms + 200, brake(n, m, left);
         return true;
     }
     void end(const Now& n) {
-        stopAuto();
-        careful(n.car, false);
+        stopAuto(), trust({}, 1, 1), tellEnd();
         native(Fact::TasksStop, n.player, 0, 0, 1, 1, 0);
     }
-    void leave() { stopAuto(), isCareful_ = false; } // the player got out
+    void leave() { stopAuto(), trust({}, 1, 1), tellEnd(); } // the player got out
 
 private:
-    void careful(Handle car, bool on) { // brakes sooner and takes corners a little slower than it could
-        if (on == isCareful_ || !exists(car)) return;
-        isCareful_ = on, native(Fact::DriveCare, car, on ? 0.8f : 1.0f, 1.0f, on ? 0.9f : 1.0f);
+    // What the driver takes the vehicle for: how well it brakes and holds in a bend. 1 is what the game gives everybody.
+    void trust(Handle car, float brakes, float bends) {
+        if (car == trusted_ && brakes == brakes_ && bends == bends_) return;
+        if (trusted_ && !(car == trusted_) && exists(trusted_)) native(Fact::DriveCare, trusted_, 1.0f, 1.0f, 1.0f);
+        const bool isUsual = brakes == 1 && bends == 1;
+        if (car && (!isUsual || car == trusted_)) native(Fact::DriveCare, car, brakes, 1.0f, bends);
+        trusted_ = isUsual ? Handle{} : car, brakes_ = brakes, bends_ = bends;
+    }
+    // Ten times a second. Losing more speed at once than any brakes can take is a hit.
+    void measure(const Now& n, float speed) {
+        const uint64_t passed = n.ms - sampledAt_;
+        if (passed < 100) return;
+        sampledAt_ = n.ms;
+        const float lost = sampled_ - speed;
+        sampled_ = speed;
+        if (passed > 1000) return; // the game stood still
+        trips[0].ms += static_cast<uint32_t>(passed), trips[0].way += speed * static_cast<float>(passed) / 1000;
+        if (lost > 4 && lost > 0.04f * static_cast<float>(passed) && n.ms - hitAt_ > 700) hitAt_ = n.ms, trips[0].hits++;
+    }
+    void tellEnd() {
+        char room[90];
+        Text t(room);
+        trips[0].tell(t);
+        report("autopilot: this trip: ", t.c_str());
     }
     void stopAuto() {
         if (!isAuto_) return;
@@ -339,13 +382,15 @@ private:
     void setSpeed(const Now& n, float speed) {
         given_ = speed, native(Fact::DriveSpeed, n.player, speed);
     }
-    // Reckless, the game's driver steers around whoever is in the way, and that needs speed. So this brakes only for what is
-    // right in front, as late as the brakes allow, and to a little more than what the one ahead drives.
-    void brake(const Now& n, float left) {
+    // The game's driver steers around whoever is in the way, and that needs speed. So this brakes only for what is right in
+    // front, as late as the brakes allow or as early as the player wants, and to a little more than what the one ahead drives.
+    void brake(const Now& n, const Manner& m, float left) {
+        static constexpr struct { float slowing, side; } kinds[] = {{0, 0}, {9.5f, 1.6f}, {6.5f, 1.9f}, {4, 2.2f}}; // m/s2, m
         static Near near[12];
+        const auto [slowing, wide] = kinds[most(0, least(m.brake, size(kinds) - 1))];
         const Vec ahead = n.carThing.forward();
         const float speed = n.velocity.dot(ahead);
-        const float fastest = manner().speed;
+        const float fastest = m.speed;
         bool isPushing = false;
         float want = fastest;
         if (left < 90) want = least(want, 13.0f + left * 0.2f);
@@ -359,11 +404,11 @@ private:
             const Vec its = velocityOf(h);
             const float along = its.dot(ahead), across = ahead.x * its.y - ahead.y * its.x, gap = most(far - 5.5f, 0.0f), closing = speed - along;
             if (gap < 2 && size(side) < 1.8f && size(along) < 4 && size(speed) < 5) isPushing = true;
-            if (closing <= 0) continue;
+            if (closing <= 0 || !m.brake) continue;
             const float there = side + across * least(2.5f, gap / most(closing, 1.0f)); // where it is when we get to it
-            if (size(there) > (along < -2 ? 1.1f : 1.6f)) continue;
+            if (size(there) > (along < -2 ? 1.1f : wide)) continue;
             const float theirs = most(along, 0.0f), room = most(gap - 1, 0.0f);
-            want = least(want, root(theirs * theirs + 2 * 9.5f * room) + (gap < 2.5f ? 1.0f : 2.0f));
+            want = least(want, root(theirs * theirs + 2 * slowing * room) + (gap < 2.5f ? 1.0f : 2.0f));
         }
         if (!isPushing) pushesSince_ = 0;
         else if (!pushesSince_) pushesSince_ = n.ms;
@@ -374,15 +419,15 @@ private:
     void line(const Now& n) {
         nextLine_ = n.ms + 10000;
         report("autopilot: m/s on average ", "", static_cast<int64_t>(way_ / 10)), report("autopilot: m/s at most ", "", static_cast<int64_t>(fastest_));
-        if (!manner().mode && !isPlainer_ && way_ < 80 && fastest_ < 14 && !backUntil_ && !roundUntil_) isPlainer_ = true, report("autopilot: slow that way, the plainer one"), order(n);
+        if (autopilot == reckless && !isPlainer_ && way_ < 80 && fastest_ < 14 && !backUntil_ && !roundUntil_) isPlainer_ = true, report("autopilot: slow that way, the plainer one"), order(n);
         way_ = fastest_ = 0;
     }
 
     Vec to_, from_;
-    Handle on_; // the vehicle that has the order
-    bool hasEnd_ = false, isAuto_ = false, isPlain_ = false, isCareful_ = false, isPlainer_ = false;
-    uint64_t startedAt_ = 0, toldAt_ = 0, movedAt_ = 0, nextLine_ = 0, nextLook_ = 0, backUntil_ = 0, roundUntil_ = 0, pushesSince_ = 0;
-    float way_ = 0, fastest_ = 0, given_ = 0;
+    Handle on_, trusted_; // the vehicle that has the order, and the one whose driver thinks otherwise of it
+    bool hasEnd_ = false, isAuto_ = false, isPlain_ = false, isPlainer_ = false;
+    uint64_t startedAt_ = 0, toldAt_ = 0, movedAt_ = 0, nextLine_ = 0, nextLook_ = 0, backUntil_ = 0, roundUntil_ = 0, pushesSince_ = 0, changedAt_ = 0, sampledAt_ = 0, hitAt_ = 0;
+    float way_ = 0, fastest_ = 0, given_ = 0, brakes_ = 1, bends_ = 1, sampled_ = 0;
     int tries_ = 0;
 };
 constinit Pilot pilot = {};
@@ -450,6 +495,7 @@ void cars::driveToWaypoint() {
     if (!canDrive()) return;
     const uint64_t mark = game<uint64_t>(Fact::Waypoint);
     const Vec to = isPointer(mark) && !at<uint8_t>(mark + 0x14a) ? Vec{at<float>(mark + 0xd0), at<float>(mark + 0xd4), n.place.z + 1} : Vec{};
+    if (autopilot == mine && manner().mode == getaway) return driveAround();
     if (to.x == 0 && to.y == 0) return say("Autopilot", "set a waypoint first");
     pilot.start(n, to, true);
     autopilotNow = 1;
@@ -461,7 +507,7 @@ void cars::driveAround() {
     if (!canDrive()) return;
     pilot.start(n, {}, false);
     autopilotNow = 1;
-    say("Autopilot", "just driving. Steer to take over");
+    say("Autopilot", autopilot == mine && manner().mode == getaway ? "the getaway picks its own way" : "just driving. Steer to take over");
 }
 void cars::skilled(Handle driver) { native(Fact::DriveSkill, driver, 1.0f), native(Fact::DrivePush, driver, 0.0f), native(Fact::DriveRace, driver, 0.0f); }
 bool cars::isAutopilot() { return autopilotNow != 0; }
@@ -473,5 +519,10 @@ void cars::stopAutopilot() {
 void cars::autopilotChanged() {
     if (autopilotNow && powers::now().isDriving) pilot.order(powers::now());
 }
+void cars::tuningChanged() {
+    option::save(), autopilot = mine;
+    if (autopilotNow && powers::now().isDriving) pilot.changed(powers::now());
+}
+void cars::tellTrip(int which, Text& out) { trips[which].tell(out); }
 
 }

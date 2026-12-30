@@ -1537,7 +1537,6 @@ is open already	est déjà ouvert
 Workshop	Atelier
 this vehicle has none	ce véhicule n'en a pas
 nothing on it	rien dessus
-Reckless overtakes, and only brakes late	Sans limites double, et ne freine que tard
 It drives itself, calm or reckless	Il conduit tout seul, calme ou sans limites
 Aim	Visée
 Special shots	Tirs spéciaux
@@ -1589,3 +1588,67 @@ Where a gun can do without	Quand l'arme peut s'en passer
 This gun, as it was before the first change	Cette arme, comme avant le premier changement
 Shows the gun. Stand still for it	Montre l'arme. Reste immobile
 Sights, muzzles, magazines, camos and colours for the gun in your hands	Viseurs, chargeurs, camouflages et couleurs pour l'arme en main
+Mine	Ma conduite
+the getaway picks its own way	la fuite choisit sa route
+The getaway has its own habits	La fuite a ses propres habitudes
+Stops for vehicles	S'arrête pour les véhicules
+It waits behind them	Il attend derrière
+Stops for people	S'arrête pour les gens
+Stops at red lights	S'arrête au feu rouge
+Around vehicles	Contourne les véhicules
+It overtakes. The most important one	Il double. Le plus important
+Around parked ones	Contourne ceux à l'arrêt
+Around people	Contourne les gens
+Around things	Contourne les objets
+Poles, bins, fences	Poteaux, poubelles, clôtures
+Against the traffic	À contresens
+It may take the wrong side of the road	Il peut prendre la voie d'en face
+Changes lanes	Change de voie
+For what is in the way	Pour ce qui bloque la route
+Shortcuts	Raccourcis
+Over parking lots and the like	Par les parkings par exemple
+Small roads	Petites routes
+Those the traffic does not use	Celles que le trafic n'utilise pas
+Road habits	Habitudes de conduite
+Free: keeps how Mine drives now. Kept: brings it back	Libre : garde ta conduite actuelle. Gardé : la remet
+The same numbers as Reckless	Les mêmes chiffres que Sans limites
+The getaway	La fuite
+The order your partner flees with, and nothing of ours. No destination	L'ordre de fuite de ton partenaire, rien de nous. Sans destination
+Race driver	Pilote de course
+Bends at # %, brakes at # %	Virages à # %, freins à # %
+Around everything	Contourne tout
+Reckless, and it steers around people and things too	Sans limites, et contourne aussi les gens et les objets
+My driving #	Ma conduite #
+Start from	Point de départ
+Ready-made ones, and three of your own	Des réglages prêts, et trois à toi
+Who drives	Qui conduit
+The getaway flees like your partner and picks its own way	La fuite roule comme ton partenaire et choisit sa route
+Highest speed	Vitesse maximale
+The driver slows down for bends by itself	Il ralentit tout seul dans les virages
+Speed in bends	Vitesse en virage
+How much grip the driver counts on. #: as the game has it	L'adhérence sur laquelle il compte. # : comme dans le jeu
+Trust in the brakes	Confiance dans les freins
+More: the driver brakes later before a bend	Plus : il freine plus tard avant un virage
+Brakes for traffic	Freine pour le trafic
+Our own brake, for who is right in front	Notre propre frein, pour ceux juste devant
+Pushy	Audace
+How bold the driver is	À quel point il ose
+What the game calls racing. Try it	Ce que le jeu appelle course. Essaie
+Backs up when stuck	Recule quand il est bloqué
+And then around	Puis contourne
+What it stops for and what it drives around. Try them one by one	Ce pour quoi il s'arrête ou contourne. Essaie un par un
+This trip	Ce trajet
+Drive the same way twice to compare	Fais deux fois la même route pour comparer
+The trip before	Le trajet d'avant
+Driving tuner	Réglage de conduite
+Reckless overtakes, and only brakes late. Mine: from the tuner	Sans limites double et freine tard. Ma conduite : tes réglages
+Make your own driver, also while it drives	Crée ton pilote, même pendant qu'il roule
+The driver, along the route	Le pilote, sur l'itinéraire
+Late	Tard
+In time	À temps
+Early	Tôt
+starts from there	part de là
+drives like that now	roule comme ça maintenant
+is kept	est gardée
+# km/h, # hits, # stuck	# km/h, # chocs, # blocages
+# km/h, # hit, # stuck	# km/h, # choc, # blocages
