@@ -110,7 +110,7 @@ void remove(Handle h);
 void removeWaiting();
 bool surfaceBelow(const Vec& from, float& height); // ground or water. false: nothing there, or not loaded
 // What a straight line meets. flags: 1 the world, 0x13 also vehicles and things, 0x1f also people.
-bool lineHits(const Vec& from, const Vec& to, int flags, Handle ignore, Vec& where, Handle* what = nullptr);
+bool lineHits(const Vec& from, const Vec& to, int flags, Handle ignore, Vec& where, Handle* what = nullptr, Vec* normal = nullptr); // normal: straight out of what was hit
 bool waterAt(const Vec& place, float& height);
 
 }

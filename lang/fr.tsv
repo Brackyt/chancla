@@ -994,7 +994,6 @@ Send a squad	Envoyer une équipe
 They come for you from all sides	Ils viennent pour toi de tous les côtés
 Enemies	Ennemis
 Weather, time, wind, water	Météo, heure, vent, eau
-Zombies, riot, black hole, no gravity	Zombies, émeute, trou noir, sans gravité
 Squads that come for you	Des équipes qui viennent pour toi
 Police on the map	Police sur la carte
 My people on the map	Mon équipe sur la carte
@@ -1154,7 +1153,6 @@ A day in # minutes	Un jour en # minutes
 A day in # seconds	Un jour en # secondes
 there	là
 no quick button any more	plus de bouton rapide
-all three are taken: Settings, Quick buttons	les trois sont pris : Réglages, Boutons rapides
 the keyboard does not open right now	le clavier ne s'ouvre pas maintenant
 hold the button on an entry to add it	garde le bouton appuyé sur une ligne pour l'ajouter
 nothing here yet	rien ici encore
@@ -1475,7 +1473,6 @@ Every vehicle you touch follows on your way. Do not bite your tail	Chaque véhic
 Part the traffic	Écarter la circulation
 The cars ahead slide out of your way, like the Red Sea	Les voitures devant s'écartent, comme la mer Rouge
 Rewind, time stop, slow motion, moments	Rembobiner, arrêt du temps, ralenti, moments
-Launch cars, fireworks, parade, party lights	Voitures volantes, feux d'artifice, parade, lumières
 Race, survival, bowling, drift and stunt points	Course, survie, bowling, points de drift et de cascade
 Choose an effect first	Choisis d'abord un effet
 You are where it is	Tu es là où elle est
@@ -1498,7 +1495,6 @@ Hold Cross on a switch: it works with R# + an arrow	Tiens Croix sur une option :
 Hold Cross in a list: it is a favourite	Tiens Croix dans une liste : c'est un favori
 A grey row says what it needs when you press it	Une ligne grise dit ce qu'il lui faut quand tu appuies
 How to use it	Mode d'emploi
-The buttons, in six lines	Les boutons, en six lignes
 Help and problems	Aide et problèmes
 List: cards below each other. Deck: cards at the bottom. Classic: a panel	List : cartes en colonne. Deck : cartes en bas. Classic : un panneau
 watching how they drive	regarde comment ça conduit
@@ -1654,3 +1650,91 @@ drives like that now	roule comme ça maintenant
 is kept	est gardée
 # km/h, # hits, # stuck	# km/h, # chocs, # blocages
 # km/h, # hit, # stuck	# km/h, # choc, # blocages
+Strong	Fort
+The big one	Le gros
+Purge night	Nuit de purge
+everything is allowed until you switch it off	tout est permis jusqu'à ce que tu l'arrêtes
+The flying one	Le volant
+The fast one	Le rapide
+The wall climber	Le grimpeur
+The brute	La brute
+The ghost	Le fantôme
+The rocket man	L'homme fusée
+The flea	La puce
+Hero sets	Kits de héros
+Every # seconds	Toutes les # secondes
+Earthquake	Tremblement de terre
+You are a giant	Tu es un géant
+You are tiny	Tu es minuscule
+Everybody is a giant	Tous des géants
+Tiny traffic	Circulation miniature
+Slippery	Ça glisse
+Moon jumps	Sauts lunaires
+Three stars	Trois étoiles
+Hop	Hop
+Full speed	À fond
+The other way	Demi-tour
+Another weather	Autre météo
+Another time of day	Autre heure
+Next chaos	Prochain chaos
+Chaos mode	Mode chaos
+Pink portal here	Portail rose ici
+Where you look, on a wall or the ground. Nothing there: in front of you	Où tu regardes, sur un mur ou au sol. Rien là-bas : devant toi
+Blue portal here	Portail bleu ici
+The other end. Go in at one, come out of the other, as fast as before	L'autre bout. Entre dans l'un, sors de l'autre, à la même vitesse
+Portal gun	Pistolet à portails
+Every shot opens one, pink and blue in turn	Chaque tir en ouvre un, rose puis bleu
+Portals	Portails
+How large you look. Hits and doors stay as they are	Ta taille à l'écran. Les coups et les portes ne changent pas
+My vehicle	Mon véhicule
+How large it looks. Hits and roads stay as they are	Sa taille à l'écran. Les chocs et les routes ne changent pas
+Everybody else	Tous les autres
+Everybody within # m	Tout le monde à moins de # m
+Other vehicles	Autres véhicules
+Every vehicle within # m	Tous les véhicules à moins de # m
+Feet on the ground	Pieds au sol
+Off: they grow and shrink around their middle	Non : ils changent de taille autour de leur milieu
+Giant and tiny	Géant et minuscule
+God mode, flying, super punch, high jumps	Invincible, vol, super coup de poing, grands sauts
+Runs at # %, also up walls	Court à # %, aussi sur les murs
+Up walls, jumps in the air, wingsuit	Sur les murs, sauts en l'air, wingsuit
+Large, God mode, ground slam, the strongest punch	Grand, invincible, coup au sol, le poing le plus fort
+Hardly to be seen, and nobody cares	À peine visible, et tout le monde s'en fiche
+Jetpack, wingsuit, heat vision, God mode	Jetpack, wingsuit, vision thermique, invincible
+Tiny, and jumps # m	Minuscule, et saute à # m
+Many powers at once. The same again: as before	Plusieurs pouvoirs d'un coup. Encore le même : comme avant
+In at one, out at the other. With a gun for them	Entre dans l'un, sors de l'autre. Avec un pistolet
+You, your vehicle, everybody	Toi, ton véhicule, tout le monde
+Every few seconds something else happens. Better with God mode	Toutes les quelques secondes, autre chose arrive. Mieux en invincible
+Of the chaos mode	Du mode chaos
+Vehicles jump, people fall, the lights flicker	Les véhicules sautent, les gens tombent, la lumière clignote
+The wind takes vehicles and people along	Le vent emporte les véhicules et les gens
+Night, no light, no police, everybody armed, and somebody comes for you	Nuit, sans lumière ni police, tous armés, et on vient te chercher
+Chaos mode, zombies, riot, earthquake, purge night	Mode chaos, zombies, émeute, tremblement de terre, nuit de purge
+Portals, giant and tiny, launch cars, fireworks, parade	Portails, géant et minuscule, voitures en l'air, feux d'artifice, défilé
+Hold select on any switch or action to put it on the wheel. Select takes it off	Reste appuyé sur une option pour la mettre sur la roue. Appuie ici pour l'enlever
+Quick wheel	Roue rapide
+Hold what opens the menu, right stick, let go. Off: the menu opens at once	Garde les touches du menu, stick droit, relâche. Non : menu direct
+Top right	En haut à droite
+Bottom right	En bas à droite
+Bottom	En bas
+Bottom left	En bas à gauche
+Top left	En haut à gauche
+Eight things around the right stick	Huit choses autour du stick droit
+Up from the first row: search the whole menu	Haut depuis la première ligne : chercher dans tout le menu
+Hold what opens the menu, then the right stick: quick wheel	Garde les touches du menu, puis stick droit : roue rapide
+The buttons, in eight lines	Les touches, en huit lignes
+For people	Pour les gens
+For vehicles	Pour les véhicules
+Pink portal	Portail rose
+Blue portal	Portail bleu
+open, go in	ouvert, entre dedans
+open, now the other one	ouvert, maintenant l'autre
+all are taken: Settings, Buttons	tout est pris : Réglages, Boutons
+free: hold select on a switch or an action	libre : reste appuyé sur une option du menu
+In this list	Dans cette liste
+SEARCH	CHERCHER
+RIGHT STICK	STICK DROIT
+Search the whole menu	Chercher dans tout le menu
+Type what you look for: a switch, a car, a person, a place	Écris ce que tu cherches : une option, une voiture, quelqu'un, un lieu
+only on the quick wheel	seulement sur la roue rapide

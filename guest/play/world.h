@@ -35,6 +35,12 @@ void strike(), launchAll();
 extern int zombies, riot, hole, floating, animalRain;
 extern const char* const holeNames[3];
 void burnAll(), blowAll(), sweepAll(), stopFires();
+// ---- disasters.cpp
+extern int quake, hurricane, purge;
+extern const char* const quakeNames[4];
+// ---- mayhem.cpp: chaos mode
+extern int mayhem, mayhemPace;
+extern const char* const mayhemPaces[3];
 // ---- waves.cpp: enemies that come for the player
 extern int squadKind, squadSize;
 extern const char* const squadNames[4];

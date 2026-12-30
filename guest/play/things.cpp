@@ -127,7 +127,7 @@ bool surfaceBelow(const Vec& from, float& height) {
     return isThere;
 }
 
-bool lineHits(const Vec& from, const Vec& to, int flags, Handle ignore, Vec& where, Handle* what) {
+bool lineHits(const Vec& from, const Vec& to, int flags, Handle ignore, Vec& where, Handle* what, Vec* normal) {
     constexpr int ready = 2;
     alignas(16) static struct { int32_t hit[4]; Vec end, normal; Handle entity; } result;
     result = {};
@@ -135,6 +135,7 @@ bool lineHits(const Vec& from, const Vec& to, int flags, Handle ignore, Vec& whe
     if (!ray || native<int>(Fact::RayResult, ray, &result.hit[0], &result.end, &result.normal, &result.entity, 0) != ready || !result.hit[0]) return false;
     where = result.end;
     if (what) *what = result.entity;
+    if (normal) *normal = result.normal;
     return true;
 }
 

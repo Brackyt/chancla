@@ -5,6 +5,7 @@
 #include "make.h"
 #include "parts.h"
 #include "player.h"
+#include "toys.h"
 
 namespace chancla {
 
@@ -352,6 +353,7 @@ void doSpecial(const Now& n, const Vec& where, Handle what) {
 }
 
 void onShot(const Now& n) {
+    if (toys::portalGun) toys::portalShot();
     Vec where;
     Handle what;
     if (!aimedAt(n, 250, where, what)) return;
@@ -373,7 +375,7 @@ void onShot(const Now& n) {
     }
 }
 
-bool isOn() { return gift.isBusy() || waitingCount || endlessAmmo || noReload || rounds || noRecoil || noSpread || steady.isOn() || force || homing || isSteering || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
+bool isOn() { return gift.isBusy() || waitingCount || endlessAmmo || noReload || rounds || noRecoil || noSpread || steady.isOn() || force || homing || toys::portalGun || isSteering || trigger || special || thrown.count || isPushing || hasRecoil || wasEndless || wasFull; }
 
 void frame(const Now& n) {
     if (n.isDead) {
@@ -396,7 +398,7 @@ void frame(const Now& n) {
     pullTrigger(n);
     armOthers(n);
     if (special != 2 && thrown.count) thrown.clear(1);
-    if ((rounds || force || homing || special) && n.ms - shotAt > 90 && native<bool>(Fact::IsShooting, n.player)) shotAt = n.ms, onShot(n);
+    if ((rounds || force || homing || special || toys::portalGun) && n.ms - shotAt > 90 && native<bool>(Fact::IsShooting, n.player)) shotAt = n.ms, onShot(n);
 }
 
 bool stop() {

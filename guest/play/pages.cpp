@@ -125,6 +125,24 @@ constexpr Row bowlRows[] = {
 };
 constexpr Page bowlPage("Car bowling", Icon::Dice, bowlRows);
 
+constexpr Row portalRows[] = {
+    slot("Pink portal here", Icon::Pin, portalHere, nullptr, 0, "Where you look, on a wall or the ground. Nothing there: in front of you"),
+    slot("Blue portal here", Icon::Pin, portalHere, nullptr, 1, "The other end. Go in at one, come out of the other, as fast as before"),
+    flip("Portal gun", Icon::Gun, portalGun, "Every shot opens one, pink and blue in turn").needs(with<Fact::IsShooting, Fact::Ray>),
+    pick("Size", Icon::Up, portalSize, portalSizes, "For the next one"),
+    act("Take them away", Icon::Box, portalsAway, ""),
+};
+constexpr Page portalPage("Portals", Icon::Globe, portalRows);
+
+constexpr Row sizeRows[] = {
+    dial("Me", Icon::Person, sizeMe, 25, 400, 25, " %", "How large you look. Hits and doors stay as they are"),
+    dial("My vehicle", Icon::Car, sizeCar, 25, 400, 25, " %", "How large it looks. Hits and roads stay as they are"),
+    dial("Everybody else", Icon::Crowd, sizePeople, 25, 400, 25, " %", "Everybody within 130 m"),
+    dial("Other vehicles", Icon::Car, sizeCars, 25, 400, 25, " %", "Every vehicle within 130 m"),
+    flip("Feet on the ground", Icon::Down, sizeFeet, "Off: they grow and shrink around their middle"),
+};
+constexpr Page sizePage("Giant and tiny", Icon::UpDown, sizeRows);
+
 constexpr Row flyRows[] = {
     flip("Flying car", Icon::Up, flying, "Left stick back: up. R2 gas, L2 brakes. Land gently and it drives again").needs(with<Fact::SetVelocity, Fact::SetSpin, Fact::HeightAbove>),
     dial("Top speed", Icon::Bolt, flySpeed, 50, 450, 25, " km/h", ""),
@@ -146,7 +164,20 @@ using namespace player;
 constexpr const char* const unseenNames[] = {"No", "Like a ghost", "Completely"};
 
 constexpr auto canMove = with<Fact::SetPlace, Fact::SetVelocity, Fact::CameraAhead>;
+#define HERO(n, icon, i, hint) slot(n, icon, beHero, tellHero, i, hint)
+constexpr Row setRows[] = {
+    HERO("The flying one", Icon::Up, 0, "God mode, flying, super punch, high jumps"),
+    HERO("The fast one", Icon::Bolt, 1, "Runs at 1200 %, also up walls"),
+    HERO("The wall climber", Icon::Ramp, 2, "Up walls, jumps in the air, wingsuit"),
+    HERO("The brute", Icon::Fire, 3, "Large, God mode, ground slam, the strongest punch"),
+    HERO("The ghost", Icon::Ghost, 4, "Hardly to be seen, and nobody cares"),
+    HERO("The rocket man", Icon::Fire, 5, "Jetpack, wingsuit, heat vision, God mode"),
+    HERO("The flea", Icon::Paw, 6, "Tiny, and jumps 30 m"),
+};
+constexpr Page setPage("Hero sets", Icon::Star, setRows);
+
 constexpr Row heroRows[] = {
+    folder("Hero sets", Icon::Star, setPage, "Many powers at once. The same again: as before"),
     flip("No clip", Icon::Ghost, noClip, "Through walls, also with your vehicle. R2 up, L2 down, L3 faster").needs(with<Fact::SetPlace, Fact::Freeze, Fact::CameraAhead>),
     dial("No clip speed", Icon::Bolt, clipSpeed, 5, 150, 5, " m/s", ""),
     flip("Fly", Icon::Up, flight, "Hold Cross to take off. You go where you look, R2 is fast, Circle goes down").needs(canMove).told("close the menu, then hold Cross"),
@@ -599,16 +630,23 @@ constexpr Row funRows[] = {
     act("Explosion ahead", Icon::Fire, world::strike, "25 m in front of you").needs(with<Fact::Explode>),
     flip("Parade", Icon::Crowd, parade, "Whoever you walk past marches behind you. Stand still and they dance").needs(with<Fact::GoTo, Fact::ClipPlay>),
     flip("Drunk", Icon::Drop, drunk, "Without the drinks").needs(with<Fact::Drunk>),
+    folder("Portals", Icon::Globe, portalPage, "In at one, out at the other. With a gun for them"),
+    folder("Giant and tiny", Icon::UpDown, sizePage, "You, your vehicle, everybody"),
 };
 constexpr Page funPage("Fun", Icon::Dice, funRows);
 
 constexpr auto mobReady = with<Fact::Attack, Fact::CalmPerson, Fact::TasksStop>;
 constexpr Row chaosRows[] = {
+    flip("Chaos mode", Icon::Dice, world::mayhem, "Every few seconds something else happens. Better with God mode"),
+    pick("How often", Icon::Clock, world::mayhemPace, world::mayhemPaces, "Of the chaos mode"),
     flip("Zombies", Icon::Person, world::zombies, "The ones from Street Trash, and everybody on the street. They come for you").needs(mobReady),
     flip("Riot", Icon::Fire, world::riot, "Everybody against everybody, with weapons").needs(mobReady),
     pick("Pulls everything in", Icon::Moon, world::hole, world::holeNames, "Off: it all flies apart. The magnet is your vehicle, or you").needs(with<Fact::SetVelocity, Fact::SetSpin>),
     flip("No gravity", Icon::Up, world::floating, "Vehicles and people float away").needs(with<Fact::SetVelocity, Fact::HeightAbove>),
     flip("Raining animals", Icon::Paw, world::animalRain, "Dogs, cats, flamingos, a tiger. They land well").needs(bodiesReady),
+    pick("Earthquake", Icon::Wave, world::quake, world::quakeNames, "Vehicles jump, people fall, the lights flicker").needs(with<Fact::SetVelocity, Fact::CamShake>),
+    flip("Hurricane", Icon::Drop, world::hurricane, "The wind takes vehicles and people along").needs(with<Fact::WeatherSet, Fact::Wind, Fact::SetVelocity>),
+    flip("Purge night", Icon::Moon, world::purge, "Night, no light, no police, everybody armed, and somebody comes for you").needs(mobReady),
     act("Set it all on fire", Icon::Fire, world::burnAll, "Vehicles and people around you").needs(with<Fact::Burn>),
     act("Blow it all up", Icon::Fire, world::blowAll, "Every vehicle around you but yours").needs(with<Fact::CarExplode>),
     act("Clear the street", Icon::Box, world::sweepAll, "Takes the vehicles and people around you away").needs(with<Fact::CarDelete, Fact::ThingDelete>),
@@ -707,8 +745,8 @@ constexpr Row toyRows[] = {
     folder("Dominoes", Icon::Dice, dominoPage, "With cars"),
     flip("Part the traffic", Icon::Split, parting, "The cars ahead slide out of your way, like the Red Sea").needs(with<Fact::SetVelocity>),
     folder("Time", Icon::Clock, timePage, "Rewind, time stop, slow motion, moments"),
-    folder("Chaos", Icon::Fire, chaosPage, "Zombies, riot, black hole, no gravity"),
-    folder("Fun", Icon::Dice, funPage, "Launch cars, fireworks, parade, party lights"),
+    folder("Chaos", Icon::Fire, chaosPage, "Chaos mode, zombies, riot, earthquake, purge night"),
+    folder("Fun", Icon::Dice, funPage, "Portals, giant and tiny, launch cars, fireworks, parade"),
     folder("Games", Icon::Flag, gamePage, "Race, survival, bowling, drift and stunt points"),
 };
 constexpr Page toyPage("Toys", Icon::Bolt, toyRows);
@@ -783,9 +821,18 @@ constexpr Row quickRows[] = {
 };
 constexpr Page quickPage("Quick buttons", Icon::Bolt, quickRows);
 
+#define WHEEL(n, icon, i) slot(n, icon, clearWheel, tellWheel, i, "Hold select on any switch or action to put it on the wheel. Select takes it off")
+constexpr Row wheelRows[] = {
+    flip("Quick wheel", Icon::Wheel, wheelIsOn, "Hold what opens the menu, right stick, let go. Off: the menu opens at once").then(wheelChanged),
+    WHEEL("Top", Icon::Up, 0), WHEEL("Top right", Icon::Right, 1), WHEEL("Right", Icon::Right, 2), WHEEL("Bottom right", Icon::Right, 3),
+    WHEEL("Bottom", Icon::Down, 4), WHEEL("Bottom left", Icon::Left, 5), WHEEL("Left", Icon::Left, 6), WHEEL("Top left", Icon::Left, 7),
+};
+constexpr Page wheelPage("Quick wheel", Icon::Wheel, wheelRows);
+
 constexpr Row buttonRows[] = {
     pick("Opens with", Icon::Key, opt(option::opensWith), openingNames, "The menu opens and closes with it").then(saveNow),
     folder("Quick buttons", Icon::Bolt, quickPage, "What works while the menu is closed"),
+    folder("Quick wheel", Icon::Wheel, wheelPage, "Eight things around the right stick"),
     flip("D-pad only", Icon::UpDown, opt(option::padOnly), "Cross and Circle stay with the game too. The arrows do everything").then(saveNow),
     flip("Touch pad", Icon::Wave, opt(option::glide), "Slide a finger to run through long lists").then(saveNow),
 };
@@ -793,13 +840,14 @@ constexpr Page buttonPage("Buttons", Icon::Key, buttonRows);
 
 void tellHow(int which, Text& out) {
     static constexpr const char* lines[] = {"Cross chooses, Circle goes back. Hold Circle to close", "Some rows have a value: the other two arrows change it", "Hold an arrow to go faster", "Hold Cross on a switch: it works with R1 + an arrow",
-                                            "Hold Cross in a list: it is a favourite", "A grey row says what it needs when you press it"};
+                                            "Hold Cross in a list: it is a favourite", "A grey row says what it needs when you press it", "Up from the first row: search the whole menu",
+                                            "Hold what opens the menu, then the right stick: quick wheel"};
     out << tr(lines[which]);
 }
-constexpr Row howRows[] = {textRow(tellHow, 0), textRow(tellHow, 1), textRow(tellHow, 2), textRow(tellHow, 3), textRow(tellHow, 4), textRow(tellHow, 5)};
+constexpr Row howRows[] = {textRow(tellHow, 0), textRow(tellHow, 1), textRow(tellHow, 2), textRow(tellHow, 3), textRow(tellHow, 4), textRow(tellHow, 5), textRow(tellHow, 6), textRow(tellHow, 7)};
 constexpr Page howPage("How to use it", Icon::Eye, howRows);
 constexpr Row helpRows[] = {
-    folder("How to use it", Icon::Eye, howPage, "The buttons, in six lines"),
+    folder("How to use it", Icon::Eye, howPage, "The buttons, in eight lines"),
     folder("Last problems", Icon::Flag, problemPage, "What did not work, with its code. The newest is on top"),
     folder("Log of last time", Icon::Rewind, beforePage, "The last lines before the menu or the game ended"),
     folder("Log of now", Icon::Play, nowPage, "The last lines of this time"),
@@ -860,8 +908,30 @@ void option::save() {
         for (int i = 0; i < size(kept); i++) of(firstKept + i) = *kept[i];
 }
 
+// What is on the wheel at first, from the top and to the right.
+static void setUpWheel() {
+    static constexpr int first[] = {quickNumber("Me", "God mode"), quickNumber("Superpowers", "Fly"), quickNumber("Time", "Time stop"), quickNumber("Toys", "Snake"), quickNumber("Me", "Never wanted"),
+                                    quickNumber("Fun", "Launch all cars"), quickNumber("This car", "Repair"), quickNumber("Travel", "Teleport to the waypoint")};
+    static_assert(size(first) == Saved::wheelPlaces);
+    Saved& s = saved();
+    wheelIsOn = !s.isWheelOff;
+    if (!s.isWheelSet) {
+        const Saving saving;
+        s.isWheelSet = 1;
+        for (int i = 0; i < size(first); i++) s.wheel[i] = first[i];
+    }
+    for (int32_t& number : s.wheel) {
+        if (!number || isQuickThere(number)) continue;
+        const Saving saving;
+        for (const Moved& m : movedRows)
+            if (m.from == number) number = m.to;
+        if (!isQuickThere(number)) number = 0;
+    }
+}
+
 void option::setUp() {
     cars::setUpTuning();
+    setUpWheel();
     static constexpr int quickOptions[] = {quickUp, quickRight, quickLeft};
     if (!of(isSetUp)) {
         const Saving saving;

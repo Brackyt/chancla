@@ -50,6 +50,13 @@ extern int ufo, ufoBeam;
 extern int meteors, meteorOften, meteorAim;
 extern const char* const meteorOftens[3];
 extern const char* const meteorAims[2];
+// ---- portals.cpp: in at one, out at the other
+extern int portalGun, portalSize;
+extern const char* const portalSizes[2];
+void portalHere(int which), portalShot(), portalsAway(); // portalShot: one after the other, where the gun hits
+// ---- sizes.cpp: giants and dwarfs, in percent
+inline constexpr int usualSize = 100;
+extern int sizeMe, sizeCar, sizePeople, sizeCars, sizeFeet;
 // ---- parting.cpp: the traffic ahead slides out of the way
 extern int parting;
 // ---- stone.cpp: a vehicle that skips over water like a flat stone

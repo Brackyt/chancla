@@ -2,6 +2,14 @@
 
 ## 1.1.0, not released yet
 
+- **Search the whole menu**: up from the first row of any page. Finds switches, pages, vehicles, people, weapons, clothes, objects and places, and you can use what it found right there.
+- **Quick wheel**: hold R1 + D-pad Down, choose with the right stick, let go. Eight things of your own; hold Cross on a row until it is on it. A short press still opens the menu, now when you let go.
+- **Chaos mode**, under Toys, Chaos: every few seconds something else happens, out of 31 things. Everything it switches on it switches off again.
+- **Portals**, under Toys, Fun: in at one, out at the other, on foot or in a vehicle, also for everybody else. With a gun that opens them where you shoot.
+- **Giant and tiny**, under Toys, Fun: you, your vehicle, everybody else, all other vehicles, from 25 to 400 %. Only what one sees.
+- **Earthquake, hurricane, purge night**, under Toys, Chaos.
+- **Hero sets**, under Me, Superpowers: seven of them, many powers at once, and back to how it was.
+- **Official copies** on firmware 14.40 and 14.42: Chancla goes in with kstuff now and touches only the data of the game. **Nobody has tried it on such a copy yet.** Tell us how it goes.
 - **No restricted areas**, under Travel: weapons and stealing cars also where the game forbids them. The limits are back when you switch it off.
 
 ## 1.0.0, 30 December 2026

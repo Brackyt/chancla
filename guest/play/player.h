@@ -21,6 +21,8 @@ extern int noClip, clipSpeed, flight, flightSpeed, flightPose, jetpack, glide, w
 extern const char* const poseNames[2];
 void shout();
 bool isFlying(); // until both feet are on the ground again
+// ---- heroes.cpp: many of all these at once
+void beHero(int which), tellHero(int which, Text& out);
 // ---- gunsmith.cpp: the parts of the gun in your hands
 extern int gunCamera;
 void spinGunKind(int, int by), tellGunKind(int, Text& out), spinGunPart(int, int by), tellGunPart(int, Text& out), takeGunPartOff(), undoGun();
