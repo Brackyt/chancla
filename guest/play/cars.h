@@ -58,6 +58,7 @@ extern const char* const colourNames[28];
 extern const char* const finishNames[8];
 extern const char* const neonNames[12];
 extern int colour1, colour2, colour3, finish, neon, height, wheelSize, rimSize, camber, width;
+void tellPaint(int zone, Text& out); // what the vehicle has, when that is none of ours
 void colourChanged(), finishChanged(), neonChanged(), stanceChanged();
 
 // ---- driving (driver.cpp)

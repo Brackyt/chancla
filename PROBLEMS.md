@@ -16,6 +16,9 @@ Settings, Help and problems, Last problems keeps the last ten, also after a rest
 | **M1**, **M2** | the wallet was not found or makes no sense. Nothing was written | report it |
 | **M3**, **M4** | the game refused the money, or it did not arrive | report it |
 | **G1** | a weapon did not come | which one? |
+| **G3** | Gun workshop: the gun in the hands was not found among your things | which gun? |
+| **G4** | Gun workshop: the game did not take the change. Nothing was changed | which gun, and which part? |
+| **G5** | Gun workshop: the change was taken, and after 3 s the part is not on the gun | the same |
 | **A1** | the game did not bring an animation | which one? |
 | **G2** | somebody of yours did not get the weapon | who, and which weapon? |
 | **K1**, **K2** | a copy of somebody was refused, or was made and not found | report it |

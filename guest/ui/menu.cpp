@@ -26,8 +26,12 @@ namespace chancla {
 void Row::value(Text& out) const {
     if (kind == RowKind::Switch) out << (*number ? "On" : "Off");
     if (kind == RowKind::Dial) out << *number << unit;
+    if (kind == RowKind::Pick && *number == 0 && tell) { // what is there already, when that is known
+        const int before = out.size();
+        if (tell(which, out); out.size() > before) return;
+    }
     if (kind == RowKind::Pick) out << names[*number >= 0 && *number < nameCount ? *number : 0];
-    if (tell) tell(which, out);
+    if (tell && kind != RowKind::Pick) tell(which, out);
 }
 
 namespace {

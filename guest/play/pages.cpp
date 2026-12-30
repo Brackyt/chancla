@@ -233,10 +233,10 @@ constexpr Row garageRows[] = {
 constexpr Page garagePage("Vehicles", Icon::Car, garageRows);
 
 constexpr Row paintRows[] = {
-    pick("Main colour", Icon::Paint, cars::colour1, cars::colourNames, "28 colours").then(cars::colourChanged),
-    pick("Second colour", Icon::Paint, cars::colour2, cars::colourNames, "Stripes, roof or trim, as the vehicle has it").then(cars::colourChanged),
-    pick("Third colour", Icon::Paint, cars::colour3, cars::colourNames, "Not every vehicle has one").then(cars::colourChanged),
-    pick("Finish", Icon::Drop, cars::finish, cars::finishNames, "Gloss, matte, chrome and more").then(cars::finishChanged),
+    pick("Main colour", Icon::Paint, cars::colour1, cars::colourNames, "28 colours").then(cars::colourChanged).reads(cars::tellPaint, 0),
+    pick("Second colour", Icon::Paint, cars::colour2, cars::colourNames, "Stripes, roof or trim, as the vehicle has it").then(cars::colourChanged).reads(cars::tellPaint, 1),
+    pick("Third colour", Icon::Paint, cars::colour3, cars::colourNames, "Not every vehicle has one").then(cars::colourChanged).reads(cars::tellPaint, 2),
+    pick("Finish", Icon::Drop, cars::finish, cars::finishNames, "Gloss, matte, chrome and more").then(cars::finishChanged).reads(cars::tellPaint, 3),
     pick("Neon", Icon::Sun, cars::neon, cars::neonNames, "Under the vehicle").then(cars::neonChanged),
     flip("Rainbow", Icon::Sun, cars::rainbow, "The paint goes through all colours"),
     flip("Rainbow light", Icon::Sun, cars::glow, "Under the vehicle, without a step between the colours").needs(with<Fact::LightNow>),
@@ -340,6 +340,15 @@ constexpr Row shotRows[] = {
     dial("Push", Icon::Bolt, force, 0, 60, 5, " m/s", "Shots throw what they hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
 };
 constexpr Page shotPage("Special shots", Icon::Fire, shotRows);
+constexpr auto smithReady = with<Fact::GunBegin, Fact::GunAdd, Fact::GunCommit, Fact::GunUse, Fact::ItemCatalog, Fact::Inventory, Fact::GiveFailed, Fact::WeaponHeld>;
+constexpr Row smithRows[] = {
+    spin("Kind", Icon::Folder, spinGunKind, tellGunKind, 0, "Sight, muzzle, magazine, camo, colours. Only what this gun has").needs(smithReady),
+    spin("Part", Icon::Wrench, spinGunPart, tellGunPart, 0, "Left and right: the next one, at once on your gun. The game saves it").needs(smithReady),
+    act("Take it off", Icon::Down, takeGunPartOff, "Where a gun can do without").needs(smithReady),
+    act("Undo all changes", Icon::Rewind, undoGun, "This gun, as it was before the first change").needs(smithReady),
+    flip("Camera", Icon::Camera, gunCamera, "Shows the gun. Stand still for it"),
+};
+constexpr Page smithPage("Gun workshop", Icon::Wrench, smithRows);
 constexpr Row gunRows[] = {
     browse("By kind", Icon::Folder, weapons, wayGroups, "Pistols, rifles, melee and more").needs(gunsReady),
     browse("Search", Icon::Search, weapons, waySearch, "Type a part of the name").needs(gunsReady),
@@ -347,6 +356,7 @@ constexpr Row gunRows[] = {
     browse("Last used", Icon::Clock, weapons, wayRecent, "").needs(gunsReady),
     act("Take all of them", Icon::Plus, allWeapons, "One by one, takes about half a minute").needs(gunsReady),
     folder("Loadouts", Icon::Key, loadPage, "Four sets of weapons"),
+    folder("Gun workshop", Icon::Wrench, smithPage, "Sights, muzzles, magazines, camos and colours for the gun in your hands"),
     flip("Endless ammo", Icon::Gun, endlessAmmo, "").needs(with<Fact::AmmoEndless>),
     flip("No reload", Icon::Rewind, noReload, "").needs(with<Fact::ClipEndless>),
     folder("Aim", Icon::Eye, aimPage, "Aim help, auto fire, no recoil, no spread"),

@@ -21,6 +21,9 @@ extern int noClip, clipSpeed, flight, flightSpeed, flightPose, jetpack, glide, w
 extern const char* const poseNames[2];
 void shout();
 bool isFlying(); // until both feet are on the ground again
+// ---- gunsmith.cpp: the parts of the gun in your hands
+extern int gunCamera;
+void spinGunKind(int, int by), tellGunKind(int, Text& out), spinGunPart(int, int by), tellGunPart(int, Text& out), takeGunPartOff(), undoGun();
 // ---- arms.cpp
 void useWeapon(int row);
 extern int endlessAmmo, noReload, rounds, noRecoil, noSpread, force;
@@ -32,6 +35,7 @@ extern const char* const specialNames[6];
 void useGuns(int slot), keepGuns(int slot), tellGuns(int slot, Text& out);
 void allWeapons();
 void giveTo(Thing body, uint32_t weapon); // the game needs some frames for it
+uint32_t weaponInHand(); // 0: none
 void equip(Handle who, uint32_t weapon);
 void armSoon(Handle who, uint32_t weapon); // one after another, without a word when it does not work
 

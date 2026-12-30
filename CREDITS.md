@@ -4,7 +4,7 @@
 |---|---|---|
 | [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk), John Törnblom | toolchain, start code and system library, linked into every `.elf` | GPL-3.0-or-later. Whoever gets an `.elf` from us must be able to get the source |
 | LLVM libc++, part of the SDK | the loader's standard library | Apache-2.0 with LLVM exception |
-| [OpenLeonidaMenu](https://github.com/jamesst20/OpenLeonidaMenu), James St-Pierre | most addresses in `facts/`, for both versions; lists in `data/`: places, vehicles, people, outfits, weapons and names of their pictures; names of vehicle parts; how single clothes are changed | MIT, below |
+| [OpenLeonidaMenu](https://github.com/jamesst20/OpenLeonidaMenu), James St-Pierre | most addresses in `facts/`, for both versions; lists in `data/`: places, vehicles, people, outfits, weapons and names of their pictures; names of vehicle parts; how single clothes and the parts of guns are changed | MIT, below |
 | [ViceHook](https://github.com/0x000NULL/vicehook), Ethan Aldrich | names of objects and some places in `data/`; how stars and police work | MIT, below |
 | [VISE](https://github.com/letilav0/vise), letilav0 | makes and names in `data/vehicles.tsv`; how attaching, collision and fleeing take their values | MIT, below |
 | [GTAVI-Native-Database](https://github.com/RAGEngineer/GTAVI-Native-Database) and the NativeDB of ScriptHook VI | what natives do | MIT, and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

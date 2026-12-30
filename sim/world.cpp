@@ -64,6 +64,10 @@ using Handler = std::function<void(Call*)>;
 #define E(i) w().extras[handleAt(c, i)]
 
 uint32_t runningScript();
+void gunBegin(Call* c);
+void gunAdd(Call* c);
+void gunCommit(Call* c);
+void gunUse(Call* c);
 std::map<Fact, Handler> makeHandlers() {
     std::map<Fact, Handler> h;
     h[Fact::FrameCount] = [](Call* c) { answer(c, w().frameCount); };
@@ -370,6 +374,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::Resurrect] = [](Call* c) { if (!E(0).isDead) broken("woken up without being dead"); E(0).isDead = false; };
     h[Fact::WeaponEquipB] = [](Call* c) { E(0).inHand = static_cast<uint32_t>(c->in[2]); };
     h[Fact::WeaponHeld] = [](Call* c) { *reinterpret_cast<uint32_t*>(c->in[2]) = E(0).inHand; answer(c, true); };
+    h[Fact::GunBegin] = gunBegin, h[Fact::GunAdd] = gunAdd, h[Fact::GunCommit] = gunCommit, h[Fact::GunUse] = gunUse;
     h[Fact::CarOf] = [](Call* c) { answer(c, E(0).car); };
     h[Fact::CarSeat] = [](Call* c) { answer(c, static_cast<int>(c->in[2]) == -1 ? E(0).driver : Handle()); };
     h[Fact::CarEngine] = [](Call* c) { E(0).engine = static_cast<int>(c->in[2]); };
@@ -579,7 +584,7 @@ struct Kit {
     alignas(16) uint8_t base[0x2000], list[2][0x40], worn[0x400];
     uint32_t offsets[2][16];
     uint64_t sets[1], wears[64];
-    uint32_t slots[2], ids[5];
+    uint32_t slots[2], ids[5], own[2];
 } kit;
 constexpr uint32_t bonnetSlot = 0x659da09b, spoilerSlot = 0x8cb81681;
 void makeKit() {
@@ -591,14 +596,22 @@ void makeKit() {
         put(a, 0x10, static_cast<const void*>(a + 0x40)), a[0x19] = 1, put(a, 0x1c, ids[i]), put(a, 0x4c, i < 3 ? bonnetSlot : spoilerSlot);
         kit.offsets[0][i] = static_cast<uint32_t>(a - kit.base), kit.ids[i] = ids[i];
     }
+    for (int i = 5; i < 7; i++) { // two colours for the body
+        uint8_t* const a = place(i + 5);
+        put(a, 0x10, static_cast<const void*>(a + 0x40)), a[0x19] = 1, put(a, 0x1c, i == 5 ? 0x28fca27bu : 0x79b22037u), put(a, 0x4c, 0x45080836u);
+        kit.offsets[0][i] = static_cast<uint32_t>(a - kit.base);
+    }
     uint8_t *const set = place(6), *const whole = place(8);
     kit.slots[0] = bonnetSlot, kit.slots[1] = spoilerSlot;
     put(set, 0x10, static_cast<const void*>(set + 0x40));
     put(set, 0x54, 2u), put(set, 0x58, static_cast<const void*>(kit.slots)), put(set, 0x64, 5u), put(set, 0x68, static_cast<const void*>(kit.ids));
     kit.sets[0] = reinterpret_cast<uint64_t>(set);
+    // What it came with: a bonnet, when a test wants it so.
+    kit.own[0] = 0x22220003, kit.own[1] = 0x11110003;
+    put(whole, 0x10, static_cast<const void*>(place(12))), put(place(12), 0x30, static_cast<const void*>(kit.own));
     put(whole, 0x1c, 0x7777u), put(whole, 0x5c, 1u), put(whole, 0x60, static_cast<const void*>(kit.sets));
     kit.offsets[1][0] = static_cast<uint32_t>(whole - kit.base);
-    for (int i = 0; i < 2; i++) put(kit.list[i], 0x14, i ? 1u : 5u), put(kit.list[i], 0x18, static_cast<const void*>(kit.offsets[i]));
+    for (int i = 0; i < 2; i++) put(kit.list[i], 0x14, i ? 1u : 7u), put(kit.list[i], 0x18, static_cast<const void*>(kit.offsets[i]));
     w().var<uint8_t*>(Fact::PartTable) = kit.list[0], w().var<uint8_t*>(Fact::KitTable) = kit.list[1], w().var<uint8_t*>(Fact::AssetBase) = kit.base;
 }
 uint64_t wornParts(uint32_t id) {
@@ -607,7 +620,8 @@ uint64_t wornParts(uint32_t id) {
     for (const Handle h : w().all(2)) {
         if (w().idOf(h) != id) continue;
         uint32_t n = 0;
-        for (int i = 0; i < 5; i++) if (w().extras[h].parts.contains(kit.ids[i])) kit.wears[n++] = reinterpret_cast<uint64_t>(kit.base + kit.offsets[0][i]);
+        put(kit.base + 0x100 + 0x80 * 12, 0x28, w().hasOwnBonnet ? 2u : 0u);
+        for (int i = 0; i < 7; i++) if (w().extras[h].parts.contains(get<uint32_t>(kit.base + kit.offsets[0][i], 0x1c))) kit.wears[n++] = reinterpret_cast<uint64_t>(kit.base + kit.offsets[0][i]);
         put(kit.worn, 0x2e0, 0x7777u), put(kit.worn, 0x304, n), put(kit.worn, 0x308, static_cast<const void*>(kit.wears));
         return reinterpret_cast<uint64_t>(kit.worn);
     }
@@ -656,7 +670,7 @@ void doorLayer(uint64_t state, uint32_t layer, const uint32_t* v, uint32_t) {
     if (state != reinterpret_cast<uint64_t>(w().vaultLocks) || layer > 11) return broken("door: which layer?");
     if (v[2] & 1) w().vaultLocks[layer] = 0;
 }
-alignas(16) uint8_t inventoryBody[0x200], inventoryHead[0x40], inventoryStore[0x80];
+alignas(16) uint8_t inventoryBody[0x400], inventoryHead[0x40], inventoryStore[0x80];
 int64_t cash;
 uint32_t whose;
 uint64_t inventory(uint32_t id) { whose = id; return reinterpret_cast<uint64_t>(inventoryHead); }
@@ -665,6 +679,104 @@ void weaponGive(uint32_t* request, const uint8_t* contents, const uint8_t* item,
     if (contents != inventoryBody + 0x190 || !get<uint32_t>(item, 0x64) || get<uint32_t>(item, 0x70) != 0xbc9403c8) broken("weapon: wrong item");
     for (const Handle h : w().all(3)) if (w().idOf(h) == whose) w().extras[h].flags[static_cast<int>(get<uint32_t>(item, 0x64)) | 0x40000000] = true;
     *request = 77;
+}
+// The parts of a gun: the list of all things with what goes where, the player's own gun with one thing inside that has the
+// slots, and the game's texts. The same gun lies at home as well, and comes first in the list.
+struct Smith {
+    static constexpr uint32_t gun = 0x362c337e, frame = 0x777, camo = 0x06ff21b4, metal = 0x02474cd2;
+    struct Type { uint8_t a[0x18]; const uint32_t* slots; uint64_t slotCount; const uint32_t* places; uint64_t placeCount; };
+    struct Thing { uint32_t id, a; const Type* type; uint64_t b; uint32_t group, c[3]; uint64_t d[2]; const uint32_t* tags; uint64_t tagCount; uint8_t e[0x20]; };
+    struct Owned { uint64_t a; Owned* const* inside; uint64_t count, b, id[2], c; const uint32_t* about; uint32_t slot, state; uint64_t d; int32_t place, e; };
+    struct Field { uint32_t kind, a; const uint32_t* value; uint64_t count; };
+    struct About { uint32_t id, a[3]; const Field* fields; uint64_t count, b[2]; };
+    static_assert(sizeof(Thing) == 0x68 && sizeof(About) == 0x30 && offsetof(Owned, place) == 0x50 && offsetof(Owned, about) == 0x38);
+
+    alignas(16) uint8_t catalog[0x120], group[0x110], files[0x18], file[0x20], inner[0x10], head[0x40];
+    uint32_t slots[4][3], place[8][2], tag[8][2][2];
+    Type type[8], frameType, plain;
+    Thing thing[8];
+    Owned owned[2], held[2], part[16];
+    Owned *guns[2], *inside[2], *parts[16];
+    uint32_t info[24][4];
+    About about[2];
+    Field field[2];
+    uint32_t key;
+    uint64_t text[2], entry[2];
+    uint32_t lastId;
+    std::map<uint32_t, uint32_t> next, idOf;
+
+    void connect(bool isFresh) {
+        if (isFresh) {
+            static constexpr struct { uint32_t id, group, slot, tags[2]; } all[] = {{0x10, 0xc38fd3ef, 1, {0x1e05e71f, 0xd8fb41ab}}, {0x20, 0xc38fd3ef, 1, {0xd8fb41ab, 5}}, {0x30, 0xc38fd3ef, 2, {5, 0x79ff1c54}},
+                {0x38, 0xc38fd3ef, 2, {5, 0x79ff1c54}}, {0x40, 0x2740fceb, camo, {}}, {0x50, 0x2740fceb, metal, {}}, {0x60, 0xdd245b9c, 1, {}}, {frame, 0xc38fd3ef, 0, {}}};
+            static constexpr uint32_t has[] = {1, 2, camo, metal};
+            for (int i = 0; i < 4; i++) slots[i][0] = has[i];
+            for (int i = 0; i < 8; i++) {
+                place[i][0] = all[i].slot, tag[i][0][0] = all[i].tags[0], tag[i][1][0] = all[i].tags[1];
+                type[i] = {}, type[i].places = place[i], type[i].placeCount = all[i].slot ? 1 : 0;
+                if (all[i].id == frame) type[i].slots = slots[0], type[i].slotCount = 4;
+                thing[i] = {}, thing[i].id = all[i].id, thing[i].type = &type[i], thing[i].group = all[i].group, thing[i].tags = tag[i][0], thing[i].tagCount = all[i].tags[0] ? 2 : 0;
+            }
+            key = 0xabc85, field[0] = {0x73186832, 0, &key, 1}, about[0] = {0x20, {}, field, 1, {}};
+            put(catalog, 0x58, static_cast<const void*>(thing)), put(catalog, 0x60, uint16_t{8}), put(catalog, 0x110, static_cast<const void*>(about)), put(catalog, 0x118, uint16_t{1});
+            std::memset(group, 0x80, 16), group[3] = key & 0x7f, put(group, 0x10 + 0x30, uint64_t{key}), put(group, 0x18 + 0x30, static_cast<const void*>(text));
+            text[0] = World::real(w().live(Fact::TextPlain)), text[1] = reinterpret_cast<uint64_t>(" Red Dot" + 1);
+            put(head, 8, 1u), put(head, 0x18, 1u), put(head, 0x1c, 1u), put(head, 0x20, static_cast<const void*>(group));
+            put(inner, 8, static_cast<const void*>(head)), put(file, 0x10, static_cast<const void*>(inner)), entry[0] = reinterpret_cast<uint64_t>(file);
+            uint8_t* const place = reinterpret_cast<uint8_t*>(World::real(w().live(Fact::TextFiles)));
+            put(place, 0, static_cast<const void*>(entry)), put(place, 0x10, 1u);
+            w().var<uint8_t*>(Fact::ItemCatalog) = catalog;
+            w().var<uint32_t>(Fact::GiveFailed) = 9;
+            idOf.clear();
+        }
+        int n = 0;
+        for (const auto& [slot, id] : w().gun) {
+            if (!idOf[id]) idOf[id] = ++lastId;
+            info[n + 4][2] = id, part[n] = {}, part[n].id[0] = 0x1100000000ull * idOf[id] + 7, part[n].id[1] = 3, part[n].about = info[n + 4], part[n].slot = slot, part[n].state = w().gunUsed.contains(id), parts[n] = &part[n], n++;
+        }
+        info[0][2] = gun, info[1][2] = frame;
+        for (int i = 0; i < 2; i++) {
+            held[i] = {}, held[i].about = info[1], held[i].id[0] = 0x1122334455667788 + static_cast<uint64_t>(i), held[i].id[1] = 0x99, inside[i] = &held[i];
+            owned[i] = {}, owned[i].about = info[0], owned[i].inside = &inside[i], owned[i].count = 1, owned[i].place = i ? 0 : -1, guns[i] = &owned[i];
+        }
+        held[1].inside = parts, held[1].count = static_cast<uint64_t>(n);
+        put(inventoryBody, 8, 0xc0000003u), put(inventoryBody, 0x3b4, 2u), put(inventoryBody, 0x3b8, static_cast<const void*>(guns));
+    }
+    static uint64_t number(const uint8_t* p) { return uint64_t{get<uint32_t>(p, 0)} << 32 | get<uint32_t>(p, 4); }
+    void add(const uint8_t* what) {
+        const uint64_t kind = get<uint64_t>(reinterpret_cast<const uint8_t*>(get<uint64_t>(what, 0)), 0x10);
+        if (get<uint32_t>(what, 8) != 0x644afcbe) broken("gun: the reason");
+        if (kind == 0xd21b3990df027728) {
+            if (number(what + 0x2c) != held[1].id[0] || number(what + 0x34) != held[1].id[1] || get<uint32_t>(what, 0x28) != 1) broken("gun: into something else");
+            if (next.contains(get<uint32_t>(what, 0x3c))) broken("gun: two parts in one slot");
+            next[get<uint32_t>(what, 0x3c)] = get<uint32_t>(what, 0x24);
+        } else if (kind == 0x5c1d1191fbc36cf7) {
+            const uint32_t id = get<uint32_t>(what, 0x14);
+            if (number(what + 0x18) != 0x1100000000ull * idOf[id] + 7 || get<uint64_t>(what, 0x28) != 1) broken("gun: takes something else away");
+            std::erase_if(next, [&](const auto& p) { return p.second == id; });
+        } else broken("gun: what kind of change?");
+    }
+} smith;
+void gunBegin(Call* c) {
+    if (static_cast<uint32_t>(c->in[0]) != 0xc0000003 || static_cast<int>(c->in[2]) != -1 || w().gunLists) broken("gun: begin");
+    smith.next = w().gun, w().gunLists++, answer(c, 4);
+}
+void gunAdd(Call* c) {
+    if (static_cast<int>(c->in[0]) != 4 || w().gunLists != 1) return broken("gun: no list is open");
+    smith.add(reinterpret_cast<const uint8_t*>(c->in[1]));
+}
+void gunCommit(Call* c) {
+    if (static_cast<int>(c->in[0]) != 4 || w().gunLists-- != 1) broken("gun: hands in what is not open");
+    if (w().gunRefuses || smith.next == w().gun) return answer(c, 9);
+    std::set<uint32_t> stay;
+    for (const auto& [slot, id] : smith.next)
+        if (w().gunUsed.contains(id)) stay.insert(id);
+    w().gun = smith.next, w().gunUsed = stay, smith.connect(false), answer(c, 1);
+}
+void gunUse(Call* c) {
+    for (const auto& [slot, id] : w().gun)
+        if (Smith::number(reinterpret_cast<const uint8_t*>(c->in[1])) == 0x1100000000ull * smith.idOf[id] + 7) w().gunUsed.insert(id);
+    smith.connect(false);
 }
 int64_t moneyCount(uint64_t from, uint32_t kind, uint32_t account) {
     if (from != reinterpret_cast<uint64_t>(inventoryBody) || kind != 0x7c407083 || account != 0x96f2de61) return broken("money: counted in the wrong place"), -1;
@@ -1067,6 +1179,8 @@ void World::reset() {
     var<int32_t>(Fact::Clock) = 9;
     put(inventoryHead, 0x18, inventoryBody), put(inventoryBody, 0x10, inventoryStore), put(inventoryStore, 0x70, uint64_t{1});
     cash = 146;
+    gun = {{1, 0x10}, {2, 0x30}}, gunUsed = {0x10, 0x30}, gunRefuses = false, gunLists = 0;
+    smith.connect(true);
     modelKeys.clear(), modelPlaces.clear(), modelKeys.reserve(4000), modelPlaces.reserve(4000);
     isPlaying = true, isPaused = isInScene = false, frameCount = 0, buttons = seenByGame = wasSeen = 0, jumpButton = 0x4000, running = 0, locks = 0, gameSpeed = 1;
     const uint8_t rest[] = {128, 128, 128, 128, 0, 0};

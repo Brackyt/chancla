@@ -15,6 +15,7 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **Toys**: rewind the last 20 seconds, stop time, keep a moment and come back to it, a snake of cars, copies of what you just drove, dominoes, a skipping stone, a parade.
 - **Your people**: bodyguards who fight for you, copies of yourself, and everybody else you bring, managed one by one or all together: weapon, job, clothes, 235 animations. Or take over anybody on the street, animals too.
 - **Clothes shop**: 6,312 single pieces, from hats to tattoos, hair and beards, in every colour, with a camera on you while you choose.
+- **Gun workshop**: sights, magazines, camos, colours and more for the gun in your hands. The game saves it with the gun, so keep a copy of your saves.
 - **Car workshop**: every part that fits your vehicle, seen on it at once, with paint, neon and stance.
 - **Convoy**: vehicles with drivers that come along, and the police as backup.
 - **Building**: 10,721 objects to put down, move, turn and copy, and up to six kept builds.

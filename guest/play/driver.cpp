@@ -247,17 +247,21 @@ struct Manner {
     float push;
 };
 constexpr int alongTheRoute = 0x4000000, otherSide = 0x200; // of the road, against the traffic
-constexpr Manner manners[] = {{2, 35, 0x4199003, 0}, {0, 62, 0x180036, 1}};
+// Reckless: read from the game while it drove the two away from the police. They pass three meters beside what is in the way at
+// 35 m/s. The plainer one is for a vehicle that does not get going like that.
+constexpr int asTheyFlee = 0x40389204, plainer = 0x180036;
+constexpr Manner manners[] = {{2, 35, 0x4199003, 0}, {0, 62, asTheyFlee, 1}};
 const Manner& manner() { return manners[most(0, least(autopilot, size(manners) - 1))]; }
 class Pilot {
 public:
     void start(const Now& n, const Vec& to, bool hasEnd) {
-        to_ = to, hasEnd_ = hasEnd, isPlain_ = false, startedAt_ = toldAt_ = movedAt_ = n.ms, way_ = fastest_ = 0, from_ = n.place, nextLine_ = n.ms + 10000, backUntil_ = roundUntil_ = pushesSince_ = 0, tries_ = 0;
+        to_ = to, hasEnd_ = hasEnd, isPlain_ = false, startedAt_ = toldAt_ = movedAt_ = n.ms, way_ = fastest_ = 0, from_ = n.place, nextLine_ = n.ms + 10000, backUntil_ = roundUntil_ = pushesSince_ = 0, tries_ = 0, isPlainer_ = false;
         order(n);
     }
     void order(const Now& n) {
         constexpr int usual = 3; // of the ways to look for a road
         Manner m = manner();
+        if (!m.mode && isPlainer_) m.style = plainer;
         if (roundUntil_) m.style |= otherSide;
         constexpr int boat = 9;
         const bool isBoat = n.carThing.carType() == boat;
@@ -335,8 +339,8 @@ private:
     void setSpeed(const Now& n, float speed) {
         given_ = speed, native(Fact::DriveSpeed, n.player, speed);
     }
-    // Reckless, the game's driver does not wait behind anybody, it only steers around them. So this brakes: late, and to a little
-    // more than what the one ahead drives, so that it still goes past.
+    // Reckless, the game's driver steers around whoever is in the way, and that needs speed. So this brakes only for what is
+    // right in front, as late as the brakes allow, and to a little more than what the one ahead drives.
     void brake(const Now& n, float left) {
         static Near near[12];
         const Vec ahead = n.carThing.forward();
@@ -357,9 +361,9 @@ private:
             if (gap < 2 && size(side) < 1.8f && size(along) < 4 && size(speed) < 5) isPushing = true;
             if (closing <= 0) continue;
             const float there = side + across * least(2.5f, gap / most(closing, 1.0f)); // where it is when we get to it
-            if (size(there) > (along < -2 ? 1.3f : 2.0f)) continue;
-            const float theirs = most(along, 0.0f), room = most(gap - 2 - 0.3f * (speed - theirs), 0.0f);
-            want = least(want, root(theirs * theirs + 2 * 6.5f * room) + (gap < 2.5f ? 1.0f : 1 + 3 * least(1.0f, theirs / 8)));
+            if (size(there) > (along < -2 ? 1.1f : 1.6f)) continue;
+            const float theirs = most(along, 0.0f), room = most(gap - 1, 0.0f);
+            want = least(want, root(theirs * theirs + 2 * 9.5f * room) + (gap < 2.5f ? 1.0f : 2.0f));
         }
         if (!isPushing) pushesSince_ = 0;
         else if (!pushesSince_) pushesSince_ = n.ms;
@@ -370,12 +374,13 @@ private:
     void line(const Now& n) {
         nextLine_ = n.ms + 10000;
         report("autopilot: m/s on average ", "", static_cast<int64_t>(way_ / 10)), report("autopilot: m/s at most ", "", static_cast<int64_t>(fastest_));
+        if (!manner().mode && !isPlainer_ && way_ < 80 && fastest_ < 14 && !backUntil_ && !roundUntil_) isPlainer_ = true, report("autopilot: slow that way, the plainer one"), order(n);
         way_ = fastest_ = 0;
     }
 
     Vec to_, from_;
     Handle on_; // the vehicle that has the order
-    bool hasEnd_ = false, isAuto_ = false, isPlain_ = false, isCareful_ = false;
+    bool hasEnd_ = false, isAuto_ = false, isPlain_ = false, isCareful_ = false, isPlainer_ = false;
     uint64_t startedAt_ = 0, toldAt_ = 0, movedAt_ = 0, nextLine_ = 0, nextLook_ = 0, backUntil_ = 0, roundUntil_ = 0, pushesSince_ = 0;
     float way_ = 0, fastest_ = 0, given_ = 0;
     int tries_ = 0;

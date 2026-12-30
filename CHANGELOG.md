@@ -1,5 +1,11 @@
 # Changelog
 
+## Build 23, 30 December 2026
+
+- **Gun workshop**, under Weapons: sights, muzzles, magazines, stocks, camos, colours and finishes for the gun in your hands, one after the other, with a camera on it and one row that undoes it all. The game saves a gun the way it is. Not tried on a console yet.
+- Car workshop: shows what is on the vehicle already, parts, paint, finish, neon and stance, before you change anything.
+- Autopilot, Reckless: drives with the style that the game uses to get away from the police, and brakes only for what is right in front.
+
 ## Build 22, 30 December 2026
 
 Everything since build 9. The readme says what was seen on a console and what was not.

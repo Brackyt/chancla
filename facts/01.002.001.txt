@@ -389,3 +389,12 @@ routine door_layer       option -
 datum   recoil_box       option -
 # what a vehicle was told by the game
 routine car_mind         option -
+# the parts of a gun: a list of changes, and what the game calls its things
+native  gun_begin        option 0x6fe3b90 0x63da4f4bdf9233aa iii>i
+native  gun_add          option 0x6fe8eb0 0x3478d513180fee2f ip
+native  gun_commit       option 0x6fe1f00 0x0f6ed769f4be5742 i>i
+native  gun_use          option 0x6fe6370 0x7ad89f2f8cbcee1d ipbi
+datum   item_catalog     option 0xe0edb10
+datum   text_files       option 0xeb6b238
+datum   text_plain       option 0xa7b7d20
+datum   text_forms       option 0xa7b7d80

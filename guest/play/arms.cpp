@@ -431,6 +431,7 @@ void player::giveTo(Thing body, uint32_t id) {
     const Locked lock;
     routine<void(uint32_t*, uint64_t, const void*, const void*)>(Fact::WeaponGive)(&request, holder + 0x190, item, options);
 }
+uint32_t player::weaponInHand() { return inHand(powers::now().player); }
 void player::equip(Handle who, uint32_t id) { native(Fact::WeaponEquipA, who, 1), native(Fact::WeaponEquipB, who, id, 1, 0, 0, 1, 0); }
 
 void player::armSoon(Handle who, uint32_t weapon) {

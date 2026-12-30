@@ -24,7 +24,7 @@ struct Row {
     void (*run)() = nullptr;                // Act, one of the two
     void (*use)(int which) = nullptr;
     void (*spin)(int which, int by) = nullptr; // Spin: a value that is not a plain number
-    void (*tell)(int which, Text& out) = nullptr; // Spin, Fact
+    void (*tell)(int which, Text& out) = nullptr; // Spin, Fact. Pick: what to show instead of the first name
     void (*changed)() = nullptr;            // Switch, Dial, Pick: right after it
     int which = 0;                          // for spin and tell; Browse: what to start with
     bool (*ready)() = nullptr;              // greyed out when it says no: this game version does not have it
@@ -39,6 +39,7 @@ struct Row {
     constexpr Row needs(bool (*r)()) const { Row c = *this; c.ready = r; return c; }
     constexpr Row then(void (*f)()) const { Row c = *this; c.changed = f; return c; }
     constexpr Row when(bool (*f)(), const char* why_) const { Row c = *this; c.fits = f, c.why = why_; return c; }
+    constexpr Row reads(void (*t)(int, Text&), int w = 0) const { Row c = *this; c.tell = t, c.which = w; return c; }
     constexpr Row told(const char* text) const { Row c = *this; c.onceOn = text; return c; }
 };
 

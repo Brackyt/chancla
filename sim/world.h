@@ -149,6 +149,10 @@ public:
     std::set<uint64_t> noModel;
     bool isShaking = false;
     float focus[2] = {60, 80}; // of 80
+    std::map<uint32_t, uint32_t> gun; // the parts of the gun, by slot
+    std::set<uint32_t> gunUsed;
+    bool gunRefuses = false;
+    int gunLists = 0;
     uint8_t* mind = nullptr; // what the game told the vehicle, for who asks
     uint32_t running = 0; // the script that is at work: 0 means we have to stand in for one
     // The law: the game never lowers stars when it is asked for fewer, does not go above
@@ -160,7 +164,7 @@ public:
     int scoreMost = 17010; // six stars begin at 17011
     // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
     bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true, chaseWorks = true, autopilotWorks = true, meleeWorks = false;
-    bool hasKit = false, hasNoStrikes = false, isVaultOpen = false;
+    bool hasOwnBonnet = false, hasKit = false, hasNoStrikes = false, isVaultOpen = false;
     alignas(16) uint8_t vaultLocks[16] = {};
     alignas(16) float sheet[32] = {}, box[12] = {};
     std::set<std::pair<Handle, Handle>> passes;
