@@ -58,16 +58,16 @@ extern int colour1, colour2, colour3, finish, neon, height, wheelSize, rimSize, 
 void colourChanged(), finishChanged(), neonChanged(), stanceChanged();
 
 // ---- driving (driver.cpp)
-extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes, hop, boost, onWater, underWater, glue, pull, rainbow, rainbowPace, glow, autopilot;
+extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes, hop, boost, onWater, underWater, glue, pull, rainbow, rainbowPace, glow, autopilot, seenMode, seenStyle, seenSpeed, seenPreset;
 extern const char* const underNames[3];
 extern const char* const paceNames[3];
 extern const char* const pullNames[5];
-// How somebody drives, in the game's own words. The game's own hurried drivers have 0x110214: they do not stop for vehicles,
-// people or red lights, do not care how fast a road is meant to be, and take the other side of the road. On top of that
-// around what stands, people and things (0x28), and beside the road where it has to be (0x100).
-inline constexpr int drivesCalmly = 0x104087, drivesFast = 0x11023c, drivesWildly = 0x11033c;
-void hurry(Handle driver, bool on); // skill, nerve and pace of a racing driver
-extern const char* const autopilotNames[3];
+// How somebody drives, in the game's own words: the one its drivers in a real hurry have. They overtake, take the other side
+// of the road and run red lights, but still brake for what they cannot get around.
+inline constexpr int drivesFast = 0x510217;
+void skilled(Handle driver); // the best driver there is, and no racing driver: those take corners too fast
+extern const char* const autopilotNames[4];
+void tellSeen(int, Text& out);
 void driveToWaypoint(), driveAround(), autopilotChanged(), stopAutopilot();
 
 }

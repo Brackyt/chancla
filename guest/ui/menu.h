@@ -137,7 +137,7 @@ namespace option {
 // Their places in the file on the disk.
 enum : int {
     layout = 0, accent = 1, side = 4, glide, keepOn, spawnInside, spawnReplace, spawnMaxed, spawnColour,
-    spawnAir = 12, pictures_, scores, quick, isSetUp, padOnly, opensWith, language, quickUp = 20, quickRight, quickLeft, firstKept = 24
+    spawnAir = 12, pictures_, scores, quick, isSetUp, padOnly, opensWith, language, quickUp = 20, quickRight, quickLeft, firstKept = 24, firstSeen = 60
 };
 enum Layout : int { deck, list, classic };
 inline int& of(int which) { return saved().option[which]; }

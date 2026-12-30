@@ -359,3 +359,22 @@ native  draft_remove     option 0x6ed3970 0x015459341c6a1f83 ii>b
 native  draft_free       option 0x6ed1010 0x8d7fc24751107432 i
 native  piece_slot       option 0x6ececd0 0xdd880d8f2b9452e2 i>i
 native  drive_brake      option 0x704c7c0 0x4cc61ed63bd62311 hhii
+# the companion at the wheel, following like the game does, how somebody fights with the fists
+native  drive_auto       option 0x705a1d0 0xb79c24d385de0363 hivfi
+native  drive_auto_free  option 0x706d2e0 0x56e97964cdfbf2a6 hb
+native  drive_auto_may   option 0x70dc140 0x07e9c92eec14d8a4 hb
+native  drive_auto_on    option 0x70d2250 0xba00e44be991c666 hb
+native  drive_auto_is    option 0x7065460 0xbcc93dce29e0a883 h>b
+native  drive_end        option 0x704fd40 0x7283aad6ebe439b3 h
+native  drive_style      option 0x70515f0 0x827750982531e41c hi
+native  drive_care       option 0x70bf1e0 0x1b9c1d158b720c17 hfff
+native  chase_room       option 0x70690d0 0x5341b1229c649bd0 hf
+native  chase_start      option 0x7062be0 0xa012fe5ff833dc7f hif
+native  car_racing       option 0x70dce60 0x8b9e8081d61ec556 hb
+native  brawl_set        option 0x6f62ea0 0xd7732a927457c33b hi
+native  brawl_get        option 0x6f61720 0xbba013ae1394a641 h>i
+# does somebody hit, how the other one of the two drives
+native  in_melee         option 0x6f5f780 0xe152aea6b1df64d3 h>b
+native  drive_preset     option 0x70bc0e0 0xf695bb46f6b5fd33 hi
+routine car_mind         option 0x45b650
+routine car_habits       option 0x400150

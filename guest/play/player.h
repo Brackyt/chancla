@@ -5,7 +5,7 @@
 namespace chancla::player {
 
 // ---- body.cpp
-extern int godMode, stamina, lungs, standing, unseen, ignoredByAll, drunk, clean;
+extern int godMode, godFair, stamina, lungs, standing, unseen, ignoredByAll, drunk, clean;
 void heal(), armour(), wash();
 // ---- law.cpp
 extern int neverWanted, stars, holdStars;

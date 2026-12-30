@@ -1,9 +1,10 @@
 #include "menu.h"
 #include "player.h"
+#include "world.h"
 
 namespace chancla {
 
-int player::godMode, player::stamina, player::lungs, player::standing, player::unseen, player::ignoredByAll, player::drunk,
+int player::godMode, player::godFair = 1, player::stamina, player::lungs, player::standing, player::unseen, player::ignoredByAll, player::drunk,
     player::clean;
 
 namespace {
@@ -13,38 +14,69 @@ using namespace player;
 // Being invincible does not cover every kind of damage. Proofs and the scale of each kind do the rest.
 class Shield {
 public:
-    void frame(Handle me, uint64_t now) {
+    void frame(const Now& n) {
+        const Handle me = n.player;
+        const uint64_t now = n.ms;
         if (wearer_ && (!godMode || wearer_ != me)) take();
-        if (!godMode || (wearer_ && now < again_)) return;
+        if (!godMode) return;
+        const bool lets = isAttacked(n);
+        if (lets != lets_) lets_ = lets, again_ = 0, report(lets ? "god mode: they may shoot and hit" : "god mode: whole again");
+        if (lets_ && wearer_ && !n.isDead) refill(me);
+        if (wearer_ && now < again_) return;
         if (!wearer_) {
             wearer_ = me;
             proofs_ = native<int>(Fact::GetProofs, me);
             report("god mode: on");
         }
-        put(true, 0xff);
+        put(true, lets_ ? proofs_ : 0xff);
         again_ = now + 250; // the game forgets it now and then
     }
 
     void take() {
         if (!wearer_) return;
         if (exists(wearer_)) put(false, proofs_);
-        wearer_ = {};
+        wearer_ = {}, lets_ = false, foes_ = 0, foughtAt_ = 0;
         report("god mode: off, as it was before");
     }
     bool isWorn() const { return static_cast<bool>(wearer_); }
 
 private:
+    // Some do not shoot at who cannot be hurt, they only aim. So while somebody fights the player, nearly nothing of each hit gets
+    // through instead of nothing at all, and that is made good in the same frame.
+    bool isAttacked(const Now& n) {
+        if (!godFair || !known(Fact::InCombat)) return false;
+        for (int i = 0; i < foes_ && !isShotAt_; i++)
+            if (exists(foe_[i]) && native<bool>(Fact::IsShooting, foe_[i])) isShotAt_ = true, report("god mode: somebody shot, after ms ", "", static_cast<int64_t>(n.ms - since_));
+        if (n.ms >= look_) {
+            look_ = n.ms + 400, foes_ = 0;
+            static Near near[14];
+            const int found = nearest(Kind::Person, n.place, 70, near, size(near), [&](Thing t) { return t != n.body; });
+            for (int i = 0; i < found && foes_ < size(foe_); i++)
+                if (const Handle h = handleOf(near[i].thing); h && native<bool>(Fact::InCombat, h, n.player)) foe_[foes_++] = h;
+            if (foes_ || world::zombies) {
+                if (!lets_) since_ = n.ms, isShotAt_ = false;
+                foughtAt_ = n.ms;
+            }
+        }
+        return foughtAt_ && n.ms - foughtAt_ < 6000;
+    }
+    static void refill(Handle me) {
+        const int full = native<int>(Fact::MostHealth, me);
+        if (full > 0 && native<int>(Fact::Health, me) < full) native(Fact::SetHealth, me, full, Handle(), 0, 0);
+    }
     void put(bool on, int proofs) const {
-        native(Fact::SetInvincible, wearer_, on);
+        native(Fact::SetInvincible, wearer_, on && !lets_);
         native(Fact::SetProofs, wearer_, proofs, false);
         native(Fact::StaySeated, wearer_, on ? 1 : 0);
         static constexpr int kinds[] = {1, 2, 4, 7, 8, 10, 11, 12, 17};
-        for (const int kind : kinds) native(Fact::DamageScale, wearer_, kind, on ? 0.0f : 1.0f);
+        for (const int kind : kinds) native(Fact::DamageScale, wearer_, kind, !on ? 1.0f : lets_ ? 0.02f : 0.0f);
     }
 
     Handle wearer_;
-    int proofs_ = 0;
-    uint64_t again_ = 0;
+    Handle foe_[4] = {};
+    int proofs_ = 0, foes_ = 0;
+    uint64_t again_ = 0, look_ = 0, foughtAt_ = 0, since_ = 0;
+    bool lets_ = false, isShotAt_ = false;
 };
 
 constinit Shield shield = {};
@@ -88,7 +120,7 @@ void bodyFrame(const Now& n) {
 
 }
 
-const Power shieldPower = {"God mode", [] { return godMode || shield.isWorn(); }, [](const Now& n) { shield.frame(n.player, n.ms); }, [] { return godMode = 0, shield.take(), true; }};
+const Power shieldPower = {"God mode", [] { return godMode || shield.isWorn(); }, [](const Now& n) { shield.frame(n); }, [] { return godMode = 0, shield.take(), true; }};
 const Power bodyPower = {"Body", bodyIsOn, bodyFrame, [] {
                              stamina = lungs = standing = unseen = ignoredByAll = drunk = clean = 0;
                              if (body) undo(body);

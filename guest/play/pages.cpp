@@ -284,7 +284,8 @@ constexpr Page controlPage("Doors and switches", Icon::Key, controlRows);
 constexpr Row pilotRows[] = {
     act("Drive me to the waypoint", Icon::Pin, cars::driveToWaypoint, "Set one on the map first. Steer or brake to take over").needs(with<Fact::DriveTo>).when(inCar, "Sit in a vehicle first"),
     act("Just drive", Icon::Play, cars::driveAround, "Anywhere. Steer or brake to take over").needs(with<Fact::DriveAround>).when(inCar, "Sit in a vehicle first"),
-    pick("How it drives", Icon::Gear, cars::autopilot, cars::autopilotNames, "In a hurry: overtakes, no red lights, both sides of the road").then(cars::autopilotChanged),
+    pick("How it drives", Icon::Gear, cars::autopilot, cars::autopilotNames, "Getaway: brakes for nobody it can get around. Flat out follows the route like that").then(cars::autopilotChanged),
+    fact("Seen from the other one", Icon::Eye, cars::tellSeen, 0, "Get stars, let the other one drive you. It is remembered for Like they did"),
     act("Stop", Icon::Box, cars::stopAutopilot, "You drive again"),
 };
 constexpr Page pilotPage("Autopilot", Icon::Pin, pilotRows);
@@ -336,7 +337,7 @@ constexpr Row gunRows[] = {
     flip("No reload", Icon::Rewind, noReload, "").needs(with<Fact::ClipEndless>),
     pick("Rounds", Icon::Fire, rounds, roundNames, "What happens where a shot lands").needs(with<Fact::IsShooting, Fact::Ray, Fact::Explode>),
     pick("Each shot also", Icon::Bolt, special, specialNames, "To whatever you hit, or to where you hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
-    pick("Aim help", Icon::Eye, homing, homingNames, "Hold L2: your aim goes to a head and stays on it").needs(with<Fact::IsShooting, Fact::Ray, Fact::Bullet, Fact::WeaponHeld>),
+    pick("Aim help", Icon::Eye, homing, homingNames, "Hold L2: one person, until you let go or push the stick").needs(with<Fact::IsShooting, Fact::Ray, Fact::Bullet, Fact::WeaponHeld>),
     pick("Auto fire", Icon::Gun, trigger, triggerNames, "While you aim with L2 at somebody").needs(with<Fact::Ray, Fact::WeaponHeld, Fact::InCombat>),
     dial("Push", Icon::Bolt, force, 0, 60, 5, " m/s", "Shots throw what they hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
     flip("No recoil", Icon::Down, noRecoil, "").needs(with<Fact::Recoil>),
@@ -537,7 +538,7 @@ constexpr Page funPage("Fun", Icon::Dice, funRows);
 
 constexpr auto mobReady = with<Fact::Attack, Fact::CalmPerson, Fact::TasksStop>;
 constexpr Row chaosRows[] = {
-    flip("Zombies", Icon::Person, world::zombies, "Everybody on the street. They come for you, and for each other").needs(mobReady),
+    flip("Zombies", Icon::Person, world::zombies, "The ones from Street Trash, and everybody on the street. They come for you").needs(mobReady),
     flip("Riot", Icon::Fire, world::riot, "Everybody against everybody, with weapons").needs(mobReady),
     pick("Pulls everything in", Icon::Moon, world::hole, world::holeNames, "Off: it all flies apart. The magnet is your vehicle, or you").needs(with<Fact::SetVelocity, Fact::SetSpin>),
     flip("No gravity", Icon::Up, world::floating, "Vehicles and people float away").needs(with<Fact::SetVelocity, Fact::HeightAbove>),
@@ -554,6 +555,7 @@ constexpr Row enemyRows[] = {
     pick("Who", Icon::Person, world::squadKind, world::squadNames, ""),
     dial("How many", Icon::Crowd, world::squadSize, 1, 12, 1, "", ""),
     act("Take them away", Icon::Box, world::endSquad, ""),
+    flip("They attack me in God mode", Icon::Gun, godFair, "They shoot and hit, and you stay at full health. Off: they may only aim").needs(with<Fact::InCombat, Fact::DamageScale, Fact::SetHealth, Fact::MostHealth>).when(isOn_<godMode>, "Switch God mode on first"),
 };
 constexpr Page enemyPage("Enemies", Icon::Gun, enemyRows);
 
@@ -764,7 +766,9 @@ constexpr Row tabRows[] = {
 constexpr int* kept[] = {&godMode, &neverWanted, &jump, &airJumps, &run, &swim, &stamina, &lungs, &standing, &noFallDamage, &ignoredByAll, &player::clean, &cars::safe, &cars::fuel, &cars::clean,
                          &cars::enginePower, &cars::topSpeed, &cars::grip, &cars::brakes, &cars::boost, &cars::hop, &endlessAmmo, &noReload, &noRecoil, &rampAngle, &rampForce, &rampSlow, &rampCamera,
                          &rampTurned, &rewindReady, &rewindSpeed, &rampWay, &rampSide};
-static_assert(option::firstKept + size(kept) <= Saved::options);
+// Always remembered: how the other one of the two drove.
+constexpr int* seen[] = {&cars::seenMode, &cars::seenStyle, &cars::seenSpeed, &cars::seenPreset};
+static_assert(option::firstKept + size(kept) <= option::firstSeen && option::firstSeen + size(seen) <= Saved::options);
 
 }
 
@@ -791,6 +795,7 @@ void option::save() {
     const Saving saving;
     if (of(keepOn))
         for (int i = 0; i < size(kept); i++) of(firstKept + i) = *kept[i];
+    for (int i = 0; i < size(seen); i++) of(firstSeen + i) = *seen[i];
 }
 
 void option::setUp() {
@@ -813,6 +818,7 @@ void option::setUp() {
     cast::takeOverLooks();
     if (of(keepOn))
         for (int i = 0; i < size(kept); i++) *kept[i] = of(firstKept + i);
+    for (int i = 0; i < size(seen); i++) *seen[i] = of(firstSeen + i);
     // The loader noted what was at work when the game closed by itself. That one starts switched off.
     for (int i = 0; i < powers::count(); i++) {
         uint32_t& bits = saved().blocked[i / 32];

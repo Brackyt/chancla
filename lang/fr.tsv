@@ -784,7 +784,6 @@ Down, up	Baisser, lever
 Flat tyres	Crever les pneus
 Doors and switches	Portes et boutons
 Calm	Calme
-In a hurry	Pressé
 Body, tyres, engine, and washed	Carrosserie, pneus, moteur, et lavé
 Height and wheels	Hauteur et roues
 Doors, seats, lights, siren, alarm, engine	Portes, places, lumières, sirène, alarme, moteur
@@ -806,7 +805,6 @@ Only for your vehicle	Seulement pour ton véhicule
 Endless fuel	Essence sans fin
 Always full	Toujours plein
 Just drive	Rouler sans but
-In a hurry: overtakes, no red lights, both sides of the road	Pressé : double, grille les feux, prend l'autre voie
 On its wheels	Sur ses roues
 When it lies on its roof	Quand il est sur le toit
 New plate	Nouvelle plaque
@@ -827,7 +825,7 @@ Rounds	Balles
 What happens where a shot lands	Ce qui se passe où la balle arrive
 To whatever you hit, or to where you hit	À ce que tu touches, ou à l'endroit touché
 Aim help	Aide à la visée
-Hold L#: your aim goes to a head and stays on it	Tiens L# : ta visée va sur une tête et y reste
+Hold L#: one person, until you let go or push the stick	Tiens L# : une seule cible, jusqu'à ce que tu lâches
 While you aim with L# at somebody	Quand tu vises quelqu'un avec L#
 Push	Poussée
 Shots throw what they hit	Les tirs projettent ce qu'ils touchent
@@ -980,7 +978,6 @@ Only to look at	Seulement pour les yeux
 Party lights	Lumières de fête
 Turning around you	Elles tournent autour de toi
 Raining bicycles	Pluie de vélos
-Everybody on the street. They come for you, and for each other	Tous les gens de la rue. Ils viennent pour toi, et se mordent entre eux
 Riot	Émeute
 Everybody against everybody, with weapons	Tous contre tous, avec des armes
 Pulls everything in	Tout attirer
@@ -1520,3 +1517,15 @@ My look	Mon look
 made for Jason	fait pour Jason
 made for Lucia	fait pour Lucia
 Jump #	Sauter #
+The ones from Street Trash, and everybody on the street. They come for you	Ceux de Street Trash, et tous les passants. Ils viennent pour toi
+Getaway	Fuite
+Getaway: brakes for nobody it can get around. Flat out follows the route like that	Fuite : ne freine que s'il ne peut pas contourner. À fond : pareil, sur l'itinéraire
+Like they did	Comme ton partenaire
+Seen from the other one	Vu chez ton partenaire
+Get stars, let the other one drive you. It is remembered for Like they did	Prends des étoiles et laisse conduire ton partenaire. Sert à Comme ton partenaire
+They attack me in God mode	On m'attaque en Invincible
+They shoot and hit, and you stay at full health. Off: they may only aim	On te tire dessus, ta santé reste pleine. Désactivé : on ne fait parfois que viser
+Switch God mode on first	Active d'abord Invincible
+not seen yet, so like Getaway	pas encore vu, donc comme Fuite
+saw how they drive. Try Like they did	a vu sa conduite. Essaie Comme ton partenaire
+Not yet	Pas encore

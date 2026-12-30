@@ -1,6 +1,6 @@
-// Vehicles with drivers that go where the player goes, and the police as friends. They really
-// drive: the game's own order to escort, with the nerve of its hurried drivers. How fast is said again and again, so that
-// they catch up when they are behind and do not push when they are close.
+// Vehicles with drivers that go where the player goes, and the police as friends. They really drive, with the order that the
+// game gives when one of the two follows the other: a chase, as the police do it, only that nobody rams. Each one follows
+// the driver in front of it. Where a chase does not work they escort, and where that does not work they are sent to a place.
 #include "cars.h"
 #include "cast.h"
 #include "menu.h"
@@ -24,11 +24,14 @@ constexpr int most_ = 6;
 struct Escort {
     Handle car, driver;
     uint64_t look, next, since;
+    Handle front;  // the vehicle it was told to follow
     Vec ordered;   // where it was when it was told the last time
-    int distance;  // that it was told to keep
+    float distance, pace; // that it was told to keep
     uint64_t toldAt, askedAt, offSince; // offSince: the driver is not at the wheel
     int number, tries; // of the car; how often a driver was asked for
     bool isPolice, wantsDriver, needsPlace;
+    Handle after;           // the person it chases
+    bool noChase, isRacing;
 };
 constinit Escort escorts[most_] = {};
 int count, onTheWay;
@@ -79,8 +82,8 @@ void cameDriver(Handle h, int tag) {
     if (!e->driver) {
         e->driver = h;
         native(Fact::SeatIn, h, e->car, -1);
-        native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true), cars::hurry(h, true);
-        native(Fact::CarEngine, e->car, true, true, false), native(Fact::CarTopSpeed, e->car, 40.0f); // so that they can keep up
+        native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true), cars::skilled(h);
+        native(Fact::CarEngine, e->car, true, true, false), native(Fact::CarTopSpeed, e->car, 15.0f); // so that they can keep up
         if (e->isPolice) native(Fact::CarSiren, e->car, true);
         return;
     }
@@ -133,37 +136,93 @@ void comeBack(const Now& n, int i) { // lost on the way
     setPlace(e.car, to), turn(e.car, {0, 0, n.heading}, n.car ? n.velocity : Vec{});
 }
 
+constexpr float fastest = 50;
+// The nearest one before it that is where it should be. Who got stuck is passed.
+Handle inFront(const Now& n, int i) {
+    const float mine = (placeOf(escorts[i].car) - n.place).size();
+    for (int k = i - 1; k >= 0; k--) {
+        const Escort& f = escorts[k];
+        if (!f.driver || f.offSince || f.car == n.car || !exists(f.car)) continue;
+        const float its = (placeOf(f.car) - n.place).size();
+        if (its < mine + 6 && its < 35 + 30 * static_cast<float>(k)) return f.car;
+    }
+    return n.car;
+}
+
+void race(Escort& e, bool on) { // among those who race, nobody holds back for the others
+    if (e.isRacing != on) e.isRacing = on, native(Fact::CarRacing, e.car, on);
+}
+bool stands(const Now& n, const Escort& e) { return e.toldAt && n.ms - e.toldAt > 2500 && (e.ordered - placeOf(e.car)).size() < 4; }
+// true: it is on its way like that
+bool chase(const Now& n, Escort& e, const Vec& at) {
+    if (e.noChase || !known(Fact::DriveChase)) return false;
+    Handle whom = n.player;
+    for (int i = 0; i < count; i++)
+        if (escorts[i].car == e.front) whom = escorts[i].driver;
+    const Vec its = e.front == n.car ? n.velocity : velocityOf(e.front);
+    const float gap = (at - placeOf(e.front)).size(), pace = its.size(), mine = velocityOf(e.car).size(), room = clamp(7 + pace * 0.22f, 7, 16);
+    if (!e.toldAt || !(whom == e.after)) {
+        constexpr int followsClosely = 0x51b7b; // the game's own, for the other one of the two behind the player
+        native(Fact::DriveChase, e.driver, whom, followsClosely), native(Fact::ChaseRoom, e.driver, room), native(Fact::ChaseStart, e.car, 2500, 30.0f);
+        e.after = whom, e.toldAt = n.ms, e.distance = room, e.ordered = at, e.askedAt = n.ms + 300;
+        return true;
+    }
+    if (n.ms < e.askedAt) return true;
+    e.askedAt = n.ms + 300;
+    if (size(e.distance - room) > 1.5f) e.distance = room, native(Fact::ChaseRoom, e.driver, room);
+    if (mine > 7 && pace > 7) race(e, true);
+    else if (mine < 4 || pace < 4) race(e, false);
+    if (n.ms - e.toldAt > 3000 && n.velocity.size() > 5 && gap > room + 12 && (e.ordered - at).size() < 4) {
+        report("convoy: a chase does not work, they escort instead");
+        for (int i = 0; i < count; i++) { // and those who stand behind it waiting
+            Escort& o = escorts[i];
+            if (!o.driver || o.noChase || !stands(n, o)) continue;
+            o.noChase = true, o.toldAt = 0, race(o, false), native(Fact::TasksStop, o.driver, 0, 0, 1, 1, 0);
+        }
+    }
+    return true;
+}
+
 void drive(const Now& n, int i) {
     Escort& e = escorts[i];
     const Vec at = placeOf(e.car);
-    const float far = (at - n.place).size(), speed = n.car ? n.velocity.size() : 0;
+    const float far = (at - n.place).size();
     if (far > 190 && n.ms > e.next) return comeBack(n, i);
     if (!n.car) {
-        if (n.ms > e.next && far > 28 + 8 * static_cast<float>(i)) e.next = n.ms + 1500, native(Fact::DriveTo, e.driver, e.car, n.place, 14.0f, cars::drivesFast, usual, 14.0f + 7 * static_cast<float>(i), 20.0f + 7 * static_cast<float>(i), 0, 0);
+        if (n.ms > e.next && far > 28 + 8 * static_cast<float>(i)) e.next = n.ms + 1500, native(Fact::DriveTo, e.driver, e.car, n.place, 10.0f, cars::drivesFast, usual, 14.0f + 7 * static_cast<float>(i), 20.0f + 7 * static_cast<float>(i), 0, 0);
         return;
     }
     if (e.car == n.car) { // the player rides along, so this one goes where it likes, and the others follow it
+        race(e, false);
         if (!e.toldAt) e.toldAt = n.ms, native(Fact::DriveAround, e.driver, e.car, 30.0f, cars::drivesFast, 0);
         return;
     }
+    const Handle front = inFront(n, i);
+    if (!(front == e.front) && (!e.toldAt || n.ms - e.toldAt > 1500)) e.front = front, e.toldAt = 0;
+    if (!exists(e.front)) e.front = n.car, e.toldAt = 0;
+    if (chase(n, e, at)) return;
+    const Vec to = placeOf(e.front), its = e.front == n.car ? n.velocity : velocityOf(e.front);
+    const float gap = (at - to).size(), pace = its.size();
     // More room between them when it goes faster. A new order only when that changed a lot.
-    const float room = 9 + 10 * static_cast<float>(i) + (speed > 28 ? 8.0f : speed > 14 ? 4.0f : 0.0f);
+    const float room = clamp(9 + pace * 0.3f, 9, 20);
     if (!e.needsPlace && known(Fact::DriveEscort)) {
-        constexpr int behindMe = -1;
-        if (!e.toldAt || (size(static_cast<float>(e.distance) - room) > 3 && n.ms - e.toldAt > 4000)) {
-            native(Fact::DriveEscort, e.driver, e.car, n.car, behindMe, 60.0f, cars::drivesFast, room);
-            e.toldAt = n.ms, e.distance = static_cast<int>(room), e.ordered = at;
-        } else if (n.ms - e.toldAt > 3000 && speed > 6 && far > room + 25 && (e.ordered - at).size() < 4) {
-            e.needsPlace = true, report("convoy: escorting does not work, sent to a place instead");
+        constexpr int behindIt = -1;
+        if (!e.toldAt || (size(e.distance - room) > 4 && n.ms - e.toldAt > 4000)) {
+            native(Fact::DriveEscort, e.driver, e.car, e.front, behindIt, fastest, cars::drivesFast, room);
+            e.toldAt = n.ms, e.distance = room, e.pace = fastest, e.askedAt = 0, e.ordered = at;
+        } else if (n.ms - e.toldAt > 3000 && n.velocity.size() > 6 && gap > room + 25 && (e.ordered - at).size() < 4) {
+            report("convoy: escorting does not work, sent to a place instead");
+            for (int k = 0; k < count; k++)
+                if (escorts[k].noChase == e.noChase && stands(n, escorts[k])) escorts[k].needsPlace = true;
         }
-    } else if (n.ms > e.next && far > room) {
-        e.next = n.ms + 1200;
-        native(Fact::DriveTo, e.driver, e.car, n.place - ahead(n.heading) * room + n.velocity * clamp((far - room) / 40, 0, 1.5f), 60.0f, cars::drivesFast, usual, 6.0f, 10.0f, 0, 0);
+    } else if (n.ms > e.next && gap > room) {
+        e.next = n.ms + 1200, e.pace = fastest;
+        native(Fact::DriveTo, e.driver, e.car, to - its.unit() * room + its * clamp((gap - room) / 40, 0, 1.5f), fastest, cars::drivesFast, usual, 6.0f, 10.0f, 0, 0);
     }
     if (n.ms < e.askedAt) return;
     e.askedAt = n.ms + 300;
-    const float late = far - room;
-    native(Fact::DriveSpeed, e.driver, clamp(speed + (late > 0 ? late * 0.7f : late * 1.2f), 0, 75));
+    const float late = gap - room, want = clamp(pace + (late > 0 ? least(late * 0.5f, 12.0f) : late), 0, fastest);
+    if (size(want - e.pace) > 1.5f || (want == 0 && e.pace > 0)) e.pace = want, native(Fact::DriveSpeed, e.driver, want); // not for every little bit
 }
 
 void frame(const Now& n) {
@@ -192,7 +251,7 @@ void frame(const Now& n) {
             constexpr int brakes = 1;
             native(Fact::TasksStop, e.driver, 0, 0, 1, 1, 0); // or they would drive on to where they were sent last
             if (!n.car) native(Fact::DriveBrake, e.driver, e.car, brakes, 2500);
-            e.toldAt = 0, e.next = n.ms + (n.car ? 0 : 2500);
+            race(e, false), e.toldAt = 0, e.next = n.ms + (n.car ? 0 : 2500);
         }
     }
     for (int i = 0; i < count; i++) {

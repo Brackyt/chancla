@@ -75,8 +75,11 @@ struct Extra {
     Handle attachedTo, car, driver, crew;
     V offset, turned;
     V goal;
-    float pace = 0, jumpLeft = 0;
-    int clips = 0;
+    V driven; // how it moves with somebody else at the wheel
+    float pace = 0, jumpLeft = 0, nearEnough = 0;
+    int clips = 0, autoMode = 0;
+    bool isAuto = false; // the vehicle drives by the game's own autopilot
+    uint32_t brawl = 0x1111;
     Handle fights, follows, entering;
     std::array<Handle, 3> guests; // beside and behind the driver
     uint32_t side = 0, inHand = 0;
@@ -152,7 +155,9 @@ public:
     bool chaseEnded = false, crimesForgotten = false, policeCleared = false;
     int scoreMost = 17010; // six stars begin at 17011
     // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
-    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true;
+    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true, chaseWorks = true, autopilotWorks = true, meleeWorks = false;
+    uint8_t* mind = nullptr; // what the game told the vehicle, for who asks
+    uint8_t* habits = nullptr;
     std::set<std::pair<Handle, Handle>> passes;
     std::set<Handle> pushed; // who got a speed from us
     bool rampAt(V at, float& height, Handle& which) const;

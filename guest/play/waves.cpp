@@ -23,7 +23,9 @@ constexpr int most_ = 20;
 struct Enemy {
     Handle who;
     int mark;
-    uint64_t toldAt, downAt; // 0: still up
+    uint32_t gun;
+    cast::Duel duel;
+    uint64_t downAt; // 0: still up
 };
 constinit Enemy enemies[most_] = {};
 int count, wave; // 0: no game
@@ -41,8 +43,9 @@ void came(Handle h, int kind) {
     const uint32_t me = native<uint32_t>(Fact::Side, powers::now().player), foes = cast::sideOf(cast::foe);
     cast::hate(foes, me), cast::hate(me, foes), native(Fact::SideSet, h, foes, 0);
     native(Fact::CombatAbility, h, 1), native(Fact::CombatRange, h, 1), native(Fact::CombatMovement, h, 2), native(Fact::Accuracy, h, least(20 + wave * 3, 60));
-    player::armSoon(h, guns[kind][static_cast<int>(chance() * 1.99f)]);
-    enemies[count++] = {h, markOf(h, joaat("blip_style_enemy")), 0, 0};
+    const uint32_t gun = guns[kind][static_cast<int>(chance() * 1.99f)];
+    player::armSoon(h, gun);
+    enemies[count++] = {h, markOf(h, joaat("blip_style_enemy")), gun, {}, 0};
 }
 
 // Around the player, out of sight if that goes, on firm ground.
@@ -108,6 +111,7 @@ void frame(const Now& n) {
             continue;
         }
         if (!e.downAt && native<bool>(Fact::IsDead, e.who, true)) e.downAt = n.ms, unmark(e.mark), e.mark = 0;
+        if (!e.downAt) cast::watch(n, e.duel, e.who);
     }
     if (n.ms > turnAt) {
         turnAt = n.ms + 250;
@@ -120,11 +124,15 @@ void frame(const Now& n) {
             if (far > 160) { // the player ran away: they are not that easy to lose
                 float ground;
                 Vec to = n.place - ahead(n.heading) * 35;
-                if (surfaceBelow(to + Vec{0, 0, 12}, ground)) to.z = ground + 1, setPlace(e.who, to), e.toldAt = 0;
+                if (surfaceBelow(to + Vec{0, 0, 12}, ground)) to.z = ground + 1, setPlace(e.who, to), e.duel = {};
             }
-            if (n.ms - e.toldAt < 5000 && e.toldAt) continue;
-            if (!e.toldAt || !native<bool>(Fact::InCombat, e.who, n.player)) native(Fact::Attack, e.who, n.player, 0, 0, 0, 0);
-            e.toldAt = n.ms;
+            if (e.gun && !native<bool>(Fact::WeaponHas, e.who, e.gun, 0, 0)) { // the weapon first
+                if (!e.duel.since) e.duel.since = n.ms;
+                if (n.ms - e.duel.since < 5000) continue;
+                e.gun = 0, e.duel = {};
+            }
+            if (!e.duel.toldAt) cast::engage(n, e.duel, e.who, n.player);
+            else cast::fightOn(n, e.duel, e.who, n.player, e.gun, 8);
         }
     }
     if (wave || nextWaveAt) {

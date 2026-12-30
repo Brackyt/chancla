@@ -109,23 +109,27 @@ bool isPersonThing(Handle h) {
     return t && at<uint8_t>(t.address() + 0x30) == static_cast<uint8_t>(Kind::Person);
 }
 
-// Who is the nearest to the middle of the screen, not one of ours, alive, and with nothing in between.
-Handle victim(const Now& n, float widest, bool onlyEnemies) {
+// Who is the nearest to the middle of the screen, not one of ours, alive, and with nothing in between. How near is measured
+// from the whole body, not from a point in it: beside somebody close there is always somebody far away with a smaller angle.
+// And who is far away has to be nearer to the middle to count the same. No animals, unless they attack.
+Handle victim(const Now& n, float widest, float farthest, bool onlyEnemies) {
     const Look look = lookNow(n);
     const Things all(Kind::Person);
     Handle best = {};
-    float least_ = widest;
+    float least_ = 1e9f;
     for (int i = 0; i < all.slots(); i++) {
         const Thing t = all[i];
         if (!t || t == n.body || !t.isOut()) continue;
         const bool isOfStory = n.inMission && !t.isStreet(); // may be a friend, so only when they fight us
-        const Vec d = t.place() + Vec{0, 0, 0.3f} - look.eye;
+        const Vec d = t.place() - look.eye;
         const float along = d.dot(look.ahead);
-        if (along < 1.5f || along > 160) continue;
-        const float off = (d - look.ahead * along).size() / along;
-        if (off >= least_) continue;
+        if (along < 1.5f || along > farthest) continue;
+        Vec beside = d - look.ahead * along;
+        beside.z -= clamp(beside.z, -0.8f, 0.8f);
+        const float angle = most(beside.size() - 0.35f, 0.0f) / along, off = angle + along * 0.0012f;
+        if (angle >= widest || off >= least_) continue;
         const Handle h = handleOf(t);
-        if (!h || cast::isOurs(h) || cars::isEscort(h) || native<bool>(Fact::IsDead, h, true) || ((onlyEnemies || isOfStory) && !native<bool>(Fact::InCombat, h, n.player))) continue;
+        if (!h || cast::isOurs(h) || cars::isEscort(h) || native<bool>(Fact::IsDead, h, true) || ((onlyEnemies || isOfStory || !t.isHuman()) && !native<bool>(Fact::InCombat, h, n.player))) continue;
         Vec hit;
         if (lineHits(look.eye, t.place() + Vec{0, 0, 0.5f}, 1, n.player, hit)) continue;
         best = h, least_ = off;
@@ -146,6 +150,7 @@ Vec headOf(Handle h) {
 
 // With L2 held, the right stick is moved for the player until the middle of the screen is on a head, and keeps it there.
 // How fast the camera turns for how much stick, and whether up is down, is learned while it does so.
+// One pull of L2 is one person. It never goes to somebody else by itself: that takes a push of the stick, or L2 again.
 class Lock {
 public:
     void frame(const Now& n) {
@@ -159,18 +164,21 @@ public:
         yaw_ = yaw, pitch_ = pitch, hasBefore_ = true;
 
         const Sticks s = pad::sticks();
-        if (size(s.rightX) > 0.75f || size(s.rightY) > 0.75f) target_ = {}, freeUntil_ = n.ms + 350; // the player wants somebody else
-        if (n.ms < freeUntil_) return rest();
-        if (target_ && (!exists(target_) || native<bool>(Fact::IsDead, target_, true))) target_ = {};
+        if (!since_) since_ = n.ms;
+        if (size(s.rightX) > 0.6f || size(s.rightY) > 0.6f) target_ = {}, isDone_ = false, freeUntil_ = n.ms + 250; // the player wants somebody else
+        if (n.ms < freeUntil_ || n.ms - since_ < 120) return rest(); // the camera comes closer first
+        if (target_ && (!exists(target_) || native<bool>(Fact::IsDead, target_, true))) target_ = {}, isDone_ = true;
+        if (isDone_) return rest();
         if (target_ && n.ms > seeAt_) {
             seeAt_ = n.ms + 200;
             Vec hit;
-            lineHits(look.eye, headOf(target_), 1, n.player, hit) ? hidden_++ : hidden_ = 0;
-            if (hidden_ > 3) target_ = {}; // behind something for too long
+            isHidden_ = lineHits(look.eye, headOf(target_), 1, n.player, hit);
         }
+        if (target_ && isHidden_) return rest(); // it waits for them
         if (!target_) {
             if (n.ms < nextAt_) return rest();
-            nextAt_ = n.ms + 80, target_ = victim(n, homing == 1 ? 0.2f : 0.9f, false), hidden_ = 0, hasGoal_ = false;
+            nextAt_ = n.ms + 80, isHidden_ = hasGoal_ = false;
+            target_ = homing == 1 ? victim(n, 0.12f, 90, false) : victim(n, 0.5f, 130, false);
             if (!target_) return rest();
         }
         const Vec d = headOf(target_) - look.eye;
@@ -179,22 +187,23 @@ public:
         if (hasGoal_) runYaw_ = mix(runYaw_, clamp(turned(toYaw - goalYaw_) / dt, -3, 3), 0.25f), runPitch_ = mix(runPitch_, clamp((toPitch - goalPitch_) / dt, -3, 3), 0.25f);
         else runYaw_ = runPitch_ = 0;
         goalYaw_ = toYaw, goalPitch_ = toPitch, hasGoal_ = true;
-        const float x = -push(turned(toYaw - yaw), runYaw_, speedX_), y = -push(toPitch - pitch, runPitch_, speedY_) * upIs_;
+        const float x = -push(turned(toYaw - yaw), runYaw_, speedX_, dt), y = -push(toPitch - pitch, runPitch_, speedY_, dt) * upIs_;
         sentX_ = x, sentY_ = y;
         isSteering = true, pad::steerForGame(true, x, y);
     }
     void end() {
         if (isSteering) isSteering = false, pad::steerForGame(false, 0, 0);
-        target_ = {}, hasBefore_ = hasGoal_ = false, sentX_ = sentY_ = 0, freeUntil_ = nextAt_ = 0;
+        target_ = {}, hasBefore_ = hasGoal_ = isDone_ = isHidden_ = false, sentX_ = sentY_ = 0, freeUntil_ = nextAt_ = since_ = 0;
     }
-    Handle target() const { return target_; }
+    Handle target() const { return isHidden_ ? Handle{} : target_; }
 
 private:
     void rest() { sentX_ = sentY_ = 0, hasGoal_ = false, pad::steerForGame(false, 0, 0); }
-    static float push(float off, float run, float speed) {
-        if (size(off) < 0.004f && size(run) < 0.02f) return 0;
-        const float v = clamp((off * 9 + run) / speed, -1, 1);
+    static float push(float off, float run, float speed, float dt) {
         constexpr float least_ = 0.16f; // less than that the game does not feel
+        const float v = clamp((off * 9 + run) / speed, -1, 1);
+        // What the smallest push does in one frame is more than what is missing: it would swing from side to side.
+        if (size(off) < most(0.004f, least_ * speed * dt * 0.75f) && size(v) < least_) return 0;
         return size(v) < 0.01f ? 0 : v > 0 ? least_ + v * (1 - least_) : -least_ + v * (1 - least_);
     }
     void learn(float yawSpeed, float pitchSpeed) {
@@ -207,9 +216,9 @@ private:
 
     Handle target_;
     float yaw_ = 0, pitch_ = 0, goalYaw_ = 0, goalPitch_ = 0, runYaw_ = 0, runPitch_ = 0, sentX_ = 0, sentY_ = 0, speedX_ = 2.6f, speedY_ = 1.8f, upIs_ = 1;
-    int hidden_ = 0, wrong_ = 0;
-    bool hasBefore_ = false, hasGoal_ = false;
-    uint64_t freeUntil_ = 0, nextAt_ = 0, seeAt_ = 0;
+    int wrong_ = 0;
+    bool hasBefore_ = false, hasGoal_ = false, isHidden_ = false, isDone_ = false; // done: they are dead
+    uint64_t since_ = 0, freeUntil_ = 0, nextAt_ = 0, seeAt_ = 0;
 };
 constinit Lock aimLock = {};
 
@@ -217,7 +226,7 @@ void pullTrigger(const Now& n) {
     const bool aims = trigger && !n.isDead && !n.car && (pad::held() & button::l2) && inHand(n.player);
     if (aims && n.ms >= triggerAt) {
         // A finger that is lifted now and then, for weapons that shoot once for each pull.
-        const bool wants = !isPushing && static_cast<bool>(victim(n, 0.03f, trigger == 1));
+        const bool wants = !isPushing && static_cast<bool>(victim(n, 0.004f, 160, trigger == 1));
         triggerAt = n.ms + (isPushing ? 50 : wants ? 90 : 40);
         if (wants != isPushing) isPushing = wants, pad::pushForGame(wants ? button::r2 : 0);
     } else if (!aims && isPushing) {
@@ -270,7 +279,7 @@ void onShot(const Now& n) {
     Handle what;
     if (!aimedAt(n, 250, where, what)) return;
     if (homing && !isPersonThing(what))
-        if (const Handle poor = aimLock.target() ? aimLock.target() : victim(n, homing == 1 ? 0.16f : 0.7f, false)) {
+        if (const Handle poor = pad::held() & button::l2 ? aimLock.target() : victim(n, homing == 1 ? 0.08f : 0.3f, 90, false)) {
             const Vec head = headOf(poor), way = (head - n.place).unit(), from = n.place + Vec{0, 0, 0.55f} + way * 0.9f;
             native(Fact::Bullet, from, head, 60, true, inHand(n.player), n.player, false, -1.0f, false);
             where = head, what = poor;

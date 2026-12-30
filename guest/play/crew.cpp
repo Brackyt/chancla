@@ -37,7 +37,8 @@ struct One {
     int clothesBy;
     uint32_t side; // that they came with
     Handle target;
-    uint64_t next, foughtAt, carSince;
+    Duel duel;
+    uint64_t next, lookAt, carSince;
     Vec ordered;
 };
 constinit One ones[mostOnes] = {};
@@ -200,12 +201,13 @@ bool isHunted(Handle h) {
         if (ones[i].target == h) return true;
     return false;
 }
-void attack(One& o, Handle target, uint64_t ms) {
+void attack(One& o, Handle target) {
     if (o.isDown || o.act == handsUp || native<Handle>(Fact::CarOf, o.who, false)) return;
-    o.target = target, o.foughtAt = ms, o.act = 0;
-    native(Fact::Attack, o.who, target, 0, 0, 0, 0);
+    o.target = target, o.act = 0;
+    hunt(target); // before the order: against somebody they have nothing against they only point a gun
+    engage(powers::now(), o.duel, o.who, target);
 }
-bool isGone(Handle h, const Vec& from) { return !exists(h) || native<bool>(Fact::IsDead, h, true) || (placeOf(h) - from).size() > 90; }
+bool isGone(Handle h, const Vec& from) { return !exists(h) || native<bool>(Fact::IsDead, h, true) || (placeOf(h) - from).size() > 60; } // nobody is hunted through half the town
 
 void fight(const Now& n) {
     for (int i = huntedCount - 1; i >= 0; i--)
@@ -218,8 +220,9 @@ void fight(const Now& n) {
         if (isGone(o.target, n.place)) {
             o.target = {}, stopTasks(o);
             if (o.job == stays) native(Fact::StandStill, o.who, -1);
-        } else if (n.ms - o.foughtAt > 5000 && !native<bool>(Fact::InCombat, o.who, o.target)) {
-            attack(o, o.target, n.ms); // they forgot
+        } else if (!o.isDown && !native<Handle>(Fact::CarOf, o.who, false)) {
+            watch(n, o.duel, o.who);
+            if (n.ms > o.lookAt) o.lookAt = n.ms + 250, fightOn(n, o.duel, o.who, o.target, inHand(o.who), 30);
         }
     }
     if (!guardsHere || !fights || n.isDead) return;
@@ -227,8 +230,19 @@ void fight(const Now& n) {
     Handle threats[mostThreats];
     int found = 0;
     Handle aimed = {};
-    if (fights == 2 && !n.car && (pad::held() & button::l2))
-        if (const Handle h = lookedAt(n, Kind::Person); h && indexOf(h) < 0 && !native<bool>(Fact::IsDead, h, true)) threats[found++] = h, aimed = h;
+    if (fights == 2 && !n.car && (pad::held() & button::l2)) {
+        static Handle seen;
+        static uint64_t seenAt;
+        Handle h = lookedAt(n, Kind::Person);
+        if (h && (indexOf(h) >= 0 || !thingOf(h).isHuman() || native<bool>(Fact::IsDead, h, true))) h = {};
+        if (h && n.inMission && !thingOf(h).isStreet() && !native<bool>(Fact::InCombat, h, n.player)) h = {}; // may be a friend in the story
+        if (!(h == seen)) seen = h, seenAt = n.ms;
+        if (h && n.ms - seenAt >= 100) { // not whoever the aim only passes
+            threats[found++] = h, aimed = h;
+            for (int i = 0; i < count; i++) // who is aimed at now counts more than the one before
+                if (One& o = ones[i]; o.job == guards && !o.isDown && o.target && !(o.target == aimed)) o.target = {};
+        }
+    }
     static Near near[20];
     static int turn;
     turn++;
@@ -245,9 +259,7 @@ void fight(const Now& n) {
     int given = 0;
     for (int i = 0; i < count; i++)
         if (One& o = ones[i]; o.job == guards && !o.isDown && !o.target) {
-            const Handle whom = threats[given++ % found];
-            attack(o, whom, n.ms);
-            if (o.target == aimed && aimed) hunt(aimed);
+            attack(o, aimed ? aimed : threats[given % found]), given++;
         }
 }
 
@@ -627,7 +639,7 @@ void cast::attackLooked() {
     if (!h) return say("Attack", "look at somebody");
     int sent = 0;
     each([&](One& o) {
-        if (o.who != h && !o.isDown) attack(o, h, n.ms), sent++;
+        if (o.who != h && !o.isDown) attack(o, h), sent++;
     });
     if (sent) hunt(h);
     say("Attack", sent, sent == 1 ? " goes" : " go");

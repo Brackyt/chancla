@@ -58,6 +58,15 @@ enum Camp : int { prey, dead, riotA, riotB, riotC, foe };
 uint32_t sideOf(Camp camp);
 void hate(uint32_t who, uint32_t whom);
 void makeFearless(Handle person);
+// One against another. The game's own order to fight comes first. Who does not really shoot or hit then gets help.
+struct Duel {
+    uint64_t since, toldAt, shotAt, actAt; // shotAt: or hit
+    int tries; // that the game had to do it from close by
+    bool walks, isHelped; // walks: sent closer by us
+};
+void engage(const Now& n, Duel& d, Handle who, Handle target);
+void watch(const Now& n, Duel& d, Handle who); // in each frame: a shot is over quickly
+void fightOn(const Now& n, Duel& d, Handle who, Handle target, uint32_t gun, int harm, float pace = 3); // a few times a second. gun 0: with the fists
 void callGuards();
 extern int fights, fightsPolice, guardCount, guardLook, guardGun, guardSafe, guardForm;
 extern const char* const fightNames[3];
