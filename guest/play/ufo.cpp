@@ -24,7 +24,7 @@ int beamedCount;
 
 void came(Handle h, int tag) {
     if (!h) return void(ufo = 0);
-    if (!ufo || !car) return remove(h);
+    if (!ufo || !car || exists(piece[tag])) return remove(h);
     piece[tag] = h, have++;
     native(Fact::Collision, h, false, true, false);
 }
@@ -51,6 +51,8 @@ void build(const Now& n) {
 
 // All pieces are there: around the vehicle, which nobody sees any more.
 void assemble(const Now& n) {
+    for (const Handle& p : piece)
+        if (!exists(p)) return void(ufo = 0); // one was lost on the way
     const Thing d = thingOf(piece[0]);
     const Vec wide = d.high() - d.low();
     const float radius = clamp(most(wide.x, wide.y) / 2, 1, 6), middle = (d.high().z + d.low().z) / 2;

@@ -70,7 +70,22 @@ void setVelocity(Handle h, const Vec& v) {
     native(Fact::SetVelocity, h, speed > fastest ? v * (fastest / speed) : v);
 }
 
+// Who holds what. So that a toy that holds everything does not let go of what somebody else needs held.
+static Handle held_[300];
+static int heldNext;
+bool isHeld(Handle h) {
+    for (const Handle& o : held_)
+        if (h && o == h) return true;
+    return false;
+}
 void hold(Handle h, bool on) {
+    if (on && h && !isHeld(h)) {
+        for (int i = 0; i < size(held_) && held_[heldNext]; i++) heldNext = (heldNext + 1) % size(held_);
+        held_[heldNext] = h, heldNext = (heldNext + 1) % size(held_);
+    }
+    if (!on)
+        for (Handle& o : held_)
+            if (o == h) o = {};
     if (exists(h)) native(Fact::Freeze, h, on);
 }
 
@@ -89,7 +104,7 @@ void remove(Handle h) {
     hold(h, false); // should it have to stay
     const Handle me = native<Handle>(Fact::PlayerHandle);
     if (h == me) return;
-    if (native<Handle>(Fact::CarOf, me, false) == h) {
+    if (exists(me) && native<Handle>(Fact::CarOf, me, false) == h) {
         for (Handle& w : waiting_)
             if (!w || w == h) return void(w = h);
         return;

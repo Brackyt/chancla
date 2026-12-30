@@ -259,7 +259,7 @@ void cast::keepBuild(int slot) {
         const Vec at = placeOf(pieces[i].h), a = pieces[i].isHeld ? pieces[i].angles : native<Vec>(Fact::Rotation, pieces[i].h, 2);
         b.thing[b.count++] = {pieces[i].model, at.x, at.y, at.z, a.x, a.y, a.z, (pieces[i].isHeld ? 1u : 0u) | (pieces[i].isSolid ? 2u : 0u)};
     }
-    say("Build", static_cast<int64_t>(b.count), " things kept");
+    say("Build", static_cast<int64_t>(b.count), count > Build::most ? " things kept, more do not fit" : " things kept");
 }
 void cast::useBuild(int slot) {
     const Build& b = saved().build[slot];

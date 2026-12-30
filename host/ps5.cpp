@@ -228,8 +228,12 @@ void Ps5::askLeave() {
     if (file >= 0) close(file);
 }
 
+// Builds until 13 wrote saved.bin, and throw away what is longer than they know. So it stays theirs, and is only read once.
+static constexpr char savedName[] = "settings.bin", oldSavedName[] = "saved.bin";
+
 size_t Ps5::readSaved(void* to, size_t size) {
-    const int file = open(path("saved.bin").c_str(), O_RDONLY);
+    int file = open(path(savedName).c_str(), O_RDONLY);
+    if (file < 0) file = open(path(oldSavedName).c_str(), O_RDONLY);
     if (file < 0) return 0;
     const ssize_t got = ::read(file, to, size);
     close(file);
@@ -238,12 +242,16 @@ size_t Ps5::readSaved(void* to, size_t size) {
 
 // Into a new file first, so that there is always a whole one.
 bool Ps5::writeSaved(const void* from, size_t size) {
-    const std::string next = path("saved.new"), name = path("saved.bin");
+    const std::string next = path("settings.new"), name = path(savedName);
     const int file = open(next.c_str(), O_CREAT | O_TRUNC | O_WRONLY, 0666);
     if (file < 0) return false;
     const bool isWhole = ::write(file, from, size) == static_cast<ssize_t>(size) && fsync(file) == 0;
     close(file);
     return isWhole && rename(next.c_str(), name.c_str()) == 0;
+}
+
+void Ps5::putSavedAside() {
+    if (rename(path(savedName).c_str(), path("settings.old.bin").c_str()) == 0) log("saved: kept as settings.old.bin");
 }
 
 uint64_t Ps5::nowMs() {

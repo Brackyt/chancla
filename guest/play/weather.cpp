@@ -63,8 +63,20 @@ void world::readClock(int& h, int& m) {
     if (h < 0 || h > 23 || m < 0 || m > 59) h = 12, m = 0;
 }
 void world::setClock(int h, int m) { native(Fact::ClockSet, h, m, 0, false); }
-void world::timeChanged() { setClock(hour, minute); }
+static uint64_t turnedAt;
+void world::watchClock(const Now& n) {
+    static uint64_t next;
+    if (n.ms < next || n.ms - turnedAt < 1500) return;
+    next = n.ms + 300;
+    readClock(hour, minute);
+}
+void world::timeChanged() { turnedAt = nowMs(), setClock(hour, minute); }
 uint32_t world::weatherKey() { return keys[weather]; }
+void world::setWeather(uint32_t key) {
+    int which = size(keys) - 1;
+    while (which > 0 && keys[which] != key) which--;
+    if (which != weather) weather = which, weatherChanged();
+}
 void world::weatherChanged() {
     if (weather == 0) return native(Fact::WeatherFree), void(wasWeather = false);
     native(Fact::WeatherSet, keys[weather], true, false, true, 3.0f, true, false);

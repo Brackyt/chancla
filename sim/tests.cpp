@@ -126,6 +126,13 @@ struct Run {
         }
         return true;
     }
+    // From wherever the cursor is: up to the first level, and then this way.
+    bool go(std::initializer_list<const char*> names) {
+        static const std::set<std::string> first = {"Toys", "Me", "Vehicles", "This car", "Weapons", "People", "Travel", "World", "Camera", "Settings"};
+        if (world().shownFigures() == 0) open();
+        for (int i = 0; i < 9 && !(shows("/ 10") && first.contains(world().chosenRow())); i++) back();
+        return to(names);
+    }
     void back(int times = 1) { while (times--) press(circle), frames(20); }
     // A value: into it, so many steps, out again.
     void set(const char* name, int steps) {
@@ -164,7 +171,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("257 of 257"));
+        CHECK(r.console.logHas("258 of 258"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -227,11 +234,11 @@ void missingOption() {
     r.play([&] {
         CHECK(r.console.noticeHas("1 options are off"));
         r.open();
-        r.to({"World", "Sky and sea"});
+        r.go({"World", "Sky and sea"});
         r.find("Weather");
         r.press(right);
         r.frames(5);
-        CHECK(r.shows("not in this game version") && world().calls[Fact::WeatherSet] == 0);
+        CHECK(r.shows("not in this version of the game") && world().calls[Fact::WeatherSet] == 0);
     });
 }
 
@@ -444,15 +451,15 @@ void padOnlyControls() {
         r.frames(30);
         CHECK(r.shows("ANGLE") && r.shows("1 / 11"));
         r.press(right), r.press(right), r.frames(20);
-        r.press(right), r.press(right);
+        r.press(right);
         r.frames(20);
-        CHECK(r.shows("5 / 11"));
+        CHECK(r.shows("4 / 11"));
         r.press(up), r.press(right), r.press(right);
         CHECK(r.shows("40 %"));
         r.press(down);
         r.press(right);
         r.frames(20);
-        CHECK(r.shows("6 / 11"));
+        CHECK(r.shows("5 / 11"));
         // Held: closes from anywhere, and the game does not see the end of it.
         world().buttons = down;
         for (int i = 0; i < 60; i++) r.frames(1), CHECK(world().seenByGame == 0);
@@ -490,7 +497,7 @@ void usualControls() {
         CHECK(world().shownFigures() == 0);
         r.open();
         r.to({"Me"});
-        CHECK(r.shows("/ 21"));
+        CHECK(r.shows("/ 15"));
         // Cross switches, and the game does not see it.
         r.find("God mode");
         world().buttons = cross;
@@ -498,7 +505,7 @@ void usualControls() {
         world().buttons = 0, r.frames(3);
         CHECK(r.me().isInvincible); // when it is let go, as holding it means something else
         // Left and right change a number, held they go on.
-        r.find("Super jump");
+        r.to({"Run and jump"}), r.find("Super jump");
         CHECK(r.shows("Change"));
         r.press(right), r.press(right);
         CHECK(r.shows("4 m"));
@@ -509,7 +516,7 @@ void usualControls() {
         r.press(left, 120);
         CHECK(r.shows("0 m"));
         // The Circle that closes is not seen by the game, neither while it is held.
-        r.back();
+        r.back(2);
         world().buttons = circle;
         for (int i = 0; i < 60; i++) r.frames(1), CHECK(world().seenByGame == 0);
         world().buttons = 0, r.frames(60);
@@ -529,12 +536,12 @@ void usualControls() {
         // Ten at once in a list.
         r.open(), r.back(0);
         r.to({"Vehicles"});
-        r.find("All"), r.press(cross), r.frames(20);
-        CHECK(r.shows("1 / 325"));
+        r.to({"By class", "Boat"});
+        CHECK(r.shows("1 / 32"));
         r.press(right), r.frames(20);
-        CHECK(r.shows("11 / 325") && world().count(2) == 0);
+        CHECK(r.shows("11 / 32") && world().count(2) == 0);
         r.press(left), r.frames(20);
-        CHECK(r.shows("1 / 325"));
+        CHECK(r.shows("1 / 32"));
     });
 }
 
@@ -574,25 +581,26 @@ void usualDeck() {
         r.press(right), r.frames(20);
         CHECK(r.shows("NEVER WANTED"));
         r.press(right), r.frames(20);
-        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("3 / 21"));
+        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("3 / 15"));
         r.press(up), r.press(up), r.press(up), r.press(down), r.frames(120);
         CHECK(world().stars == 2);
         r.press(up, 90), r.frames(120); // held: all the way
         CHECK(world().stars == 6);
         r.press(left), r.press(left), r.frames(20);
-        CHECK(r.shows("1 / 21"));
+        CHECK(r.shows("1 / 15"));
         r.press(up), r.press(down); // nothing to change there
-        CHECK(r.me().isInvincible && r.shows("1 / 21"));
+        CHECK(r.me().isInvincible && r.shows("1 / 15"));
         r.press(circle), r.frames(30);
         r.press(right), r.press(cross), r.frames(30); // Vehicles
-        for (int i = 0; i < 5; i++) r.press(right), r.frames(20);
         r.press(cross), r.frames(30);
-        CHECK(r.shows("1 / 325") && r.shows("JUMP 10") && r.shows("USE"));
+        for (int i = 0; i < 25 && !r.shows("BOAT"); i++) r.press(right), r.frames(20);
+        while (!r.shows("32 / 32") && !r.shows("1 / 32")) { r.press(cross), r.frames(30); if (r.shows("/ 32")) break; r.press(circle), r.frames(30), r.press(right), r.frames(20); }
+        CHECK(r.shows("1 / 32") && r.shows("JUMP 10") && r.shows("USE"));
         r.press(up), r.frames(20);
-        CHECK(r.shows("11 / 325"));
+        CHECK(r.shows("11 / 32"));
         r.press(down), r.frames(20);
-        CHECK(r.shows("1 / 325"));
-        r.press(circle, 60), r.frames(200);
+        CHECK(r.shows("1 / 32"));
+        r.press(circle, 80), r.frames(200);
         CHECK(world().shownFigures() == 0);
     });
 }
@@ -629,16 +637,16 @@ void quickButtons() {
         r.press(0), r.frames(10);
         r.open();
         r.to({"Me"});
-        r.find("God mode"), r.press(cross, 45), r.frames(5);
+        r.find("God mode"), r.press(cross, 60), r.frames(5);
         CHECK(!r.me().isInvincible && r.shows("R1 + D-pad Up")); // held: does not switch
         r.press(cross), r.frames(3), CHECK(r.me().isInvincible);
         r.press(cross), r.frames(3), CHECK(!r.me().isInvincible);
-        r.find("Heal"), r.press(cross, 45), r.frames(5);
+        r.find("Heal"), r.press(cross, 60), r.frames(5);
         CHECK(r.shows("R1 + D-pad Right"));
-        r.find("Super jump"), r.press(cross, 45); // a number cannot
-        r.find("Never wanted"), r.press(cross, 45), r.press(cross, 45), r.frames(5); // on to the next, and off again
+        r.find("Stars"), r.press(cross, 60); // a number cannot
+        r.find("Never wanted"), r.press(cross, 60), r.press(cross, 60), r.frames(5); // on to the next, and off again
         CHECK(r.shows("no quick button any more"));
-        r.press(circle, 60), r.frames(60);
+        r.press(circle, 80), r.frames(60);
         combo(up), CHECK(r.me().isInvincible);
         combo(up), CHECK(!r.me().isInvincible);
         r.me().health = 20;
@@ -649,8 +657,7 @@ void quickButtons() {
         r.press(0), r.frames(10);
         r.open();
         CHECK(world().shownFigures() > 0);
-        r.back(2), r.open();
-        r.to({"Settings", "Quick buttons"});
+                r.go({"Settings", "Buttons", "Quick buttons"});
         CHECK(r.shows("God mode") && r.shows("Heal") && r.shows("free"));
         r.to({"R1 + D-pad Up"});
         CHECK(!r.shows("God mode"));
@@ -746,12 +753,12 @@ void lastProblems() {
         r.frames(400);
         CHECK(r.shows("S1: the story allows none right now"));
         r.back();
-        r.to({"Settings", "Last problems"});
+        r.to({"Settings", "Help and problems", "Last problems"});
         CHECK(r.shows("S1 Stars: the story allows none right now"));
         r.back();
-        r.to({"What it did now"});
+        r.to({"Log of now"});
         CHECK(r.shows("stars: asked for 2"));
-        r.back(2);
+        r.back(3);
         r.to({"Me"});
         r.find("Heal"), r.press(cross);
         r.console.linkForTests(chancla::Image(guest).linkAt()).doing = chancla::Link::doingAction; // it closes right in there
@@ -766,10 +773,10 @@ void lastProblems() {
     again.play([&] {
         CHECK(again.console.logHas("Heal"));
         again.open();
-        again.to({"Settings", "Last problems"});
+        again.to({"Settings", "Help and problems", "Last problems"});
         CHECK(again.shows("C1 closed in \"Heal\" in set_health") && again.shows("S1 Stars"));
         again.back();
-        again.to({"Before the last end"});
+        again.to({"Log of last time"});
         CHECK(again.shows("chosen: Heal"));
     });
 }
@@ -919,13 +926,13 @@ void moves() {
             };
             CHECK(jump(cross, 100) < 1.6f); // without us
             r.open();
-            r.to({"Me"});
+            r.to({"Me", "Run and jump"});
             r.set("Super jump", 5);
-            r.back(2), r.frames(60);
+            r.back(3), r.frames(60);
             float high = jump(cross, 260);
             if (!CHECK(high > 8.5f && high < 14)) printf("    %g m\n", high);
             CHECK(height() < 0.1f);
-            r.open(), r.to({"Me"}), r.set("Super jump", -5), r.set("Jumps in the air", 2), r.back(2), r.frames(60);
+            r.open(), r.to({"Me", "Run and jump"}), r.set("Super jump", -5), r.set("Jumps in the air", 2), r.back(3), r.frames(60);
             r.press(cross), r.frames(22);
             high = jump(cross, 34);
             high = std::max(high, jump(cross, 160));
@@ -937,7 +944,7 @@ void moves() {
             high = jump(square, 200);
             if (!CHECK(high > 2.6f)) printf("    tells %d, %g m\n", tells, high);
             world().jumpButton = cross;
-            r.open(), r.to({"Me"}), r.set("Super jump", 6), r.to({"Hammer landing"}), r.back(2), r.frames(60);
+            r.open(), r.to({"Me", "Run and jump"}), r.set("Super jump", 6), r.to({"Ground slam"}), r.back(3), r.frames(60);
             const Handle near = r.traffic(world().place(world().player).x + 6, world().place(world().player).y);
             r.press(cross), r.frames(60);
             CHECK(height() > 5);
@@ -1145,7 +1152,7 @@ void body() {
         r.press(cross);
         r.to({"Heal"});
         CHECK(r.me().health == 200);
-        r.set("Run", 8);
+        r.to({"Run and jump"}), r.set("Run", 8), r.back();
         const float from = world().place(world().player).y;
         for (int i = 0; i < 30; i++) r.me().velocity = {0, 5, 0}, r.frames(1);
         CHECK(world().place(world().player).y - from > 5);
@@ -1176,12 +1183,12 @@ void vehicles() {
     r.play([&] {
         const Handle car = r.drive(20);
         r.open();
-        r.to({"Tuning", "Unbreakable"});
+        r.to({"This car", "God mode for it"});
         r.frames(20);
         CHECK(world().extra(car).isInvincible);
         r.to({"Repair"});
         CHECK(world().calls[Fact::CarFix] == 1);
-        r.to({"Fully tuned"});
+        r.to({"Parts", "Fully tuned"}), r.back();
         CHECK(world().extra(car).parts.contains(0x587b20f4));
         r.to({"Paint and lights"});
         r.set("Main colour", 1);
@@ -1192,7 +1199,7 @@ void vehicles() {
         r.to({"Stance"});
         r.set("Height", -5);
         r.back();
-        r.set("Hop on L3", 4);
+        r.to({"Power and grip"}), r.set("Hop on L3", 4);
         world().extra(car).velocity = {0, 20, 0};
         r.press(l3);
         CHECK(world().extra(car).velocity.z > 5);
@@ -1204,7 +1211,7 @@ void vehicles() {
         r.frames(60);
         CHECK(world().seenByGame == l3 && world().extra(car).velocity.y > 35);
         r.press(0);
-        r.to({"Drives on water"});
+        r.back(), r.to({"Drives on water"});
         world().setPlace(car, {5000, 0, World::sea + 0.3f}), world().setAngles(car, {});
         world().extra(car).velocity = {0, 15, 0};
         const auto flat = [&] { const V v = world().extra(car).velocity; return std::sqrt(v.x * v.x + v.y * v.y); };
@@ -1237,7 +1244,7 @@ void vehicles() {
         r.frames(80);
         CHECK(world().count(2) == 1 && world().modelOf(r.me().car) == 0x1111111111111111);
         r.back();
-        r.to({"Remove this one"});
+        r.to({"Your vehicles", "Take this one away"});
         world().sit(world().player, {});
         r.frames(5);
         CHECK(world().count(2) == 0);
@@ -1290,7 +1297,7 @@ void specialShots() {
         CHECK(world().calls[Fact::Bullet] == 1);
 
         // The trigger is pulled only while somebody is right in the middle.
-        r.set("Shoots by itself", 2);
+        r.set("Auto fire", 2);
         int pulls = 0;
         const auto watch = [&] {
             pulls = 0;
@@ -1306,20 +1313,20 @@ void specialShots() {
         CHECK(pulls == 0);
         world().setPlace(poor, {100, 210, World::ground + 1}), watch();
         CHECK(pulls >= 4 && !(world().seenByGame & r2));
-        r.set("Shoots by itself", -2);
+        r.set("Auto fire", -2);
 
         const Handle car = r.traffic(100, 214);
         world().setPlace(poor, {100, 209, World::ground + 1});
-        r.set("Shots also", 3), lookTo(0, 13, -2), shoot();
+        r.set("Each shot also", 3), lookTo(0, 13, -2), shoot();
         CHECK(world().extra(poor).isDead && !world().extra(car).isDead);
-        r.set("Shots also", 1), shoot();
+        r.set("Each shot also", 1), shoot();
         CHECK(!world().memory(poor)), shoot();
         CHECK(!world().memory(car));
-        r.set("Shots also", -3), lookTo(0, 1, -0.1f), shoot();
+        r.set("Each shot also", -3), lookTo(0, 1, -0.1f), shoot();
         CHECK(world().place(world().player).y > 215);
-        r.set("Shots also", 1), lookTo(0, 1, 0.2f), shoot(), r.frames(60);
+        r.set("Each shot also", 1), lookTo(0, 1, 0.2f), shoot(), r.frames(60);
         CHECK(world().count(2) == 1 && world().place(world().all(2)[0]).y > 240);
-        r.set("Shots also", -2), r.frames(40);
+        r.set("Each shot also", -2), r.frames(40);
         CHECK(world().count(2) == 0);
 
         // The loadout comes back.
@@ -1333,12 +1340,12 @@ void peopleAndThings() {
     Run r;
     r.play([&] {
         r.open();
-        r.to({"People", "By kind", "Beach"});
+        r.to({"People"}), r.set("Who I pick becomes", -1), r.to({"By kind", "Beach"});
         r.press(cross);
         r.frames(40);
         CHECK(world().calls[Fact::Wear] == 1 && world().count(3) == 2);
         r.back(2);
-        r.set("Choosing means", 1);
+        r.set("Who I pick becomes", 1);
         r.to({"By kind", "City"});
         r.press(cross), r.frames(40), r.press(down), r.press(cross), r.frames(40);
         CHECK(world().count(3) == 4);
@@ -1350,10 +1357,10 @@ void peopleAndThings() {
         r.frames(20);
         CHECK(world().calls[Fact::ClipPlay] == 2);
         r.back();
-        r.to({"Everybody goes home"});
+        r.go({"People", "Your people", "Take everybody away"}), r.press(cross), r.back();
         r.frames(5);
         CHECK(world().count(3) == 2);
-        r.set("Choosing means", -1);
+        r.set("Who I pick becomes", -1);
         r.to({"By kind", "Animals"}); // becoming one
         const Handle me = world().player;
         r.press(cross), r.frames(60);
@@ -1363,17 +1370,17 @@ void peopleAndThings() {
         r.to({"Back to myself"});
         r.frames(60);
         CHECK(world().player == me && !world().extra(me).isFrozen && world().count(3) == 2);
-        r.set("Clothes", 1);
+        r.go({"Me", "Clothes"}), r.set("Whole outfits", 1);
         r.frames(60);
-        r.set("Clothes", 2);
+        r.set("Whole outfits", 2);
         r.frames(80);
         CHECK(world().calls[Fact::Wear] >= 2);
         r.back();
-        r.to({"World", "Objects", "By kind", "Ramps"});
+        r.go({"World", "Build", "By kind", "Ramps"});
         r.press(cross), r.frames(40), r.press(down), r.press(cross), r.frames(40);
         CHECK(world().count(4) == 2);
         r.back(2);
-        r.to({"Remove all"});
+        r.to({"Take all away"}), r.press(cross), r.frames(3);
         CHECK(world().count(4) == 0);
     });
     for (const auto& [model, count] : world().askedModels) CHECK(count == 0);
@@ -1444,7 +1451,7 @@ void bodyguards() {
             r.back();
             r.to({"Your people", "Heal, get up again"});
             CHECK(!world().extra(guards[1]).isDead);
-            r.set("Nothing hurts them", 1);
+            r.set("God mode for them", 1);
             for (const Handle g : guards) CHECK(world().extra(g).isInvincible);
             // Only one of them.
             r.set("Who", 2);
@@ -1471,7 +1478,7 @@ void copies() {
         const auto before = world().all(3);
         r.me().inHand = 0x298d4e30;
         r.open();
-        r.to({"People", "Copy myself"});
+        r.to({"People", "Bodyguards", "Copy myself"}), r.back();
         r.frames(80);
         auto made = newPeople(before);
         if (!CHECK(made.size() == 1)) return;
@@ -1501,7 +1508,7 @@ void copies() {
         r.frames(200);
         CHECK(newPeople(before).size() == 5);
         r.back();
-        r.to({"Everybody goes home"});
+        r.go({"People", "Your people", "Take everybody away"}), r.press(cross);
         r.frames(10);
         CHECK(newPeople(before).size() == 1 && world().memory(street));
     });
@@ -1534,11 +1541,11 @@ void clothesShop() {
         wears = own;
         const auto count = [&](uint32_t s) { return std::ranges::count_if(wears, [&](uint64_t p) { return slot(p) == s; }); };
         const auto bodyIsThere = [&] { return std::ranges::count(wears, head | base) == 1 && std::ranges::count(wears, shape | base) == 1; };
-        r.frames(20), r.open(), r.to({"People", "Clothes shop", "What I wear"}), r.frames(60);
+        r.frames(20), r.open(), r.to({"Me", "Clothes", "What I wear"}), r.frames(60);
         CHECK(r.shows("Hat"));
         r.to({"Hat"}), r.frames(60); // off
         CHECK(count(slot(aHat)) == 0 && wears.size() == 4 && bodyIsThere());
-        r.back();
+        r.back(), r.to({"Single clothes"});
         // The next one of the kind, only the one where one stops, and it takes the place of the old one.
         for (int i = 0; i < 40 && !r.shows("T-shirts and tops"); i++) r.set("Kind", 1);
         r.set("Piece", 3), r.frames(80);
@@ -1552,23 +1559,26 @@ void clothesShop() {
         CHECK(r.shows("Tattoos"));
         for (int i = 0; i < 4; i++) r.set("Piece", 1), r.frames(80);
         CHECK(wears.size() > 5 && bodyIsThere());
+        const auto tattoos = wears;
+        r.to({"By kind", "Tattoos"}), r.press(cross), r.frames(80), r.press(cross), r.frames(80), r.back(2); // on, and only this one off
+        CHECK(wears.size() + 1 >= tattoos.size() && wears.size() > 4);
         r.to({"Take it off"}), r.frames(80);
         CHECK(wears.size() == 4);
         // Kept, changed, and back.
-        r.to({"My looks", "My look 1"}), r.frames(20), r.back();
+        r.back(), r.to({"My looks", "My look 1"}), r.frames(20), r.back(), r.to({"Single clothes"});
         const auto kept = wears;
         r.set("Kind", -1), r.set("Piece", 1), r.frames(80);
         CHECK(wears != kept);
-        r.to({"My looks", "My look 1"}), r.frames(80), r.back();
+        r.back(), r.to({"My looks", "My look 1"}), r.frames(80), r.back(), r.to({"Single clothes"});
         CHECK(wears == kept);
         // The story changes the clothes: what was chosen comes back, when that is wanted.
         for (int i = 0; i < 40 && !r.shows("Hats and caps"); i++) r.set("Kind", 1);
         r.set("Piece", 2), r.frames(80);
         CHECK(count(slot(aHat)) == 1);
         const uint64_t hat = wears.back();
-        r.to({"Keep my clothes on"}), wears = own, r.frames(400);
+        r.back(), r.to({"Keep my clothes on"}), wears = own, r.frames(400);
         CHECK(std::ranges::count(wears, hat) == 1 && count(slot(aHat)) == 1 && bodyIsThere());
-        r.to({"Keep my clothes on"});
+        r.to({"Keep my clothes on"}), r.to({"Single clothes"});
         // In the list: on, and off again. Only what fits Jason and is known.
         r.to({"By kind", "Hats and caps"}), r.frames(20);
         for (const auto& t : world().shownTexts()) CHECK(t != "Bucket Hat");
@@ -1576,8 +1586,8 @@ void clothesShop() {
         const auto listed = wears;
         r.press(cross), r.frames(80);
         CHECK(count(slot(aHat)) == 0 && listed != wears);
-        r.back(2);
-        r.to({"As before"}), r.frames(80);
+        r.back(3);
+        r.to({"Undo all changes"}), r.frames(80);
         CHECK(wears == own);
     });
     for (const auto& d : world().drafts) CHECK(!d.isTaken);
@@ -1591,7 +1601,7 @@ void movingThings() {
         Run r;
         r.play([&] {
             r.open();
-            r.to({"World", "Objects", "By kind", "Ramps"});
+            r.to({"World", "Build", "By kind", "Ramps"});
             r.press(cross), r.frames(40);
             if (!CHECK(world().count(4) == 1)) return;
             const Handle a = world().all(4)[0];
@@ -1645,13 +1655,13 @@ void movingThings() {
             CHECK(r.shows("3 things"));
             r.frames(60);
             r.back();
-            r.to({"Remove all"});
+            r.to({"Take all away"}), r.press(cross), r.frames(3);
             CHECK(world().count(4) == 1);
             r.to({"Kept builds", "Build 1"});
             r.frames(200);
             CHECK(world().count(4) == 4);
             r.back();
-            r.to({"Remove all"});
+            r.to({"Take all away"}), r.press(cross), r.frames(3);
             r.to({"Kept builds"});
             world().setPlace(world().player, {900, 900, World::ground + 1});
             r.to({"Build 1"});
@@ -1668,7 +1678,7 @@ void movingThings() {
     r.disk = disk;
     r.play([&] {
         r.open();
-        r.to({"World", "Objects", "Kept builds"});
+        r.to({"World", "Build", "Kept builds"});
         CHECK(r.shows("3 things"));
     });
 }
@@ -1743,13 +1753,11 @@ void otherBodies() {
         world().setPlace(world().player, {100, 200, World::ground + 1}), lookTo(0, 14, -2);
         const Handle me = world().player, dog = world().make(3, 0x3333333333333333, {100, 210, World::ground + 1}, 0, 3), poor = world().make(3, 0x3333333333333333, {106, 210, World::ground + 1}, 0, 3);
         r.frames(10), r.open();
-        r.to({"People", "Animations", "By kind"}), r.press(cross), r.frames(20), r.press(cross), r.frames(60);
+        r.to({"Me", "Animations", "By kind"}), r.press(cross), r.frames(20), r.press(cross), r.frames(60);
         CHECK(r.me().clips == 1);
         world().stick[1] = 0, r.frames(60), world().stick[1] = 128;
         CHECK(world().calls[Fact::TasksStop] >= 1);
-        r.back(3);
-        r.to({"Take over a body"});
-        r.to({"Be who I look at"});
+        r.go({"People", "Take over a body", "Be who I look at"});
         CHECK(world().player == dog && world().extra(me).isFrozen && world().extra(me).isInvincible);
         const float before = world().place(dog).z;
         r.press(cross), r.frames(150), r.find("Leap"), r.press(cross), r.frames(25);
@@ -1760,12 +1768,19 @@ void otherBodies() {
         CHECK(world().extra(dog).fights == poor);
         r.frames(600);
         CHECK(!world().extra(dog).fights.low);
-        r.to({"Back to myself"}), r.frames(80);
+        r.back(), r.to({"Back to myself"}), r.frames(80);
         CHECK(world().player == me && !world().extra(me).isFrozen && !world().extra(me).isInvincible && world().memory(dog)); // the dog lives on
-        r.back();
-        // Clothes that were put on can be kept.
-        r.to({"Kept outfits", "Outfit 1"});
-        CHECK(r.shows("put something on"));
+        // As somebody else a whole outfit is kept, then replaced, then the slot is emptied.
+        r.set("Who I pick becomes", -1), r.to({"By kind", "Beach"}), r.press(cross), r.frames(60);
+        r.go({"Me", "Clothes", "My looks", "My look 1"}), r.frames(3);
+        CHECK(r.shows("kept"));
+        const int worn = world().calls[Fact::Wear];
+        r.press(cross), r.frames(60);
+        CHECK(world().calls[Fact::Wear] == worn + 1);
+        r.set("Pressing a kept one", 2), r.find("My look 1"), r.press(cross), r.frames(3);
+        CHECK(r.shows("press again")); // not at the first press
+        r.press(cross), r.frames(20);
+        CHECK(r.shows("free again") && r.shows("Bring it back"));
     });
 }
 
@@ -1786,7 +1801,7 @@ void yourVehicles() {
         world().setPlace(world().player, {300, 400, World::ground + 1});
         r.to({"Bring it here"});
         for (const Handle h : world().all(2)) CHECK(std::hypot(world().place(h).x - 300, world().place(h).y - 400) < 14);
-        r.set("Nothing hurts it", 1);
+        r.set("God mode for it", 1);
         for (const Handle h : world().all(2)) CHECK(world().extra(h).isInvincible);
         r.set("Which", 1);
         r.to({"Get in"});
@@ -1803,7 +1818,7 @@ void travelling() {
     Run r;
     r.play([&] {
         r.open();
-        r.to({"Travel", "To the waypoint"});
+        r.to({"Travel", "Teleport to the waypoint"});
         CHECK(r.shows("set one on the map first"));
         static uint8_t mark[0x200];
         const float at[2] = {1500, -900};
@@ -1832,35 +1847,33 @@ void theWorld() {
     Run r;
     r.play([&] {
         r.open();
-        r.to({"World", "Sky and sea"});
+        r.go({"World", "Sky and sea"});
         r.set("Weather", 1);
         CHECK(world().last[Fact::WeatherSet][0] == 0x614a1f91);
+        CHECK(r.shows("9 h")); // the time that it is
         r.set("Hour", -3);
-        CHECK(world().var<int>(Fact::Clock) == 9);
+        CHECK(world().var<int>(Fact::Clock) == 6);
         r.to({"Stop the clock"});
         r.frames(60);
         CHECK(world().last[Fact::ClockSpeed][0] == 0x7fffffff);
         r.set("Sea level", 3);
         r.frames(100);
-        r.back();
-        r.set("Slow motion", -15);
+        r.go({"Toys", "Time"}), r.set("Slow motion", -15);
         r.frames(5);
         CHECK(std::abs(world().gameSpeed - 0.25f) < 0.01f);
-        r.to({"Streets"});
+        r.go({"World", "Streets"});
         r.set("People", -4);
         r.frames(3);
         CHECK(world().last[Fact::PeopleNow][0] == 0);
         for (int i = 0; i < 10; i++) r.traffic(110 + 4.0f * static_cast<float>(i), 220);
-        r.to({"Make room"});
+        r.to({"Clear the road"});
         r.frames(60);
         CHECK(world().count(2) == 0);
-        r.back();
-        r.to({"Fun"});
+        r.go({"Toys", "Fun"});
         for (const char* n : {"Fireworks", "Money rain", "Party lights", "Raining bicycles"}) r.to({n});
         r.frames(400);
         CHECK(world().calls[Fact::Explode] > 3 && world().calls[Fact::FxAt] > 3 && world().calls[Fact::LightNow] > 100 && world().count(2) > 1);
-        r.back(2);
-        r.to({"Camera"});
+        r.go({"Camera"});
         for (int i = 0; i < 6; i++) r.set("Camera", 1), r.frames(80);
         CHECK(world().calls[Fact::CamMake] >= 1);
         r.set("Camera", 1); // free flight: the sticks are the camera's
@@ -2020,9 +2033,7 @@ void otherToys() {
         Handle car = r.drive(15);
         r.open();
         // Rewind
-        r.to({"Toys", "Rewind", "Remember"});
-        r.back(2);
-        r.to({"Toys", "Rewind"});
+        r.to({"Toys", "Time", "Rewind", "Remember"});
         r.find("Rewind now");
         for (int i = 0; i < 300; i++) world().extra(car).velocity = {0, 15, 0}, r.frames(1);
         const float far = world().place(car).y;
@@ -2032,9 +2043,8 @@ void otherToys() {
         r.press(cross);
         r.frames(3);
         CHECK(world().extra(car).velocity.y > 10);
-        r.back();
         // Snake
-        r.to({"Snake"});
+        r.go({"Toys", "Snake"});
         world().setPlace(car, {100, 1000, World::ground + 0.6f});
         std::vector<Handle> wagons;
         for (int i = 0; i < 6; i++) wagons.push_back(r.traffic(103.4f, 1020 + 25 * static_cast<float>(i)));
@@ -2047,7 +2057,7 @@ void otherToys() {
         r.to({"Snake"});
         for (const Handle h : wagons) world().destroy(h);
         // Time stop
-        r.find("Time stop");
+        r.go({"Toys", "Time"}), r.find("Time stop");
         world().extra(car).velocity = {}, world().setAngles(car, {0, 0, 0});
         const Handle still = r.traffic(world().place(car).x, world().place(car).y + 14, 9);
         r.press(cross);
@@ -2059,13 +2069,12 @@ void otherToys() {
         CHECK(!world().extra(still).isFrozen && world().extra(still).velocity.y > 14);
         world().destroy(still);
         r.frames(120);
-        // Red Sea
-        r.to({"Red Sea"});
+        r.go({"Toys", "Part the traffic"});
         world().setAngles(car, {0, 0, 0});
         const Handle ahead = r.traffic(world().place(car).x + 0.5f, world().place(car).y + 40);
         for (int i = 0; i < 120; i++) world().extra(car).velocity = {0, 15, 0}, r.frames(1);
         CHECK(std::abs(world().place(ahead).x - world().place(car).x) > 5);
-        r.to({"Red Sea"});
+        r.to({"Part the traffic"});
         world().destroy(ahead);
         // Echo
         world().setPlace(car, {300, 300, World::ground + 0.6f});
@@ -2079,7 +2088,7 @@ void otherToys() {
         const float y = world().place(copy).y;
         r.frames(30);
         CHECK(world().place(copy).y > y + 3 && std::abs(world().place(copy).x - 300) < 1);
-        r.to({"Clear"});
+        r.to({"Take them away"});
         CHECK(world().count(2) == 1);
         r.back();
         // Dominoes
@@ -2089,12 +2098,11 @@ void otherToys() {
         CHECK(world().count(2) == 13);
         r.to({"Tip the first"});
         r.frames(900);
-        r.to({"Clear"});
+        r.to({"Take them away"});
         r.frames(30);
         CHECK(world().count(2) == 1);
         r.back();
-        // Skipping stone
-        r.to({"Skipping stone"});
+        r.go({"Toys", "Games", "Skipping stone"});
         world().setPlace(car, {5000, 0, World::sea + 6}), world().extra(car).velocity = {0, 45, -2};
         r.frames(700);
         r.to({"Skipping stone"});
@@ -2103,7 +2111,7 @@ void otherToys() {
         world().setPlace(world().player, {100, 200, World::ground + 1});
         // Parade
         for (int i = 0; i < 8; i++) world().make(3, 0x3333333333333333, {100 + static_cast<float>(i % 3), 203 + static_cast<float>(i), World::ground + 1}, 0, 3);
-        r.to({"Parade"});
+        r.go({"Toys", "Fun", "Parade"});
         for (int i = 0; i < 400; i++) {
             V p = world().place(world().player);
             p.y += 0.025f, world().setPlace(world().player, p), r.me().velocity = {0, 1.5f, 0};
@@ -2114,7 +2122,7 @@ void otherToys() {
         CHECK(r.shows("PARADE") && world().calls[Fact::GoTo] > 20 && world().calls[Fact::ClipPlay] > 0);
         r.to({"Parade"});
         // Moments
-        r.to({"Moments", "Moment 1"});
+        r.go({"Toys", "Time", "Moments", "Moment 1"});
         world().setPlace(world().player, {900, 900, World::ground + 1}), world().stars = 0;
         r.press(cross);
         r.frames(250);
@@ -2147,7 +2155,7 @@ void dominoes() {
         printf("      dominoes: %d frames from the first to the last, at most %d for one, %d hanging\n", wentAt.back() - wentAt[0], longest, world().leansOnHeld);
         CHECK(wentAt[0] >= 0 && wentAt.back() > wentAt[0] && longest < 40 && world().leansOnHeld <= 2);
         for (const Handle h : line) CHECK(world().extra(h).angles.x < 0.1f);
-        r.find("Clear"), r.press(cross), r.frames(30);
+        r.find("Take them away"), r.press(cross), r.frames(30);
         CHECK(world().count(2) == 1);
     });
 }
@@ -2334,7 +2342,7 @@ void gravityGun() {
         const Handle man = world().make(3, 0x3333333333333333, {120, 200, World::ground + 1}, 0, 3);
         r.open();
         r.to({"Toys", "Gravity gun", "Gravity gun"});
-        r.press(circle, 60), r.frames(60); // closed: the menu needs neither L2 nor R2
+        r.press(circle, 80), r.frames(60); // closed: the menu needs neither L2 nor R2
         const auto hold = [&](uint32_t buttons, int frames) { world().buttons = buttons, r.frames(frames); };
         world().var<V>(Fact::CameraAhead) = {0, 1, 0, 0};
         hold(r2, 5);
@@ -2378,7 +2386,7 @@ void tornado() {
         for (int i = 0; i < 6; i++) people.push_back(world().make(3, 0x3333333333333333, {92 + 3 * static_cast<float>(i), 242, World::ground + 1}, 0, 3));
         r.open();
         r.to({"Toys", "Tornado"});
-        r.set("Goes", 2), r.to({"Tornado"});
+        r.set("Where it goes", 2), r.to({"Tornado"});
         std::map<Handle, float> top;
         float mine = 0, fastest = 0;
         for (int i = 0; i < 1500; i++) {
@@ -2396,7 +2404,7 @@ void tornado() {
         CHECK(world().count(4) == 32 && world().calls[Fact::WeatherSet] == 1);
         for (const Handle h : world().all(4)) CHECK(!world().extra(h).hasCollision && world().place(h).z >= World::ground);
         // With us, and we are not safe from it any more.
-        r.set("Goes", 1), r.find("Takes me too"), r.press(cross);
+        r.set("Where it goes", 1), r.find("Takes me too"), r.press(cross);
         for (int i = 0; i < 1500; i++) r.frames(1), mine = std::max(mine, world().place(car).z - World::ground);
         CHECK(mine > 15);
         r.find("Tornado"), r.press(cross), r.frames(40);
@@ -2426,7 +2434,7 @@ void bowling() {
     r.play([&] {
         const Handle car = r.drive();
         r.open();
-        r.to({"Toys", "Car bowling", "Set up the pins"});
+        r.to({"Toys", "Games", "Car bowling", "Set up the pins"});
         r.frames(700);
         std::vector<Handle> pins;
         for (const Handle h : world().all(2)) if (!(h == car)) pins.push_back(h);
@@ -2476,14 +2484,14 @@ void bowlingByHand() {
             world().freesAfter = late;
             r.open();
             r.to({"Toys", "Gravity gun", "Gravity gun"}), r.press(circle), r.frames(10);
-            r.to({"Car bowling", "Set up the pins"});
+            r.to({"Games", "Car bowling", "Set up the pins"});
             r.frames(700);
             std::vector<Handle> pins = world().all(2);
             CHECK(pins.size() == 10);
             const auto standing = [&] { return std::ranges::count_if(pins, [](Handle h) { return world().extra(h).isFrozen && world().extra(h).angles.x > 1.5f; }); };
             CHECK(standing() == 10);
             const float first = world().place(std::ranges::min(pins, {}, [](Handle h) { return world().place(h).y; })).y;
-            r.press(circle, 60), r.frames(60);
+            r.press(circle, 80), r.frames(60);
             const auto hold = [&](uint32_t buttons, int frames) { world().buttons = buttons, r.frames(frames); };
             const Handle ball = r.traffic(100, first - 30);
             world().var<V>(Fact::CameraAhead) = {0, 1, 0, 0};
@@ -2513,7 +2521,7 @@ void flyingCar() {
         const Handle car = r.drive(10);
         r.open();
         r.to({"Toys", "Flying car", "Flying car"});
-        r.press(circle, 60), r.frames(60);
+        r.press(circle, 80), r.frames(60);
         const auto stick = [&](int x, int y, uint32_t buttons, int frames) {
             world().stick[0] = static_cast<uint8_t>(x), world().stick[1] = static_cast<uint8_t>(y), world().buttons = buttons;
             r.frames(frames);
@@ -2641,47 +2649,50 @@ void superpowers() {
 }
 
 void convoy() {
-    Run r;
-    const int people = world().count(3);
-    r.play([&] {
-        const Handle car = r.drive();
-        const auto others = [&] {
-            std::vector<Handle> list;
-            for (const Handle h : world().all(2)) if (!(h == car)) list.push_back(h);
-            return list;
-        };
-        const auto apart = [](Handle a, Handle b) { const V p = world().place(a), q = world().place(b); return std::hypot(p.x - q.x, p.y - q.y); };
-        r.open();
-        r.to({"Vehicles", "Convoy", "Call the convoy"}), r.frames(400);
-        CHECK(world().count(2) == 4 && world().count(3) == people + 3);
-        // From standing to 45 m/s, through bends, then hard on the brakes: never far behind, never close.
-        float speed = 0, heading = 0, farthest = 0, closest = 1e9f;
-        const auto go = [&](int frames, float to, float wheel) {
-            for (int i = 0; i < frames; i++) {
-                speed += std::clamp(to - speed, -0.25f, 0.12f), heading += wheel * 0.016f;
-                world().setAngles(car, {0, 0, heading}), world().extra(car).velocity = {-std::sin(heading) * speed, std::cos(heading) * speed, 0};
-                r.frames(1);
-                for (const Handle h : others()) farthest = std::max(farthest, apart(h, car)), closest = std::min(closest, apart(h, car));
-            }
-        };
-        go(300, 20, 0), go(300, 45, 0.15f), go(300, 45, -0.2f), go(250, 0, 0), go(100, 0, 0);
-        printf("      convoy: %.1f to %.1f m away\n", closest, farthest);
-        CHECK(farthest < 75 && closest > 6);
-        const auto list = others();
-        for (const Handle a : list) for (const Handle b : list) if (!(a == b)) CHECK(apart(a, b) > 6);
-        // On foot they stop, and do not roll into the player.
-        world().sit(world().player, {}), r.frames(200);
-        for (const Handle h : list) CHECK(std::hypot(world().extra(h).velocity.x, world().extra(h).velocity.y) < 1.5f && !world().extra(h).isInvincible);
-        CHECK(world().passes.empty());
-        world().sit(world().player, car), r.frames(60);
-        // Everybody goes: the drivers, and those who rode along with the police.
-        r.to({"Police backup"}), r.frames(500);
-        CHECK(world().count(2) == 6 && world().count(3) == people + 7);
-        go(200, 20, 0);
-        r.to({"Send them away"}), r.frames(60);
-        CHECK(world().count(2) == 1 && world().count(3) == people);
-    });
-    CHECK(world().count(3) == people && world().passes.empty());
+    for (const bool works : {true, false}) {
+        Run r;
+        const int people = world().count(3);
+        r.play([&] {
+            world().followingWorks = works;
+            const Handle car = r.drive();
+            const auto others = [&] {
+                std::vector<Handle> list;
+                for (const Handle h : world().all(2)) if (!(h == car)) list.push_back(h);
+                return list;
+            };
+            const auto apart = [](Handle a, Handle b) { const V p = world().place(a), q = world().place(b); return std::hypot(p.x - q.x, p.y - q.y); };
+            r.open();
+            r.to({"Vehicles", "Convoy", "Call the convoy"}), r.frames(400);
+            CHECK(world().count(2) == 4 && world().count(3) == people + 3);
+            const int pushes = world().calls[Fact::SetVelocity], moves = world().calls[Fact::SetPlace];
+            // From standing to 45 m/s, then hard on the brakes: they keep up, and none runs into the player.
+            float speed = 0, farthest = 0, closest = 1e9f;
+            const auto go = [&](int frames, float to) {
+                for (int i = 0; i < frames; i++) {
+                    speed += std::clamp(to - speed, -0.2f, 0.1f), world().extra(car).velocity = {0, speed, 0};
+                    r.frames(1);
+                    for (const Handle h : others()) farthest = std::max(farthest, apart(h, car)), closest = std::min(closest, apart(h, car));
+                }
+            };
+            go(400, 20), go(700, 45), go(400, 0);
+            printf("      convoy: %.1f to %.1f m away\n", closest, farthest);
+            CHECK(farthest < (works ? 60 : 160) && closest > 5); // it takes a while to see that escorting does not work
+            // They really drive: nobody pushes or moves them.
+            CHECK(world().calls[Fact::SetVelocity] == pushes && world().calls[Fact::SetPlace] == moves);
+            if (works) CHECK(world().last[Fact::DriveEscort][8] == 0x11023c);
+            // On foot they brake, and do not roll on to where they were sent last.
+            world().sit(world().player, {}), r.frames(100);
+            CHECK(world().calls[Fact::DriveBrake] == 3);
+            for (const Handle h : others()) CHECK(world().extra(h).pace == 0);
+            world().sit(world().player, car), r.frames(60);
+            // Everybody goes: the drivers, and those who rode along with the police.
+            r.to({"Police backup"}), r.frames(500);
+            CHECK(world().count(2) == 6 && world().count(3) == people + 7);
+            r.to({"Take them away"}), r.frames(60);
+            CHECK(world().count(2) == 1 && world().count(3) == people);
+        });
+        CHECK(world().count(3) == people && r.console.logHas("escorting does not work") == !works);
+    }
 }
 
 void autopilot() {
@@ -2689,26 +2700,31 @@ void autopilot() {
     r.play([&] {
         const Handle car = r.drive(10);
         r.open();
-        r.to({"Tuning"}), r.set("Autopilot", 1);
+        r.to({"This car", "Autopilot"}), r.set("How it drives", 1);
+        const int pushes = world().calls[Fact::SetVelocity];
         r.to({"Just drive"});
-        const Handle ahead = r.traffic(101, world().place(car).y + 40, 5);
-        world().extra(car).velocity = {0, 10, 0};
-        // The engine of the pretended game does nothing by itself, so at least it does not roll out.
-        const auto roll = [&](int frames) { for (int i = 0; i < frames; i++) world().extra(car).velocity.y *= 1 + 0.2f * 0.016f, r.frames(1); };
-        CHECK(world().last[Fact::DriveAround][5] == 0x1c023c && world().calls[Fact::DriveRace] == 1);
-        roll(500);
-        CHECK(world().extra(car).velocity.y > 30 && world().extra(car).velocity.y < 47);
-        CHECK(std::abs(world().place(ahead).x - 100) > 4);
-        // Where the game brakes for a bend it is not pushed on.
-        for (int i = 0; i < 40; i++) world().extra(car).velocity.y -= 0.2f, r.frames(1);
-        const float slow = world().extra(car).velocity.y;
-        roll(20);
-        CHECK(world().extra(car).velocity.y <= slow + 0.01f);
+        CHECK(world().last[Fact::DriveAround][5] == 0x11023c && std::bit_cast<float>(static_cast<uint32_t>(world().last[Fact::DriveAround][4])) == 45);
+        CHECK(std::bit_cast<float>(static_cast<uint32_t>(world().last[Fact::DriveRace][2])) == 1);
+        // Another way of driving counts at once.
+        r.set("How it drives", 1), r.frames(100);
+        CHECK(world().last[Fact::DriveAround][5] == 0x11033c && std::bit_cast<float>(static_cast<uint32_t>(world().last[Fact::DriveSpeed][2])) == 65);
+        r.set("How it drives", 1), r.frames(100);
+        CHECK(world().last[Fact::DriveAround][5] == 0x104087);
+        CHECK(world().calls[Fact::SetVelocity] == pushes); // the game drives, and nobody helps
         world().stick[0] = 255, r.frames(5), world().stick[0] = 128;
         CHECK(world().calls[Fact::TasksStop] >= 1);
-        const float own = world().extra(car).velocity.y;
-        roll(100);
-        CHECK(world().extra(car).velocity.y <= own + 0.01f);
+        const int asked = world().calls[Fact::DriveSpeed];
+        r.frames(200);
+        CHECK(world().calls[Fact::DriveSpeed] == asked);
+        // To a place: it says so when it is there.
+        static uint8_t mark[0x200];
+        const V at = world().place(car);
+        const float to[2] = {at.x, at.y + 60};
+        std::memcpy(mark + 0xd0, to, 8), world().var<uint8_t*>(Fact::Waypoint) = mark;
+        r.to({"Drive me to the waypoint"}), r.frames(20);
+        CHECK(!r.shows("you are there"));
+        world().setPlace(car, {to[0], to[1] - 5, at.z}), r.frames(10);
+        CHECK(r.shows("you are there"));
     });
 }
 
@@ -2773,7 +2789,7 @@ void rewindTwice() {
     Run r;
     r.play([&] {
         const Handle car = r.drive(15);
-        r.open(), r.to({"Toys", "Rewind", "Remember"}), r.back(), r.to({"Rewind"});
+        r.open(), r.to({"Toys", "Time", "Rewind", "Remember"});
         for (int round = 0; round < 3; round++) {
             for (int i = 0; i < 500; i++) world().extra(car).velocity = {0, 15, 0}, r.frames(1);
             const float far = world().place(car).y;
@@ -2781,10 +2797,10 @@ void rewindTwice() {
             CHECK(!r.shows("s left") && world().place(car).y < far - 60);
         }
         // Switched off it stays off, whatever the thumb does.
-        r.find("Remember"), r.press(cross), r.back(3);
+        r.find("Remember"), r.press(cross), r.back(4);
         for (int i = 0; i < 2; i++) world().buttons = left, r.frames(4), world().buttons = 0, r.frames(4);
         world().sit(world().player, {}), r.frames(60);
-        r.open(), r.to({"Toys", "Rewind"});
+        r.open(), r.to({"Toys", "Time", "Rewind"});
         CHECK(r.shows("Start remembering"));
     });
 }
@@ -2798,7 +2814,7 @@ void fightsOurWay() {
         for (int i = 0; i < 6; i++) people.push_back(world().make(3, 0x3333333333333333, {90 + 3 * static_cast<float>(i), 212, World::ground + 1}, 0, 3));
         const Handle car = r.traffic(112, 215), driver = people[0];
         world().sit(driver, car);
-        r.open(), r.to({"World", "Chaos", "Zombies"}), r.frames(60);
+        r.open(), r.to({"Toys", "Chaos", "Zombies"}), r.frames(60);
         CHECK(!world().extra(driver).car.low); // out, and it stays that way
         r.frames(900);
         CHECK(!world().extra(driver).car.low && r.me().health < 80 && world().calls[Fact::Hurt] >= 3);
@@ -2817,7 +2833,7 @@ void doorsAndSwitches() {
     r.play([&] {
         const Handle car = r.drive();
         r.open();
-        r.to({"Tuning", "Doors and switches", "Engine off"}), r.frames(40);
+        r.to({"This car", "Doors and switches", "Engine off"}), r.frames(40);
         CHECK(world().extra(car).engine == 0 && world().calls[Fact::CarEngine] >= 1);
         r.to({"Engine off"});
         CHECK(world().extra(car).engine == 1);
@@ -2839,7 +2855,7 @@ void underWater() {
     r.play([&] {
         const Handle car = r.drive(0, {4100, 200, World::sea});
         const auto at = [&] { return world().place(car); };
-        r.open(), r.to({"Tuning"}), r.set("Under water", 1), r.frames(400);
+        r.open(), r.to({"This car"}), r.set("Under water", 1), r.frames(400);
         CHECK(at().z < -28.5f && world().extra(car).engine == 1 && world().calls[Fact::Breath] > 3);
         const V from = at();
         world().stick[5] = 255, r.frames(300), world().stick[5] = 0;
@@ -2856,7 +2872,7 @@ void ufo() {
     Run r;
     r.play([&] {
         const Handle car = r.drive();
-        r.open(), r.to({"Toys", "UFO", "UFO"}), r.frames(400);
+        r.open(), r.to({"Toys", "Flying car", "UFO"}), r.frames(400);
         CHECK(world().count(4) == 10 && world().extra(car).alpha == 0);
         int attached = 0;
         for (const Handle h : world().all(4)) attached += world().extra(h).attachedTo == car && !world().extra(h).isSolidWhenAttached;
@@ -2882,7 +2898,7 @@ void chaos() {
         for (int i = 0; i < 8; i++) cars.push_back(r.traffic(70 + 8 * static_cast<float>(i), 235));
         const auto count = [](const std::vector<Handle>& list, auto what) { return std::ranges::count_if(list, [&](Handle h) { return world().memory(h) && what(world().extra(h), world().place(h)); }); };
         r.open();
-        r.to({"World", "Chaos", "Zombies"}), r.frames(500);
+        r.to({"Toys", "Chaos", "Zombies"}), r.frames(500);
         CHECK(count(people, [](Extra& e, V) { return e.isDrunk && e.isCalm && e.fights.low; }) == 12 && r.shows("ZOMBIES"));
         CHECK(count(people, [](Extra& e, V) { return e.fights == world().player; }) >= 3);
         r.to({"Zombies"}), r.frames(100);
@@ -2914,9 +2930,251 @@ void chaos() {
         CHECK(count(cars, [](Extra& e, V) { return e.isBurning; }) == 8 && count(people, [](Extra& e, V) { return e.isBurning; }) == 12 && !r.me().isBurning);
         r.to({"Blow it all up"}), r.frames(150);
         CHECK(count(cars, [](Extra& e, V) { return e.isDead; }) == 8);
-        r.to({"Everybody gone"}), r.frames(400);
+        r.to({"Clear the street"}), r.frames(400);
         CHECK(world().count(2) == 0 && world().count(3) == before - 12);
     });
+}
+
+// What the check of 29 December found. Each one failed before it was repaired.
+void allOff() {
+    Run r;
+    r.play([&] {
+        world().mayAttackMe = true;
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        const Handle car = r.drive();
+        r.open();
+        r.to({"Vehicles", "Convoy"}), r.set("How many", 3), r.to({"Call the convoy"}), r.frames(900), r.back(2);
+        world().sit(world().player, {}), world().setPlace(world().player, {100, 200, World::ground + 1}), world().destroy(car);
+        const int before = world().count(3) - 6;
+        r.to({"People", "Bodyguards", "Call them"}), r.frames(400), r.back(2);
+        r.to({"People", "Enemies"}), r.set("How many", 8), r.to({"Send a squad"}), r.frames(500), r.back();
+        std::vector<Handle> people;
+        for (int i = 0; i < 12; i++) people.push_back(world().make(3, 0x3333333333333333, {90 + 3 * static_cast<float>(i), 225, World::ground + 1}, 0, 3));
+        r.go({"Toys", "Chaos", "Zombies"}), r.frames(400);
+        CHECK(world().count(2) == 6 && std::ranges::count_if(people, [](Handle h) { return world().extra(h).isDrunk; }) == 12);
+        r.go({"Settings", "Everything off"}), r.frames(3);
+        CHECK(world().count(2) == 6); // it asks first
+        r.press(cross), r.frames(200);
+        CHECK(world().count(2) == 0 && world().count(3) == before + 12);
+        for (const Handle h : people) CHECK(!world().extra(h).isDrunk && !world().extra(h).isCalm && !world().extra(h).fights.low);
+    });
+}
+
+void cancelledInTime() {
+    Run r;
+    const int people = world().count(3);
+    r.play([&] {
+        world().mayAttackMe = true;
+        const Handle car = r.drive();
+        r.open();
+        // Nothing of it comes, however early it is called off.
+        r.to({"Vehicles", "Convoy"}), r.find("Call the convoy"), r.press(cross), r.find("Take them away"), r.press(cross), r.frames(600);
+        CHECK(world().count(2) == 1 && world().count(3) == people);
+        r.back(2);
+        world().sit(world().player, {}), world().extra(car).driver = {}, world().setPlace(world().player, {130, 200, World::ground + 1});
+        r.to({"People", "Bodyguards"}), r.find("Call them"), r.press(cross), r.back(), r.to({"Your people"}), r.find("Take everybody away"), r.press(cross), r.press(cross), r.frames(600);
+        CHECK(world().count(3) == people);
+        r.go({"World", "Build", "By kind", "Ramps"}), r.press(cross), r.back(2), r.find("Take all away"), r.press(cross), r.press(cross), r.frames(300);
+        CHECK(world().count(4) == 0);
+        r.go({"People", "Enemies"}), r.find("Send a squad"), r.press(cross), r.frames(8), r.find("Take them away"), r.press(cross), r.frames(300);
+        CHECK(world().count(3) == people);
+        r.go({"Toys", "Games", "Survival"}), r.frames(900);
+        CHECK(world().count(3) > people && r.shows("WAVE"));
+        r.to({"Survival"}), r.frames(60);
+    });
+}
+
+void nobodyThere() {
+    Run r;
+    r.play([&] {
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        r.open(), r.to({"Me", "Clothes", "Single clothes"}), r.set("Kind", 1), r.set("Piece", 1), r.frames(60);
+        const Handle me = world().player;
+        auto& loading = world().var<int32_t>(Fact::Loading);
+        // Loading, and the body is gone; then a moment without any player at all.
+        loading = 1, world().player = {}, r.frames(60);
+        CHECK(world().shownFigures() == 0);
+        world().buttons = cross, r.frames(5);
+        CHECK(world().seenByGame == cross); // the game has its buttons back
+        world().buttons = 0, r.frames(5);
+        const int worn = world().calls[Fact::Wear];
+        loading = 0, r.frames(60);
+        world().player = me, r.frames(60);
+        CHECK(world().shownFigures() > 0 && r.shows("Colour") && world().calls[Fact::Wear] == worn);
+    });
+}
+
+void settingsAreKept() {
+    { // from a later build: what this one does not know stays
+        Run r;
+        const std::vector<uint8_t> more = {1, 2, 3, 4, 5, 6, 7, 8};
+        chancla::Saved s;
+        std::memcpy(&s, r.disk.data(), sizeof s);
+        s.car[2].model = 0x1111111111111111, s.bytes = sizeof s + 8;
+        r.disk.assign(reinterpret_cast<uint8_t*>(&s), reinterpret_cast<uint8_t*>(&s) + sizeof s), r.disk.insert(r.disk.end(), more.begin(), more.end());
+        s.check = chancla::Saved::sumOf(r.disk.data(), s.bytes), std::memcpy(r.disk.data(), &s, 16);
+        r.play([&] { r.open(), r.to({"Settings"}), r.set("Colour", 1), r.frames(100); });
+        CHECK(r.disk.size() == sizeof s + 8 && std::equal(more.begin(), more.end(), r.disk.end() - 8) && chancla::Saved::isLonger(r.disk.data(), r.disk.size()));
+        std::memcpy(&s, r.disk.data(), sizeof s);
+        CHECK(s.car[2].model == 0x1111111111111111 && s.option[1] == 1);
+    }
+    { // damaged: put aside, never thrown away
+        Run r;
+        r.disk[500] ^= 1;
+        const auto before = r.disk;
+        r.play([&] { r.open(), r.frames(20); });
+        CHECK(r.console.aside == before && r.console.noticeHas("put aside"));
+    }
+}
+
+void twoFromTheGarage() {
+    Run r;
+    chancla::Saved s;
+    std::memcpy(&s, r.disk.data(), sizeof s);
+    s.option[7] = s.option[8] = 0; // stand beside them, and both stay
+    s.car[0].model = 0x1111111111111111, s.car[0].parts = 1, s.car[0].part[0] = 0xaaaa1111;
+    s.car[1].model = 0x2222222222222222, s.car[1].parts = 1, s.car[1].part[0] = 0xbbbb2222;
+    s.seal(), std::memcpy(r.disk.data(), &s, sizeof s);
+    r.play([&] {
+        r.open(), r.to({"Vehicles", "My garage"});
+        r.find("Car 1"), r.press(cross), r.press(down, 2), r.press(cross), r.frames(400);
+        CHECK(world().count(2) == 2);
+        for (const Handle h : world().all(2)) {
+            const bool isFirst = world().modelOf(h) == 0x1111111111111111;
+            CHECK(world().extra(h).parts.contains(isFirst ? 0xaaaa1111 : 0xbbbb2222) && !world().extra(h).parts.contains(isFirst ? 0xbbbb2222 : 0xaaaa1111));
+        }
+    });
+}
+
+void behindTheDead() {
+    Run r;
+    r.play([&] {
+        world().mayAttackMe = true;
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        std::vector<Handle> people;
+        for (int i = 0; i < 6; i++) world().extra(world().make(3, 0x3333333333333333, {98 + static_cast<float>(i), 203, World::ground + 1}, 0, 3)).isDead = true;
+        for (int i = 0; i < 12; i++) people.push_back(world().make(3, 0x3333333333333333, {90 + 3 * static_cast<float>(i), 225, World::ground + 1}, 0, 3));
+        r.open(), r.to({"Toys", "Chaos", "Zombies"}), r.frames(400);
+        for (const Handle h : people) CHECK(world().extra(h).isDrunk);
+        r.to({"Zombies"}), r.frames(200);
+        r.go({"World", "Streets", "Everybody runs"}), r.frames(300);
+        for (const Handle h : people) CHECK(world().extra(h).isFleeing);
+        r.to({"Everybody runs"}), r.frames(100);
+        // Drivers are of the traffic. The walkers behind them go.
+        for (int i = 0; i < 20; i++) world().sit(world().make(3, 0x3333333333333333, {95, 205, World::ground + 1}, 0, 3), r.traffic(85 + 1.5f * static_cast<float>(i), 210));
+        r.set("People", -4), r.frames(400);
+        for (const Handle h : people) CHECK(!world().memory(h));
+        CHECK(world().count(2) == 20);
+    });
+}
+
+// Two powers that want the same thing, and what is left when one of them ends.
+void powersThatMeet() {
+    Run r;
+    r.play([&] {
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        const Handle me = world().player;
+        // God mode and no clip on, then somebody else: one's own body stays held and safe.
+        const Handle other = world().make(3, 0x3333333333333333, {100, 210, World::ground + 1}, 0, 3);
+        r.open(), r.go({"Me", "God mode"});
+        lookTo(0, 14, -2);
+        r.go({"People", "Take over a body", "Be who I look at"}), r.frames(150);
+        CHECK(world().player == other && world().extra(me).isInvincible && world().extra(me).isFrozen);
+        // The story calls: back into it.
+        world().var<uint8_t>(Fact::Mission) = 1, r.frames(20);
+        CHECK(world().player == me && !world().extra(me).isFrozen);
+        world().var<uint8_t>(Fact::Mission) = 0, r.frames(120);
+        // The story gives the player another character meanwhile: the old one is free.
+        world().setPlace(other, {100, 210, World::ground + 1}), world().setPlace(me, {100, 200, World::ground + 1});
+        r.to({"Be who I look at"}), r.frames(150);
+        CHECK(world().player == other);
+        const Handle lucia = world().make(3, 0x6b13b6b43f959856, {130, 200, World::ground + 1}, 0, 7);
+        world().player = lucia, r.frames(30);
+        CHECK(world().player == lucia && !world().extra(me).isFrozen && !world().extra(me).isInvincible);
+        world().player = me, r.back(2);
+        r.go({"Me", "God mode"});
+
+        // No clip accepts that somebody else moved the player, and lets nobody fall to death.
+        r.go({"Me", "Superpowers", "No clip"}), r.go({"Travel", "Places"}), r.press(cross), r.frames(20), r.press(cross), r.frames(800); // no ground is found there, which takes a while
+        const V p = world().place(me);
+        CHECK(std::hypot(p.x - 100, p.y - 200) > 50);
+        r.back(3);
+        world().setPlace(me, {200, 200, World::ground + 80}), r.frames(10);
+        r.go({"Me", "Superpowers", "No clip"}), r.frames(3);
+        CHECK(r.me().flags[1049] && world().place(me).z > World::ground + 60); // nothing happens to whoever falls with this one
+        r.frames(400);
+        CHECK(world().place(me).z < World::ground + 1.6f && !r.me().isFrozen);
+        r.back(2);
+
+        // Dominoes stand still already. Time stop must not let go of them.
+        r.go({"Toys", "Dominoes", "Build"}), r.frames(500);
+        const auto standing = [] { return std::ranges::count_if(world().all(2), [](Handle h) { return world().extra(h).isFrozen; }); };
+        const auto before = standing();
+        r.go({"Toys", "Time", "Time stop"}), r.frames(100), r.to({"Time stop"}), r.frames(60);
+        CHECK(before == 12 && standing() == 12);
+        r.go({"Toys", "Dominoes", "Take them away"}), r.frames(60);
+
+        // A moment brings its own stars and weather, fewer than now as well.
+        world().stars = 0;
+        r.go({"World", "Sky and sea"}), r.set("Weather", 3), r.back(2);
+        r.go({"Toys", "Time", "Moments"}), r.find("Moment 1"), r.press(cross), r.frames(20);
+        world().stars = 3;
+        r.back(2), r.go({"World", "Sky and sea"}), r.set("Weather", 2), r.back(2);
+        r.go({"Toys", "Time", "Moments"}), r.find("Moment 1"), r.press(cross), r.frames(400);
+        CHECK(world().stars == 0);
+        r.back(2), r.go({"World", "Sky and sea"}), CHECK(r.shows("Overcast")), r.set("Weather", -3), r.back(2);
+
+        // What was chosen for one vehicle does not go onto the next one.
+        const Handle a = r.drive();
+        r.go({"This car", "Stance"}), r.set("Height", 5), r.frames(5);
+        world().sit(me, {}), world().extra(a).driver = {};
+        const Handle b = r.drive(0, {140, 200, World::ground + 0.6f});
+        r.frames(20), r.set("Camber", 1), r.frames(5);
+        CHECK(world().extra(b).parts.size() == 1);
+    });
+}
+
+int quickNumber(const std::string& page, const std::string& row) {
+    uint32_t h = 0;
+    const auto more = [&](const std::string& t) { for (const char c : t) h += static_cast<uint8_t>(std::tolower(c)), h += h << 10, h ^= h >> 6; h += h << 3, h ^= h >> 11, h += h << 15; };
+    more(page), more(row);
+    return static_cast<int>(h);
+}
+// What was set in build 15 works in the new places too.
+void movedRows() {
+    Run r;
+    chancla::Saved s;
+    std::memcpy(&s, r.disk.data(), sizeof s);
+    s.option[20] = quickNumber("Me", "Fill the vest"), s.option[21] = quickNumber("Toys", "Time stop"), s.option[22] = quickNumber("Moments", "Replace 1");
+    s.look[0] = {0x3333333333333333, 77, 0}, s.look[4] = {0x4444444444444444, 0, 0};
+    const auto size = static_cast<uint32_t>(offsetof(chancla::Saved, dress) + 4 * sizeof(chancla::SavedDress)); // as build 15 wrote it
+    s.bytes = size, s.check = s.sum(size);
+    r.disk.assign(reinterpret_cast<uint8_t*>(&s), reinterpret_cast<uint8_t*>(&s) + size);
+    r.play([&] {
+        world().buttons = r1, r.frames(3), world().buttons = r1 | right, r.frames(4), world().buttons = 0, r.frames(20);
+        CHECK(r.shows("TIME STANDS STILL"));
+        world().buttons = r1, r.frames(3), world().buttons = r1 | right, r.frames(4), world().buttons = 0, r.frames(20);
+        r.open(), r.to({"Settings", "Buttons", "Quick buttons"});
+        CHECK(r.shows("Armour") && r.shows("Time stop") && r.shows("free"));
+        // A grey row says why, and that is no problem to report.
+        r.go({"This car", "Repair"}), r.frames(3);
+        CHECK(r.shows("Sit in a vehicle first") && !r.console.logHas("N1"));
+        const Handle car = r.drive();
+        r.frames(60), r.to({"Repair"});
+        CHECK(world().calls[Fact::CarFix] == 1 && car.low);
+        // A page opens where it was left.
+        r.find("Under water"), r.back(), r.to({"This car"});
+        CHECK(world().chosenRow() == "Under water");
+        // Nothing that cannot be undone at the first press.
+        r.go({"Toys", "Games", "Clear all records"}), r.frames(3);
+        CHECK(r.shows("press again"));
+        r.frames(300), r.press(cross), r.frames(3);
+        CHECK(r.shows("press again")); // too late, so it asks once more
+        r.press(cross), r.frames(3);
+        CHECK(r.shows("start again"));
+    });
+    const chancla::Saved now = r.kept();
+    CHECK(now.look[0].model == 0 && now.look[4].model == 0 && now.dress[0].model == 0x3333333333333333 && now.dress[0].outfit == 77 && now.dress[1].model == 0x4444444444444444 && now.option[22] == 0);
 }
 
 void enemies() {
@@ -2928,11 +3186,11 @@ void enemies() {
         const auto fighting = [] { std::vector<Handle> all; for (const Handle h : world().all(3)) if (world().extra(h).fights == world().player && !world().extra(h).isDead) all.push_back(h); return all; };
         r.open();
         r.to({"World", "Police on the map"}), r.frames(60);
-        r.to({"Enemies", "Send a squad"}), r.frames(300);
+        r.go({"People", "Enemies", "Send a squad"}), r.frames(300);
         CHECK(fighting().size() == 4 && world().blips.size() == 4 && world().calls[Fact::WeaponEquipB] == 4);
         r.to({"Take them away"}), r.frames(10);
         CHECK(world().count(3) == before && world().blips.empty());
-        r.to({"Survival"}), r.frames(750);
+        r.go({"Toys", "Games", "Survival"}), r.frames(750);
         CHECK(fighting().size() == 3 && r.shows("WAVE"));
         for (const Handle h : fighting()) world().extra(h).isDead = true;
         r.frames(20), CHECK(world().blips.empty());
@@ -2982,13 +3240,13 @@ void lockedDoors() {
         for (const auto& o : chancla::tables::objectRows) if (std::strcmp(chancla::tables::pool + chancla::tables::objectGroups[o.group], "Doors and windows") == 0) gate = o.key;
         const Handle door = world().make(4, gate, {100, 203, World::ground}, 0, 3), ramp = world().make(4, doorKey, {102, 201, World::ground}, 0, 3);
         r.open();
-        r.to({"Travel", "Doors are no obstacle"}), r.frames(40);
+        r.to({"Travel", "Walk through doors"}), r.frames(40);
         CHECK(!world().extra(door).hasCollision && world().extra(ramp).hasCollision);
         world().setPlace(world().player, {100, 220, World::ground + 1}), r.frames(40);
         CHECK(world().extra(door).hasCollision && world().extra(door).alpha == 255);
         world().setPlace(world().player, {100, 201, World::ground + 1}), r.frames(40);
         CHECK(!world().extra(door).hasCollision);
-        r.to({"Doors are no obstacle"}), r.frames(40);
+        r.to({"Walk through doors"}), r.frames(40);
         CHECK(world().extra(door).hasCollision);
     });
 }
@@ -3024,8 +3282,8 @@ void quickButton() {
     r.play([&] {
         const Handle car = r.drive(15);
         r.press(left), r.press(left), r.frames(60); // it does not switch remembering on by itself
-        r.open(), r.to({"Toys", "Rewind"}), CHECK(r.shows("Start remembering"));
-        r.to({"Remember"}), r.press(circle, 60), r.frames(60);
+        r.open(), r.to({"Toys", "Time", "Rewind"}), CHECK(r.shows("Start remembering"));
+        r.to({"Remember"}), r.press(circle, 80), r.frames(60);
         for (int i = 0; i < 200; i++) world().extra(car).velocity = {0, 15, 0}, r.frames(1);
         const float far = world().place(car).y;
         world().buttons = left;
@@ -3140,10 +3398,10 @@ void longSession() {
         const Handle car = r.drive(14);
         r.open();
         r.to({"Me", "God mode"}), r.back();
-        r.to({"Tuning", "Unbreakable"}), r.back();
-        r.to({"Toys", "Rewind", "Remember"}), r.back();
-        r.to({"Red Sea"}), r.to({"Ramp car", "Ramp car"});
-        r.press(circle, 60), r.frames(60);
+        r.to({"This car", "God mode for it"}), r.back();
+        r.to({"Toys", "Time", "Rewind", "Remember"}), r.back(2);
+        r.to({"Part the traffic"}), r.to({"Ramp car", "Ramp car"});
+        r.press(circle, 80), r.frames(60);
         std::mt19937 dice(7);
         for (int second = 0; second < 2400; second++) {
             world().extra(car).velocity = {0, 14, 0};
@@ -3236,7 +3494,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"aim lock", aimLock}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"aim lock", aimLock}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

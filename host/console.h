@@ -68,6 +68,7 @@ public:
     // The one file with settings, favourites and all that is kept.
     virtual size_t readSaved(void* to, size_t size) = 0; // how much there was
     virtual bool writeSaved(const void* from, size_t size) = 0;
+    virtual void putSavedAside() = 0; // the file that was read cannot be used. It must not be lost
     virtual bool wantsLeave() = 0;
     virtual void forgetLeave() = 0;
     virtual uint64_t nowMs() = 0;

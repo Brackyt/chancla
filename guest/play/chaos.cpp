@@ -33,15 +33,16 @@ public:
         if (n.ms - since_ > 12000 && !isTold_) isTold_ = true, tell();
         if (mode_ == 1) {
             for (int i = 0; i < count_; i++)
-                if (!ones_[i].isDead) native(Fact::MoveRate, ones_[i].who, ones_[i].pace);
+                if (!ones_[i].isDead && exists(ones_[i].who)) native(Fact::MoveRate, ones_[i].who, ones_[i].pace);
             showScore("Zombies", static_cast<float>(count_ - dead()), "");
             if (killed_) showScore("Down", static_cast<float>(killed_), "");
         }
     }
     bool end() {
         for (int left = 4; count_ && left > 0; left--) release(count_ - 1);
+        if (count_) return false; // what they are is still needed to let the others go
         mode_ = 0, killed_ = 0;
-        return count_ == 0;
+        return true;
     }
     bool isOn() const { return mode_ != 0 || count_ > 0; }
 
@@ -80,10 +81,13 @@ private:
     void turnSome(const Now& n) {
         if (count_ == size(ones_)) return;
         static Near near[3];
-        const int found = nearest(Kind::Person, n.place, reach, near, size(near), [&](Thing t) { return t != n.body && t.isStreet() && t.isOut() && t.isHuman() && !isIn(t.id()) && !(mode_ == 1 && cast::isPolice(t)); });
+        const int found = nearest(Kind::Person, n.place, reach, near, size(near), [&](Thing t) { return t != n.body && t.isStreet() && t.isOut() && t.isHuman() && !isIn(t.id()) && !dead_.has(t.id(), n.ms) && !(mode_ == 1 && cast::isPolice(t)); });
         for (int i = 0; i < found && count_ < size(ones_); i++) {
             const Handle h = handleOf(near[i].thing);
-            if (!h || cast::isOurs(h) || native<bool>(Fact::IsDead, h, true)) continue;
+            if (!h || cast::isOurs(h) || native<bool>(Fact::IsDead, h, true)) {
+                dead_.add(near[i].thing.id(), n.ms);
+                continue;
+            }
             One o = {};
             o.who = h, o.id = near[i].thing.id(), o.side = native<uint32_t>(Fact::Side, h), o.gun = bareHands, o.pace = 0.55f + chance() * 0.7f;
             native(Fact::TasksStop, h, 0, 0, 1, 1, 0);
@@ -182,6 +186,7 @@ private:
     }
 
     One ones_[36] = {};
+    PassedOver dead_ = {};
     int count_ = 0, mode_ = 0, turn_ = 0, killed_ = 0, fought_ = 0, simple_ = 0;
     uint64_t next_ = 0, since_ = 0;
     bool isTold_ = false;
@@ -354,7 +359,7 @@ bool stop() {
 const Power chaosPower = {"Chaos", isOn, frame, stop};
 
 void world::burnAll() { begin(burns, "Fire", "everywhere"); }
-void world::blowAll() { begin(blows, "Boom", "every vehicle around you"); }
+void world::blowAll() { begin(blows, "Explosions", "every vehicle around you"); }
 void world::sweepAll() { begin(goes, "Everybody", "gone"); }
 void world::stopFires() {
     const Now& n = powers::now();

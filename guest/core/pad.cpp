@@ -147,9 +147,9 @@ extern "C" void chancla_after_pad(int handle, uint8_t* sample, int result) {
         buttons |= more;
         if (more & button::r2) sample[r2] = 255;
     }
-    if (!(now & hide)) return;
+    if (!now && !sample[l2] && !sample[r2]) return;
     buttons &= ~hide;
-    if (hide & button::l2) sample[l2] = 0;
+    if (hide & button::l2) sample[l2] = 0; // also a light pull, which is no button yet
     if (hide & button::r2) sample[r2] = 0;
 }
 

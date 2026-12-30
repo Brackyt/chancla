@@ -26,7 +26,7 @@ uint64_t stoodSince, lookAt;
 
 void release(Walker& w) {
     if (!exists(w.who)) return;
-    native(Fact::CalmPerson, w.who, false);
+    native(Fact::CalmPerson, w.who, false), native(Fact::KeepTask, w.who, false);
     native(Fact::TasksStop, w.who, 0, 0, 1, 1, 0);
     native(Fact::Wander, w.who, -1000.0f, 0);
 }

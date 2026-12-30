@@ -91,11 +91,12 @@ const Power rewindPower = {"Rewind", [] { return rewindReady != 0; }, frame, [] 
 
 void toys::rewindChanged() { isPlaying = false, stored = 0; }
 void toys::rewindByTap() {
-    if (rewindReady) rewindNow(); // off stays off
+    rewindReady ? rewindNow() : say("Rewind", "switch Remember on first"); // off stays off
 }
 void toys::rewindNow() {
     if (!rewindReady) return rewindChanged(), rewindReady = 1, say("Rewind", "remembers from now on. Press again to go back");
     if (isPlaying) return finish();
+    if (powers::now().isDead) return say("Rewind", "it does not bring you back to life");
     if (stored < 10) return say("Rewind", "nothing to go back to yet");
     isPlaying = true;
     playAt = static_cast<double>(sampleAgo(0).ms);

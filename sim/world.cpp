@@ -291,7 +291,8 @@ std::map<Fact, Handler> makeHandlers() {
         if (!(w().extra(car).driver == handleAt(c, 0))) return broken("somebody drives who is not at the wheel");
         E(2).goal = vectorAt(c, 4), E(2).pace = f(c->in[6]), E(2).follows = {};
     };
-    h[Fact::DriveEscort] = [](Call* c) { if (w().followingWorks) E(2).follows = handleAt(c, 4), E(2).pace = 30, E(2).offset = {0, -f(c->in[9]) - 5, 0}; };
+    h[Fact::DriveEscort] = [](Call* c) { if (w().followingWorks) E(2).follows = handleAt(c, 4), E(2).pace = f(c->in[7]), E(2).offset = {0, -f(c->in[9]), 0}; };
+    h[Fact::DriveSpeed] = [](Call* c) { if (E(0).car.low && w().extra(E(0).car).pace > 0) w().extra(E(0).car).pace = std::max(0.01f, f(c->in[2])); };
     h[Fact::SideAdd] = [](Call* c) { *reinterpret_cast<uint32_t*>(c->in[1]) = static_cast<uint32_t>(c->in[0]); answer(c, true); };
     h[Fact::SideFeel] = [](Call* c) { if (c->in[0] > 5) broken("feels more than hate"); };
     h[Fact::GoToThing] = [](Call* c) { E(0).follows = handleAt(c, 2), E(0).offset = {}, E(0).pace = f(c->in[5]); };

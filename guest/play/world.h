@@ -11,7 +11,9 @@ extern const char* const timeSpeedNames[5];
 void timeChanged(), weatherChanged(), windChanged(), wetChanged(), waterChanged(), speedChanged();
 void lightning();
 void readClock(int& h, int& m);
+void watchClock(const Now& now); // the rows show the time that it is
 uint32_t weatherKey();
+void setWeather(uint32_t key); // 0: the game decides
 void setClock(int h, int m);
 void slow(float speed, uint32_t ms); // for a short moment, by a toy
 // ---- street.cpp

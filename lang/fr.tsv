@@ -140,7 +140,6 @@ Zombies	Zombies
 Down	Au sol
 Chaos	Chaos
 everywhere	partout
-Boom	Boum
 every vehicle around you	tous les véhicules autour de toi
 Fires	Feux
 out	éteints
@@ -280,7 +279,7 @@ Roll cage	Arceau
 Bull bars	Pare-buffle
 Handlebars	Guidon
 Body shop	Carrosserie
-As it is	Tel quel
+Not changed	Pas changé
 Red	Rouge
 Orange	Orange
 Yellow	Jaune
@@ -415,7 +414,6 @@ Height	Hauteur
 Speed	Vitesse
  km/h	 km/h
 Fun	Fun
-Up they go	Tout en l'air
  vehicles	 véhicules
 # m ahead	# m devant
 get ready	prépare-toi
@@ -520,7 +518,6 @@ the inventory is not there	l'inventaire n'est pas là
 the wallet cannot be read	le portefeuille est illisible
 the wallet is full	le portefeuille est plein
 the game holds you down	le jeu te retient au sol
-Hammer	Marteau
 Jump in the air	Saut en l'air
 Super jump	Super saut
 Moves	Mouvements
@@ -549,9 +546,6 @@ Your record	Ton record
 Highest	Le plus haut
 Longest in the air	Le plus longtemps en l'air
 Moment #	Moment #
-Place, vehicle, time, weather and stars. Free: keeps it. Kept: takes you there	Lieu, véhicule, heure, météo, étoiles. Libre : le garde. Gardé : t'y ramène
-Replace #	Remplacer #
-Keeps this very moment over the old one	Garde ce moment précis à la place de l'ancien
 Rewind now	Rembobiner
 Press again to stop where you like. Works for you, your vehicle and the traffic	Appuie encore pour arrêter. Marche pour toi, ton véhicule et la circulation
 How fast it runs backwards	La vitesse du retour en arrière
@@ -562,16 +556,12 @@ Record, stop	Enregistrer, arrêter
 Drive something. A solid copy repeats it for ever, and you do the next one beside it	Conduis. Une copie solide le refait sans fin, et tu fais la suite à côté
 All together	Tous ensemble
 Every copy starts from the beginning	Chaque copie repart du début
-Clear	Effacer
-Takes all copies away	Enlève toutes les copies
 Stands vehicles on their tails in a line ahead of you	Met des véhicules debout sur l'arrière, en ligne devant toi
 Tip the first	Fais tomber le premier
 And watch	Et regarde
 How many	Combien
 More takes longer to build	Plus il y en a, plus c'est long
-Takes them away	Les enlève
 Put it in front of me	Pose-la devant moi
-Again: it moves to where you look now. Hold the button to have it without the menu	Encore : elle va où tu regardes. Garde le bouton appuyé pour l'avoir sans menu
 Size	Taille
 For the next one. Bigger is steeper at the end	Pour la prochaine. Plus grande, plus raide à la fin
 Speed on it	Vitesse dessus
@@ -592,7 +582,6 @@ Distance	Distance
 How far away it hangs	À quelle distance ça flotte
 Tornado	Tornade
 Lifts vehicles and people, and throws them out at the top	Soulève véhicules et gens, et les jette en haut
-Goes	Va
 Farther than # m it comes back to you	Au-delà de # m elle revient vers toi
 Force	Force
 Takes me too	Me prend aussi
@@ -610,7 +599,6 @@ Top speed	Vitesse max
 Stick the other way	Stick inversé
 Forward goes up	En avant pour monter
 UFO	OVNI
-Your vehicle turns into one. Flies like the flying car	Ton véhicule en devient un. Vole comme la voiture volante
 Beam	Rayon
 Hold L# above somebody or something	Tiens L# au-dessus de quelqu'un ou de quelque chose
 Burning cars fall from the sky	Des voitures en feu tombent du ciel
@@ -620,7 +608,6 @@ Checkpoint race	Course de portes
 Gates on the roads ahead, against the clock	Des portes sur les routes devant toi, contre la montre
 Gates	Portes
 Survival	Survie
-Wave after wave, each one bigger. You get your health back in between	Vague après vague, toujours plus. Ta santé revient entre deux
 Drift points	Points de drift
 Longer slides count more	Les longues glissades comptent plus
 Stunt points	Points de cascade
@@ -635,23 +622,17 @@ Fastest	Le plus rapide
 Your vehicle grows a ramp and the traffic flies	Ton véhicule porte une rampe et la circulation s'envole
 In front of you, for the longest jump	Devant toi, pour le plus long saut
 In front of you, to drive through	Devant toi, à traverser
-Yours, with the sticks	La tienne, avec les sticks
-Fly one, and lift cars with its beam	Pilotes-en un, et soulève des voitures avec son rayon
 Lift it, throw it	Soulève, lance
 Follows you and takes everything with it	Te suit et emporte tout
 Look up	Lève les yeux
 Ten cars are the pins, you are the ball	Dix voitures sont les quilles, tu es la boule
-Race, survival, drift and stunt points	Course, survie, points de drift et de cascade
 Keep this very moment and come back to it	Garde ce moment précis et reviens-y
 Take back the last # seconds	Reprends les # dernières secondes
 Time stop	Temps arrêté
-The world stands still. Hit things, they glow. Switch it off and it all lands at once	Le monde se fige. Frappe, ça brille. Arrête, et tout part d'un coup
 Snake	Snake
-Every vehicle you touch follows on exactly your way. Do not bite your tail	Chaque véhicule touché suit exactement ton chemin. Ne te mords pas la queue
 Drive beside solid copies of yourself	Conduis à côté de copies solides de toi
 With cars	Avec des voitures
 Red Sea	Mer Rouge
-The traffic ahead slides out of your way	La circulation devant s'écarte
 Skipping stone	Ricochet
 Drive fast onto the water, and count	Fonce sur l'eau, et compte
 Whoever you walk past marches behind you. Stand still and they dance	Ceux que tu croises défilent derrière toi. Arrête-toi et ils dansent
@@ -664,13 +645,11 @@ Completely	Complètement
 Through walls, also with your vehicle. R# up, L# down, L# faster	À travers les murs, même en véhicule. R# monte, L# descend, L# plus vite
 No clip speed	Vitesse du no clip
 Fly	Voler
-Hold jump to take off. You go where you look, R# is fast, Circle goes down	Tiens saut pour décoller. Tu vas où tu regardes, R# va vite, Rond descend
 Flying speed	Vitesse de vol
 R# triples it	R# la triple
 Flying pose	Pose en vol
 How your body looks up there	À quoi ressemble ton corps là-haut
 Jetpack	Jetpack
-Hold jump to go up, the left stick steers	Tiens saut pour monter, le stick gauche dirige
 Wingsuit	Wingsuit
 Jump from something high. Look down to go faster	Saute de haut. Regarde vers le bas pour aller plus vite
 Run up walls	Courir sur les murs
@@ -687,13 +666,9 @@ Keep the stars	Garder les étoiles
 The police do not give up	La police n'abandonne pas
 Heal	Soigner
 Health, stamina and focus	Santé, endurance et concentration
-Fill the vest	Remplir le gilet
-All six plates, when you wear one	Les six plaques, si tu en portes un
 Fly, no clip, jetpack, super punch, heat vision	Vol, no clip, jetpack, super coup de poing, regard brûlant
 How high a jump goes	La hauteur d'un saut
 Jumps in the air	Sauts en l'air
-Press jump again while you are up	Appuie encore sur saut une fois en l'air
-Hammer landing	Atterrissage marteau
 Jump high, then Circle in the air: everything around you flies	Saute haut, puis Rond en l'air : tout s'envole autour de toi
 Run	Course à pied
 How fast you run	La vitesse de ta course
@@ -730,8 +705,6 @@ How it comes	Comment il arrive
 Free: keeps the vehicle you are in. Kept: brings it back as it was	Libre : garde ton véhicule. Gardé : le ramène tel qu'il était
 Car #	Voiture #
 My garage	Mon garage
-Keeps the vehicle you are in over the old one	Garde ton véhicule à la place de l'ancien
-Replace one	En remplacer un
 Which	Lequel
 All, or one of those you brought. The chosen ones have a light above them	Tous, ou un seul de ceux que tu as fait venir. Une lumière marque ton choix
 The one I look at	Celui que je regarde
@@ -740,7 +713,6 @@ Bring it here	L'amener ici
 In front of you, from anywhere	Devant toi, d'où qu'il soit
 Get in	Monter dedans
 Wherever it is	Où qu'il soit
-Nothing hurts it	Rien ne l'abîme
 Lock	Verrou
 Stands still	Immobile
 Nothing moves it	Rien ne le bouge
@@ -749,8 +721,6 @@ Call the convoy	Appeler le convoi
 They drive behind you, wherever you go	Ils roulent derrière toi, où que tu ailles
 Six is the most, with the police	Six au maximum, police comprise
 Police backup	Renforts de police
-Two police trucks with SWAT, on your side	Deux camions de police avec le SWAT, de ton côté
-Send them away	Les renvoyer
 By class	Par classe
 Super, muscle, boats, planes and more	Super, muscle, bateaux, avions et plus
 By make	Par marque
@@ -761,18 +731,13 @@ Favourites	Favoris
 Hold the button on a vehicle to add it	Garde le bouton appuyé sur un véhicule pour l'ajouter
 Last used	Derniers utilisés
 The last #	Les # derniers
-All	Tous
-# vehicles	# véhicules
 Vehicles kept with everything on them	Véhicules gardés avec tout ce qu'ils portent
-In my garage	Dans mon garage
 Every one you brought: bring it here, repair it, blow it up	Tous ceux que tu as fait venir : amène, répare, fais exploser
 Vehicles with drivers that come along, police too	Des véhicules avec chauffeur qui te suivent, la police aussi
 Inside, in front, tuned, painted	Dedans, devant, réglé, peint
 Into the last one	Dans le dernier
 Sit in your last vehicle, wherever it is	Monte dans ton dernier véhicule, où qu'il soit
-Remove the last	Enlever le dernier
 The last one that you brought	Le dernier que tu as fait venir
-Remove this one	Enlever celui-ci
 The one you sit in	Celui où tu es assis
 Vehicles	Véhicules
 Main colour	Couleur principale
@@ -795,7 +760,6 @@ Wheel size	Taille des roues
 Rim size	Taille des jantes
 Camber	Carrossage
 How the wheels lean	L'inclinaison des roues
-Track	Voie
 How far apart the wheels are	L'écart entre les roues
 What fits this vehicle, one after another	Ce qui va sur ce véhicule, l'un après l'autre
 Parts	Pièces
@@ -807,7 +771,6 @@ Indicators	Clignotants
 Siren	Sirène
 On vehicles that have one	Sur les véhicules qui en ont une
 Alarm	Alarme
-Horn without end	Klaxon sans fin
 Next seat	Place suivante
 The next one that is free	La prochaine qui est libre
 Front left	Avant gauche
@@ -823,10 +786,6 @@ Doors and switches	Portes et boutons
 Calm	Calme
 In a hurry	Pressé
 Body, tyres, engine, and washed	Carrosserie, pneus, moteur, et lavé
-Unbreakable	Incassable
-No damage, no dents, no flat tyres	Ni dégâts, ni bosses, ni pneus crevés
-Colours, finish, neon	Couleurs, finition, néon
-# kinds, only what fits	# sortes, seulement ce qui va
 Height and wheels	Hauteur et roues
 Doors, seats, lights, siren, alarm, engine	Portes, places, lumières, sirène, alarme, moteur
 Pulling power	Puissance
@@ -836,9 +795,7 @@ Low slides, high sticks	Bas glisse, haut colle
 Brakes	Freins
 The rear comes round	L'arrière part
 Boost on L#	Boost sur L#
-Hold the horn button and hold on	Tiens le bouton du klaxon et accroche-toi
 Hop on L#	Bond sur L#
-Tap the horn button to jump	Tape le bouton du klaxon pour sauter
 Drives on water	Roule sur l'eau
 The sea is a road: gas, brakes and steering	La mer est une route : gaz, freins et direction
 The engine and you survive down there	Le moteur et toi survivez là-dessous
@@ -848,17 +805,13 @@ Gravity	Gravité
 Only for your vehicle	Seulement pour ton véhicule
 Endless fuel	Essence sans fin
 Always full	Toujours plein
-To the waypoint	Vers le repère
-It drives itself. Steer to take over	Il roule tout seul. Tourne pour reprendre
 Just drive	Rouler sans but
-It drives itself, anywhere	Il roule tout seul, n'importe où
-In a hurry the traffic makes way	Pressé : la circulation s'écarte
+In a hurry: overtakes, no red lights, both sides of the road	Pressé : double, grille les feux, prend l'autre voie
 On its wheels	Sur ses roues
 When it lies on its roof	Quand il est sur le toit
 New plate	Nouvelle plaque
 A random one	Au hasard
 Free: keeps the weapons you have now. Kept: brings them back	Libre : garde tes armes actuelles. Gardé : les ramène
-Keeps the weapons you have now over the old ones	Garde tes armes actuelles à la place des anciennes
 Loadout #	Équipement #
 Loadouts	Équipements
 By kind	Par genre
@@ -872,11 +825,9 @@ Endless ammo	Munitions sans fin
 No reload	Sans recharger
 Rounds	Balles
 What happens where a shot lands	Ce qui se passe où la balle arrive
-Shots also	Les tirs font aussi
 To whatever you hit, or to where you hit	À ce que tu touches, ou à l'endroit touché
 Aim help	Aide à la visée
 Hold L#: your aim goes to a head and stays on it	Tiens L# : ta visée va sur une tête et y reste
-Shoots by itself	Tire tout seul
 While you aim with L# at somebody	Quand tu vises quelqu'un avec L#
 Push	Poussée
 Shots throw what they hit	Les tirs projettent ce qu'ils touchent
@@ -890,13 +841,11 @@ What they do for you	Ce qu'ils font pour toi
 Any of them. Their ammo never ends	N'importe laquelle. Leurs munitions sont sans fin
 The weapon I hold	L'arme que je tiens
 The same one for them	La même pour eux
-Hands free	Mains libres
 They put it away	Ils la rangent
 Attack who I look at	Attaquer qui je regarde
 Whatever their job is	Quel que soit leur rôle
 Stop fighting	Arrêter le combat
 Back to their job	Retour à leur rôle
-Nothing hurts them	Rien ne les blesse
 Heal, get up again	Soigner, relever
 Also those who are dead	Même ceux qui sont morts
 Come here	Venez ici
@@ -924,10 +873,6 @@ The police too	La police aussi
 Off: they let the police be	Non : ils laissent la police tranquille
 For the next ones that come	Pour les prochains qui viennent
 Where they walk	Où ils marchent
-Free: keeps what you put on with this menu. Kept: puts it on	Libre : garde ce que tu as mis avec ce menu. Gardé : le remet
-Keeps what you wear over the old one	Garde ce que tu portes à la place de l'ancien
-Outfit #	Tenue #
-Kept outfits	Tenues gardées
 Dances, sport, sitting, working	Danses, sport, assis, au travail
 Among # animations	Parmi # animations
 Hold the button on one to add it	Garde le bouton appuyé sur une pour l'ajouter
@@ -939,27 +884,18 @@ Also for a body that cannot jump. As high as Super jump says, or # m	Même pour 
 Back to myself	Redevenir moi
 Jason or Lucia again	De nouveau Jason ou Lucia
 Take over a body	Prendre un corps
-Choosing means	Choisir veut dire
-Turn into them, or have them at your side. All but the first are under Your people	Devenir eux, ou les avoir à tes côtés. Sauf le premier, tous sont dans Ton équipe
 Story, beach, police, animals and more	Histoire, plage, police, animaux et plus
 Among #,# people and animals	Parmi #,# personnes et animaux
 Hold the button on somebody to add them	Garde le bouton appuyé sur quelqu'un pour l'ajouter
-Everybody you brought: weapons, jobs, clothes, one by one or all	Tous ceux que tu as fait venir : armes, rôles, vêtements
 They walk with you and fight for you	Ils marchent avec toi et se battent pour toi
 Copy myself	Me copier
 With your clothes and your weapon, as a bodyguard	Avec tes vêtements et ton arme, comme garde du corps
-Everybody goes home	Tout le monde rentre
-Takes all of your people away	Enlève toute ton équipe
-What the game has for you. The first change looks them up	Ce que le jeu a pour toi. Le premier changement les cherche
-Six of them	Il y en a six
 Dance, sit, work, train: # things to do	Danser, s'asseoir, travailler, s'entraîner : # choses à faire
 Be anybody on the street, or the dog	Sois n'importe qui dans la rue, ou le chien
 Clean up	Se nettoyer
-Blood, dirt and water off	Enlève sang, saleté et eau
 Where it was needs you to be near that place	Là où c'était : il faut être près de cet endroit
 Build #	Création #
 Free: keeps all your things. Kept: brings them back	Libre : garde tous tes objets. Gardé : les ramène
-Keeps what is there now over the old one	Garde ce qui est là à la place de l'ancien
 Kept builds	Créations gardées
 The chosen one has a light above it	Une lumière marque celui choisi
 Of yours	Parmi les tiens
@@ -995,7 +931,6 @@ Each thing you put down, one by one	Chaque objet posé, un par un
 Everything you put down, for another day	Tout ce que tu as posé, pour un autre jour
 They stay put	Ils restent fixes
 Off: they roll and fall. For the next ones	Non : ils roulent et tombent. Pour les prochains
-Remove all	Tout enlever
 Everything that you put down	Tout ce que tu as posé
 Set one on the map first	Pose d'abord un repère sur la carte
 Places	Lieux
@@ -1005,8 +940,6 @@ Back	Retour
 To where the last trip began	Là où le dernier voyage a commencé
 Unstuck	Décoincer
 # m up and ahead	# m plus haut et devant
-Doors are no obstacle	Portes sans obstacle
-Walk and drive through doors and gates that are locked	Traverse, à pied ou en voiture, portes et grilles fermées
 Take the vehicle	Prendre le véhicule
 Off: you go alone	Non : tu pars seul
 Your own places, with everything around them	Tes propres lieux, avec tout ce qui était autour
@@ -1037,14 +970,10 @@ Everybody runs	Tout le monde court
 Everybody around you, drivers too. Not the police, nor your friends	Tout le monde autour de toi, conducteurs aussi. Ni la police, ni tes amis
 No patrols	Pas de patrouilles
 Fewer police on the road	Moins de police sur la route
-Make room	Faire de la place
 Takes the vehicles around you away	Enlève les véhicules autour de toi
 Fill the street	Remplir la rue
 People come at once	Du monde arrive tout de suite
 Streets	Rues
-All vehicles around you	Tous les véhicules autour de toi
-Personal space	Espace personnel
-Vehicles that come too close go up	Les véhicules trop proches s'envolent
 All around you	Tout autour de toi
 Money rain	Pluie d'argent
 Only to look at	Seulement pour les yeux
@@ -1064,23 +993,17 @@ Set it all on fire	Tout mettre en feu
 Vehicles and people around you	Véhicules et gens autour de toi
 Blow it all up	Tout faire exploser
 Every vehicle around you but yours	Tous les véhicules autour de toi sauf le tien
-Everybody gone	Plus personne
 Put out the fires	Éteindre les feux
 # m around you	# m autour de toi
 Send a squad	Envoyer une équipe
 They come for you from all sides	Ils viennent pour toi de tous les côtés
-Wave after wave	Vague après vague
 Enemies	Ennemis
 Weather, time, wind, water	Météo, heure, vent, eau
-People, traffic, police	Gens, circulation, police
-Put things down, ramps first	Pose des objets, les rampes d'abord
 Zombies, riot, black hole, no gravity	Zombies, émeute, trou noir, sans gravité
 Squads that come for you	Des équipes qui viennent pour toi
-Small wonders	Petites merveilles
 Police on the map	Police sur la carte
 My people on the map	Mon équipe sur la carte
 Friends, bodyguards, the convoy	Amis, gardes du corps, le convoi
-The menu stays fast	Le menu reste rapide
 World	Monde
 Effect	Effet
 Over the whole picture	Sur toute l'image
@@ -1094,7 +1017,6 @@ Film grain	Grain de film
 Picture	Image
 Seven of our own. You go on playing under all but the last	Sept à nous. Tu continues à jouer avec toutes, sauf la dernière
 Take me to the camera	M'emmener à la caméra
-In free flight: you are where it is	En vol libre : tu es là où elle est
 View angle	Angle de vue
 Small is a telescope, large is an action camera	Petit : un télescope. Grand : une caméra d'action
 Shaking hand	Main qui tremble
@@ -1115,15 +1037,11 @@ D-pad Down, twice	Flèche bas, deux fois
 L# + D-pad Down	L# + flèche bas
 Everything	Tout
 Last problems	Derniers problèmes
-Before the last end	Avant la dernière fin
-What it did now	Ce qu'il a fait maintenant
 Game	Jeu
 , untested	, jamais essayé
 Untested: nobody has run the menu on this version yet	Jamais essayé : personne n'a encore lancé le menu sur cette version
 Chancla	Chancla
-Longest turn	Tour le plus long
 Our longest time in one frame of the game	Notre temps le plus long dans une image du jeu
-Longest drawing	Dessin le plus long
 Take the menu out	Retirer le menu
 Undoes everything and leaves the game	Annule tout et quitte le jeu
 About	À propos
@@ -1135,11 +1053,9 @@ D-pad Left, twice	Flèche gauche, deux fois
 A toy without opening the menu	Un jouet sans ouvrir le menu
 Quick buttons	Boutons rapides
 Look	Apparence
-Deck: cards at the bottom. List: cards below each other. Classic: a plain panel	Deck : cartes en bas. Liste : cartes les unes sous les autres. Classique : simple
 D-pad only	Flèches seulement
 Cross and Circle stay with the game too. The arrows do everything	Croix et Rond restent aussi au jeu. Les flèches font tout
 Side	Côté
-Where List and Classic stand. The game has its stars on the right	Où sont Liste et Classique. Le jeu a ses étoiles à droite
 Opens with	S'ouvre avec
 What works while the menu is closed	Ce qui marche quand le menu est fermé
 Touch pad	Pavé tactile
@@ -1149,9 +1065,7 @@ Of vehicles and weapons	Des véhicules et des armes
 Counters	Compteurs
 Numbers of the toys on the screen	Les chiffres des jouets à l'écran
 Keep my switches	Garder mes réglages
-What is on now is on again next time	Ce qui est allumé le sera aussi la prochaine fois
 Everything off	Tout arrêter
-Every switch, and all that was changed	Tous les réglages, et tout ce qui a été changé
 What did not work, with its code. The newest is on top	Ce qui n'a pas marché, avec son code. Le plus récent en haut
 The last lines before the menu or the game ended	Les dernières lignes avant la fin du menu ou du jeu
 The last lines of this time	Les dernières lignes de cette fois
@@ -1244,7 +1158,6 @@ Real time	Temps réel
 A day in # minutes	Un jour en # minutes
 A day in # seconds	Un jour en # secondes
 there	là
-not in this game version, or not right now	pas dans cette version du jeu, ou pas maintenant
 no quick button any more	plus de bouton rapide
 all three are taken: Settings, Quick buttons	les trois sont pris : Réglages, Boutons rapides
 the keyboard does not open right now	le clavier ne s'ouvre pas maintenant
@@ -1386,7 +1299,6 @@ Trousers, shorts, skirt	Pantalon, short, jupe
 Shoes	Chaussures
 Tattoos	Tatouages
 What I wear	Ce que je porte
-Free: keeps everything you wear, piece by piece. Kept: puts it on	Libre : garde tout ce que tu portes. Gardé : le remet
 My look #	Mon look #
 My looks	Mes looks
 Kind	Type
@@ -1400,14 +1312,10 @@ Piece by piece, and off with it	Pièce par pièce, à enlever
 Lists of all pieces. Once more takes it off	Toutes les pièces. Encore une fois l'enlève
 Type a name or a colour	Tape un nom ou une couleur
 Hold the button on a piece to add it	Maintiens le bouton sur une pièce pour l'ajouter
-Four of them, with hair and tattoos	Quatre, avec cheveux et tatouages
-As before	Comme avant
-What you wore before the first change	Ce que tu portais au début
 Shows you while you choose	Te montre pendant que tu choisis
 Keep my clothes on	Garder mes vêtements
 Puts your pieces on again when the story changed them	Remet tes pièces quand l'histoire les a changées
 Clothes shop	Magasin de vêtements
-Single clothes, hair, beard, make-up, tattoos	Vêtements à l'unité, cheveux, barbe, tatouages
 From the front	De face
 From behind	De dos
 the game does not copy what you wear	le jeu ne copie pas ce que tu portes
@@ -1430,7 +1338,6 @@ nothing there from the list	rien ici de la liste
 nothing was changed yet	rien n'a encore changé
 as before	comme avant
 too many pieces	trop de pièces
-made for another body	fait pour un autre corps
  pieces	 pièces
 All pieces	Toutes les pièces
 Put on, or off	Mettre, ou enlever
@@ -1466,3 +1373,150 @@ Earrings and piercings	Boucles d'oreilles et piercings
 Grillz	Grillz
 Nails	Ongles
 More	Plus
+too many are on their way	trop de véhicules sont déjà en route
+back for the story	de retour pour l'histoire
+ things kept, more do not fit	 objets gardés, il n'y a pas plus de place
+it does not bring you back to life	ça ne te ramène pas à la vie
+only as Jason or Lucia	seulement en Jason ou Lucia
+no room, # is the most	plus de place, # au maximum
+Explosions	Explosions
+it is not driving	elle ne conduit pas
+Launched	En l'air
+Explosion	Explosion
+Bring it back	Le ramener
+Replace it	Le remplacer
+Empty it	Le vider
+press again, the old one is lost	appuie encore, l'ancien sera perdu
+press again, it is lost	appuie encore, il sera perdu
+The slot	L'emplacement
+is free again	est de nouveau libre
+Pressing a kept one	Appuyer sur un gardé
+Replace or empty it, once. After that it brings back again	Le remplace ou le vide, une fois. Ensuite, il ramène de nouveau
+Place, vehicle, time, weather, stars. Free: keeps it. Kept: takes you there	Lieu, véhicule, heure, météo, étoiles. Libre : garde. Gardé : y retourne
+All copies	Toutes les copies
+Again: it moves to where you look now	Encore : elle va là où tu regardes
+Where it goes	Où elle va
+How hard it pulls	Sa force d'attraction
+Your vehicle turns into one, and flies like the flying car	Ton véhicule en devient un, et vole comme la voiture volante
+Switch the UFO on first	Active d'abord l'OVNI
+Hold Cross to take off. You go where you look, R# is fast, Circle goes down	Tiens Croix pour décoller. Tu vas où tu regardes, R# accélère, Rond descend
+close the menu, then hold Cross	ferme le menu, puis tiens Croix
+Hold Cross to go up, the left stick steers	Tiens Croix pour monter, le stick gauche dirige
+Press Cross again while you are up, with the menu closed	Appuie encore sur Croix en l'air, menu fermé
+close the menu, jump, then Circle	ferme le menu, saute, puis Rond
+Run and jump	Courir et sauter
+As it is	Tel quel
+God mode for it	Invincible
+The chosen one, or all	Celui choisi, ou tous
+Take the last one away	Enlever le dernier
+Take this one away	Enlever celui-ci
+Sit in a vehicle first	Monte d'abord dans un véhicule
+Two police trucks. The SWAT in them are under Your people	Deux camions de police. Le SWAT est dans Ton équipe
+The convoy, and the police	Le convoi, et la police
+Switch a rainbow on first	Active d'abord un arc-en-ciel
+Wheel distance	Écart des roues
+Horn stays on	Klaxon sans fin
+Drive me to the waypoint	Me conduire au repère
+Set one on the map first. Steer or brake to take over	Mets-en un sur la carte. Tourne ou freine pour reprendre
+Anywhere. Steer or brake to take over	N'importe où. Tourne ou freine pour reprendre
+How it drives	Sa conduite
+You drive again	Tu reprends le volant
+On top of what it can do by itself	En plus de ce qu'elle fait déjà
+High stops sooner	Plus haut, elle s'arrête plus tôt
+Hold L# and hold on	Tiens L#, et accroche-toi
+Tap L# to jump	Un coup sur L# pour sauter
+Power and grip	Puissance et adhérence
+No damage, no dents, no flat tyres. For any vehicle you drive	Aucun dégât, aucun pneu crevé. Pour tout véhicule que tu conduis
+No dirt on it	Aucune saleté
+It drives itself, calm or in a hurry	Elle conduit seule, calme ou pressée
+Engine, top speed, brakes, drift, boost, hop	Moteur, vitesse, freins, drift, boost, saut
+Colours, finish, neon, plate	Couleurs, finition, néon, plaque
+Fully tuned, or # kinds one by one	Tout au maximum, ou # types un par un
+This car	Ce véhicule
+Each shot also	Chaque tir aussi
+Auto fire	Tir automatique
+press again, and all of them go	appuie encore, et tout part
+Put weapons away	Ranger les armes
+God mode for them	Invincibles
+Take everybody away	Enlever tout le monde
+Friends, bodyguards, and the convoy too	Amis, gardes du corps, et le convoi aussi
+They fight nobody right now	Ils n'attaquent personne pour l'instant
+Around you, behind you, in front, side by side	Autour, derrière, devant, côte à côte
+Free: keeps everything you wear, with hair and tattoos. Kept: puts it on	Libre : garde tout ce que tu portes, cheveux et tatouages. Gardé : le remet
+Single clothes	Vêtements à l'unité
+Hats, tops, shoes, hair, beard, make-up, tattoos, one by one	Chapeaux, hauts, chaussures, cheveux, barbe, tatouages, un par un
+Whole outfits	Tenues complètes
+Left and right: the next one the game has for you	Gauche et droite : la prochaine que le jeu a pour toi
+Twelve of them, with hair and tattoos	Douze, avec cheveux et tatouages
+Undo all changes	Annuler tous les changements
+What you wore before the first single piece	Ce que tu portais avant la première pièce
+Take all away	Tout enlever
+Teleport to the waypoint	Me téléporter au repère
+Walk through doors	Traverser les portes
+And drive through gates, also when they are locked	Et les portails en voiture, même fermés
+The clock is stopped	L'horloge est arrêtée
+Clear the road	Dégager la route
+Launch all cars	Faire voler les voitures
+Every vehicle around you goes up	Tous les véhicules autour de toi s'envolent
+Cars near me fly up	Voitures proches en l'air
+Whoever comes too close	Celles qui viennent trop près
+Explosion ahead	Explosion devant
+# m in front of you	À # m devant toi
+Clear the street	Vider la rue
+Takes the vehicles and people around you away	Enlève les véhicules et les gens autour de toi
+#,# objects to put down, move and keep. Ramps first	# # objets à poser, bouger et garder. Les rampes d'abord
+How many people and cars, police patrols	Combien de gens et de voitures, patrouilles
+Who I pick becomes	Qui je choisis devient
+Me: you turn into them. All others are under Your people afterwards	Moi : tu deviens cette personne. Les autres sont ensuite dans Ton équipe
+Everybody you brought: weapons, jobs, one by one or all	Tous ceux que tu as amenés : armes, rôles, un par un ou tous
+All six plates, when you wear a vest	Les six plaques, si tu portes un gilet
+Super jump, fast run, ground slam, no fall damage	Super saut, course rapide, choc au sol, aucune chute mortelle
+Single pieces, whole outfits, hair, tattoos, your looks	Pièces, tenues, cheveux, tatouages, tes looks
+Blood, dirt and water off, once	Enlève sang, saleté et eau, une fois
+Everything stands still. Hit things, they glow. Off: it all lands at once	Tout s'arrête. Frappe, ça brille. Désactivé : tout part d'un coup
+Speed of the game. The menu stays fast	Vitesse du jeu. Le menu reste rapide
+Of the race	De la course
+Wave after wave, each one bigger. You heal in between	Vague après vague, toujours plus grande. Tu guéris entre deux
+Yours, with the sticks. The UFO is in here too	La tienne, avec les sticks. L'OVNI est ici aussi
+Burning cars from the sky	Des voitures en feu tombent du ciel
+Every vehicle you touch follows on your way. Do not bite your tail	Chaque véhicule touché suit ta route. Ne mords pas ta queue
+Part the traffic	Écarter la circulation
+The cars ahead slide out of your way, like the Red Sea	Les voitures devant s'écartent, comme la mer Rouge
+Rewind, time stop, slow motion, moments	Rembobiner, arrêt du temps, ralenti, moments
+Launch cars, fireworks, parade, party lights	Voitures volantes, feux d'artifice, parade, lumières
+Race, survival, bowling, drift and stunt points	Course, survie, bowling, points de drift et de cascade
+Choose an effect first	Choisis d'abord un effet
+You are where it is	Tu es là où elle est
+Only in Free flight, the last camera	Seulement en vol libre, la dernière caméra
+Of our cameras	De nos caméras
+Choose one of our cameras first	Choisis d'abord une de nos caméras
+press again, people and things go too	appuie encore, gens et objets partent aussi
+Log of last time	Journal de la dernière fois
+Log of now	Journal actuel
+Time per frame, menu	Temps par image, menu
+Time per frame, drawing	Temps par image, dessin
+The same for what you see	Pareil pour l'affichage
+press again, and it leaves the game	appuie encore, et il quitte le jeu
+The menu opens and closes with it	Ouvre et ferme le menu
+Buttons	Boutons
+Cross chooses, Circle goes back. Hold Circle to close	Croix choisit, Rond revient. Tiens Rond pour fermer
+Some rows have a value: the other two arrows change it	Certaines lignes ont une valeur : les deux autres flèches la changent
+Hold an arrow to go faster	Tiens une flèche pour aller plus vite
+Hold Cross on a switch: it works with R# + an arrow	Tiens Croix sur une option : elle marche avec R# + une flèche
+Hold Cross in a list: it is a favourite	Tiens Croix dans une liste : c'est un favori
+A grey row says what it needs when you press it	Une ligne grise dit ce qu'il lui faut quand tu appuies
+How to use it	Mode d'emploi
+The buttons, in six lines	Les boutons, en six lignes
+Help and problems	Aide et problèmes
+Deck: cards at the bottom. List: cards below each other. Classic: a panel	Deck : cartes en bas. List : cartes en colonne. Classic : un panneau
+Of the menu	Du menu
+Where List and Classic stand	Où se placent List et Classic
+How it opens, quick buttons, D-pad only, touch pad	Ouverture, boutons rapides, croix seule, pavé tactile
+God mode, stars, run and jump, car power, ammo, ramp, rewind	Invincible, étoiles, course et saut, moteur, munitions, rampe, rembobinage
+Every switch. Your people and your things go too	Toutes les options. Ton équipe et tes objets partent aussi
+The buttons explained, what went wrong, version	Les boutons expliqués, les problèmes, la version
+switch Remember on first	active d'abord Se souvenir
+My look	Mon look
+made for Jason	fait pour Jason
+made for Lucia	fait pour Lucia
+Jump #	Sauter #

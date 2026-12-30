@@ -17,7 +17,7 @@ struct Order {
 namespace maker {
 bool add(const Order& order); // false: too many are waiting
 int waiting();
-void cancel(void (*done)(Handle, int)); // orders of one feature
+void cancel(void (*done)(Handle, int)); // all orders of one feature. `done` is not called for them any more
 const char* lastProblem();
 int madePeople(); // still alive
 }

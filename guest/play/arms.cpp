@@ -118,13 +118,14 @@ Handle victim(const Now& n, float widest, bool onlyEnemies) {
     for (int i = 0; i < all.slots(); i++) {
         const Thing t = all[i];
         if (!t || t == n.body || !t.isOut()) continue;
+        const bool isOfStory = n.inMission && !t.isStreet(); // may be a friend, so only when they fight us
         const Vec d = t.place() + Vec{0, 0, 0.3f} - look.eye;
         const float along = d.dot(look.ahead);
         if (along < 1.5f || along > 160) continue;
         const float off = (d - look.ahead * along).size() / along;
         if (off >= least_) continue;
         const Handle h = handleOf(t);
-        if (!h || cast::isOurs(h) || cars::isEscort(h) || native<bool>(Fact::IsDead, h, true) || (onlyEnemies && !native<bool>(Fact::InCombat, h, n.player))) continue;
+        if (!h || cast::isOurs(h) || cars::isEscort(h) || native<bool>(Fact::IsDead, h, true) || ((onlyEnemies || isOfStory) && !native<bool>(Fact::InCombat, h, n.player))) continue;
         Vec hit;
         if (lineHits(look.eye, t.place() + Vec{0, 0, 0.5f}, 1, n.player, hit)) continue;
         best = h, least_ = off;
@@ -153,7 +154,8 @@ public:
         const Look look = lookNow(n);
         const float yaw = headingOf(look.ahead), pitch = angleOfSine(clamp(look.ahead.z, -1, 1));
         const float dt = most(n.seconds, 0.004f);
-        if (hasBefore_) learn(turned(yaw - yaw_) / dt, (pitch - pitch_) / dt);
+        if (hasBefore_ && !native<bool>(Fact::IsShooting, n.player)) learn( // recoil is not the stick
+            turned(yaw - yaw_) / dt, (pitch - pitch_) / dt);
         yaw_ = yaw, pitch_ = pitch, hasBefore_ = true;
 
         const Sticks s = pad::sticks();
@@ -278,7 +280,7 @@ void onShot(const Now& n) {
     const float far = (where - n.place).size();
     if (rounds && far > 7 && far < 245) native(Fact::Explode, where, kinds[rounds], 0, 1.0f, true, false, 0.6f);
     if (rounds == 4) native(Fact::Flash);
-    if (force && what && what != n.car) {
+    if (force && exists(what) && what != n.car) { // the shot may have taken it away
         const Vec push = (where - n.place).unit() * static_cast<float>(force);
         native(Fact::Wake, what);
         setVelocity(what, velocityOf(what) + push + Vec{0, 0, static_cast<float>(force) * 0.35f});

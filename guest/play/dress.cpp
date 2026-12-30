@@ -166,21 +166,33 @@ void step(Handle car, const char* what, const char* slot, const char* down, cons
 }
 
 uint64_t restlessUntil;
-Handle restless;
+Handle restless, dressed; // dressed: whose colours and stance the rows show
+bool isOthers() {
+    using namespace cars;
+    const Handle car = powers::now().car;
+    return car && car != dressed && (colour1 || colour2 || colour3 || finish || neon || height || wheelSize || rimSize || camber || width);
+}
+struct Before { Handle car; SavedCar as; };
+constinit Before before = {};
 
 }
 
 // A standing vehicle only moves to its new height when it is woken up.
-const Power lookPower = {"Body shop", [] { return restlessUntil != 0; },
+const Power lookPower = {"Body shop", [] { return restlessUntil != 0 || isOthers(); },
                          [](const Now& n) {
+                             // What was chosen for one vehicle is not meant for the next one.
+                             if (isOthers()) {
+                                 dressed = n.car;
+                                 cars::colour1 = cars::colour2 = cars::colour3 = cars::finish = cars::neon = cars::height = cars::wheelSize = cars::rimSize = cars::camber = cars::width = 0;
+                             }
                              if (exists(restless)) native(Fact::Wake, restless);
                              if (n.ms > restlessUntil) restlessUntil = 0;
                          },
                          [] { return restlessUntil = 0, true; }};
 
-constexpr const char* const cars::colourNames[] = {"As it is", "Red", "Orange", "Yellow", "Lime", "Green", "Turquoise", "Cyan", "Sky blue", "Blue", "Purple", "Magenta", "Hot pink", "Black",
+constexpr const char* const cars::colourNames[] = {"Not changed", "Red", "Orange", "Yellow", "Lime", "Green", "Turquoise", "Cyan", "Sky blue", "Blue", "Purple", "Magenta", "Hot pink", "Black",
                                                    "Dark grey", "Grey", "Silver", "White", "Cream", "Beige", "Brown", "Bronze", "Gold", "Dark red", "Dark purple", "Navy blue", "Dark green", "Olive"};
-constexpr const char* const cars::finishNames[] = {"As it is", "Gloss", "Metallic", "Matte", "Satin", "Matte metallic", "Satin metallic", "Chrome"};
+constexpr const char* const cars::finishNames[] = {"Not changed", "Gloss", "Metallic", "Matte", "Satin", "Matte metallic", "Satin metallic", "Chrome"};
 constexpr const char* const cars::neonNames[] = {"Off", "White", "Purple", "Blue", "Red", "Hot pink", "Gold", "Cyan", "Orange", "Green", "Yellow", "Mint"};
 int cars::colour1, cars::colour2, cars::colour3, cars::finish, cars::neon, cars::height, cars::wheelSize, cars::rimSize, cars::camber, cars::width;
 
@@ -189,26 +201,51 @@ void cars::paint(Handle car, int zones, int colour) {
         if (zones >> z & 1) putOn(car, colours[colour % 27][z][0]), putOn(car, colours[colour % 27][z][1]);
 }
 
+void cars::notePaint(Handle car) {
+    if (before.car == car) return;
+    before.car = car;
+    if (!copyCar(car, before.as)) before.as = {};
+}
+void cars::paintAsBefore(Handle car, int zones) {
+    if (before.car != car || !exists(car)) return;
+    const auto giveBack = [&](uint32_t ours) {
+        const uint32_t slot = slotOf(assetOf(Fact::PartTable, ours));
+        if (!slot) return;
+        for (uint32_t i = 0; i < before.as.parts; i++)
+            if (slotOf(assetOf(Fact::PartTable, before.as.part[i])) == slot) return putOn(car, before.as.part[i]);
+        takeOff(car, wornIn(car, slot));
+    };
+    for (int z = 0; z < 3; z++)
+        if (zones >> z & 1) giveBack(colours[0][z][0]), giveBack(colours[0][z][1]);
+    if (zones & 8)
+        for (const uint32_t part : finishes[0]) giveBack(part);
+}
+
 void cars::colourChanged() {
     const Handle car = mine("Paint");
     if (!car) return;
+    dressed = car, notePaint(car);
+    // Whatever says "Not changed" has its own back.
+    paintAsBefore(car, (colour1 ? 0 : 1) | (colour2 ? 0 : 2) | (colour3 ? 0 : 4) | (finish ? 0 : 8));
     const int all[] = {colour1, colour2, colour3};
     for (int z = 0; z < 3; z++)
         if (all[z]) paint(car, 1 << z, all[z] - 1);
+    if (finish)
+        for (const uint32_t part : finishes[finish - 1]) putOn(car, part);
 }
 void cars::finishChanged() {
-    const Handle car = mine("Finish");
-    if (car && finish)
-        for (const uint32_t part : finishes[finish - 1]) putOn(car, part);
+    colourChanged();
 }
 void cars::neonChanged() {
     const Handle car = mine("Neon");
     if (!car) return;
+    dressed = car;
     for (int i = 0; i < 3; i++) neon ? putOn(car, neons[neon - 1][i]) : takeOff(car, wornIn(car, neonSlots[i]));
 }
 void cars::stanceChanged() {
     const Handle car = mine("Stance");
     if (!car) return;
+    dressed = car;
     step(car, "suspension", "suspension", "lower", "raise", height);
     step(car, "wheel_size", "wheel_size", "decrease", "increase", wheelSize);
     step(car, "rim_size", "wheel_rim_size", "decrease", "increase", rimSize);

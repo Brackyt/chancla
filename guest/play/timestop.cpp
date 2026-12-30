@@ -22,6 +22,7 @@ struct Held {
 };
 constinit Held held[most_] = {};
 int count;
+PassedOver others = {};
 bool isStopped;
 uint64_t lookAt;
 
@@ -33,11 +34,15 @@ void stopMore(const Now& n) {
             if (t == n.body || t == n.carThing || (kind == Kind::Person && !t.isOut())) return false;
             for (int i = 0; i < count; i++)
                 if (thingOf(held[i].who) == t) return false;
-            return true;
+            return !others.has(t.id(), n.ms);
         });
         for (int i = 0; i < found && count < most_; i++) {
             const Handle h = handleOf(near[i].thing);
             if (!h) continue;
+            if (isHeld(h)) { // dominoes, pins, a waiting body: they stand still already, and have to go on doing so
+                others.add(near[i].thing.id(), n.ms);
+                continue;
+            }
             held[count++] = {h, velocityOf(h), {}, kind == Kind::Car, 0};
             setVelocity(h, {});
             hold(h, true);
@@ -63,6 +68,11 @@ void collect(const Now& n) {
         Held& h = held[i];
         const Thing t = exists(h.who) ? thingOf(h.who) : Thing();
         if (!t) {
+            held[i--] = held[--count];
+            continue;
+        }
+        if (h.who == n.car) { // the player sits in it now, and wants to drive
+            hold(h.who, false), native(Fact::Wake, h.who);
             held[i--] = held[--count];
             continue;
         }

@@ -88,13 +88,13 @@ void world::launchAll() {
         setVelocity(h, velocityOf(h) + Vec{0, 0, 14 + chance() * 8});
         native(Fact::SetSpin, h, Vec{chance() * 5 - 2.5f, chance() * 5 - 2.5f, chance() * 3});
     }
-    say("Up they go", count, " vehicles");
+    say("Launched", count, " vehicles");
 }
 
 void world::strike() {
     const Now& n = powers::now();
     native(Fact::Explode, n.place + ahead(n.heading) * 25, 40, 0, 1.0f, true, false, 1.0f);
-    say("Boom", "25 m ahead");
+    say("Explosion", "25 m ahead");
 }
 
 

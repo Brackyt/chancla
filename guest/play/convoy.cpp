@@ -1,9 +1,9 @@
-// Vehicles with drivers that go where the player goes, and the police as friends. On the road they are led on exactly the
-// way of the player, as fast and with room between: the game's own order to escort was slow, and pushed when it came close.
+// Vehicles with drivers that go where the player goes, and the police as friends. They really
+// drive: the game's own order to escort, with the nerve of its hurried drivers. How fast is said again and again, so that
+// they catch up when they are behind and do not push when they are close.
 #include "cars.h"
 #include "cast.h"
 #include "menu.h"
-#include "trail.h"
 
 namespace chancla {
 
@@ -24,15 +24,15 @@ constexpr int most_ = 6;
 struct Escort {
     Handle car, driver;
     uint64_t look, next, since;
-    bool isPolice, wantsDriver, isLed;
-    Wagon wagon;
-    uint64_t lateSince; // it should be on the way already, and is not
+    Vec ordered;   // where it was when it was told the last time
+    int distance;  // that it was told to keep
+    uint64_t toldAt, askedAt, offSince; // offSince: the driver is not at the wheel
+    int number, tries; // of the car; how often a driver was asked for
+    bool isPolice, wantsDriver, needsPlace;
 };
 constinit Escort escorts[most_] = {};
-int count;
-constinit Trail trail = {};
+int count, onTheWay;
 Handle leader; // the vehicle of the player that they follow
-uint64_t leftAt;
 
 // Whoever has to go away and is still there gets asked again.
 Handle leaving[3 * most_];
@@ -55,45 +55,32 @@ void chaseOff(uint64_t ms) {
     }
 }
 
-void setFree(Escort& e) {
-    if (!e.isLed) return;
-    e.isLed = false;
-    if (exists(e.car)) protect(e.car, false), native(Fact::PassEnd, e.car);
-}
-void setAllFree() {
-    for (int i = 0; i < count; i++) {
-        Escort& e = escorts[i];
-        if (e.driver && exists(e.driver)) native(Fact::TasksStop, e.driver, 0, 0, 1, 1, 0); // or they would drive on to where they were sent last
-        setFree(e), e.next = e.lateSince = 0;
-    }
-    if (leader && exists(leader)) native(Fact::PassEnd, leader);
-    leader = {}, trail.clear();
-}
-
 void forget(int i) {
     for (; i + 1 < count; i++) escorts[i] = escorts[i + 1];
     count--;
 }
 void letGo(int i) {
     Escort& e = escorts[i];
-    setFree(e);
     sendOff(e.driver);
     if (e.car != powers::now().car) sendOff(e.car);
     forget(i);
 }
 
 void cameDriver(Handle h, int tag) {
-    if (!h) return;
     Escort* e = nullptr;
     for (int i = 0; i < count; i++)
-        if (static_cast<int>(thingOf(escorts[i].car).id() & 0xffffff) == tag) e = &escorts[i];
+        if (escorts[i].number == tag) e = &escorts[i];
+    if (!h) { // once more, and then the car goes too
+        if (e && !e->driver) e->tries < 2 ? void(e->wantsDriver = true) : letGo(static_cast<int>(e - escorts));
+        return;
+    }
     if (!e || !exists(e->car)) return remove(h);
     keep(h);
     if (!e->driver) {
         e->driver = h;
         native(Fact::SeatIn, h, e->car, -1);
-        native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true), native(Fact::DriveSkill, h, 1.0f);
-        native(Fact::CarEngine, e->car, true, true, false);
+        native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true), cars::hurry(h, true);
+        native(Fact::CarEngine, e->car, true, true, false), native(Fact::CarTopSpeed, e->car, 40.0f); // so that they can keep up
         if (e->isPolice) native(Fact::CarSiren, e->car, true);
         return;
     }
@@ -103,6 +90,7 @@ void cameDriver(Handle h, int tag) {
 }
 
 void cameCar(Handle h, int tag) {
+    onTheWay = most(0, onTheWay - 1);
     if (!h) return;
     if (count == most_) return remove(h);
     const bool isPolice = tag == 99;
@@ -111,14 +99,14 @@ void cameCar(Handle h, int tag) {
     if (tag == 0) paint(h, 3, 12); // black
     Escort& e = escorts[count++];
     e = {};
-    e.car = h, e.look = isPolice ? swatLook : looks[tag % size(looks)], e.since = nowMs(), e.isPolice = isPolice, e.wantsDriver = true;
+    e.car = h, e.look = isPolice ? swatLook : looks[tag % size(looks)], e.since = nowMs(), e.isPolice = isPolice, e.wantsDriver = true, e.number = static_cast<int>(thingOf(h).id() & 0xffffff);
 }
 
 void send(const char* name, int many, bool isPolice) {
     const Now& n = powers::now();
     for (int i = 0; i < many; i++) {
-        if (count + maker::waiting() >= most_ + 1 || count == most_) return say(name, i ? "that is all there is room for" : "no room for more");
-        const float back = 11 + static_cast<float>(count + i) * 9;
+        if (count + onTheWay >= most_) return say(name, i ? "that is all there is room for" : "no room for more");
+        const float back = 11 + static_cast<float>(count + onTheWay) * 9;
         Vec to = n.place - ahead(n.heading) * back;
         float ground;
         to.z = surfaceBelow(to + Vec{0, 0, 3}, ground) ? ground : n.place.z - 1;
@@ -129,100 +117,53 @@ void send(const char* name, int many, bool isPolice) {
         else if (convoyKind == 3) model = army[i % size(army)];
         else if (convoyKind == 4) model = n.carThing.model();
         if (!maker::add({.kind = Kind::Car, .model = model, .place = to, .heading = n.heading, .tag = isPolice ? 99 : convoyKind, .done = cameCar})) return say(name, maker::lastProblem());
+        onTheWay++;
     }
     say(name, "coming");
 }
 
-// The road straight behind, as if the player had just come from there. So they are in their row from the first metre on.
-void lookBack(const Now& n, const Vec& at, const Vec& forward) {
-    constexpr int pieces = 32;
-    constexpr float piece = 2.2f;
-    static Vec road[pieces];
-    int found = 0;
-    Vec before = at;
-    const Vec back = Vec{-forward.x, -forward.y, 0}.unit();
-    for (; found < pieces; found++) {
-        Vec p = before + back * piece, hit;
-        float ground;
-        if (!surfaceBelow(p + Vec{0, 0, 1.5f}, ground) || size(ground - before.z) > 0.8f) break;
-        p.z = ground;
-        if (lineHits(before + Vec{0, 0, 1}, p + Vec{0, 0, 1}, 1, n.car, hit)) break;
-        road[found] = before = p;
-    }
-    while (found) trail.remember(road[--found], 0, false, forward);
-}
-
-void orderTo(const Now& n, Escort& e, const Vec& to, float speed) {
-    if (n.ms < e.next) return;
-    constexpr int style = 0x1c023c; // round whatever is in the way, on any lane
-    e.next = n.ms + 1000;
-    native(Fact::DriveTo, e.driver, e.car, to, speed, style, 3, 4.0f, 6.0f, 0, 0);
-}
-
-// The player is on foot, or in something that no car can follow.
-void waitNear(const Now& n, int i) {
+constexpr int usual = 3; // of the ways to look for a road
+void comeBack(const Now& n, int i) { // lost on the way
     Escort& e = escorts[i];
-    if (n.ms - leftAt < 1500) return setVelocity(e.car, velocityOf(e.car) * 0.92f); // first they stop
-    const Vec at = placeOf(e.car);
-    const float far = (at - n.place).size();
-    if (far > 170) {
-        Vec to = n.place - ahead(n.heading) * (30 + 9 * static_cast<float>(i));
-        float ground;
-        if (n.ms < e.next || !surfaceBelow(to + Vec{0, 0, 4}, ground)) return;
-        to.z = ground + 1, e.next = n.ms + 1500;
-        return setPlace(e.car, to), turn(e.car, {0, 0, n.heading}, {});
-    }
-    if (far > 28 + 8 * static_cast<float>(i)) return orderTo(n, e, n.place - (n.place - at).unit() * (12 + 7 * static_cast<float>(i)), n.car ? 40 : 14);
-    if (far < 18 + 8 * static_cast<float>(i) && velocityOf(e.car).flat() > 1) setVelocity(e.car, velocityOf(e.car) * 0.9f);
+    Vec to = n.place - ahead(n.heading) * (32 + 10 * static_cast<float>(i));
+    float ground;
+    e.next = n.ms + 1500;
+    if (!surfaceBelow(to + Vec{0, 0, 4}, ground) || n.place.z - ground > 40) return; // not while the player flies
+    to.z = ground + 1, e.toldAt = 0;
+    setPlace(e.car, to), turn(e.car, {0, 0, n.heading}, n.car ? n.velocity : Vec{});
 }
 
-void follow(const Now& n) {
-    const Vec forward = n.carThing.forward(), at = n.carThing.place() + n.carThing.up() * n.carThing.low().z;
-    const bool isElsewhere = trail.points() && (at - trail.last()).size() > 40; // travelled
-    if (leader != n.car || isElsewhere) setAllFree(), leader = n.car;
-    const float speed = n.velocity.dot(forward), lean = clamp(native<Vec>(Fact::Rotation, n.car, 2).y, -0.45f, 0.45f);
-    if (!trail.points()) lookBack(n, at, forward);
-    trail.remember(at, lean, speed < -0.5f, forward);
-    if (n.gameSeconds <= 0) return;
-
-    constexpr uint64_t joining = 900, patience = 3500;
-    Trail::Reader path(trail, at, lean, forward);
-    const float gap = clamp(4.5f + size(speed) * 0.2f, 4.5f, 13), pace = speed < 0 ? -n.velocity.size() : n.velocity.size();
-    const float most_ = most(5.0f, n.velocity.size() * 0.35f) * n.gameSeconds;
-    float place = -n.carThing.low().y;
-    for (int i = 0; i < count; i++) {
-        Escort& e = escorts[i];
-        const Thing t = thingOf(e.car);
-        if (!t) continue;
-        place += gap + t.high().y;
-        const float wanted = place;
-        place -= t.low().y;
-        if (!e.driver) continue;
-        if (e.isLed) {
-            const float moved = clamp(wanted - e.wagon.behind, -most_, most_);
-            e.wagon.behind += moved;
-            lead(n, e.wagon, t, path, pace - moved / n.gameSeconds, joining);
-            if (n.ms > e.next) { // so that the wheels turn and the driver looks where they go
-                e.next = n.ms + 2000;
-                native(Fact::DriveTo, e.driver, e.car, at + forward * 30, most(size(speed), 5.0f), 0x1c023c, 3, 4.0f, 6.0f, 0, 0);
-            }
-            continue;
-        }
-        if (trail.length() < wanted + 2) { // the way is not long enough yet, so they wait where they are
-            e.lateSince = 0;
-            continue;
-        }
-        const Vec to = path.at(wanted);
-        const float off = (to - t.place()).size();
-        if (!e.lateSince) e.lateSince = n.ms;
-        if (off > 13 && n.ms - e.lateSince < patience) {
-            orderTo(n, e, to + n.velocity * 1.2f, clamp(n.velocity.size() + 14, 14, 60));
-            continue;
-        }
-        native(Fact::Wake, e.car), protect(e.car, true), native(Fact::PassThrough, n.car, e.car, false);
-        e.isLed = true, e.lateSince = 0, e.next = 0;
-        e.wagon = {e.car, wanted, t.place(), native<Vec>(Fact::Rotation, e.car, 2), off > 13 ? 0 : n.ms}; // too far: at once
+void drive(const Now& n, int i) {
+    Escort& e = escorts[i];
+    const Vec at = placeOf(e.car);
+    const float far = (at - n.place).size(), speed = n.car ? n.velocity.size() : 0;
+    if (far > 190 && n.ms > e.next) return comeBack(n, i);
+    if (!n.car) {
+        if (n.ms > e.next && far > 28 + 8 * static_cast<float>(i)) e.next = n.ms + 1500, native(Fact::DriveTo, e.driver, e.car, n.place, 14.0f, cars::drivesFast, usual, 14.0f + 7 * static_cast<float>(i), 20.0f + 7 * static_cast<float>(i), 0, 0);
+        return;
     }
+    if (e.car == n.car) { // the player rides along, so this one goes where it likes, and the others follow it
+        if (!e.toldAt) e.toldAt = n.ms, native(Fact::DriveAround, e.driver, e.car, 30.0f, cars::drivesFast, 0);
+        return;
+    }
+    // More room between them when it goes faster. A new order only when that changed a lot.
+    const float room = 9 + 10 * static_cast<float>(i) + (speed > 28 ? 8.0f : speed > 14 ? 4.0f : 0.0f);
+    if (!e.needsPlace && known(Fact::DriveEscort)) {
+        constexpr int behindMe = -1;
+        if (!e.toldAt || (size(static_cast<float>(e.distance) - room) > 3 && n.ms - e.toldAt > 4000)) {
+            native(Fact::DriveEscort, e.driver, e.car, n.car, behindMe, 60.0f, cars::drivesFast, room);
+            e.toldAt = n.ms, e.distance = static_cast<int>(room), e.ordered = at;
+        } else if (n.ms - e.toldAt > 3000 && speed > 6 && far > room + 25 && (e.ordered - at).size() < 4) {
+            e.needsPlace = true, report("convoy: escorting does not work, sent to a place instead");
+        }
+    } else if (n.ms > e.next && far > room) {
+        e.next = n.ms + 1200;
+        native(Fact::DriveTo, e.driver, e.car, n.place - ahead(n.heading) * room + n.velocity * clamp((far - room) / 40, 0, 1.5f), 60.0f, cars::drivesFast, usual, 6.0f, 10.0f, 0, 0);
+    }
+    if (n.ms < e.askedAt) return;
+    e.askedAt = n.ms + 300;
+    const float late = far - room;
+    native(Fact::DriveSpeed, e.driver, clamp(speed + (late > 0 ? late * 0.7f : late * 1.2f), 0, 75));
 }
 
 void frame(const Now& n) {
@@ -231,30 +172,46 @@ void frame(const Now& n) {
         Escort& e = escorts[i];
         if (!exists(e.car) || (e.driver && (!exists(e.driver) || native<bool>(Fact::IsDead, e.driver, true)))) {
             // What is left of it belongs to the street.
-            setFree(e);
             if (exists(e.driver) && !native<bool>(Fact::IsDead, e.driver, true)) native(Fact::Wander, e.driver, -1000.0f, 0);
             forget(i--);
             continue;
         }
         if (e.wantsDriver && n.ms - e.since > 250) {
-            e.wantsDriver = false;
-            const int tag = static_cast<int>(thingOf(e.car).id() & 0xffffff);
+            e.wantsDriver = false, e.since = n.ms;
+            const bool isFirst = e.tries++ == 0;
             const Vec by = placeOf(e.car) + Vec{0, 0, 2};
-            maker::add({.kind = Kind::Person, .model = e.look, .place = by, .heading = n.heading, .tag = tag, .done = cameDriver});
-            if (e.isPolice) maker::add({.kind = Kind::Person, .model = e.look, .place = by, .heading = n.heading, .tag = tag, .done = cameDriver});
+            maker::add({.kind = Kind::Person, .model = e.look, .place = by, .heading = n.heading, .tag = e.number, .done = cameDriver});
+            if (e.isPolice && isFirst) maker::add({.kind = Kind::Person, .model = e.look, .place = by, .heading = n.heading, .tag = e.number, .done = cameDriver});
         }
     }
-    constexpr int boat = 9;
-    if (n.car && n.isDriving && n.carThing.carType() != boat) return follow(n);
-    if (leader) setAllFree(), leftAt = n.ms;
-    for (int i = 0; i < count; i++)
-        if (escorts[i].driver) waitNear(n, i);
+    if (n.car != leader) { // got in, out, or into another one
+        leader = n.car;
+        for (int i = 0; i < count; i++) {
+            Escort& e = escorts[i];
+            if (!e.driver) continue;
+            constexpr int brakes = 1;
+            native(Fact::TasksStop, e.driver, 0, 0, 1, 1, 0); // or they would drive on to where they were sent last
+            if (!n.car) native(Fact::DriveBrake, e.driver, e.car, brakes, 2500);
+            e.toldAt = 0, e.next = n.ms + (n.car ? 0 : 2500);
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        Escort& e = escorts[i];
+        if (!e.driver) continue;
+        if (native<Handle>(Fact::CarSeat, e.car, -1) == e.driver) {
+            e.offSince = 0, drive(n, i);
+        } else if (!e.offSince) {
+            e.offSince = n.ms;
+        } else if (n.ms - e.offSince > 4000) { // the player took the wheel, or somebody pulled them out
+            sendOff(e.driver), forget(i--);
+        }
+    }
 }
 
 bool stop() {
-    maker::cancel(cameCar), maker::cancel(cameDriver);
+    maker::cancel(cameCar), maker::cancel(cameDriver), onTheWay = 0;
     for (int left = 3; count && left > 0; left--) letGo(count - 1);
-    if (!count) setAllFree(), cast::endEnlisted();
+    if (!count) leader = {}, cast::endEnlisted();
     if (powers::isPlaying()) chaseOff(nowMs());
     return count == 0 && !leavingCount;
 }
@@ -269,11 +226,12 @@ void cars::callConvoy() {
 }
 void cars::callPolice() { send("Police", 2, true); }
 void cars::endConvoy() {
-    maker::cancel(cameCar), maker::cancel(cameDriver);
+    const bool wasComing = onTheWay > 0;
+    maker::cancel(cameCar), maker::cancel(cameDriver), onTheWay = 0;
     const bool hadMore = cast::endEnlisted(); // who rode along with the police
-    if (!count && !hadMore) return say("Convoy", "nobody is here");
+    if (!count && !hadMore && !wasComing) return say("Convoy", "nobody is here");
     while (count) letGo(count - 1);
-    setAllFree();
+    leader = {};
     say("Convoy", "gone");
 }
 bool cars::isEscort(Handle person) {

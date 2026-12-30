@@ -41,7 +41,7 @@ struct SavedLook {
 struct SavedDress {
     static constexpr int most = 160;
     uint64_t model; // 0: free
-    uint32_t count, unused;
+    uint32_t count, outfit; // without pieces: a whole outfit, for this body
     uint64_t piece[most];
 };
 struct SavedGuns {
@@ -82,22 +82,29 @@ struct Saved {
     SavedLook look[looks];
     SavedGuns gun[guns];
     // ---- since build 13
-    static constexpr int dresses = 4;
+    static constexpr int dresses = 12, dressesOf13 = 4; // since build 16 there are 12
     uint64_t pieceFavourite[mostStars], pieceRecent[mostRecent]; // the seventh list
     SavedDress dress[dresses];
 
-    uint32_t sum(uint32_t size) const {
+    static uint32_t sumOf(const uint8_t* file, uint32_t size) { // a whole file, from its first byte
         uint32_t s = 2166136261u;
-        const auto* p = reinterpret_cast<const uint8_t*>(option);
-        for (uint32_t i = 0; i < size - 16; i++) s = (s ^ p[i]) * 16777619u;
+        for (uint32_t i = 16; i < size; i++) s = (s ^ file[i]) * 16777619u;
         return s;
     }
+    uint32_t sum(uint32_t size) const { return sumOf(reinterpret_cast<const uint8_t*>(this), size); }
     void seal() { magic = goodMagic, bytes = sizeof(Saved), check = sum(sizeof(Saved)); }
     bool isGood(uint64_t size) const; // as it was read from the disk
+    // A later build may keep more behind what this one knows. That part is not touched, and written back with the rest.
+    static bool isLonger(const uint8_t* file, uint64_t size) {
+        Saved head;
+        if (size <= sizeof(Saved) || size > 0xffffffff) return false;
+        __builtin_memcpy(&head.magic, file, 16);
+        return head.magic == goodMagic && head.bytes == size && head.check == sumOf(file, static_cast<uint32_t>(size));
+    }
 };
 static_assert(offsetof(Saved, build) == 25400 && offsetof(Saved, moveFavourite) == 49448 && offsetof(Saved, pieceFavourite) == 51208, "what older builds wrote has to stay where it is");
 inline bool Saved::isGood(uint64_t size) const {
-    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, pieceFavourite) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
+    return magic == goodMagic && (size == sizeof(Saved) || size == offsetof(Saved, dress) + dressesOf13 * sizeof(SavedDress) || size == offsetof(Saved, pieceFavourite) || size == offsetof(Saved, moveFavourite) || size == offsetof(Saved, build)) && bytes == size && check == sum(bytes);
 }
 
 }

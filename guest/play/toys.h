@@ -52,7 +52,6 @@ extern const char* const meteorOftens[3];
 extern const char* const meteorAims[2];
 // ---- parting.cpp: the traffic ahead slides out of the way
 extern int parting;
-void makeWay(const Now& n); // once in this frame, for the autopilot
 // ---- stone.cpp: a vehicle that skips over water like a flat stone
 extern int stone;
 // ---- lead.cpp: whoever walks by joins the parade

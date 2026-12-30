@@ -117,6 +117,7 @@ bool Track::clear() {
 }
 
 void Track::passes(Handle car, bool on) const {
+    if (on && !exists(car)) return;
     for (const Handle h : piece_)
         if (exists(h)) on ? native(Fact::PassThrough, h, car, false) : native(Fact::PassEnd, h);
 }

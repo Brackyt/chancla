@@ -83,7 +83,9 @@ void turn(Link& l) {
         sheet.slab(96, 96, 250, 46, 0.2f, {0x0b0b10, 0.75f});
         sheet.words(stage == Stage::Paint ? "CHANCLA  LOADING" : "CHANCLA  CONTROLLER", 96, 107, 250, 21, {0xffffff}, Side::Middle);
     } else {
-        powers::frame(), menu::frame(sheet);
+        powers::frame();
+        // The rows ask about the player, so without one the menu has to wait.
+        powers::hasBody() ? menu::frame(sheet) : menu::wait();
     }
     sheets.hand();
 }

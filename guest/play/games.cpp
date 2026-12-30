@@ -28,6 +28,7 @@ public:
         if (!hasGate_ && !findGate()) return;
         show(n);
         if (n.ms < startAt_) {
+            if (held_ && held_ != n.car) hold(held_, false); // changed the vehicle while waiting
             hold(n.car, true), held_ = n.car;
             return showScore("Go in", static_cast<float>(startAt_ - n.ms) / 1000, " s", true);
         }

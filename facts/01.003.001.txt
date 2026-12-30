@@ -358,3 +358,4 @@ native  draft_add        option 0x6ed1340 0x702229c7017811f7 ik>b
 native  draft_remove     option 0x6ed3970 0x015459341c6a1f83 ii>b
 native  draft_free       option 0x6ed1010 0x8d7fc24751107432 i
 native  piece_slot       option 0x6ececd0 0xdd880d8f2b9452e2 i>i
+native  drive_brake      option 0x704c7c0 0x4cc61ed63bd62311 hhii

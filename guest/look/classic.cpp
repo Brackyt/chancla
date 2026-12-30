@@ -7,7 +7,7 @@ namespace chancla {
 namespace {
 
 constexpr uint32_t white = 0xffffff, dark = 0x100f18, ink = 0x12121a, grey = 0xa9a7b8, paper = 0xf3f2f7, night = 0x1b1a26, pale = 0xc3c2cd, dim = 0x55535f;
-constexpr float w = 470, head = 118, line = 45, foot = 44, in = 24, top = 86;
+constexpr float w = 470, head = 118, line = 45, footOfOne = 44, in = 24, top = 86;
 constexpr int most_ = 11;
 
 constexpr Theme themes[] = {{0xff5a3c, 0xffb545, 0x24070a}, {0xc6f51a, 0xf2ff5e, 0x141a00}, {0x24d3c5, 0x6bf7e4, 0x02201e}, {0xff3d9a, 0xff8ad1, 0x2a0016}, {0x7a5cff, 0x4fc3ff, 0x080322}};
@@ -32,7 +32,7 @@ void valueOf(Sheet& sheet, const Seen& r, float right, float y, bool isChosen, c
     } else if (r.isList) {
         sheet.fit(r.value, right - 170, y + 12, 170, 19, {isChosen ? ink : grey, 0.9f * a}, Side::Right);
     } else if (r.value[0]) {
-        const bool isOpen = s.isEditing && isChosen;
+        const bool isOpen = isChosen && (s.isEditing || (s.isUsual && (r.kind == RowKind::Pick || r.kind == RowKind::Spin)));
         if (isOpen) sheet.icon(Icon::Right, right - 14, y + 16, 14, {ink, a});
         sheet.fit(r.value, right - 200, y + 10, isOpen ? 178 : 200, 21, {isChosen ? ink : t.to, a}, Side::Right);
         if (isOpen) sheet.icon(Icon::Left, right - 212 + clamp(178 - widthOf(r.value, 21), 0, 170), y + 16, 14, {ink, a});
@@ -54,6 +54,9 @@ void paintClassic(const Scene& s, Sheet& sheet) {
         const float x = (isLeft ? 96 : 1920 - 96 - w) + (isLeft ? -40 : 40) * (1 - ease(a)), rows = static_cast<float>(least(most(s.count, 1), most_));
         const float first = clamp(s.glide - static_cast<float>(most_ / 2), 0, static_cast<float>(most(0, s.count - most_)));
         const float list = top + head, height = line * rows;
+        Seen shown;
+        if (s.count) see(s.here(), s.here().cursor, shown);
+        const float foot = footOfOne + (s.count && linesOf(shown.hint, w - 2 * in, 18) > 1 ? 22 : 0);
         sheet.boxBlend(x, top, w, head, {t.from, a}, {t.to, a}, 9);
         sheet.slab(x + w * 0.52f, top, 60, head, 0.5f, {white, 0.13f * a});
         sheet.slab(x + w * 0.70f, top, 26, head, 0.5f, {white, 0.13f * a});
@@ -63,6 +66,7 @@ void paintClassic(const Scene& s, Sheet& sheet) {
         char text[32];
         Text(text) << s.here().cursor + (s.count > 0) << " / " << s.count;
         sheet.words(text, x + in, top + head - 36, w - 2 * in, 20, {t.ink, 0.85f * a}, Side::Right);
+        if (s.depth > 1) sheet.fit(titleOf(s.path[s.depth - 1]), x + in, top + head - 34, w - 160, 17, {t.ink, 0.65f * a});
         if (s.count) {
             const float y = list + (s.glide - first) * line;
             sheet.box(x, clamp(y, list, list + height - line), w, line, {blend(0xf6f5fa, t.to, s.punch), a});
@@ -95,7 +99,7 @@ void paintClassic(const Scene& s, Sheet& sheet) {
         Seen r;
         if (s.count) {
             see(s.here(), s.here().cursor, r);
-            sheet.fit(s.isTyping ? "Type a part of the name" : r.hint, x + in, list + height + 12, w - 2 * in, 18, {grey, a});
+            sheet.lines(s.isTyping ? "Type a part of the name" : r.hint, x + in, list + height + 12, w - 2 * in, 18, {grey, a});
         }
         // What the buttons do.
         sheet.box(x, list + height + foot, w, 34, {dark, 0.88f * a});
@@ -109,6 +113,7 @@ void paintClassic(const Scene& s, Sheet& sheet) {
         tell(s.isUsual ? Icon::Cross : Icon::Right, r.isList ? "Use" : "Select");
         tell(s.isUsual ? Icon::Circle : Icon::Left, s.depth ? "Back" : "Close");
         if (canChange && (s.isUsual || s.isEditing)) tell(Icon::LeftRight, "Change");
+        if (s.isUsual && !s.here().page && s.count > 10) tell(Icon::LeftRight, "Jump 10");
         if (r.canBeQuick) tell(Icon::Bolt, "Hold: quick button");
         if (r.isList) tell(Icon::Star, "Hold: favourite");
     }

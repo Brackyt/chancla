@@ -6,6 +6,7 @@
 #include "menu.h"
 #include "parts.h"
 #include "player.h"
+#include "travel.h"
 
 namespace chancla {
 
@@ -32,6 +33,12 @@ public:
             say("No clip", "R2 up, L2 down, L3 faster");
         }
         pad::keepForToy(button::l2 | button::r2, toy);
+        // Somebody else put the player elsewhere: a trip, a moment, a rewind.
+        const Vec real = placeOf(held_);
+        const bool isMoved = (real - at_).size() > 0.5f;
+        if (isMoved) at_ = real;
+        if (travel::isBusy() || isMoved) return;
+        if (n.ms > holdAt_) holdAt_ = n.ms + 500, hold(held_, true);
         const Look look = lookNow(n);
         const Sticks s = pad::sticks();
         const float speed = static_cast<float>(clipSpeed) * (pad::held() & button::l3 ? 4 : 1), heading = headingOf(look.ahead);
@@ -52,6 +59,7 @@ public:
 private:
     Handle held_ = {};
     Vec at_;
+    uint64_t holdAt_ = 0;
 };
 constinit Clip clip = {};
 
@@ -81,6 +89,8 @@ public:
         if (mode_ != Ground) land(n);
     }
     bool isOn() const { return mode_ != Ground; }
+    // Down from here, without harm.
+    void fall(const Now& n) { start(n, Fall), v_ = {}; }
 
 private:
     void start(const Now& n, Mode mode) {
@@ -241,16 +251,26 @@ void eyes(const Now& n) {
 
 bool isOn() { return noClip || clip.isOn() || flight || jetpack || glide || wallRun || air.isOn() || punch || heat; }
 
+constexpr float high = 3;
+bool isHighUp(const Now& n) { return !n.car && !n.isDead && native<float>(Fact::HeightAbove, n.player, false) > high; }
+
 void frame(const Now& n) {
+    const bool wasClip = clip.isOn();
     clip.frame(n);
+    if (wasClip && !clip.isOn() && !n.inScene && isHighUp(n)) air.fall(n);
     if (flight || jetpack || glide || wallRun || air.isOn()) air.frame(n);
     fist.frame(n);
     eyes(n);
 }
 
 bool stop() {
+    const bool wasUp = (clip.isOn() || air.isOn()) && powers::hasBody() && isHighUp(powers::now());
     noClip = flight = jetpack = glide = wallRun = punch = heat = 0;
     clip.end(), air.end(powers::now());
+    // Nobody is left to catch them, so they are put down.
+    const Vec p = powers::now().place;
+    float ground;
+    if (wasUp && surfaceBelow(p, ground)) setPlace(powers::now().player, {p.x, p.y, ground + standing}), setVelocity(powers::now().player, {});
     return true;
 }
 

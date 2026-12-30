@@ -47,4 +47,25 @@ void Sheet::fit(const char* text, float x, float y, float w, float size, Color c
     words(text, x, y + (size - smaller) * 0.95f, w, smaller, color, side, font);
 }
 
+int linesOf(const char* text, float w, float size) { return widthOf(text, size) > w ? 2 : 1; }
+
+void Sheet::lines(const char* text, float x, float y, float w, float size, Color color) {
+    text = tr(text);
+    if (linesOf(text, w, size) == 1) return words(text, x, y, w, size, color);
+    // The last space before the first line is full.
+    static char first[132];
+    int end = 0;
+    for (int i = 0; text[i] && i < static_cast<int>(sizeof first) - 1; i++) {
+        first[i] = text[i];
+        if (text[i] != ' ') continue;
+        first[i] = 0;
+        if (widthOf(first, size) > w) break;
+        end = i, first[i] = ' ';
+    }
+    if (!end) return fit(text, x, y, w, size, color);
+    first[end] = 0;
+    words(first, x, y, w, size, color);
+    fit(text + end + 1, x, y + size * 1.2f, w, size, color);
+}
+
 }

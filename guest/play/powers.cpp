@@ -2,6 +2,7 @@
 
 #include "menu.h"
 #include "player.h"
+#include "world.h"
 
 namespace chancla {
 
@@ -17,6 +18,7 @@ static_assert(powerCount <= 32 * 8);
 
 constinit Now moment = {};
 bool wasOn[powerCount];
+bool isEnding[powerCount]; // it was told to stop, and could not do all of it at once
 uint8_t slowTurns[powerCount];
 
 void look() {
@@ -48,7 +50,7 @@ void watchTime(int i, uint64_t took) {
     slowTurns[i] = took > most ? static_cast<uint8_t>(slowTurns[i] + 1) : static_cast<uint8_t>(slowTurns[i] - (slowTurns[i] > 0));
     if (slowTurns[i] < 20) return;
     slowTurns[i] = 0;
-    all[i]->stop();
+    isEnding[i] = !all[i]->stop();
     problem("T1", all[i]->name, "switched off, it took too long");
 }
 
@@ -65,17 +67,26 @@ void powers::frame() {
     if (!moment.body) return;
     if (!isStory(moment)) return void(stopAll());
     removeWaiting();
-    player::watchStars(moment);
+    player::watchStars(moment), world::watchClock(moment);
     Link& l = link();
     for (int i = 0; i < powerCount; i++) {
-        if (!all[i]->isOn() && !wasOn[i]) continue;
+        if (!isEnding[i] && !all[i]->isOn() && !wasOn[i]) continue;
         const uint64_t start = cycles();
         post(l.doing, static_cast<uint32_t>(i + 1));
-        wasOn[i] = all[i]->isOn();
-        all[i]->frame(moment);
+        if (isEnding[i]) {
+            isEnding[i] = !all[i]->stop();
+        } else {
+            wasOn[i] = all[i]->isOn();
+            all[i]->frame(moment);
+        }
         post(l.doing, 0u);
         watchTime(i, cycles() - start);
     }
+}
+
+bool powers::hasBody() { return isPlaying() && moment.body; }
+void powers::switchOff() {
+    for (int i = 0; i < powerCount; i++) isEnding[i] = !all[i]->stop();
 }
 
 bool powers::stopAll() {

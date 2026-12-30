@@ -35,6 +35,7 @@ namespace {
 enum Command : uint32_t { previous = 1, following = 2, in = 4, out = 8 };
 
 constexpr int deepest = 10;
+constexpr uint64_t longPress = 700;
 constinit Stop path[deepest] = {{&tabs, nullptr, wayAll, 0, 0}};
 constinit View view = {}; // of the list on top; only one is seen at a time
 int depth;
@@ -60,7 +61,19 @@ void close() {
     closedAt = nowMs();
 }
 
+struct Been { const Page* page; int cursor; };
+constinit Been beenAt[72] = {}; // where the cursor was on each page
+int& lastOn(const Page* page) {
+    for (Been& b : beenAt) {
+        if (!b.page) b.page = page;
+        if (b.page == page) return b.cursor;
+    }
+    return beenAt[0].cursor;
+}
+
 void go(int to) {
+    if (here().page && depth) lastOn(here().page) = here().cursor;
+    slotMode = 0;
     direction = to > depth ? 1 : -1;
     depth = to;
     turning = 0;
@@ -78,7 +91,11 @@ void enter(const Stop& stop) {
     go(depth + 1);
 }
 
+// Nothing is wrong when a row only needs something else first. Only what the game does not have is a problem.
+void tellWhyNot(const Row& row) { row.fitsNow() ? problem("N1", row.name, "not in this version of the game") : sayLonger(row.name, row.why); }
+
 void tellValue(const Row& row) {
+    if (row.onceOn && row.kind == RowKind::Switch && *row.number) return sayLonger(row.name, row.onceOn);
     char value[48];
     Text text(value);
     row.value(text);
@@ -124,7 +141,7 @@ void useEntry() {
 
 // A switch or an action, from its row or from a quick button.
 void doRow(const Row& row) {
-    if (!row.isReady()) return problem("N1", row.name, "not in this game version, or not right now");
+    if (!row.isReady()) return tellWhyNot(row);
     noteAction(row.name);
     if (row.kind == RowKind::Switch) {
         *row.number = !*row.number;
@@ -144,10 +161,7 @@ constexpr Quick quicks[] = {{button::up, "R1 + D-pad Up", option::quickUp}, {but
 
 bool canBeQuick(const Row& row) { return (row.kind == RowKind::Switch || row.kind == RowKind::Act) && row.use != clearQuick; }
 // Of its page and its name, so that it is still the same row in a later build.
-int numberOf(const Page& page, const Row& row) {
-    const auto n = static_cast<int>(joaat(row.name, joaat(page.title)));
-    return n ? n : 1;
-}
+int numberOf(const Page& page, const Row& row) { return quickNumber(page.title, row.name); }
 const Row* rowOf(int number, const Page& page, int deep = 0) {
     for (int i = 0; i < page.count; i++) {
         const Row& row = page.rows[i];
@@ -183,7 +197,10 @@ bool quickPressed(uint32_t fresh, uint32_t held) {
     for (const Quick& q : quicks) {
         const int number = option::of(q.option);
         if (!number || !(fresh & q.button)) continue;
-        if (const Row* const row = rowOf(number, tabs)) doRow(*row);
+        if (const Row* const row = rowOf(number, tabs)) {
+            doRow(*row);
+            if (option::of(option::keepOn)) option::save();
+        }
         else option::of(q.option) = 0; // a row that this build does not have
         return true;
     }
@@ -200,10 +217,10 @@ void choose() {
     if (row.kind == RowKind::Line) return;
     punch = 1;
     if (row.kind == RowKind::Switch || row.kind == RowKind::Act) return doRow(row);
-    if (!row.isReady()) return problem("N1", row.name, "not in this game version, or not right now");
+    if (!row.isReady()) return tellWhyNot(row);
     noteAction(row.name);
     switch (row.kind) {
-    case RowKind::Folder: return enter({row.page, nullptr, wayAll, 0, 0});
+    case RowKind::Folder: return enter({row.page, nullptr, wayAll, 0, lastOn(row.page)});
     case RowKind::Browse:
         if (row.which == waySearch) {
             if (!keyboard::open("Search")) say("Search", "the keyboard does not open right now");
@@ -221,9 +238,9 @@ void favourite() {
     const Catalog& c = *here().catalog;
     if (here().cursor >= view.count) return;
     const int row = view.row[here().cursor];
-    const bool isNow = toggleFavourite(c, row);
+    const bool wasOne = isFavourite(c, row), isNow = toggleFavourite(c, row);
     punch = 1;
-    say(c.name(row), isNow ? "favourite" : "no favourite any more");
+    say(c.name(row), isNow ? "favourite" : wasOne ? "no favourite any more" : "no room, 64 is the most");
 }
 
 void move(int by, bool isFresh) {
@@ -293,13 +310,13 @@ void across(uint32_t fresh, uint32_t again) {
     if (!stop.page) return move(by * least(10, most(1, countOf(stop) / 3)), false);
     const Row& row = stop.page->rows[stop.cursor];
     if (row.kind != RowKind::Dial && row.kind != RowKind::Pick && row.kind != RowKind::Spin) return;
-    if (!row.isReady()) return problem("N1", row.name, "not in this game version, or not right now");
+    if (!row.isReady()) return fresh ? tellWhyNot(row) : void();
     if (fresh) noteAction(row.name);
     change(row, by);
 }
 
 void navigate(uint32_t fresh, uint32_t held, uint64_t now) {
-    constexpr uint64_t longPress = 480;
+    // 0.7 s, so that a press while driving is not taken for it.
     const uint32_t again = repeated(fresh, held, now);
     if (isEditing) return edit(fresh, again);
     const uint32_t c = commandsOf(fresh), r = commandsOf(again), h = commandsOf(held);
@@ -466,7 +483,7 @@ void see(const Stop& s, int i, Seen& o) {
         const Row& row = s.page->rows[i];
         name << tr(row.name);
         if (const Quick* const q = quickOf(*s.page, row)) hint << tr(q->name) << ". ";
-        hint << tr(row.hint);
+        hint << tr(row.fitsNow() ? row.hint : row.why);
         o.canBeQuick = canBeQuick(row);
         if (row.kind == RowKind::Line) row.tell(row.which, name), hint << o.name;
         else {
@@ -533,6 +550,7 @@ void celebrate(const char* name, float value, const char* unit) {
     partyUntil = nowMs() + 2200;
 }
 
+bool isQuickThere(int number) { return rowOf(number, tabs) != nullptr; }
 void clearQuick(int which) {
     const Saving saving;
     option::of(quicks[which].option) = 0;
@@ -544,7 +562,25 @@ void tellQuick(int which, Text& out) {
     out << (row ? tr(row->name) : "free");
 }
 
+bool sure(const char* what, const char* ask, int which) {
+    constexpr uint64_t patience = 4000;
+    static const char* asked;
+    static int askedFor;
+    static uint64_t since;
+    const uint64_t now = nowMs();
+    if (asked == what && askedFor == which && now - since < patience) return asked = nullptr, true;
+    asked = what, askedFor = which, since = now;
+    say(what, ask), saidFor = 4;
+    return false;
+}
+
 bool menu::isOpen() { return opened; }
+
+void menu::wait() {
+    pad::keepFromGame(0);
+    pad::takePressed();
+    lastMs = nowMs();
+}
 
 void menu::frame(Sheet& sheet) {
     const uint64_t now = nowMs();
@@ -560,7 +596,7 @@ void menu::frame(Sheet& sheet) {
     punch = approach(punch, 0, seconds, 9);
     const float age = static_cast<float>(now - saidAt) / 1000;
     const bool speaks = saidAt && age < saidFor;
-    const float hold = inSince ? clamp((static_cast<float>(now - inSince) - 120) / 360, 0, 1) : 0;
+    const float hold = inSince ? clamp((static_cast<float>(now - inSince) - 180) / static_cast<float>(longPress - 180), 0, 1) : 0;
     const Scene scene = {path, depth, countOf(here()), openness, glide, speed, turning, direction, punch, hold, isEditing, isUsual(), keyboard::isOpen(),
                          static_cast<float>((now - startMs) % 3600000) / 1000, speaks ? said : nullptr, saidValue, age, saidFor, scores, scoreCount};
     // With "Keep my switches", what was changed is written down when the menu closes.

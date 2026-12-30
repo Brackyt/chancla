@@ -34,8 +34,9 @@ Spot spotFor(int i) {
     return s;
 }
 
-void stand(Handle h, int i) {
-    if (!h) return void(asked--);
+void stand(Handle h, int) {
+    if (!h) return void(asked = most(0, asked - 1));
+    const int i = placed;
     if (i >= most_ || line[i].car) return remove(h);
     const Thing t = thingOf(h);
     const Spot spot = spotFor(i);

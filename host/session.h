@@ -20,7 +20,7 @@ enum class Outcome {
     HalfLeft,       // as Left, but not everything could be undone
 };
 
-inline constexpr char buildName[] = "2026-12-29 b13";
+inline constexpr char buildName[] = "2026-12-30 b16";
 
 class Session {
 public:
@@ -71,6 +71,7 @@ private:
     std::vector<std::string> last_;
     uint32_t linesPassed_ = 0, savedTurn_ = 0;
     uint64_t savedAt_ = 0;
+    std::vector<uint8_t> more_; // what a later build keeps behind our part
 };
 
 }

@@ -29,7 +29,9 @@ struct Power {
 
 namespace powers {
 void frame();
-bool stopAll();
+bool stopAll(); // one turn of it. false: not all are done, ask again
+void switchOff(); // all of them, and asks again by itself until each one is done
+bool hasBody(); // the player is there, and nothing loads
 const Now& now();
 int count();
 const Power& at(int n);

@@ -84,7 +84,7 @@ void slamDown(const Now& n) {
     }
     native(Fact::Explode, n.place - Vec{0, 0, 0.9f}, 12, 0, 0.02f, false, true, 0.6f); // a push that harms nobody
     native(Fact::CamShake, joaat("hand_shake"), 1.4f);
-    celebrate("Hammer", highest, " m");
+    celebrate("Ground slam", highest, " m");
 }
 
 void runFast(const Now& n, bool isSwimming) {

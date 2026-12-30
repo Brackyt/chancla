@@ -151,13 +151,26 @@ std::optional<Outcome> Session::waitForStory() {
 }
 
 void Session::loadSaved() {
+    constexpr size_t most = 1 << 20;
     Saved& s = link().saved;
     std::memset(&s, 0, sizeof s);
-    if (const size_t got = console_.readSaved(&s, sizeof s); s.isGood(got)) {
+    std::vector<uint8_t> file(most);
+    file.resize(console_.readSaved(file.data(), most));
+    std::memcpy(&s, file.data(), std::min(file.size(), sizeof s));
+    more_.clear();
+    if (Saved::isLonger(file.data(), file.size())) {
+        more_.assign(file.begin() + sizeof s, file.end());
+        console_.log("saved: settings are back, a later build kept more, that stays");
+    } else if (s.isGood(file.size())) {
         console_.log("saved: settings are back");
     } else {
         std::memset(&s, 0, sizeof s);
-        console_.log("saved: nothing kept yet");
+        if (file.empty()) {
+            console_.log("saved: nothing kept yet");
+        } else {
+            console_.putSavedAside();
+            say("Your settings cannot be read. They were put aside, and new ones begin.");
+        }
     }
     s.magic = Saved::goodMagic, s.bytes = sizeof s;
     savedTurn_ = 0;
@@ -175,8 +188,13 @@ void Session::storeSaved(bool now) {
     std::memcpy(&copy, &l.saved, sizeof copy);
     __atomic_thread_fence(__ATOMIC_ACQUIRE);
     if (get(l.savedTurn) != turn && !now) return;
-    copy.seal();
-    if (!console_.writeSaved(&copy, sizeof copy)) console_.log("saved: the file could not be written");
+    std::vector<uint8_t> file(sizeof copy + more_.size());
+    copy.magic = Saved::goodMagic, copy.bytes = static_cast<uint32_t>(file.size());
+    std::memcpy(file.data(), &copy, sizeof copy);
+    std::ranges::copy(more_, file.begin() + sizeof copy);
+    copy.check = Saved::sumOf(file.data(), copy.bytes);
+    std::memcpy(file.data(), &copy, 16);
+    if (!console_.writeSaved(file.data(), file.size())) console_.log("saved: the file could not be written");
     savedTurn_ = turn, savedAt_ = 0;
 }
 

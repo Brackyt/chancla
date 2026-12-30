@@ -28,7 +28,7 @@ public:
         order_ = o;
         step_ = Step::Model;
         since_ = nowMs();
-        asked_ = hasOutfit_ = false;
+        asked_ = hasOutfit_ = isCancelled_ = false;
         number_ = 0;
         if (!native<bool>(Fact::ModelExists, o.model)) return fail("not in this version of the game");
         if (o.kind == Kind::Person && crowd.count >= mostPeople) crowd.forgetLost();
@@ -53,6 +53,12 @@ public:
         case Step::Appear:
             if (const Handle h = find()) return finish(h);
         }
+    }
+
+    // Before it is made it simply ends. After that it has to come first, and then goes away at once.
+    void cancel(void (*done)(Handle, int)) {
+        if (!isBusy() || order_.done != done) return;
+        step_ == Step::Appear ? void(isCancelled_ = true) : end();
     }
 
 private:
@@ -197,9 +203,11 @@ private:
     void finish(Handle h) {
         if (h && order_.kind != Kind::Person) keep(h);
         end();
+        if (isCancelled_) return remove(h);
         if (order_.done) order_.done(h, order_.tag);
     }
     void fail(const char* why) {
+        if (isCancelled_) return end();
         problem_ = why;
         static constexpr const char* codes[] = {"", "", "V1", "P1", "O1"};
         problem(codes[static_cast<int>(order_.kind)], "Bringing", why);
@@ -219,7 +227,7 @@ private:
     Order order_ = {};
     Step step_ = Step::Idle;
     uint64_t since_ = 0;
-    bool asked_ = false, hasOutfit_ = false;
+    bool asked_ = false, hasOutfit_ = false, isCancelled_ = false;
     Outfit outfit_ = {};
     uint32_t number_ = 0, twin_[mostTwins] = {};
     int twins_ = 0;
@@ -244,7 +252,11 @@ void frame(const Now&) {
 }
 
 bool stop() {
-    count = 0;
+    // Whoever waits for them hears that they do not come.
+    const int from = first, all = count;
+    first = (first + count) % mostOrders, count = 0;
+    for (int i = 0; i < all; i++)
+        if (const Order o = orders[(from + i) % mostOrders]; o.done) o.done({}, o.tag);
     if (work.isBusy()) work.frame();
     return !work.isBusy();
 }
@@ -267,6 +279,7 @@ void maker::cancel(void (*done)(Handle, int)) {
         if (o.done != done) orders[(first + kept++) % mostOrders] = o;
     }
     count = kept;
+    work.cancel(done);
 }
 const char* maker::lastProblem() { return problem_; }
 int maker::madePeople() {

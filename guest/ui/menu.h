@@ -27,13 +27,19 @@ struct Row {
     void (*tell)(int which, Text& out) = nullptr; // Spin, Fact
     void (*changed)() = nullptr;            // Switch, Dial, Pick: right after it
     int which = 0;                          // for spin and tell; Browse: what to start with
-    bool (*ready)() = nullptr;              // greyed out when it says no
+    bool (*ready)() = nullptr;              // greyed out when it says no: this game version does not have it
+    bool (*fits)() = nullptr;               // the same, but only right now, and `why` says what is missing
+    const char* why = "";
+    const char* onceOn = nullptr;           // Switch: what to do next, said when it goes on
 
-    bool isReady() const { return !ready || ready(); }
+    bool fitsNow() const { return !fits || fits(); }
+    bool isReady() const { return (!ready || ready()) && fitsNow(); }
     // The value as a text, such as "On" or "120 %". Nothing for a folder.
     void value(Text& out) const;
     constexpr Row needs(bool (*r)()) const { Row c = *this; c.ready = r; return c; }
     constexpr Row then(void (*f)()) const { Row c = *this; c.changed = f; return c; }
+    constexpr Row when(bool (*f)(), const char* why_) const { Row c = *this; c.fits = f, c.why = why_; return c; }
+    constexpr Row told(const char* text) const { Row c = *this; c.onceOn = text; return c; }
 };
 
 constexpr Row folder(const char* name, Icon icon, const Page& page, const char* hint = "") { return {.name = name, .hint = hint, .icon = icon, .kind = RowKind::Folder, .page = &page}; }
@@ -68,8 +74,17 @@ struct Page {
 };
 
 void quickAction(); // two taps on D-pad Left
+// What pressing a kept slot does: bring it back, replace it, empty it. Goes back to the first after one use, and with the page.
+extern int slotMode;
+// For what cannot be undone: false the first time, and it asks. True when the same is pressed again within a few seconds.
+bool sure(const char* what, const char* ask, int which = 0);
 // The quick buttons: R1 with an arrow, while the menu is closed, does what a switch or an action does. Holding select on
 // such a row puts it on the next free one.
+constexpr int quickNumber(const char* page, const char* row) {
+    const auto n = static_cast<int>(joaat(row, joaat(page)));
+    return n ? n : 1;
+}
+bool isQuickThere(int number); // whether a row has this number
 void clearQuick(int which);
 void tellQuick(int which, Text& out);
 extern const Page tabs; // its rows are the folders of the first level

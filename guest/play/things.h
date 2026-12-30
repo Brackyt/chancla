@@ -36,6 +36,23 @@ private:
     uint64_t at_;
 };
 
+// Those that were looked at and are of no use, for a while: the dead, or drivers. So that a search for the nearest few goes on
+// to the ones behind them.
+class PassedOver {
+public:
+    void add(uint32_t id, uint64_t ms) { one_[next_] = {id, ms + 4000}, next_ = (next_ + 1) % size(one_); }
+    bool has(uint32_t id, uint64_t ms) const {
+        for (const One& o : one_)
+            if (o.id == id && ms < o.until) return true;
+        return false;
+    }
+
+private:
+    struct One { uint32_t id; uint64_t until; };
+    One one_[64] = {};
+    int next_ = 0;
+};
+
 Thing thingOf(Handle handle);
 // `make`: also when the game has no handle for it yet. There are few of them, so only for things that are acted on.
 Handle handleOf(Thing thing, bool make = true);
@@ -83,6 +100,7 @@ inline Vec velocityOf(Handle h) { return native<Vec>(Fact::Velocity, h, false); 
 void setVelocity(Handle h, const Vec& v); // never faster than anything in the game can be
 inline void setPlace(Handle h, const Vec& v) { native(Fact::SetPlace, h, v, true, false, false, 0.0f); }
 void hold(Handle h, bool on); // in its place, or free again. Nothing when it is gone
+bool isHeld(Handle h); // by anybody of us
 void knockOver(Handle person); // so that a speed moves them. Harms nobody
 inline void keep(Handle h) { native(Fact::KeepEntity, h, true, true); }
 // Turning something sets its speed to 0, so this gives it back.

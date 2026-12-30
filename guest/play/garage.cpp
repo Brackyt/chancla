@@ -15,31 +15,54 @@ struct Arrival {
     bool isDressed, wantsDriver;
     int looks;
 };
-constinit Arrival arrival = {};
+constinit Arrival arrivals[4] = {};
 constinit Handle lastMade, leftBehind;
-constinit SavedCar wanted = {};
-bool hasWanted;
-Vec speed;
 
-void arrived(Handle car, int) {
+// What was ordered, until it is there. Each one keeps its own clothes, as two may be on their way at once.
+struct Request {
+    bool isTaken, isDressed, isInside;
+    SavedCar as;
+    Vec speed; // of the vehicle one comes from
+};
+constinit Request requests[6] = {};
+
+void arrived(Handle car, int which) {
+    Request& r = requests[which];
+    r.isTaken = false;
     if (!car) return; // the maker has told why
     const Now& n = powers::now();
     const Handle before = n.car;
     if (option::of(option::spawnReplace)) {
         if (lastMade && lastMade != n.car && exists(lastMade)) remove(lastMade);
-        leftBehind = option::of(option::spawnInside) ? before : Handle();
+        leftBehind = r.isInside ? before : Handle();
     }
     lastMade = car;
     cars::addToFleet(car);
     native(Fact::CarGround, car, 1, 0, 0);
     native(Fact::CarTopSpeed, car, 0.0f);
-    arrival = {car, n.ms, {}, false, option::of(option::spawnInside) != 0, 0};
-    if (hasWanted) arrival.as = wanted, arrival.isDressed = true, cars::dress(car, wanted);
+    Arrival* a = &arrivals[0];
+    for (Arrival& other : arrivals)
+        if (!other.car || other.since < a->since) a = &other;
+    *a = {car, n.ms, {}, r.isDressed, r.isInside, 0};
+    if (r.isDressed) a->as = r.as, cars::dress(car, r.as);
     else if (const int colour = option::of(option::spawnColour)) cars::paint(car, 3, colour - 1);
-    if (arrival.wantsDriver) {
-        sitIn(car);
-        // Coming from a moving vehicle, the new one goes on just as fast.
-        if (before && speed.size() > 5) setVelocity(car, speed);
+    if (!r.isInside) return;
+    sitIn(car);
+    // Coming from a moving vehicle, the new one goes on just as fast.
+    if (before && r.speed.size() > 5) setVelocity(car, r.speed);
+}
+
+void lookAgain(const Now& n, Arrival& a) {
+    if (!a.car) return;
+    if (!exists(a.car)) return void(a.car = {});
+    const uint64_t age = n.ms - a.since;
+    if (a.looks == 0 && age > 450) {
+        a.looks++;
+        if (a.wantsDriver && n.car != a.car && a.car == lastMade) sitIn(a.car);
+        if (option::of(option::spawnMaxed) && n.car == a.car) cars::fullyTuned();
+    } else if (a.looks == 1 && age > 1700) {
+        if (a.isDressed) cars::dress(a.car, a.as); // what the game dropped the first time
+        a.car = {};
     }
 }
 
@@ -48,26 +71,30 @@ void frame(const Now& n) {
         if (exists(leftBehind)) remove(leftBehind);
         leftBehind = {};
     }
-    if (!arrival.car) return;
-    if (!exists(arrival.car)) return void(arrival.car = {});
-    const uint64_t age = n.ms - arrival.since;
-    if (arrival.looks == 0 && age > 450) {
-        arrival.looks++;
-        if (arrival.wantsDriver && n.car != arrival.car) sitIn(arrival.car);
-        if (option::of(option::spawnMaxed) && n.car == arrival.car) cars::fullyTuned();
-    } else if (arrival.looks == 1 && age > 1700) {
-        if (arrival.isDressed) cars::dress(arrival.car, arrival.as); // what the game dropped the first time
-        arrival.car = {};
-    }
+    for (Arrival& a : arrivals) lookAgain(n, a);
+}
+
+bool isOn() {
+    for (const Arrival& a : arrivals)
+        if (a.car) return true;
+    return static_cast<bool>(leftBehind);
+}
+bool stop() {
+    maker::cancel(arrived);
+    for (Arrival& a : arrivals) a.car = {};
+    for (Request& r : requests) r.isTaken = false;
+    leftBehind = {};
+    return true;
 }
 
 }
 
-const Power garagePower = {"Garage", [] { return arrival.car || leftBehind; }, frame, [] { return arrival.car = leftBehind = {}, true; }};
+const Power garagePower = {"Garage", isOn, frame, stop};
 
 void cars::sitIn(Handle car) {
     constexpr int staysInSeat = 0x33, driver = -1;
     const Handle me = powers::now().player;
+    if (!exists(me) || !exists(car)) return;
     native(Fact::PersonFlag, me, staysInSeat, false);
     native(Fact::SeatIn, me, car, driver);
     native(Fact::CarEngine, car, true, true, false);
@@ -78,24 +105,27 @@ const char* cars::nameOf(uint64_t model) {
     return row < 0 ? "Vehicle" : vehicles.name(row);
 }
 
-bool cars::bring(uint64_t model, const SavedCar* dressed, const char* name) {
+bool cars::bring(uint64_t model, const SavedCar* dressed, const char* name, bool isInside) {
+    int which = 0;
+    while (which < size(requests) && requests[which].isTaken) which++;
+    if (which == size(requests)) return say(name, "too many are on their way"), false;
     const Now& n = powers::now();
     const int row = vehicles.find(model);
     const uint16_t group = row < 0 ? 0 : vehicles.rows[row].group;
     constexpr uint16_t truck = 10, boat = 13, plane = 14, helicopter = 15, trailer = 19, train = 20;
     const bool isLong = group == truck || group == plane || group == helicopter || group == boat || group == trailer || group == train;
-    const bool inside = option::of(option::spawnInside) && group != trailer;
+    const bool inside = (isInside || option::of(option::spawnInside)) && group != trailer;
     const float ahead_ = isLong ? 14 : n.car ? 9 : 6;
     Vec to = n.place + ahead(n.heading) * (inside && n.car ? ahead_ + 2 : ahead_);
     float ground;
     if (surfaceBelow(to + Vec{0, 0, 3}, ground) && size(ground - to.z) < 8) to.z = ground;
     else to.z -= n.car ? 0.5f : 0.9f;
     if (option::of(option::spawnAir) && (group == plane || group == helicopter)) to.z += 100;
-    speed = n.car ? n.velocity : Vec{};
-    hasWanted = dressed != nullptr;
-    if (dressed) wanted = *dressed;
+    Request& r = requests[which];
+    r.isDressed = dressed != nullptr, r.isInside = inside, r.speed = n.car ? n.velocity : Vec{};
+    if (dressed) r.as = *dressed;
     say(name, "coming");
-    if (maker::add({.kind = Kind::Car, .model = model, .place = to, .heading = n.heading, .done = arrived})) return true;
+    if (maker::add({.kind = Kind::Car, .model = model, .place = to, .heading = n.heading, .tag = which, .done = arrived})) return r.isTaken = true;
     say(name, maker::lastProblem());
     return false;
 }

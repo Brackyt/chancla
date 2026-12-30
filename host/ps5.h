@@ -27,6 +27,7 @@ public:
     void askLeave() override;
     size_t readSaved(void* to, size_t size) override;
     bool writeSaved(const void* from, size_t size) override;
+    void putSavedAside() override;
     bool wantsLeave() override;
     void forgetLeave() override;
     uint64_t nowMs() override;

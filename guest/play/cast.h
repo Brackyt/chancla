@@ -15,9 +15,12 @@ void spinOutfit(int, int by);
 void tellOutfit(int, Text& out);
 extern int asFriend;
 extern const char* const asNames[4];
+void cancelComing(); // people who were ordered and are not there yet
 void becomeLooked();
 void biteLooked(); // the body that is ours right now attacks
-void useLook(int slot), keepLook(int slot), tellLook(int slot, Text& out);
+bool wholeOutfit(uint64_t& model, uint32_t& outfit); // the one that is worn, if it came from the menu
+void wearWhole(uint64_t model, uint32_t outfit);
+const char* nameOfWhole(uint64_t model, uint32_t outfit);
 // Puts the next clothes that fit on somebody, from this row of the list (-1: anywhere). false: still busy with the last one
 bool dressSomebody(Handle who, uint64_t model, int by, int from);
 
@@ -26,6 +29,8 @@ extern int shopCamera, keepsClothes;
 extern const char* const shopCameras[3];
 void spinKind(int, int by), tellKind(int, Text& out), spinGarment(int, int by), tellGarment(int, Text& out), spinColour(int, int by), tellColour(int, Text& out);
 void takeOffKind(), takeOffSpot(int spot), tellSpot(int spot, Text& out), asBefore();
+void forgetPieces(); // a whole outfit was put on, so single pieces are not put back any more
+void takeOverLooks();
 void useDress(int slot), keepDress(int slot), tellDress(int slot, Text& out);
 // ---- acts.cpp: animations
 void act(int row), stopAct();
@@ -49,7 +54,7 @@ bool isOurs(Handle person), isPolice(Thing person);
 void enlist(Handle person, uint32_t weapon, bool withConvoy = false); // one more bodyguard
 bool endEnlisted(); // those who came with the convoy. true: there were some
 // ---- sides.cpp
-enum Camp : int { prey, dead, riotA, riotB, riotC };
+enum Camp : int { prey, dead, riotA, riotB, riotC, foe };
 uint32_t sideOf(Camp camp);
 void hate(uint32_t who, uint32_t whom);
 void makeFearless(Handle person);

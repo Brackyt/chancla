@@ -44,6 +44,7 @@ void keepSticks(bool on);
 
 namespace menu {
 void frame(Sheet& sheet);
+void wait(); // nothing is shown and no button counts: there is no player right now
 bool isOpen();
 }
 

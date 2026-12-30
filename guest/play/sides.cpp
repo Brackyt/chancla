@@ -5,7 +5,7 @@
 namespace chancla {
 
 uint32_t cast::sideOf(Camp camp) {
-    static constexpr uint32_t names[] = {joaat("chancla_prey"), joaat("chancla_dead"), joaat("chancla_riot_a"), joaat("chancla_riot_b"), joaat("chancla_riot_c")};
+    static constexpr uint32_t names[] = {joaat("chancla_prey"), joaat("chancla_dead"), joaat("chancla_riot_a"), joaat("chancla_riot_b"), joaat("chancla_riot_c"), joaat("chancla_foe")};
     alignas(16) static uint32_t out[4];
     out[0] = 0;
     native<bool>(Fact::SideAdd, names[camp], &out[0]);

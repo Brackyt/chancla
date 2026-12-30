@@ -35,6 +35,7 @@ struct One {
     uint32_t weapon;
     bool isHuman, isInCrew, isSafe, isDown, isFromStreet, isWithConvoy, wantsWeapon, wantsAct, wantsClothes, needsPlace;
     int clothesBy;
+    uint32_t side; // that they came with
     Handle target;
     uint64_t next, foughtAt, carSince;
     Vec ordered;
@@ -42,6 +43,7 @@ struct One {
 constinit One ones[mostOnes] = {};
 int count, chosen; // 0: everybody, or 1 + the place in the list
 uint64_t shownUntil, lookAt, seatsAt;
+Handle boss; // the body of the player whom they know
 
 const char* nameOf(const One& o) { return o.row < 0 ? "Your copy" : people.name(o.row); }
 bool isAlone() { return chosen > 0 && chosen <= count; }
@@ -50,7 +52,13 @@ template <class Do> void each(Do what) {
         if (!isAlone() || chosen == i + 1) what(ones[i]);
 }
 const One& first() { return ones[isAlone() ? chosen - 1 : 0]; }
+void forget(int i);
+void forgetLost() { // the game can take away anybody at any time
+    for (int i = 0; i < count; i++)
+        if (!exists(ones[i].who)) forget(i--);
+}
 bool hasAny() {
+    forgetLost();
     shownUntil = nowMs() + 6000;
     return count > 0 || (say("Your people", "bring somebody first"), false);
 }
@@ -107,6 +115,7 @@ void release(int i) {
     if (exists(o.who)) {
         leaveCrew(o), setSafe(o, false);
         native(Fact::CalmPerson, o.who, false), native(Fact::KeepTask, o.who, false);
+        if (o.side) native(Fact::SideSet, o.who, o.side, 0);
         if (!o.isDown) stopTasks(o), native(Fact::Wander, o.who, -1000.0f, 0);
     }
     forget(i);
@@ -123,7 +132,8 @@ One* add(Handle h, int row, int job) {
     keep(h);
     const Thing t = thingOf(h);
     One o = {};
-    o.who = h, o.model = t.model(), o.row = row, o.isHuman = t.isHuman(), o.outfit = -1;
+    o.who = h, o.model = t.model(), o.row = row, o.isHuman = t.isHuman(), o.outfit = -1, o.side = native<uint32_t>(Fact::Side, h);
+    if (!count) boss = powers::now().player;
     ones[count++] = o;
     setJob(ones[count - 1], job);
     return &ones[count - 1];
@@ -295,8 +305,12 @@ void goAlong(const Now& n) {
         }
         if (n.ms < o.next || orders >= 3) continue;
         if (far > 90) {
-            setPlace(o.who, n.place - ahead(n.heading) * 6 + beside(n.heading) * (static_cast<float>(i % 5) - 2) + Vec{0, 0, 1});
-            o.next = n.ms + 700, o.ordered = {}, orders++;
+            Vec to = n.place - ahead(n.heading) * 6 + beside(n.heading) * (static_cast<float>(i % 5) - 2);
+            float ground;
+            o.next = n.ms + 700;
+            if (!surfaceBelow(to + Vec{0, 0, 2}, ground) || n.place.z - ground > 15) continue; // up in the air they do not follow
+            to.z = ground + 1, setPlace(o.who, to);
+             o.ordered = {}, orders++;
         } else if (o.job == guards) {
             const Vec by = besideMe(mine, all);
             const Vec to = n.place + beside(n.heading) * by.x + ahead(n.heading) * by.y;
@@ -386,6 +400,14 @@ void copyCame(const Now& n) {
 
 // ----------------------------------------------------------------
 void frame(const Now& n) {
+    forgetLost();
+    if (boss != n.player) { // another body, or another character: they get to know the new one
+        boss = n.player;
+        for (int i = 0; i < count; i++) {
+            ones[i].isInCrew = false;
+            if (ones[i].job <= guards) setJob(ones[i], ones[i].job);
+        }
+    }
     copyCame(n);
     if (copiesWanted && !coming.number && n.ms > copyAt) {
         copyAt = n.ms + 400, copiesWanted--;
@@ -411,8 +433,10 @@ void frame(const Now& n) {
     goAlong(n);
 }
 
+void guardCame(Handle h, int);
 bool stop() {
     copiesWanted = 0;
+    maker::cancel(guardCame), cancelComing();
     while (huntedCount) spare(huntedCount - 1);
     if (coming.number && powers::isPlaying()) copyCame(powers::now());
     if (count) drop(count - 1);
@@ -458,6 +482,7 @@ void cast::clothesFound(Handle h, int row) {
     if (const int i = indexOf(h); i >= 0) ones[i].outfit = row;
 }
 void cast::sendAway() {
+    maker::cancel(guardCame), cancelComing();
     say("Your people", count ? "good bye" : "nobody is here");
     copiesWanted = 0;
     while (count) drop(count - 1);
@@ -476,6 +501,7 @@ void cast::copyThem() {
     if (copy(from.who, from.row, from.job, from.weapon, from.isSafe)) say(nameOf(from), "there are two now");
 }
 void cast::callGuards() {
+    forgetLost();
     if (guardLook == size(lookKeys)) {
         if (powers::now().car) return say("Bodyguards", "get out of the vehicle first");
         copiesWanted = guardCount;

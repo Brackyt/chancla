@@ -70,6 +70,8 @@ public:
     void words(const char* text, float x, float y, float w, float size, Color color, Side side = Side::Left, Font font = Font::Menu);
     // The same, and made smaller until it fits into the width.
     void fit(const char* text, float x, float y, float w, float size, Color color, Side side = Side::Left, Font font = Font::Menu);
+    // On two lines when it does not fit on one.
+    void lines(const char* text, float x, float y, float w, float size, Color color);
     bool empty() const { return layer[0].figures + layer[0].texts + layer[1].figures + layer[1].texts == 0; }
 
     Layer layer[layers];
@@ -79,6 +81,7 @@ private:
     int upper_ = 0;
 };
 
+int linesOf(const char* text, float w, float size); // 1 or 2
 // About how wide a text is. The game's letters are narrow; this is on the safe side.
 float widthOf(const char* text, float size);
 const char* tr(const char* text); // speak.cpp: in the language of the menu. Whatever is in it already stays

@@ -1,0 +1,66 @@
+// Rows that went to another page, or have another name, since build 16. A quick button is kept as the page and the name of its
+// row, so the old ones are exchanged when the menu starts.
+#pragma once
+#include "menu.h"
+
+namespace chancla {
+
+struct Moved { int from, to; };
+inline constexpr Moved movedRows[] = {
+    {quickNumber("Bodyguards", "Nothing hurts them"), quickNumber("Bodyguards", "God mode for them")},
+    {quickNumber("Chaos", "Everybody gone"), quickNumber("Chaos", "Clear the street")},
+    {quickNumber("Clothes shop", "As before"), quickNumber("Clothes", "Undo all changes")},
+    {quickNumber("Clothes shop", "Keep my clothes on"), quickNumber("Clothes", "Keep my clothes on")},
+    {quickNumber("Convoy", "Send them away"), quickNumber("Convoy", "Take them away")},
+    {quickNumber("Dominoes", "Clear"), quickNumber("Dominoes", "Take them away")},
+    {quickNumber("Doors and switches", "Horn without end"), quickNumber("Doors and switches", "Horn stays on")},
+    {quickNumber("Echo", "Clear"), quickNumber("Echo", "Take them away")},
+    {quickNumber("Enemies", "Survival"), quickNumber("Games", "Survival")},
+    {quickNumber("Fun", "Boom"), quickNumber("Fun", "Explosion ahead")},
+    {quickNumber("Fun", "Personal space"), quickNumber("Fun", "Cars near me fly up")},
+    {quickNumber("Fun", "Up they go"), quickNumber("Fun", "Launch all cars")},
+    {quickNumber("Me", "Drunk"), quickNumber("Fun", "Drunk")},
+    {quickNumber("Me", "Endless air"), quickNumber("Run and jump", "Endless air")},
+    {quickNumber("Me", "Endless stamina"), quickNumber("Run and jump", "Endless stamina")},
+    {quickNumber("Me", "Fill the vest"), quickNumber("Me", "Armour")},
+    {quickNumber("Me", "Hammer landing"), quickNumber("Run and jump", "Ground slam")},
+    {quickNumber("Me", "Never falls over"), quickNumber("Run and jump", "Never falls over")},
+    {quickNumber("Me", "No fall damage"), quickNumber("Run and jump", "No fall damage")},
+    {quickNumber("Objects", "Remove all"), quickNumber("Build", "Take all away")},
+    {quickNumber("Objects", "Remove the last"), quickNumber("Build", "Take the last one away")},
+    {quickNumber("Objects", "They stay put"), quickNumber("Build", "They stay put")},
+    {quickNumber("People", "Clean up"), quickNumber("Me", "Clean up")},
+    {quickNumber("People", "Copy myself"), quickNumber("Bodyguards", "Copy myself")},
+    {quickNumber("People", "Everybody goes home"), quickNumber("Your people", "Take everybody away")},
+    {quickNumber("Settings", "D-pad only"), quickNumber("Buttons", "D-pad only")},
+    {quickNumber("Settings", "Touch pad"), quickNumber("Buttons", "Touch pad")},
+    {quickNumber("Streets", "Make room"), quickNumber("Streets", "Clear the road")},
+    {quickNumber("Take over a body", "Back to myself"), quickNumber("People", "Back to myself")},
+    {quickNumber("Toys", "Clear all records"), quickNumber("Games", "Clear all records")},
+    {quickNumber("Toys", "Parade"), quickNumber("Fun", "Parade")},
+    {quickNumber("Toys", "Red Sea"), quickNumber("Toys", "Part the traffic")},
+    {quickNumber("Toys", "Skipping stone"), quickNumber("Games", "Skipping stone")},
+    {quickNumber("Toys", "Time stop"), quickNumber("Time", "Time stop")},
+    {quickNumber("Travel", "Doors are no obstacle"), quickNumber("Travel", "Walk through doors")},
+    {quickNumber("Travel", "To the waypoint"), quickNumber("Travel", "Teleport to the waypoint")},
+    {quickNumber("Tuning", "Always clean"), quickNumber("This car", "Always clean")},
+    {quickNumber("Tuning", "Drift"), quickNumber("Power and grip", "Drift")},
+    {quickNumber("Tuning", "Drives on water"), quickNumber("This car", "Drives on water")},
+    {quickNumber("Tuning", "Endless fuel"), quickNumber("This car", "Endless fuel")},
+    {quickNumber("Tuning", "Fully tuned"), quickNumber("Parts", "Fully tuned")},
+    {quickNumber("Tuning", "Glued to the road"), quickNumber("Power and grip", "Glued to the road")},
+    {quickNumber("Tuning", "Just drive"), quickNumber("Autopilot", "Just drive")},
+    {quickNumber("Tuning", "New plate"), quickNumber("Paint and lights", "New plate")},
+    {quickNumber("Tuning", "On its wheels"), quickNumber("This car", "On its wheels")},
+    {quickNumber("Tuning", "Repair"), quickNumber("This car", "Repair")},
+    {quickNumber("Tuning", "To the waypoint"), quickNumber("Autopilot", "Drive me to the waypoint")},
+    {quickNumber("Tuning", "Unbreakable"), quickNumber("This car", "God mode for it")},
+    {quickNumber("UFO", "Beam"), quickNumber("Flying car", "Beam")},
+    {quickNumber("UFO", "UFO"), quickNumber("Flying car", "UFO")},
+    {quickNumber("Vehicles", "Into the last one"), quickNumber("Your vehicles", "Into the last one")},
+    {quickNumber("Vehicles", "Remove the last"), quickNumber("Your vehicles", "Take the last one away")},
+    {quickNumber("Vehicles", "Remove this one"), quickNumber("Your vehicles", "Take this one away")},
+    {quickNumber("Your people", "Hands free"), quickNumber("Your people", "Put weapons away")},
+};
+
+}

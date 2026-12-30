@@ -1,5 +1,6 @@
 #include "cars.h"
 #include "menu.h"
+#include "player.h"
 #include "toys.h"
 #include "travel.h"
 #include "world.h"
@@ -16,14 +17,10 @@ void there() {
     const Moment& m = saved().moment[going];
     const Now& n = powers::now();
     world::setClock(m.hour, m.minute);
-    if (m.weather) native(Fact::WeatherSet, m.weather, true, false, true, 1.0f, true, false);
-    if (m.stars > 0) native(Fact::WantedSet, n.player, static_cast<int>(m.stars));
+    world::setWeather(m.weather);
+    if (!player::neverWanted) player::stars = static_cast<int>(m.stars), player::starsChanged();
     if (m.car.model && !n.car) {
-        int& inside = option::of(option::spawnInside);
-        const int before = inside;
-        inside = 1;
-        cars::bring(m.car.model, &m.car, cars::nameOf(m.car.model));
-        inside = before;
+        cars::bring(m.car.model, &m.car, cars::nameOf(m.car.model), true);
     } else if (n.car && m.speed > 3) {
         setVelocity(n.car, ahead(m.place.heading) * m.speed);
     }

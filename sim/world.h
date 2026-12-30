@@ -220,6 +220,8 @@ public:
     void askLeave() override { askedOther++; }
     size_t readSaved(void* to, size_t size) override;
     bool writeSaved(const void* from, size_t size) override;
+    void putSavedAside() override { aside = disk ? *disk : std::vector<uint8_t>(); }
+    std::vector<uint8_t> aside;
     bool wantsLeave() override { return leaveAsked; }
     void forgetLeave() override { leaveAsked = false; }
     uint64_t nowMs() override { return now; }

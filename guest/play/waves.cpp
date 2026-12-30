@@ -1,4 +1,5 @@
 // Enemies that come for the player: one squad, or wave after wave.
+#include "cast.h"
 #include "make.h"
 #include "menu.h"
 #include "player.h"
@@ -30,13 +31,15 @@ int coming;
 uint64_t nextWaveAt, turnAt;
 
 void came(Handle h, int kind) {
-    coming--;
+    coming = most(0, coming - 1);
     if (!h) return;
     if (count == most_) return remove(h);
     keep(h);
     constexpr int neverFlees = 5, alsoUnarmed = 46;
     native(Fact::CalmPerson, h, true), native(Fact::KeepTask, h, true);
     native(Fact::CombatAttribute, h, neverFlees, true), native(Fact::CombatAttribute, h, alsoUnarmed, true);
+    const uint32_t me = native<uint32_t>(Fact::Side, powers::now().player), foes = cast::sideOf(cast::foe);
+    cast::hate(foes, me), cast::hate(me, foes), native(Fact::SideSet, h, foes, 0);
     native(Fact::CombatAbility, h, 1), native(Fact::CombatRange, h, 1), native(Fact::CombatMovement, h, 2), native(Fact::Accuracy, h, least(20 + wave * 3, 60));
     player::armSoon(h, guns[kind][static_cast<int>(chance() * 1.99f)]);
     enemies[count++] = {h, markOf(h, joaat("blip_style_enemy")), 0, 0};

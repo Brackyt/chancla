@@ -6,8 +6,8 @@
 
 namespace chancla {
 
-int cast::asFriend;
-constexpr const char* const cast::asNames[] = {"Be them", "A friend", "A bodyguard", "Just there"};
+int cast::asFriend = 1;
+constexpr const char* const cast::asNames[] = {"Me", "A friend", "A bodyguard", "Just there"};
 
 namespace {
 
@@ -48,7 +48,7 @@ public:
             hasOutfit_ = true, step_ = 2;
         } else if (step_ == 2 && native<bool>(Fact::OutfitLoaded, outfit_.id, static_cast<int>(outfit_.variant))) {
             native(Fact::Wear, other_ ? other_ : n.player, outfit_.id, static_cast<int>(outfit_.variant), false);
-            if (!other_) wearing = model_, wornModel = model_, wornOutfit = outfit_.variant, say(name_, "that is you now");
+            if (!other_) cast::forgetPieces(), wearer = n.player, wearing = model_, wornModel = model_, wornOutfit = outfit_.variant, say(name_, "that is you now");
             end();
         }
     }
@@ -58,6 +58,7 @@ public:
         hasOutfit_ = hasModel_ = false, step_ = 0;
     }
     uint64_t wearing = 0; // 0: one's own
+    Handle wearer = {};   // whose body that was
     uint64_t wornModel = 0; // the last clothes from here, 0: none
     uint32_t wornOutfit = 0;
 
@@ -75,7 +76,7 @@ constinit Change change = {}, tailor = {};
 
 // Living in the body of an animal. The own one waits, and must not get lost.
 Handle ownBody, borrowed, leaving, biting;
-uint64_t switchedAt, biteUntil;
+uint64_t switchedAt, biteUntil, holdAt;
 bool isBorrowedOurs, isLeavingOurs; // whoever is from the street, or one of our people, lives on
 
 void sayGoodbye() {
@@ -137,6 +138,7 @@ constinit Wardrobe wardrobe = {};
 uint64_t wardrobeUntil, wearAt;
 
 uint64_t myModel() {
+    if (change.wearer != powers::now().player) change.wearing = 0; // somebody else is played by now
     if (change.wearing) return change.wearing;
     const uint64_t model = powers::now().body.model();
     return model == jason || model == lucia ? model : lucia;
@@ -182,6 +184,19 @@ void frame(const Now& n) {
     }
     if (ownBody && n.isDead) backFromAnimal();
     if (ownBody && !exists(ownBody)) ownBody = {};
+    if (ownBody && n.ms - switchedAt > 1000) {
+        if (n.player != borrowed) { // the story gave the player another one. The old one is free again
+            hold(ownBody, false), native(Fact::SetInvincible, ownBody, false);
+            sayGoodbye();
+            leaving = borrowed != n.player ? borrowed : Handle(), isLeavingOurs = isBorrowedOurs, switchedAt = n.ms;
+            ownBody = borrowed = {}, change.wearing = 0;
+        } else if (n.inMission || n.inScene) {
+            backFromAnimal(), say("Yourself", "back for the story");
+        } else if (n.ms > holdAt) { // god mode and no clip let go of the body they were on
+            holdAt = n.ms + 250;
+            hold(ownBody, true), native(Fact::SetInvincible, ownBody, true);
+        }
+    }
     if (n.ms < wardrobeUntil) wardrobe.look(myModel());
     if (wearAt && n.ms > wearAt && !change.isBusy()) {
         wearAt = 0;
@@ -193,6 +208,7 @@ void frame(const Now& n) {
 
 bool stop() {
     change.end(), tailor.end(), search.who = {};
+    maker::cancel(becomeAnimal);
     wearAt = wardrobeUntil = 0;
     if (ownBody) backFromAnimal();
     if (leaving && nowMs() - switchedAt > 700) sayGoodbye();
@@ -222,6 +238,8 @@ void cast::usePerson(int row) {
     say(people.name(row), isGood ? "coming" : maker::lastProblem());
 }
 
+void cast::cancelComing() { maker::cancel(arrivedPerson); }
+
 void cast::backToMyself() {
     if (ownBody) return backFromAnimal(), say("Yourself", "back again");
     // Who it is comes from the story, not from the body.
@@ -250,29 +268,26 @@ void cast::biteLooked() {
     say("Attack", "for 8 seconds, or until it is over");
 }
 
-// Clothes that were put on with the menu. What the game's own shops sell is not known here.
-void cast::keepLook(int slot) {
-    if (!change.wornModel) return say("Outfit", "put something on here first");
-    const Saving saving;
-    saved().look[slot] = {change.wornModel, change.wornOutfit, 0};
-    say("Outfit", "kept");
+// A whole outfit that was put on with the menu, on whatever body.
+bool cast::wholeOutfit(uint64_t& model, uint32_t& outfit) {
+    if (!change.wornModel || change.wearer != powers::now().player) return false;
+    model = change.wornModel, outfit = change.wornOutfit;
+    return true;
 }
-void cast::useLook(int slot) {
-    const SavedLook& l = saved().look[slot];
-    if (!l.model) return keepLook(slot);
+void cast::wearWhole(uint64_t model, uint32_t outfit) {
     if (powers::now().car || ownBody || change.isBusy()) return say("Outfit", powers::now().car ? "get out of the vehicle first" : "not right now");
-    change.begin(l.model, l.outfit, "Outfit");
+    change.begin(model, outfit, "Outfit");
 }
-void cast::tellLook(int slot, Text& out) {
-    const SavedLook& l = saved().look[slot];
-    if (!l.model) return void(out << "Free");
+const char* cast::nameOfWhole(uint64_t model, uint32_t outfit) {
     for (const auto& o : tables::outfitRows)
-        if (l.outfit && o.key == l.outfit) return void(out << tables::pool + o.name);
-    const int row = people.find(l.model);
-    out << (row < 0 ? "Kept" : people.name(row));
+        if (outfit && o.key == outfit) return tables::pool + o.name;
+    const int row = people.find(model);
+    return row < 0 ? "Kept" : people.name(row);
 }
 
 void cast::spinOutfit(int, int by) {
+    if (ownBody) return say("Clothes", "go back to yourself first");
+    if (!powers::now().body.isHuman()) return say("Clothes", "only as a human");
     wardrobeUntil = nowMs() + 20000;
     if (!wardrobe.count) return;
     wardrobe.chosen = (wardrobe.chosen + by + wardrobe.count) % wardrobe.count;

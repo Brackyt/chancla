@@ -53,7 +53,7 @@ void askSome() {
 }
 // The list says for whom: 1 both, 2 men, 3 women. Anybody but the two may try everything.
 bool fits(int row) {
-    const uint64_t model = powers::now().body.model();
+    const uint64_t model = powers::now().body ? powers::now().body.model() : 0;
     const int whom = entry(row).make;
     return whom == 1 || (model != jason && model != lucia) || whom == (model == jason ? 2 : 3);
 }
@@ -108,14 +108,22 @@ void dropOwn() {
     own = {}, first.count = 0, firstModel = 0;
 }
 
+void noteMine(uint32_t id);
+// What is said, and noted as the player's own choice, once it is really on.
+struct News {
+    const char *what = nullptr, *how = "";
+    uint32_t id = 0;
+};
+
 // One change at a time: what goes and what comes, or a whole set of pieces.
 class Fitting {
 public:
     bool isBusy() const { return draft_ != none; }
 
     // `goes`: whether the piece in this slot has to go
-    template <class Goes> bool change(const uint32_t* comes, int count, Goes goes) {
+    template <class Goes> bool change(const uint32_t* comes, int count, Goes goes, const News& news = {}) {
         if (!open()) return false;
+        news_ = news;
         if (!native<bool>(Fact::DraftCopy, powers::now().player, draft_)) return fail("the game does not copy what you wear");
         static Dress now;
         read(now);
@@ -128,8 +136,9 @@ public:
             if (!native<bool>(Fact::DraftAdd, draft_, comes[i] | static_cast<uint64_t>(usualStyle) << 32)) return fail("the game does not take this piece");
         return load();
     }
-    bool wearAll(const uint64_t* piece, int count) {
+    bool wearAll(const uint64_t* piece, int count, const News& news) {
         if (!open()) return false;
+        news_ = news;
         int taken = 0;
         for (int i = 0; i < count; i++) taken += native<bool>(Fact::DraftAdd, draft_, piece[i]);
         if (taken * 2 < count) return fail("the game does not know these pieces any more");
@@ -141,6 +150,8 @@ public:
         if (native<bool>(Fact::OutfitLoaded, outfit_.id, static_cast<int>(outfit_.variant))) {
             if (!native<bool>(Fact::Wear, who_, outfit_.id, static_cast<int>(outfit_.variant), false)) return void(fail("the game does not put it on"));
             end(), wornAt = n.ms + 300;
+            if (news_.id) noteMine(news_.id);
+            if (news_.what) say(news_.what, news_.how);
         } else if (n.ms - since_ > 10000) {
             fail("it did not load");
         }
@@ -158,11 +169,11 @@ private:
     bool open() {
         if (isBusy()) return false;
         const uint32_t d = native<uint32_t>(Fact::DraftNew);
-        if ((d & 0xffff) >= 192) return problem("C1", "Clothes", "the game has no room for a draft"), false;
+        if ((d & 0xffff) >= 192) return problem("P4", "Clothes", "the game has no room for a draft"), false;
         draft_ = d, who_ = powers::now().player, since_ = nowMs();
         return true;
     }
-    bool fail(const char* why) { return problem("C1", "Clothes", why), end(), false; }
+    bool fail(const char* why) { return problem("P4", "Clothes", why), end(), false; }
     void read(Dress& out) const {
         const uint32_t count = at<uint32_t>(place() + 0x4c);
         const uint64_t list = at<uint64_t>(place() + 0x50);
@@ -183,6 +194,7 @@ private:
     Handle who_;
     uint64_t since_ = 0;
     Outfit outfit_ = {};
+    News news_ = {};
 };
 constinit Fitting fitting = {};
 
@@ -204,17 +216,28 @@ void forgetMine(uint32_t id) {
 // ---- the row where the player stands: kind, piece, colour
 int kind = 11, chosen = -1; // 11: T-shirts and tops
 int wanted = -1, takesOff = -1;
+uint32_t takesOne; // only this piece of that kind. 0: all of them
+Handle firstBody;
 uint64_t wantedAt;
 
 bool canDress(const char* what) {
     const Now& n = powers::now();
-    if (!n.body.isHuman()) return say(what, "only as a human"), false;
+    // Others can lose their head when they are put together anew.
+    if (n.body.model() != jason && n.body.model() != lucia) return say(what, "only as Jason or Lucia"), false;
+    if (n.car) return say(what, "get out of the vehicle first"), false;
     if (n.isDead || n.inScene) return say(what, "not right now"), false;
     if (firstModel && firstModel != n.body.model()) dropOwn(), mineCount = 0;
+    // Another body of the same person, or the story changed everything: "Undo" has to lead back to what they wear now.
+    if (firstModel && !cast::keepsClothes) {
+        readWorn(n.body, worn);
+        bool isOurs = !mineCount;
+        for (int i = 0; i < mineCount; i++) isOurs = isOurs || wears(worn, mine[i]);
+        if (firstBody != n.player || !isOurs) dropOwn(), mineCount = 0;
+    }
     if (!firstModel) {
         readWorn(n.body, first);
-        if (!first.count) return problem("C1", "Clothes", "what you wear cannot be read"), false;
-        firstModel = n.body.model(), holdOwn(n.body);
+        if (!first.count) return problem("P4", "Clothes", "what you wear cannot be read"), false;
+        firstModel = n.body.model(), firstBody = n.player, holdOwn(n.body);
     }
     mineModel = firstModel;
     return true;
@@ -233,23 +256,28 @@ void film(int group) {
     world::watch(n.player, eye, 5000, up);
 }
 void wear(int row, uint32_t delay) {
-    chosen = row, kind = entry(row).group, wanted = row, takesOff = -1, wantedAt = nowMs() + delay;
+    chosen = row, kind = entry(row).group, wanted = row, takesOff = -1, takesOne = 0, wantedAt = nowMs() + delay;
     film(kind);
 }
 void now() {
     if (takesOff >= 0) {
         const int group = takesOff;
-        takesOff = -1;
+        const uint32_t one = takesOne;
+        takesOff = -1, takesOne = 0;
         if (!canDress("Clothes")) return;
         const uint32_t slot = chosen >= 0 && entry(chosen).group == group ? slotOf(idOf(chosen)) : 0;
-        int gone = 0;
-        const bool isGood = fitting.change(nullptr, 0, [&](uint32_t id, uint32_t s) {
+        const auto goes = [&](uint32_t id, uint32_t s) {
+            if (one) return id == one;
             const int row = garments.find(id);
-            const bool goes = (row >= 0 && entry(row).group == group) || (slot && s == slot && row >= 0);
-            if (goes) gone++, forgetMine(id);
-            return goes;
-        });
-        if (isGood) say(tables::pool + tables::pieceGroups[group], gone ? "off" : "you wear none from the list");
+            return (row >= 0 && entry(row).group == group) || (slot && s == slot && row >= 0);
+        };
+        const char* const name = one ? garments.name(chosen) : tables::pool + tables::pieceGroups[group];
+        readWorn(powers::now().body, worn);
+        int gone = 0;
+        for (int i = 0; i < worn.count; i++)
+            if (const auto id = static_cast<uint32_t>(worn.piece[i]); goes(id, slotOf(id))) gone++, forgetMine(id);
+        if (!gone) return say(name, "you wear none from the list");
+        fitting.change(nullptr, 0, goes, {name, "off"});
         return;
     }
     const int row = wanted;
@@ -257,7 +285,7 @@ void now() {
     if (row < 0 || !canDress(garments.name(row))) return;
     const uint32_t id = idOf(row), slot = slotOf(id);
     if (!slot) return say(garments.name(row), "not in this version of the game");
-    if (fitting.change(&id, 1, [&](uint32_t, uint32_t s) { return isRival(s, slot); })) noteMine(id), say(garments.name(row), *garments.second(row) ? garments.second(row) : "on you");
+    fitting.change(&id, 1, [&](uint32_t, uint32_t s) { return isRival(s, slot); }, {garments.name(row), *garments.second(row) ? garments.second(row) : "on you", id});
 }
 void putOnAgain(const Now& n) {
     if (n.ms < lookAgainAt) return;
@@ -325,7 +353,7 @@ void tellPosition(Text& out, bool isColour) {
 
 void useGarment(int row) {
     wakeUp();
-    if (wears(wornNow(), idOf(row))) return chosen = row, kind = entry(row).group, wanted = -1, takesOff = kind, wantedAt = 0, film(kind); // once more takes it off
+    if (wears(wornNow(), idOf(row))) return chosen = row, kind = entry(row).group, wanted = -1, takesOff = kind, takesOne = idOf(row), wantedAt = 0, film(kind); // once more takes it off
     wear(row, 0);
 }
 
@@ -358,6 +386,8 @@ const Power shopPower = {"Clothes", isOn, frame, [] {
                              fitting.end(), dropOwn(); // what is worn stays
                              return true;
                          }};
+
+void cast::forgetPieces() { mineCount = 0, wanted = takesOff = -1; }
 
 void cast::spinKind(int, int by) {
     wakeUp();
@@ -408,33 +438,56 @@ void cast::tellSpot(int spot, Text& out) {
 void cast::asBefore() {
     if (!first.count || firstModel != powers::now().body.model()) return say("Clothes", "nothing was changed yet");
     if (fitting.isBusy()) return say("Clothes", "one moment");
-    if (fitting.wearAll(first.piece, first.count)) mineCount = 0, chosen = -1, wanted = takesOff = -1, film(26), say("Clothes", "as before");
+    if (fitting.wearAll(first.piece, first.count, {"Clothes", "as before"})) mineCount = 0, chosen = -1, wanted = takesOff = -1, film(26);
 }
 void cast::keepDress(int slot) {
-    if (!powers::now().body.isHuman()) return say("Outfit", "only as a human");
+    const uint64_t model = powers::now().body.model();
+    SavedDress& s = saved().dress[slot];
+    uint64_t whose;
+    uint32_t outfit;
+    // Only the two are kept piece by piece. As somebody else, the whole outfit is.
+    if (wholeOutfit(whose, outfit) && ((model != jason && model != lucia) || (whose != jason && whose != lucia))) {
+        const Saving saving;
+        s = {}, s.model = whose, s.outfit = outfit;
+        return say("My look", "kept");
+    }
+    if (model != jason && model != lucia) return say("My look", "put something on here first");
     static Dress d;
     readWorn(powers::now().body, d);
-    if (!d.count) return say("Outfit", "what you wear cannot be read");
-    if (d.count > SavedDress::most) return say("Outfit", "too many pieces");
+    if (!d.count) return say("My look", "what you wear cannot be read");
+    if (d.count > SavedDress::most) return say("My look", "too many pieces");
     const Saving saving;
-    SavedDress& s = saved().dress[slot];
     s = {};
-    s.model = powers::now().body.model(), s.count = static_cast<uint32_t>(d.count);
+    s.model = model, s.count = static_cast<uint32_t>(d.count);
     for (int i = 0; i < d.count; i++) s.piece[i] = d.piece[i];
-    say("Outfit", "kept");
+    say("My look", "kept");
 }
 void cast::useDress(int slot) {
     const SavedDress& s = saved().dress[slot];
     if (!s.model) return keepDress(slot);
-    if (s.model != powers::now().body.model()) return say("Outfit", "made for another body");
-    if (fitting.isBusy()) return say("Outfit", "one moment");
-    if (!canDress("Outfit")) return;
-    if (fitting.wearAll(s.piece, static_cast<int>(least(s.count, static_cast<uint32_t>(SavedDress::most))))) mineCount = 0, film(26), say("Outfit", "on you");
+    if (!s.count) return wearWhole(s.model, s.outfit);
+    if (s.model != powers::now().body.model()) return say("My look", s.model == jason ? "made for Jason" : "made for Lucia");
+    if (fitting.isBusy()) return say("My look", "one moment");
+    if (!canDress("My look")) return;
+    if (fitting.wearAll(s.piece, static_cast<int>(least(s.count, static_cast<uint32_t>(SavedDress::most))), {"My look", "on you"})) mineCount = 0, film(26);
 }
 void cast::tellDress(int slot, Text& out) {
     const SavedDress& s = saved().dress[slot];
     if (!s.model) return void(out << "Free");
-    out << (s.model == jason ? "Jason" : s.model == lucia ? "Lucia" : "Kept") << ", " << static_cast<int>(s.count) << " pieces";
+    if (!s.count) return void(out << nameOfWhole(s.model, s.outfit));
+    out << (s.model == jason ? "Jason" : "Lucia") << ", " << static_cast<int>(s.count) << " pieces";
+}
+// The outfits that builds until 15 kept in a place of their own.
+void cast::takeOverLooks() {
+    for (SavedLook& l : saved().look) {
+        if (!l.model) continue;
+        for (SavedDress& s : saved().dress) {
+            if (s.model) continue;
+            const Saving saving;
+            s = {}, s.model = l.model, s.outfit = l.outfit, l = {};
+            break;
+        }
+    }
 }
 
 constexpr Catalog garments = {"All pieces", tables::pieceRows, size(tables::pieceRows), tables::pieceGroups, size(tables::pieceGroups), tables::pieceMakes, 0, Icon::Shirt, 6, "Put on, or off", useGarment, isShown};

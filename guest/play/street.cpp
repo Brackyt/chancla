@@ -28,10 +28,13 @@ public:
         next_ = n.ms + 100;
         constexpr int atOnce = 3;
         static Near close[atOnce];
-        const int found = nearest(Kind::Person, n.place, reach, close, atOnce, [&](Thing t) { return isMeant(t, n) && !isIn(t.id()); });
+        const int found = nearest(Kind::Person, n.place, reach, close, atOnce, [&](Thing t) { return isMeant(t, n) && !isIn(t.id()) && !dead_.has(t.id(), n.ms); });
         for (int i = 0; i < found; i++) {
             const Handle h = handleOf(close[i].thing);
-            if (!h || native<bool>(Fact::IsDead, h, true)) continue;
+            if (!h || native<bool>(Fact::IsDead, h, true)) {
+                dead_.add(close[i].thing.id(), n.ms);
+                continue;
+            }
             // Who sits in a vehicle beside the driver goes where the driver goes.
             const Handle car = native<Handle>(Fact::CarOf, h, false);
             const bool isPassenger = car && native<Handle>(Fact::CarSeat, car, -1) != h;
@@ -125,6 +128,7 @@ private:
 
     bool isOn_ = false, isTold_ = false;
     Scared list_[64] = {};
+    PassedOver dead_ = {};
     int count_ = 0, asked_ = 0, ran_ = 0, sent_ = 0, fled_ = 0;
     uint64_t next_ = 0, since_ = 0;
 };
@@ -173,17 +177,21 @@ public:
 private:
     // The same ones stay each time it looks, by their number.
     static bool stays(uint32_t id, int percent) { return static_cast<int>((id * 2654435761u >> 16) % 100) < percent; }
-    static void thin(const Now& n, Kind kind, int percent) {
+    void thin(const Now& n, Kind kind, int percent) {
         static Near near[14];
         const int found = nearest(kind, n.place, 130, near, size(near), [&](Thing t) {
-            if (t == n.body || t == n.carThing || !t.isStreet() || stays(t.id(), percent)) return false;
+            if (t == n.body || t == n.carThing || !t.isStreet() || stays(t.id(), percent) || staying_.has(t.id(), n.ms)) return false;
             return kind == Kind::Car || (t.isOut() && !cast::isPolice(t));
         });
         for (int i = 0, gone = 0; i < found && gone < 3; i++) {
             const Handle h = handleOf(near[i].thing);
-            if (!h || cast::isOurs(h)) continue;
+            if (!h || cast::isOurs(h)) {
+                staying_.add(near[i].thing.id(), n.ms);
+                continue;
+            }
             if (kind == Kind::Person) {
-                if (!native<Handle>(Fact::CarOf, h, false)) remove(h), gone++; // who drives belongs to the traffic
+                if (native<Handle>(Fact::CarOf, h, false)) staying_.add(near[i].thing.id(), n.ms); // who drives belongs to the traffic
+                else remove(h), gone++;
                 continue;
             }
             if (const Handle driver = native<Handle>(Fact::CarSeat, h, -1); driver && driver != n.player) remove(driver);
@@ -191,6 +199,7 @@ private:
         }
     }
 
+    PassedOver staying_ = {};
     int people_ = 100, traffic_ = 100;
     uint64_t changedAt_ = 0, next_ = 0;
     bool isMore_ = false, isMoreCars_ = false;

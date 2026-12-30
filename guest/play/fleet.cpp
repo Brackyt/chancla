@@ -64,6 +64,12 @@ void cars::addToFleet(Handle car) {
     fleet[count++] = {car, thingOf(car).model(), false, false, false, false};
 }
 
+bool cars::isMadeStrong(Handle car) {
+    for (int i = 0; i < count; i++)
+        if (fleet[i].h == car) return fleet[i].isStrong;
+    return false;
+}
+
 void cars::spinCar(int, int by) {
     if (hasAny()) chosen = (chosen + by + count + 1) % (count + 1);
 }

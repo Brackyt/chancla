@@ -82,6 +82,7 @@ void card(Sheet& sheet, const Card& c, const Seen& r, const Scene& s, bool isCho
         if (isChosen && s.hold > 0) sheet.arc(c.x, c.y - 34, 17, 6, 0, s.hold, {t.to, 1});
         return;
     }
+    if (isChosen && s.hold > 0) sheet.arc(c.x, c.y - 34, 17, 6, 0, s.hold, {t.to, 1});
     const bool isDial = r.kind == RowKind::Dial && isChosen && c.focus > 0.5f;
     if (isDial) {
         dialOn(sheet, c, r, s);
@@ -95,6 +96,7 @@ void card(Sheet& sheet, const Card& c, const Seen& r, const Scene& s, bool isCho
         sheet.slab(x - 8, c.y + c.h - 13, w, 4, lean, {white, 0.18f * a});
         sheet.slab(x - 8, c.y + c.h - 13, w * r.part, 4, lean, {t.to, a});
     }
+    if (r.kind == RowKind::Line) return; // a whole sentence: it stands above the cards
     const bool hasValue = r.value[0] != 0;
     const bool canChange = r.kind == RowKind::Pick || r.kind == RowKind::Spin;
     sheet.fit(name, x - 6, c.y + c.h - (hasValue ? mix(62, 84, c.focus) : mix(42, 60, c.focus)), w, mix(22, 35, c.focus), {ink, a});
@@ -375,17 +377,20 @@ void paintStack(const Scene& s, Sheet& sheet) {
             pictures::show(chosen.picture, px, py, chosen.isSquare ? 142 : 284, 142, a);
         }
         // What it does, and what the buttons do.
-        const float below = stackTop + height + 8;
+        const float more = linesOf(chosen.hint, stackW - 44, 18) > 1 ? 22 : 0;
+        float below = stackTop + height + 8;
         if (chosen.hint[0] || s.isTyping) {
-            sheet.slab(x, below, stackW, 36, lean, {dark, 0.8f * a});
-            sheet.fit(s.isTyping ? "Type a part of the name" : chosen.hint, x + 22, below + 8, stackW - 40, 18, {white, 0.92f * a});
+            sheet.slab(x, below, stackW, 36 + more, lean, {dark, 0.8f * a});
+            sheet.lines(s.isTyping ? "Type a part of the name" : chosen.hint, x + 22, below + 8, stackW - 44, 18, {white, 0.92f * a});
         }
+        below += more;
         sheet.slab(x, below + 41, stackW, 36, lean, {dark, 0.8f * a});
         float at = x + 22;
         const bool canChange = chosen.kind == RowKind::Dial || chosen.kind == RowKind::Pick || chosen.kind == RowKind::Spin;
         buttonAt(sheet, at, below + 41, s.isUsual ? Icon::Cross : Icon::Right, chosen.isList ? "USE" : "SELECT", a);
         buttonAt(sheet, at, below + 41, s.isUsual ? Icon::Circle : Icon::Left, s.depth ? "BACK" : "CLOSE", a);
         if (canChange && (s.isUsual || s.isEditing)) buttonAt(sheet, at, below + 41, Icon::LeftRight, "CHANGE", a);
+        if (s.isUsual && !s.here().page && s.count > 10) buttonAt(sheet, at, below + 41, Icon::LeftRight, "JUMP 10", a);
         if (chosen.canBeQuick) buttonAt(sheet, at, below + 41, Icon::Bolt, "HOLD: QUICK BUTTON", a);
         if (chosen.isList) buttonAt(sheet, at, below + 41, s.isUsual ? Icon::Cross : Icon::Right, "HOLD: FAVOURITE", a);
     }
