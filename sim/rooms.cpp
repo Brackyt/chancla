@@ -50,12 +50,13 @@ struct Guest {
     void (*afterScript)() = nullptr;
     void (*afterRender)(uint64_t) = nullptr;
     void (*afterPad)(int, uint8_t*, int) = nullptr;
+    void (*afterLaw)(uint64_t, uint64_t, uint64_t, const uint64_t*) = nullptr;
 };
 constexpr int most = 4;
 Guest guests[most];
 
 struct Inside {
-    Inside(const Guest& g, int hook) : cell(g.link->hooks[hook]) {
+    Inside(const Guest& g, int hook) : cell(g.link->cell(static_cast<uint32_t>(hook))) {
         makeReal(*g.link);
         __atomic_fetch_add(&cell.inside, 1, __ATOMIC_SEQ_CST), __atomic_fetch_add(&cell.calls, 1, __ATOMIC_SEQ_CST);
         if (!__atomic_load_n(&cell.original, __ATOMIC_ACQUIRE)) printf("FAIL  a hook without the game's own routine\n"), exit(1);
@@ -106,6 +107,7 @@ uint8_t* newRoom(size_t size) {
     g->afterScript = reinterpret_cast<void (*)()>(dlsym(g->library, "chancla_after_script"));
     g->afterRender = reinterpret_cast<void (*)(uint64_t)>(dlsym(g->library, "chancla_after_render"));
     g->afterPad = reinterpret_cast<void (*)(int, uint8_t*, int)>(dlsym(g->library, "chancla_after_pad"));
+    g->afterLaw = reinterpret_cast<void (*)(uint64_t, uint64_t, uint64_t, const uint64_t*)>(dlsym(g->library, "chancla_after_law"));
     g->before = whatCanChange(g->room);
     return g->room;
 }
@@ -137,6 +139,17 @@ bool enterFrame(uint64_t to, uint64_t lock) {
         if (in.cell.original != world().live(Fact::LockTake)) printf("FAIL  the frame call has another routine\n"), exit(1);
         realLockTake(lock);
         g.afterScript();
+        return true;
+    }
+    return false;
+}
+bool enterLaw(uint64_t to, uint64_t lock, uint64_t* answer) {
+    for (const Guest& g : guests) {
+        if (!g.there || to != g.entry[chancla::hookLaw]) continue;
+        const Inside in(g, chancla::hookLaw);
+        if (in.cell.original != world().live(Fact::LockDrop)) printf("FAIL  the law answer has another routine\n"), exit(1);
+        realLockDrop(lock);
+        g.afterLaw(lock, 0, 0, answer);
         return true;
     }
     return false;

@@ -11,6 +11,9 @@ void guardFocus(const Now& now, const char* during); // right after loading
 // ---- law.cpp
 extern int neverWanted, stars, holdStars;
 void starsChanged(), watchStars(const Now& now);
+// ---- sixth.cpp: police at six stars
+bool openSixth(); // whether police come then
+void closeSixth(), holdSixth(const Now& n);
 // ---- money.cpp
 void cash();
 // ---- moves.cpp

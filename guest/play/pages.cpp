@@ -690,7 +690,7 @@ constexpr Page castPage("People", Icon::Crowd, castRows);
 constexpr Row meRows[] = {
     flip("God mode", Icon::Shield, godMode, "Nothing hurts you").needs(with<Fact::SetInvincible, Fact::GetProofs, Fact::SetProofs, Fact::DamageScale>),
     flip("Never wanted", Icon::Star, neverWanted, "Stars that are there go at once, and none come back").needs(with<Fact::WantedLevel, Fact::WantedClear, Fact::CrimesForget, Fact::ChaseEnd, Fact::WantedLimit>),
-    dial("Stars", Icon::Star, stars, 0, 6, 1, "", "Police need 20 to 40 s. At 6 the game sends none, so take 5 for a chase").then(starsChanged).needs(with<Fact::WantedSet, Fact::WantedMost, Fact::WantedLimit, Fact::PoliceSaw>),
+    dial("Stars", Icon::Star, stars, 0, 6, 1, "", "The police need 20 to 40 s").then(starsChanged).needs(with<Fact::WantedSet, Fact::WantedMost, Fact::WantedLimit, Fact::PoliceSaw>),
     flip("Keep the stars", Icon::Star, holdStars, "The police do not give up").needs(with<Fact::WantedSet>),
     act("Heal", Icon::Heart, heal, "Health, stamina and focus").needs(with<Fact::SetHealth, Fact::MostHealth>),
     act("Armour", Icon::Shield, armour, "All six plates, when you wear a vest").needs(with<Fact::PlateSet>),

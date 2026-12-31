@@ -932,6 +932,13 @@ int padRead(int handle, uint8_t* sample) {
     return handle < 0 ? -1 : 0;
 }
 
+alignas(8) uint8_t playerRecord[0x5f40];
+uint8_t* theSearch;
+constexpr uint32_t searchNumber = 0x7005, searchSize = 0xb300, searchPlace = 17, searchMark = 0x8060000; // the mark has the bit of a place in use
+uint64_t recordOf(uint32_t id) {
+    const uint32_t own = w().idOf(w().player);
+    return id == own ? reinterpret_cast<uint64_t>(playerRecord) : 0;
+}
 const std::map<Fact, const void*> routines = {
     {Fact::UiNew, (void*)uiNew}, {Fact::UiSet, (void*)uiSet}, {Fact::UiVariable, (void*)uiVariable}, {Fact::UiGet, (void*)uiGet}, {Fact::UiCall, (void*)uiCall},
     {Fact::LockTake, (void*)lockTake}, {Fact::LockDrop, (void*)lockDrop}, {Fact::ScriptNumber, (void*)scriptNumber}, {Fact::ThingHandle, (void*)thingHandle},
@@ -939,7 +946,7 @@ const std::map<Fact, const void*> routines = {
     {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree}, {Fact::DraftLoad, (void*)draftLoad}, {Fact::PersonLook, (void*)personLook},
     {Fact::PersonMake, (void*)personMake}, {Fact::PersonClone, (void*)personClone}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
     {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::Inventory, (void*)inventory},
-    {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}};
+    {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}, {Fact::PlayerRecord, (void*)recordOf}};
 
 }
 
@@ -1028,6 +1035,7 @@ void playerWhole(Call* c) {
 }
 }
 uint64_t realLockTake(uint64_t lock) { return lockTake(lock); }
+void realLockDrop(uint64_t lock) { lockDrop(lock); }
 #endif
 
 // What a slot leads to: the game's own routine, ours, or that of another tool.
@@ -1081,6 +1089,122 @@ World::World() : version(chosenVersion()) {
     (void)flags, (void)keyboardState;
 }
 
+// ---- what the police do
+namespace {
+struct PoliceList {
+    alignas(8) uint8_t top[0x180], answer[2][0x88], stage[4][0x38], unit[5][0x78], rule[13][0x20], named[4][0x18], pool[0x30], turn[3][4][0x10];
+    const void* inner[3][3];
+} policeData;
+uint8_t* rule(int i, chancla::Fact kind, int from, int to) {
+    uint8_t* const r = policeData.rule[i];
+    put(r, 0, World::real(world().live(kind))), put(r, 0x14, 3), put(r, 0x18, from), put(r, 0x1c, to);
+    return r;
+}
+uint8_t* rules(int i, chancla::Fact kind, int row, std::initializer_list<const void*> all) {
+    uint8_t* const r = policeData.rule[i];
+    std::copy(all.begin(), all.end(), policeData.inner[row]);
+    put(r, 0, World::real(world().live(kind))), put(r, 0x10, static_cast<const void*>(policeData.inner[row])), put(r, 0x18, static_cast<uint16_t>(all.size()));
+    return r;
+}
+void some(uint8_t* at, size_t first, const void* what, int count) { put(at, first, what), put(at, first + 8, static_cast<uint16_t>(count)); }
+bool isTrue(const uint8_t* r, int stars) {
+    if (!r) return true;
+    const uint64_t kind = get<uint64_t>(r, 0);
+    if (kind == World::real(world().live(chancla::Fact::StarsBetween))) return stars >= get<int>(r, 0x18) && stars <= get<int>(r, 0x1c);
+    const bool isAll = kind == World::real(world().live(chancla::Fact::AllOf));
+    if (!isAll && kind != World::real(world().live(chancla::Fact::AnyOf))) return isAll || get<int>(r, 0x18) != 5; // another kind of question
+    const auto* const inner = reinterpret_cast<const uint8_t* const*>(get<uint64_t>(r, 0x10));
+    for (int i = 0; i < get<uint16_t>(r, 0x18); i++)
+        if (isTrue(inner[i], stars) != isAll) return !isAll;
+    return isAll;
+}
+}
+bool World::hasPoliceList() const { return version.rows[static_cast<int>(chancla::Fact::PoliceAnswers)].address != 0; }
+void World::makePoliceList() {
+    using chancla::Fact;
+    if (!hasPoliceList()) return;
+    auto& d = policeData;
+    d = {};
+    const auto turn = [&](int row, int i, uint32_t to, const void* when) { put(d.turn[row][i], 0, to), put(d.turn[row][i], 8, when); };
+    const auto unit = [&](int i, const void* when) { put(d.unit[i], 0, 100 + i), put(d.unit[i], 0x50, when); };
+    // Another kind of question has the same numbers in the same places.
+    uint8_t* const other = rule(0, Fact::AllOf, 5, 5);
+    put(other, 0, World::real(world().live(Fact::StarsBetween)) + 0x100);
+    uint8_t* const five = rules(2, Fact::AnyOf, 0, {other, rules(3, Fact::AllOf, 1, {rule(4, Fact::StarsBetween, 5, 5), nullptr})});
+    turn(0, 0, 11, rule(5, Fact::StarsBetween, 1, 1)), turn(0, 1, 12, rule(6, Fact::StarsBetween, 2, 4)), turn(0, 2, 13, five), turn(0, 3, 0, reinterpret_cast<const void*>(3));
+    turn(1, 0, 12, rule(7, Fact::StarsBetween, 0, 4)), turn(2, 0, 13, five), turn(2, 1, 14, rule(8, Fact::StarsBetween, 6, 6));
+    unit(0, nullptr), unit(1, rule(9, Fact::StarsBetween, 2, 5)), unit(2, rule(10, Fact::StarsBetween, 5, 5)), unit(3, rule(11, Fact::StarsBetween, 0, 5)), unit(4, rule(12, Fact::StarsBetween, 5, 6));
+    for (int i = 0; i < 3; i++) put(d.stage[i], 4, 11 + i), some(d.stage[i], 0x10, d.unit[i], i ? 1 : 2);
+    some(d.stage[2], 0x20, d.turn[1], 1);
+    put(d.answer[0], 0x38, 0xabcdefu), some(d.answer[0], 0x18, d.turn[0], 3), some(d.answer[0], 0x28, d.stage, 3);
+    put(d.answer[1], 0x20, uint16_t{7}), put(d.answer[1], 0x28, uint64_t{5}), put(d.answer[1], 0x30, uint16_t{2}); // a count, and nothing there
+    put(d.named[0], 8, static_cast<const void*>(d.named[3])), some(d.named[3], 0, d.turn[2], 2);
+    put(d.named[1], 8, static_cast<const void*>(d.unit[4]));
+    some(d.named[2], 8, d.unit[3], 1);
+    some(d.top, 0x168, d.answer, 2), some(d.top, 0x128, d.named[0], 1), some(d.top, 0x158, d.named[1], 1), some(d.top, 0x110, d.named[2], 1);
+    var<uint8_t*>(Fact::PoliceAnswers) = d.top;
+    var<uint8_t*>(Fact::PoliceNow) = d.pool;
+    var<int>(Fact::PoliceNobodyFrom) = 6, var<int>(Fact::PoliceMoreUpTo) = 5;
+    // The searches: twenty places, and the one for the player is far down.
+    static uint8_t searches[20 * searchSize];
+    static uint32_t marks[20];
+    std::fill(std::begin(searches), std::end(searches), uint8_t{0}), std::fill(std::begin(marks), std::end(marks), 0x40000u);
+    marks[searchPlace] = searchMark, theSearch = searches + searchPlace * searchSize;
+    put(theSearch, 0x2c2c, searchNumber);
+    std::memset(playerRecord, 0, sizeof playerRecord), put(playerRecord, 0x56c0, 0x1ffffu);
+    put(d.pool, 0, static_cast<const void*>(searches)), put(d.pool, 8, static_cast<uint32_t>(searchSize)), put(d.pool, 0xc, 20u), put(d.pool, 0x20, static_cast<const void*>(marks)), put(d.pool, 0x28, 0x8000000u);
+}
+int World::searchStars() { return get<int>(theSearch, 0xb214); }
+// As the game's native does it, up to its jump at the end. The arguments of a script lie right before the place of the answer.
+int World::starsShown(bool isOwn) {
+    alignas(16) uint8_t told[0x70] = {};
+    uint64_t cells[4] = {isOwn ? searchNumber : searchNumber + 1, reinterpret_cast<uint64_t>(told), 0, 0xbad};
+    const bool isThere = stars > 0;
+    if (isThere) put(told, 0x4c, isOwn ? searchStars() : 5);
+    cells[3] = isThere;
+    const uint64_t jump = live(Fact::LawAnswer), lock = live(Fact::GameLock);
+    const int before = locks;
+#ifdef SIM_NATIVE
+    lockTake(lock);
+    int32_t far;
+    std::memcpy(&far, reinterpret_cast<const void*>(real(jump + 1)), 4);
+    const uint64_t to = jump + 5 + static_cast<uint64_t>(static_cast<int64_t>(far));
+    if (to == live(Fact::LockDrop)) lockDrop(lock);
+    else if (!enterLaw(to, lock, &cells[3])) broken.push_back("law answer: it leads nowhere");
+#else
+    lockTake(lock);
+    reinterpret_cast<void (*)(uint64_t, uint64_t, uint64_t*)>(real(jump))(lock, 0x515, &cells[3]);
+#endif
+    if (locks != before || cells[3] != isThere || cells[2] != 0) broken.push_back("law answer: something was not put back");
+    return get<int>(told, 0x4c);
+}
+// The search gets the stars of the player when they change, and again with each crime.
+void World::searchFrame() {
+    if (!hasPoliceList()) return;
+    if (stars != starsBefore || frameCount % 100 == 0) put(theSearch, 0xb214, stars), starsBefore = stars;
+    put(playerRecord, 0x5efc, stars), put(playerRecord, 0x56c0, stars > 0 ? searchMark | searchPlace : 0x1ffffu);
+}
+bool World::policeCome(int stars) {
+    const auto& d = policeData;
+    const int nobodyFrom = policeNumbers().first;
+    if (nobodyFrom && stars >= nobodyFrom) return false;
+    for (int i = 0; i < 3; i++) {
+        if (!isTrue(reinterpret_cast<const uint8_t*>(get<uint64_t>(d.turn[0][i], 8)), stars)) continue;
+        const uint8_t* const s = d.stage[get<int>(d.turn[0][i], 0) - 11];
+        const auto* const units = reinterpret_cast<const uint8_t*>(get<uint64_t>(s, 0x10));
+        for (int u = 0; units && u < get<uint16_t>(s, 0x18); u++)
+            if (isTrue(reinterpret_cast<const uint8_t*>(get<uint64_t>(units + 0x78 * u, 0x50)), stars)) return true;
+        return false;
+    }
+    return false;
+}
+std::pair<int, int> World::policeNumbers() {
+    using chancla::Fact;
+    return world().hasPoliceList() ? std::pair{world().var<int>(Fact::PoliceNobodyFrom), world().var<int>(Fact::PoliceMoreUpTo)} : std::pair{6, 5};
+}
+std::vector<uint8_t> World::policeList() { const auto* const p = reinterpret_cast<const uint8_t*>(&policeData); return {p, p + sizeof policeData}; }
+void World::dropPoliceUnits() { put(policeData.stage[2], 0x10, uint64_t{0}); }
+
 void World::stub(uint64_t address, const void* function, uint32_t number) {
     uint8_t code[] = {0xbe, 0, 0, 0, 0, 0x48, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xe0};
     std::memcpy(code + 1, &number, 4), std::memcpy(code + 7, &function, 8);
@@ -1106,6 +1230,7 @@ void World::restoreCode() {
     for (uint32_t i = 0; i < chancla::factCount; i++) {
         const auto fact = static_cast<Fact>(i);
         const chancla::FactRow& row = version.rows[i];
+        if (!row.address) continue; // not known in this version
         if (const auto r = routines.find(fact); r != routines.end()) stub(live(fact), r->second);
         if (row.kind != chancla::Kind::Native) continue;
         if (fact != Fact::PlayerHandle) stub(live(fact), (void*)dispatch, i);
@@ -1131,6 +1256,12 @@ void World::restoreCode() {
     std::memcpy(p + 12, mov, 3), put(p, 15, far(live(Fact::PlayerPointer), call + 12));
     std::memcpy(p + 19, tail, 5), put(p, 24, (void*)playerHandle), std::memcpy(p + 32, after, 4);
 
+    if (const uint64_t jump = live(Fact::LawAnswer)) {
+        if (!take(jump, 5)) printf("sim: no room for the jump\n"), exit(1);
+        p = reinterpret_cast<uint8_t*>(real(jump));
+        p[0] = 0xe9, put(p, 1, far(version.live(version.rows[static_cast<int>(Fact::LawAnswer)].extra, base), jump + 5));
+    }
+
     stub(version.live(version.rows[static_cast<int>(Fact::ScriptSlot)].extra, base), (void*)scriptRoutine);
     stub(version.live(version.rows[static_cast<int>(Fact::RenderSlot)].extra, base), (void*)renderRoutine);
     const uint64_t jump = version.live(version.rows[static_cast<int>(Fact::PadSlot)].extra, base);
@@ -1145,8 +1276,8 @@ void World::writeTable(bool isThere) {
     std::set<uint64_t> starts;
     for (uint64_t at = 0x2000; starts.size() < 3000; at += 0x5000) starts.insert(at);
     for (const chancla::FactRow& row : version.rows) {
-        if (row.kind == chancla::Kind::Routine || row.kind == chancla::Kind::Native) starts.insert(row.address - version.image);
-        if (row.kind == chancla::Kind::Slot) starts.insert(row.extra - version.image);
+        if (row.address && (row.kind == chancla::Kind::Routine || row.kind == chancla::Kind::Native)) starts.insert(row.address - version.image);
+        if (row.address && row.kind == chancla::Kind::Slot) starts.insert(row.extra - version.image);
     }
     std::vector<int32_t> rows = {0x3b031b01, 0, static_cast<int32_t>(starts.size())};
     for (const uint64_t s : starts) rows.push_back(static_cast<int32_t>(static_cast<int64_t>(s - (table - base)))), rows.push_back(0);
@@ -1202,7 +1333,8 @@ void World::reset() {
     extras[player].proofs = 0x12;
     lucia = make(3, 0x6b13b6b43f959856, {130, 200, ground + 1}, 0, 7);
     isOnline = isOnlineAlways = false, scoreMost = 17010, rampsAreTurned = rampsHaveNoShape = false, leansOnHeld = 0, fleeingWorks = walkingWorks = true, passes.clear(), pushed.clear();
-    stars = starsNeed = refuseObjects = policeKnow = police = 0, starsAllowed = 5;
+    stars = starsNeed = refuseObjects = policeKnow = police = starsBefore = 0, starsAllowed = 5;
+    makePoliceList();
     starsForbidden = searchGoesOn = starsOff = false, tellsJumps = true;
     chaseEnded = crimesForgotten = policeCleared = false;
     broken.clear(), typed.clear();
@@ -1486,8 +1618,9 @@ void World::frame() {
     wasSeen = seenByGame, seenByGame = readPad(1, held);
     readPad(2, 0);
     buttons = held;
-    if (policeKnow > 0 && stars > 0 && stars < 6 && --policeKnow >= 0 && frameCount % 60 == 0) police++;
+    if (policeKnow > 0 && stars > 0 && (hasPoliceList() ? searchStars() < 6 && policeCome(searchStars()) : stars < 6) && --policeKnow >= 0 && frameCount % 60 == 0) police++;
     if (stars == 0) police = 0;
+    searchFrame();
     if (!isPaused) {
         physics(0.016f * gameSpeed);
         for (int i = 0; i < playersPerFrame; i++) scripts();

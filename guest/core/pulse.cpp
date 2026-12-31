@@ -57,7 +57,7 @@ void turn(Link& l) {
         return;
     }
     if (wish() == Wish::Leave) {
-        constexpr uint32_t both = 1u << hookFrame | 1u << hookScript;
+        constexpr uint32_t both = 1u << hookFrame | 1u << hookScript | 1u << hookLaw;
         if (!(peek(l.left) & both) && powers::stopAll()) __atomic_fetch_or(&l.left, both, __ATOMIC_ACQ_REL);
         return;
     }

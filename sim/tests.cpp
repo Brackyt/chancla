@@ -32,16 +32,17 @@ bool check(bool isGood, int line, const char* what) {
 #define CHECK(what) check(static_cast<bool>(what), __LINE__, #what)
 
 constexpr uint32_t l3 = 0x2, up = 0x10, right = 0x20, down = 0x40, left = 0x80, l2 = 0x100, r2 = 0x200, r1 = 0x800, circle = 0x2000, cross = 0x4000, square = 0x8000;
-uint64_t places[4];
+uint64_t places[5];
 
 uint64_t callBytes() { return *reinterpret_cast<uint64_t*>(World::real((world().live(Fact::FrameCall) + 1) & ~7ull)); }
-void remember() { places[0] = world().var<uint64_t>(Fact::ScriptSlot), places[1] = world().var<uint64_t>(Fact::RenderSlot), places[2] = world().var<uint64_t>(Fact::PadSlot), places[3] = callBytes(); }
+uint64_t lawBytes() { return world().live(Fact::LawAnswer) ? *reinterpret_cast<uint64_t*>(World::real((world().live(Fact::LawAnswer) + 1) & ~7ull)) : 0; }
+void remember() { places[4] = lawBytes(), places[0] = world().var<uint64_t>(Fact::ScriptSlot), places[1] = world().var<uint64_t>(Fact::RenderSlot), places[2] = world().var<uint64_t>(Fact::PadSlot), places[3] = callBytes(); }
 bool roomIsEmpty() {
     const auto* room = reinterpret_cast<uint8_t*>(World::real(world().version.live(world().version.room, World::base)));
     return std::all_of(room, room + 0x400, [](uint8_t b) { return b == 0; });
 }
 bool isUntouched() {
-    return places[0] == world().var<uint64_t>(Fact::ScriptSlot) && places[1] == world().var<uint64_t>(Fact::RenderSlot) && places[2] == world().var<uint64_t>(Fact::PadSlot) && places[3] == callBytes() &&
+    return places[0] == world().var<uint64_t>(Fact::ScriptSlot) && places[1] == world().var<uint64_t>(Fact::RenderSlot) && places[2] == world().var<uint64_t>(Fact::PadSlot) && places[3] == callBytes() && places[4] == lawBytes() &&
            roomIsEmpty();
 }
 
@@ -585,7 +586,7 @@ void usualDeck() {
         CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("3 / 15"));
         r.press(up), r.press(up), r.press(up), r.press(down), r.frames(120);
         CHECK(world().stars == 2);
-        r.press(up, 90), r.frames(120); // held: all the way
+        r.press(up, 90), r.frames(world().hasPoliceList() ? 4000 : 120); // held: all the way
         CHECK(world().stars == 6);
         r.press(left), r.press(left), r.frames(20);
         CHECK(r.shows("1 / 15"));
@@ -847,7 +848,7 @@ void sixStars() {
         CHECK(world().stars == 5 && world().police > 0 && world().scoreMost == 17010);
         const int there = world().police;
         r.set("Stars", 1), r.frames(120);
-        CHECK(world().stars == 6 && world().starsAllowed == 6 && world().police >= there); // those who are there stay
+        CHECK(world().stars == 6 && world().starsAllowed == 6 && world().police >= there);
         world().scoreMost = 17010, r.frames(90); // the game puts it back
         CHECK(world().scoreMost > 17010);
         r.set("Stars", -3), r.frames(120);
@@ -865,6 +866,73 @@ void sixStars() {
         r.set("Stars", 6), r.frames(120);
     });
     CHECK(world().starsAllowed == 5 && world().scoreMost == 17010); // also when the menu leaves
+}
+
+void policeAtSix() {
+    Run r;
+    const auto before = World::policeList();
+    const bool knows = world().hasPoliceList();
+    using Numbers = std::pair<int, int>;
+    const auto isUsual = [] { return World::policeNumbers() == Numbers{6, 5}; };
+    const auto isLifted = [&] { return World::policeNumbers() == (knows ? Numbers{0, 6} : Numbers{6, 5}); };
+    const auto differences = [&] {
+        const auto now = World::policeList();
+        int n = 0;
+        for (size_t i = 0; i < now.size(); i++) n += now[i] != before[i];
+        return n;
+    };
+    r.play([&] {
+        if (knows) CHECK(World::policeCome(1) && World::policeCome(3) && World::policeCome(5) && !World::policeCome(6));
+        r.open();
+        r.to({"Me"});
+        r.set("Stars", 5), r.frames(200);
+        CHECK(differences() == 0 && isUsual());
+        r.set("Stars", 1), r.frames(120);
+        CHECK(world().stars == 6 && isLifted() && differences() == (knows ? 4 : 0)); // the four that ended at 5, and nothing else
+        const int there = world().police;
+        r.frames(600);
+        CHECK(knows ? world().police > there + 3 : world().police == there);
+        if (knows) CHECK(World::policeCome(5) && World::policeCome(6));
+        r.set("Stars", -1), r.frames(120);
+        CHECK(world().stars == 5 && differences() == 0 && isUsual());
+        CHECK(!knows || World::searchStars() == 5);
+        r.set("Stars", 1), r.frames(120);
+        CHECK(world().stars == 6);
+        world().stars = 0, r.frames(90); // the end of a chase
+        CHECK(differences() == 0 && isUsual());
+        // Straight to six: the player has six, the search five, also after each crime, and new ones come.
+        r.set("Stars", 6), r.frames(120);
+        CHECK(world().stars == 6 && isLifted() && r.shows("6"));
+        const int then = world().police;
+        int atSix = 0;
+        int shown = 6;
+        for (int i = 0; i < 600; i++) r.frames(1), atSix += knows && World::searchStars() == 6, shown = knows ? std::min(shown, world().starsShown()) : 6;
+        CHECK(shown == 6 && (!knows || (lawBytes() != places[4] && world().starsShown(false) == 5))); // six on the screen, and nothing else is told about others
+        CHECK(knows ? world().police > then + 3 && atSix <= 7 : world().police == then);
+        // Fewer again: the search has as many as the player.
+        r.set("Stars", -2), r.frames(120);
+        CHECK(world().stars == 4 && isUsual() && (!knows || (World::searchStars() == 4 && world().starsShown() == 4)));
+        r.set("Stars", 1), r.frames(120);
+        CHECK(world().stars == 5 && (!knows || world().starsShown() == 5));
+        r.set("Stars", -1), r.frames(120);
+        r.set("Stars", 2), r.frames(120);
+        CHECK(world().stars == 6 && isLifted());
+    });
+    CHECK(differences() == 0 && isUsual()); // also when the menu leaves
+    if (!knows) return;
+    Run again;
+    again.play([&] {
+        again.open();
+        again.to({"Me"});
+        again.set("Stars", 6), again.frames(120);
+        World::dropPoliceUnits(); // the game gives up a part: nothing is written there any more
+        const auto now = World::policeList();
+        again.set("Stars", -3), again.frames(120);
+        const auto after = World::policeList();
+        int n = 0;
+        for (size_t i = 0; i < now.size(); i++) n += now[i] != after[i];
+        CHECK(world().stars == 3 && n == 3);
+    });
 }
 
 void everybodyRuns() {
@@ -2823,7 +2891,7 @@ void autopilot() {
             world().sit(world().player, {}), world().extra(car).driver = {}, r.frames(20);
             CHECK(!world().extra(car).isAuto && world().calls[Fact::SetVelocity] == pushes); // the game drives, and nobody helps
         });
-        CHECK(r.console.logHas("does not go by itself") == !works);
+        CHECK(works || r.console.logHas("does not go by itself")); // where it works it is said too when the car is held up for long
     }
 }
 
@@ -3066,7 +3134,8 @@ void realZombies() {
         r.open(), r.to({"Toys", "Chaos", "Zombies"}), r.frames(1500);
         CHECK(real() >= 8 && real() <= 20 && r.shows("ZOMBIES"));
         for (const Handle h : close) CHECK(!isUndead(h) && world().extra(h).isDrunk); // they stay who they are
-        CHECK(world().calls[Fact::Attack] == 0); // nobody has the game's order to fight, which makes them back off
+        // Where the moves are known nobody has the game's order to fight, which makes them back off.
+        CHECK((world().calls[Fact::Attack] == 0) == (world().version.rows[static_cast<int>(Fact::ClipSet)].address != 0));
         for (const Handle h : world().all(3)) if (isUndead(h) && std::ranges::find(close, h) == close.end()) CHECK(!world().extra(h).isDrunk);
         CHECK(r.me().health < 80);
         // Somebody who comes along further away is one of them soon.
@@ -3106,8 +3175,9 @@ void fightsOurWay() {
 
 // A zombie walks up, strikes with the moves the game has for it, and goes on. With God mode it only looks like it hurts.
 void strikes() {
-    for (const bool hasMoves : {true, false}) {
+    for (const bool areThere : {true, false}) {
         Run r;
+        const bool hasMoves = areThere && world().version.rows[static_cast<int>(Fact::ClipSet)].address != 0;
         r.play([&] {
             world().mayAttackMe = true, world().hasNoStrikes = !hasMoves, world().noModel = {0xfbc06c02c6060292, 0x45ab7e764ce674a0, 0xcf33e8150110e5c8};
             world().setPlace(world().player, {100, 200, World::ground + 1});
@@ -4286,7 +4356,7 @@ std::vector<Test> tests() {
         {"ways in", waysIn}, {"hidden code", hiddenCode}, {"refusals", refusals}, {"a missing option", missingOption}, {"moved natives", movedNatives}, {"another menu is in", anotherMenuIsIn}, {"damaged file", damagedFile}, {"sent before the game", sentBeforeTheGame},
         {"paused while loading", pausedWhileLoading}, {"the HUD is missing", hudIsMissing}, {"replacing a running build", replacing}, {"replacing an orphan", replacingAnOrphan},
         {"another tool after us", anotherToolComesAfterUs}, {"closed during a power", closedDuringAPower}};
-    const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
+    const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
         {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};

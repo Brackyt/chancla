@@ -95,7 +95,7 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 
 ## Known problems
 
-- **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
+- **No police at six stars in 1.1.0.** They come in the next version, as many as at five. Until then take five for a chase.
 - **Reckless is not perfect.** It drives like your partner in a chase, and still gets stuck or hits somebody now and then. In game version 01.002.001 it goes to a waypoint with a plainer driver.
 - **Giant and tiny is only for the eye**: hits, doors and roads keep their size.
 - Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 PAGE = 0x4000
-WANTED = ["chancla_link", "chancla_enter_frame", "chancla_enter_render", "chancla_enter_pad", "chancla_enter_script"]
+WANTED = ["chancla_link", "chancla_enter_frame", "chancla_enter_render", "chancla_enter_pad", "chancla_enter_script", "chancla_enter_law"]
 
 
 def main(source, target):
@@ -54,7 +54,7 @@ def main(source, target):
     if places[0] < work["address"] or any(p >= code["size"] for p in places[1:]):
         sys.exit("pack: a symbol is in the wrong part")
     whole = (total + PAGE - 1) // PAGE * PAGE
-    head = struct.pack("<9I", 0x31474956, work["address"], len(body), whole, *places) + struct.pack("<I", len(moves))
+    head = struct.pack("<10I", 0x31474956, work["address"], len(body), whole, *places) + struct.pack("<I", len(moves))
     Path(target).write_bytes(head + b"".join(struct.pack("<II", *m) for m in moves) + body)
     print(f"guest: {code['size']} bytes of code, {whole // 1024} KB in the game, {len(moves)} addresses to fill in")
 

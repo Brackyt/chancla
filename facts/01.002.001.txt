@@ -402,3 +402,16 @@ datum   text_forms       option 0xa7b7d80
 native  limits_off       option 0x6fa0680 0x0888feccdb7e6084 b
 native  limit_here       option 0x7082930 0x61a08cbc8e835091 bi>b
 datum   limits_are_off   option -
+# what the police do: the list of answers, three kinds of conditions in it, and the searches that go on
+datum   police_answers   option -
+datum   stars_between    option -
+datum   all_of           option -
+datum   any_of           option -
+datum   police_now       option -
+# from how many stars on nobody new comes (0: never), and up to how many a search asks for more
+datum   police_nobody_from option -
+datum   police_more_up_to option -
+# the game's own record of a person that is the player, with the stars and the search
+routine player_record    option -
+# scripts ask for what the police are doing, with the stars of the search in it: the jump at the end of that native, which drops the lock
+call    law_answer       option -

@@ -17,7 +17,7 @@ enum class Stage : uint32_t {
     Menu,      // everything
 };
 
-enum HookId : uint32_t { hookFrame, hookRender, hookPad, hookScript, hookCount };
+enum HookId : uint32_t { hookFrame, hookRender, hookPad, hookScript, hookLaw, hookCount };
 
 struct HookCell {
     uint64_t original; // the game's own routine
@@ -50,12 +50,15 @@ struct Link {
     uint64_t magic;
     uint32_t bytes; // sizeof(Link), so that both sides were built together
     Stage stage;    // by the loader
-    HookCell hooks[hookCount]; // entry.S counts on this place
-    Planted planted[hookCount];
+    static constexpr uint32_t firstHooks = 4; // builds up to 1.1.0 have only these, and a later loader has to find them in the same place
+    HookCell hooks[firstHooks]; // entry.S counts on this place
+    Planted planted[firstHooks];
     uint64_t wish;        // Wish, by the loader. 8 bytes, so that another loader can write it from outside
     uint32_t left;        // by the game's side: one bit for each HookId
     uint32_t askedLeave;  // by the menu
     uint32_t plantedBits; // by the loader: which hooks there are
+    HookCell lawHook;     // entry.S counts on this place
+    Planted lawPlanted;   // only when plantedBits says so
 
     uint64_t live[factCount]; // addresses in this running game, 0 for unknown
     uint64_t codeStart, codeEnd;
@@ -80,9 +83,12 @@ struct Link {
 
     uint32_t savedTurn; // odd while it is being changed, 2 more after each change
     Saved saved;
+
+    HookCell& cell(uint32_t hook) { return hook < firstHooks ? hooks[hook] : lawHook; }
+    Planted& plantedFor(uint32_t hook) { return hook < firstHooks ? planted[hook] : lawPlanted; }
 };
 
-static_assert(offsetof(Link, hooks) == 16 && sizeof(HookCell) == 24, "entry.S");
+static_assert(offsetof(Link, hooks) == 16 && offsetof(Link, lawHook) == 264 && sizeof(HookCell) == 24, "entry.S");
 
 // Stands before each of our entries, so that another loader finds this block in the game.
 struct Marker {

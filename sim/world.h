@@ -164,10 +164,21 @@ public:
     // The law: the game never lowers stars when it is asked for fewer, does not go above
     // what it allows right now, and sends police only while they know where the player is.
     int stars = 0, starsNeed = 0, starsAllowed = 5, policeKnow = 0, police = 0;
+    int starsBefore = 0;
+    void searchFrame();
+    static int searchStars(); // the police go by these. At six nobody new comes
+    int starsShown(bool isOwn = true); // what a script is told about the search, and shows on the screen. Or about a search for somebody else
     bool mayAttackMe = false; // enemies and zombies; our own people never
     bool starsForbidden = false, searchGoesOn = false, starsOff = false, tellsJumps = true;
     bool chaseEnded = false, crimesForgotten = false, policeCleared = false;
     int scoreMost = 17010; // six stars begin at 17011
+    // What the police do for how many stars: a list with conditions, as the game has it. False where it is not known.
+    bool hasPoliceList() const;
+    void makePoliceList();
+    static bool policeCome(int stars);
+    static std::pair<int, int> policeNumbers(); // from how many stars on nobody new comes, and up to how many more are asked for
+    static std::vector<uint8_t> policeList(); // all of its bytes
+    static void dropPoliceUnits(); // the game gives up a part of it
     // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
     bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true, chaseWorks = true, autopilotWorks = true, meleeWorks = false;
     bool hasOwnBonnet = false, hasKit = false, hasNoStrikes = false, isVaultOpen = false;

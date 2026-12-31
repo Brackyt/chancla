@@ -399,6 +399,7 @@ std::optional<Outcome> Session::place() {
 bool Session::plant(HookId hook, Fact fact) {
     const FactRow& row = game_.row(fact);
     const uint64_t at = game_.at(fact), entry = there_ + image_.entryAt(hook);
+    if (!at) return false; // not known in this version
     Planted p = {.at = row.kind == Kind::Call ? (at + 1) & ~7ull : at, .original = 0, .ours = entry, .hook = hook, .isIn = 0};
     p.original = console_.value<uint64_t>(game_.pid, p.at).value_or(0);
     uint64_t routine = p.original;
@@ -409,7 +410,8 @@ bool Session::plant(HookId hook, Fact fact) {
         routine = game_.version->live(row.extra, game_.base);
         int32_t before;
         std::memcpy(&before, reinterpret_cast<const uint8_t*>(&p.original) + place, 4);
-        isExpected = place <= 4 && before == static_cast<int32_t>(routine - (at + 5));
+        const uint8_t kind = place ? reinterpret_cast<const uint8_t*>(&p.original)[place - 1] : 0; // a call or a jump
+        isExpected = place > 0 && place <= 4 && (kind == 0xe8 || kind == 0xe9) && before == static_cast<int32_t>(routine - (at + 5));
         p.ours = p.original;
         std::memcpy(reinterpret_cast<uint8_t*>(&p.ours) + place, &distance, 4);
     } else if (row.kind == Kind::Slot) {
@@ -420,9 +422,9 @@ bool Session::plant(HookId hook, Fact fact) {
     // A game that closes reads as zeros. Never answer to that with a write.
     if (!isExpected || !isAlive()) return false;
     Link& l = link();
-    l.hooks[hook].original = routine;
+    l.cell(hook).original = routine;
     p.isIn = 1;
-    l.planted[hook] = p;
+    l.plantedFor(hook) = p;
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
     console_.log(std::string("hook: ") + nameOf(fact) + " " + hex(p.original) + " -> " + hex(p.ours));
     const bool isIn = row.kind == Kind::Call ? writeHalf(console_, game_.pid, p.at, p.original, p.ours) : console_.write(game_.pid, at, entry);
@@ -452,7 +454,8 @@ bool Session::putBack(int pid, const Planted& p) {
 
 bool Session::unplant() {
     bool isClean = true;
-    for (Planted& p : link().planted) {
+    for (uint32_t hook = 0; hook < hookCount; hook++) {
+        Planted& p = link().plantedFor(hook);
         isClean = putBack(game_.pid, p) && isClean;
         p.isIn = 0;
     }
@@ -478,7 +481,8 @@ bool Session::takeOutOld() {
     if (!isAlive()) return true;
     console_.write(game_.pid, at + offsetof(Link, wish), sleep);
     bool isClean = true;
-    for (const Planted& p : head.planted) isClean = putBack(game_.pid, p) && isClean;
+    for (uint32_t hook = 0; hook < hookCount; hook++)
+        if (head.plantedBits & 1u << hook) isClean = putBack(game_.pid, head.plantedFor(hook)) && isClean;
     console_.sleep(500);
     console_.log(std::string("the old build is ") + (isClean ? "out" : "not out"));
     return isClean || !isAlive();
@@ -501,7 +505,7 @@ void Session::logNumbers() {
     const Link& l = link();
     const auto us = [&](uint64_t cycles) { return std::to_string(cycles * 1000 / l.cyclesPerMs) + " us"; };
     console_.log("count: frames " + std::to_string(l.frames) + ", frame calls " + std::to_string(l.hooks[hookFrame].calls) + ", scripts " + std::to_string(l.hooks[hookScript].calls) + ", renders " +
-                 std::to_string(l.hooks[hookRender].calls) + " (ours " + std::to_string(l.renders) + "), pad " + std::to_string(l.hooks[hookPad].calls) + ", hud found " +
+                 std::to_string(l.hooks[hookRender].calls) + " (ours " + std::to_string(l.renders) + "), pad " + std::to_string(l.hooks[hookPad].calls) + ", law " + std::to_string(l.lawHook.calls) + ", hud found " +
                  std::to_string(l.hudFound) + " lost " + std::to_string(l.hudLost) + " built " + std::to_string(l.built) + ", longest turn " + us(l.worstTick) + ", longest drawing " +
                  us(l.worstRender));
 }
@@ -549,6 +553,8 @@ std::optional<Outcome> Session::climb() {
     stage(Stage::Menu);
     const uint64_t frames = get(l.frames);
     if (!waitFor("the menu runs", patience, [&] { return get(l.frames) > frames + 30; })) return fail("the menu did not run");
+    // 6. What the game tells its scripts about the police. Without it six stars are shown as five.
+    if (!game_.isHidden && !plant(hookLaw, Fact::LawAnswer) && game_.at(Fact::LawAnswer)) console_.log("law answer: not as expected, not used");
     logNumbers();
     const size_t off = game_.missing.count();
     static constexpr const char* openings[] = {"R1 + D-pad Down opens.", "Tap D-pad Down twice to open.", "L1 + D-pad Down opens."};
@@ -630,7 +636,7 @@ Outcome Session::leave(Outcome good) {
     int quiet = 0;
     for (int time = 0; isAlive() && quiet < quietFor && time < 5 * second; time += poll) {
         console_.sleep(poll);
-        const bool isEmpty = std::ranges::all_of(l.hooks, [&](const HookCell& h) { return get(h.inside) == 0; });
+        const bool isEmpty = std::ranges::all_of(l.hooks, [&](const HookCell& h) { return get(h.inside) == 0; }) && get(l.lawHook.inside) == 0;
         quiet = isEmpty ? quiet + poll : 0;
     }
     console_.forgetLeave();

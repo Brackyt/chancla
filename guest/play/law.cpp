@@ -4,8 +4,8 @@
 //   - it does not go above the highest number that the game allows at that moment, so that one comes first.
 //   - the police come for a crime they know about. After stars out of nowhere they have to be told where the player is, again
 //     and again, or they lose interest. The first ones took 16 to 36 seconds.
-//   - six stars need a higher score than the game allows itself, so that comes before everything else, again each second. Most
-//     kinds of police are only listed for up to five stars, in a file of the game that we do not change.
+//   - six stars need a higher score than the game allows itself, so that comes before everything else, again each second. The
+//     game sends nobody new at six: see sixth.cpp.
 #include "menu.h"
 #include "player.h"
 #include "world.h"
@@ -28,12 +28,14 @@ public:
     void allow(uint64_t now) {
         if (!canSix() || (isOn_ && now < next_)) return;
         isOn_ = true, next_ = now + 1000;
+        openSixth();
         native(Fact::ScoreMost, scoreForSix);
         if (native<int>(Fact::WantedMost) < 6) native(Fact::WantedLimit, 6);
     }
     void end() {
         if (!isOn_) return;
         isOn_ = false;
+        closeSixth();
         native(Fact::WantedLimit, usualMost), native(Fact::ScoreMost, usualScore);
     }
     bool isOn() const { return isOn_; }
@@ -145,7 +147,7 @@ private:
         report("stars: now ", "", stars);
         if (stars == 0) return calls_ = false, say("Stars", "all gone");
         calls_ = true, callsSince_ = n.ms, nextCall_ = 0;
-        if (stars > usualMost) return say("Stars", "6 stars. The game sends no police at 6");
+        if (stars > usualMost && !openSixth()) return say("Stars", "6 stars. The game sends no police at 6");
         say("Stars", static_cast<int64_t>(stars), stars == 1 ? " star. The police are on the way" : " stars. The police are on the way");
     }
 
@@ -186,6 +188,7 @@ void frame(const Now& n) {
     wish_.frame(n);
     // For as long as there are six. When they are over, for whatever reason, the game has its own limits back.
     if (six.isOn() && !wish_.isBusy()) level(n.player) == 6 || (holdStars && stars == 6) ? six.allow(n.ms) : six.end();
+    if (six.isOn()) holdSixth(n);
     if (!holdStars || stars == 0 || wish_.isBusy() || n.ms < again) return;
     again = n.ms + 1000;
     if (level(n.player) < stars) wish_.ask(n.ms);
