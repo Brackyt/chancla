@@ -8,8 +8,8 @@ from pathlib import Path
 
 version, date, folder = sys.argv[1], sys.argv[2], Path(sys.argv[3])
 page = "https://github.com/Brackyt/chancla"
-files = [("chancla", "Chancla", "chancla.elf", "Mod menu for the story mode of GTA VI. Start it before or after the game, then R1 + D-pad Down."),
-         ("chancla-leave", "Chancla: take it out", "chancla-leave.elf", "Takes a running Chancla out of the game again.")]
+files = [("chancla", "Chancla", "Chancla.elf", "Mod menu for the story mode of GTA VI. Start it before or after the game, then R1 + D-pad Down."),
+         ("chancla-leave", "Chancla: take it out", "Chancla-leave.elf", "Takes a running Chancla out of the game again.")]
 payloads = []
 for id_, name, file, text in files:
     payloads.append({

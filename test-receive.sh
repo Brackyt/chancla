@@ -1,5 +1,5 @@
 #!/bin/sh
-# chancla-dump.elf and tools/receive.py against a console that is only pretended. Needs build.sh and test-native.sh build before.
+# Chancla-dump.elf and tools/receive.py against a console that is only pretended. Needs build.sh and test-native.sh build before.
 set -eu
 cd "$(dirname "$0")"
 export ASAN_OPTIONS=symbolize=0

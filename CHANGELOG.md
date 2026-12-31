@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0, not released yet
+## 1.1.0, 31 December 2026
 
 - **Search the whole menu**: up from the first row of any page. Finds switches, pages, vehicles, people, weapons, clothes, objects and places, and you can use what it found right there.
 - **Quick wheel**: hold R1 + D-pad Down, choose with the right stick, let go. Eight things of your own; hold Cross on a row until it is on it. A short press still opens the menu, now when you let go.
@@ -9,8 +9,10 @@
 - **Giant and tiny**, under Toys, Fun: you, your vehicle, everybody else, all other vehicles, from 25 to 400 %. Only what one sees.
 - **Earthquake, hurricane, purge night**, under Toys, Chaos.
 - **Hero sets**, under Me, Superpowers: seven of them, many powers at once, and back to how it was.
-- **Official copies** on firmware 14.40 and 14.42: Chancla goes in with kstuff now and touches only the data of the game. **Nobody has tried it on such a copy yet.** Tell us how it goes.
+- **Official copies** on firmware 14.40 and 14.42: Chancla goes in with kstuff now and touches only the data of the game. That way in works on a console with firmware 14.23 and a repackaged copy. **Nobody has tried it on an official copy yet.** Tell us how it goes.
 - **No restricted areas**, under Travel: weapons and stealing cars also where the game forbids them. The limits are back when you switch it off.
+- The files are called `Chancla.elf`, `Chancla-leave.elf` and `Chancla-log.elf` now, with a capital.
+- **PS5 Payload Manager** can install and update Chancla from its own list: the readme has the address.
 
 ## 1.0.0, 30 December 2026
 

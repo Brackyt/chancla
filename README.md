@@ -32,7 +32,7 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 | | |
 |---|---|
 | Console | a PS5 with a jailbreak and something that starts payloads, such as [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager) |
-| Game | GTA VI, story mode, one of the versions below. It was tried with one repackaged copy on firmware 14.23. Official copies on 14.40 and 14.42 are said to hide their code. For them Chancla needs **kstuff**, and nobody has tried it there yet: please tell how it went, with the log |
+| Game | GTA VI, story mode, one of the versions below. It was tried with one repackaged copy on firmware 14.23. Official copies on 14.40 and 14.42 are said to hide their code. For them Chancla needs **kstuff** and goes another way in. That way works on 14.23 with the repackaged copy, but nobody has tried it on an official one yet: please tell how it went, with the log |
 | Before the first time | a backup of your saves |
 
 | Game version | |
@@ -46,15 +46,15 @@ Chancla checks the version and that everything is in its place before it writes 
 ## Starting it
 
 1. Start the game and load your story.
-2. Start `chancla.elf` on the console. With [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager): open it, **Upload ELF Payload**, choose the file, start it. Any other tool that sends payloads does it too, or by hand to port 9021:
+2. Start `Chancla.elf` on the console. With [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager): open it, **Upload ELF Payload**, choose the file, start it. Any other tool that sends payloads does it too, or by hand to port 9021:
 
    ```sh
-   nc -w 1 CONSOLE-ADDRESS 9021 < chancla.elf
+   nc -w 1 CONSOLE-ADDRESS 9021 < Chancla.elf
    ```
    Without `nc`, Python does the same:
 
    ```sh
-   python3 -c "import socket; s=socket.create_connection(('CONSOLE-ADDRESS',9021)); s.sendall(open('chancla.elf','rb').read()); s.close()"
+   python3 -c "import socket; s=socket.create_connection(('CONSOLE-ADDRESS',9021)); s.sendall(open('Chancla.elf','rb').read()); s.close()"
    ```
 3. Go back into the game. "Chancla: Ready" comes up. Press **R1 + D-pad Down**.
 
@@ -67,7 +67,7 @@ https://raw.githubusercontent.com/Brackyt/chancla/main/payloads.json
 Chancla is in its list from then on, and a new version shows up there as an update.
 
 - **A newer build** can be sent while an older Chancla runs. That one takes itself out first.
-- **Taking it out**: Settings, Help and problems, About, Take the menu out. Or send `chancla-leave.elf`.
+- **Taking it out**: Settings, Help and problems, About, Take the menu out. Or send `Chancla-leave.elf`.
 - After a restart of the game, send it again. Your settings, favourites and garage stay: they are in `/data/chancla/settings.bin` on the console.
 - Do not use it together with another menu. It stops when it finds one.
 
@@ -97,7 +97,7 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 
 - **No police at six stars.** The sixth star lights up, but the game lists its police for up to five. Take five for a chase.
 - **Reckless is not perfect.** It drives like your partner in a chase, and still gets stuck or hits somebody now and then. In game version 01.002.001 it goes to a waypoint with a plainer driver.
-- **Giant and tiny is only for the eye**, and new: hits, doors and roads keep their size.
+- **Giant and tiny is only for the eye**: hits, doors and roads keep their size.
 - Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.
 - One console, one player: the big things were seen working there, but not every single row. The bank vault, for one, has not been reported yet. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.
@@ -112,10 +112,10 @@ For a report, please give:
 - the game version and what About shows,
 - what you did just before.
 
-The log is `/data/chancla/chancla.log`. Get it with FTP, or with this repository and `chancla-log.elf` from the download page:
+The log is `/data/chancla/chancla.log`. Get it with FTP, or with this repository and `Chancla-log.elf` from the download page:
 
 ```sh
-python3 tools/receive.py CONSOLE-ADDRESS --log --elf chancla-log.elf
+python3 tools/receive.py CONSOLE-ADDRESS --log --elf Chancla-log.elf
 ```
 
 That puts it into `logs/`. It has your firmware and the game's title number in it. Look through it before you post it.
@@ -127,7 +127,7 @@ Tried on macOS with Apple silicon.
 ```sh
 brew install llvm@18 cmake
 sh get-sdk.sh     # once: fetches and builds the PS5 payload SDK, a few minutes
-sh build.sh       # out/chancla.elf, out/chancla-leave.elf, out/chancla-dump.elf, out/chancla-log.elf
+sh build.sh       # out/Chancla.elf, out/Chancla-leave.elf, out/Chancla-dump.elf, out/Chancla-log.elf
 ```
 
 Tests run in a pretended game on the computer:
@@ -161,7 +161,7 @@ They show that our own part does what it should. They cannot show what the real 
 python3 tools/receive.py CONSOLE-ADDRESS
 ```
 
-This sends `chancla-dump.elf`, which reads the running game out of memory and sends it to this computer, into `dumps/`, with a checksum. It writes nothing to the game or the console's disk. What you get is a part of the game: keep it to yourself.
+This sends `Chancla-dump.elf`, which reads the running game out of memory and sends it to this computer, into `dumps/`, with a checksum. It writes nothing to the game or the console's disk. What you get is a part of the game: keep it to yourself.
 
 ## Licence
 

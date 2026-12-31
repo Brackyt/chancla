@@ -1,4 +1,4 @@
-// chancla-dump.elf: sends the running game's own image to the computer that asked for it. How to use it: README.md.
+// Chancla-dump.elf: sends the running game's own image to the computer that asked for it. How to use it: README.md.
 #include "dumper.h"
 #include "ps5.h"
 #include "target.h"

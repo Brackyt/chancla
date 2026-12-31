@@ -1,4 +1,4 @@
-// chancla-log.elf: sends Chancla's own log, of now and of the time before, to the computer that asked for it. How to use it: README.md.
+// Chancla-log.elf: sends Chancla's own log, of now and of the time before, to the computer that asked for it. How to use it: README.md.
 #include <vector>
 
 #include "ps5.h"

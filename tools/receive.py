@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Gets something from your own console: receive.py CONSOLE-ADDRESS for the image of the running game, and with --log for Chancla's log.
 
-With --log it sends out/chancla-log.elf, and saves the log of now and the one before in logs/. Without it
-it sends out/chancla-dump.elf to the console's ELF loader and saves what comes back in dumps/. It reads only: nothing changes
+With --log it sends out/Chancla-log.elf, and saves the log of now and the one before in logs/. Without it
+it sends out/Chancla-dump.elf to the console's ELF loader and saves what comes back in dumps/. It reads only: nothing changes
 in the game or on the console's disk. The file is part of the game, so keep it to yourself.
 """
 import argparse
@@ -27,7 +27,7 @@ def main():
     ask.add_argument("--elf", type=Path)
     ask.add_argument("--to", type=Path, help="folder for the file")
     a = ask.parse_args()
-    a.elf = a.elf or root / ("out/chancla-log.elf" if a.log else "out/chancla-dump.elf")
+    a.elf = a.elf or root / ("out/Chancla-log.elf" if a.log else "out/Chancla-dump.elf")
     a.to = a.to or root / ("logs" if a.log else "dumps")
     console = socket.gethostbyname(a.console)
 

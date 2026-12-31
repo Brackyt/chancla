@@ -1,4 +1,4 @@
-// Where chancla-dump.elf sends to. tools/receive.py writes it into its copy of the file, just before it sends that to the
+// Where Chancla-dump.elf sends to. tools/receive.py writes it into its copy of the file, just before it sends that to the
 // console. Without it nothing is sent anywhere.
 #pragma once
 #include <netinet/in.h>
