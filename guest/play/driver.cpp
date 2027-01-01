@@ -6,6 +6,7 @@
 
 namespace chancla {
 
+int cars::nitro;
 int cars::safe, cars::clean, cars::fuel, cars::tyres, cars::topSpeed, cars::enginePower = 100, cars::grip = 100, cars::drift, cars::brakes = 100, cars::hop, cars::boost, cars::onWater, cars::underWater,
     cars::glue, cars::pull, cars::rainbow, cars::rainbowPace = 1, cars::glow, cars::autopilot;
 constexpr const char* const cars::underNames[] = {"Off", "On the sea floor", "Like a submarine"};
@@ -97,8 +98,33 @@ Handle painted; // by the rainbow
 bool wasL3;
 uint64_t pressedL3;
 
+// The game's own nitro, always full. A vehicle without gets the part for it, and where that does not fit, room for some.
+class Nitro {
+public:
+    void frame(Handle car, uint64_t ms) {
+        if (!(car == car_)) end(), car_ = car, since_ = 0;
+        if (!native<bool>(Fact::NitroThere, car)) {
+            if (!since_) since_ = ms, native(Fact::CarPartOn, car, 0x587b20f4u), report("nitro: this one had none");
+            else if (!isOurs_ && ms - since_ > 1200) isOurs_ = true, native(Fact::NitroRoom, car, 100.0f), report("nitro: the part does not fit, it gets room");
+            return;
+        }
+        native(Fact::NitroFill, car, 1.0f);
+    }
+    void end() {
+        if (isOurs_ && exists(car_)) native(Fact::NitroRoom, car_, 0.0f);
+        isOurs_ = false, car_ = {};
+    }
+    bool isOn() const { return static_cast<bool>(car_); }
+
+private:
+    Handle car_;
+    uint64_t since_ = 0;
+    bool isOurs_ = false;
+};
+constinit Nitro tank = {};
+
 bool isOn() {
-    return safe || clean || fuel || tyres || topSpeed || hop || boost || onWater || underWater || glue || pull || rainbow || painted || glow || autopilotNow || Handling::isWanted();
+    return nitro || tank.isOn() || safe || clean || fuel || tyres || topSpeed || hop || boost || onWater || underWater || glue || pull || rainbow || painted || glow || autopilotNow || Handling::isWanted();
 }
 
 void giveBack(Handle car) {
@@ -115,6 +141,7 @@ void repeatNow(Handle car) {
     if (clean) native(Fact::CarWash, car), native(Fact::CarDirt, car, 0.0f);
     if (fuel) native(Fact::CarFuel, car, 1.0f);
     if (topSpeed) native(Fact::CarTopSpeed, car, static_cast<float>(topSpeed)), hadSpeed = true;
+    nitro ? tank.frame(car, powers::now().ms) : tank.end();
 }
 
 // The sea as a road. Wheels find nothing to grip on water, so what they would do is done here: gas, brakes, steering, and
@@ -465,6 +492,7 @@ void frame(const Now& n) {
     if (!n.car) {
         if (autopilotNow) pilot.leave();
         autopilotNow = 0;
+        tank.end();
         return sea.forget(), dive.end(last);
     }
     if (n.ms >= again) again = n.ms + 250, repeatNow(n.car);
@@ -495,7 +523,8 @@ void frame(const Now& n) {
 }
 
 bool stop() {
-    safe = clean = fuel = tyres = topSpeed = drift = hop = boost = onWater = underWater = glue = pull = rainbow = glow = 0;
+    tank.end();
+    nitro = safe = clean = fuel = tyres = topSpeed = drift = hop = boost = onWater = underWater = glue = pull = rainbow = glow = 0;
     dive.end(last);
     enginePower = grip = brakes = 100;
     if (autopilotNow) pilot.end(powers::now());

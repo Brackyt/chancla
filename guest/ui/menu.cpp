@@ -1,6 +1,8 @@
+#include "cars.h"
 #include "look.h"
 #include "parts.h"
 #include "powers.h"
+#include "world.h"
 
 // THE CONTROLS, all in this one place. While the menu is open these buttons are its own; sticks, triggers, L1, R1, Square
 // and Triangle always stay with the game, so one can walk, drive, aim and shoot with the menu open.
@@ -775,6 +777,7 @@ void menu::frame(Sheet& sheet) {
     static bool wasOpen;
     if (wasOpen && !opened && option::of(option::keepOn)) option::save();
     wasOpen = opened;
+    world::paintPeople(sheet), cars::paintSpeed(sheet, seconds);
     if (openness > 0 || speaks) {
         const int look = option::of(option::layout);
         look == option::deck ? paintDeck(scene, sheet) : look == option::list ? paintStack(scene, sheet) : paintPanel(scene, sheet);

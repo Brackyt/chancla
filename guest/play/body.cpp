@@ -4,7 +4,7 @@
 
 namespace chancla {
 
-int player::godMode, player::endlessFocus, player::stamina, player::lungs, player::standing, player::unseen, player::ignoredByAll, player::drunk,
+int player::godMode, player::endlessFocus, player::onBike, player::stamina, player::lungs, player::standing, player::unseen, player::ignoredByAll, player::drunk,
     player::clean;
 
 namespace {
@@ -52,7 +52,7 @@ constinit Shield shield = {};
 
 // Everything else that stays on the body. Each line: what it is, how it starts, how it ends.
 Handle body;
-struct Was { bool stamina, lungs, standing, unseen, ignored, drunk, focus; } was;
+struct Was { bool stamina, lungs, standing, unseen, ignored, drunk, focus, bike; } was;
 uint64_t bodyAgain;
 uint64_t vestUntil; // a vest is on its way, and is filled when it is on
 
@@ -93,6 +93,7 @@ void undo(Handle b) {
     if (was.ignored) native(Fact::Ignored, b, false);
     if (was.drunk) native(Fact::Drunk, b, false, 0.0f);
     if (was.focus) letFocusGo(b);
+    if (was.bike && !godMode) native(Fact::StaySeated, b, 0);
     was = {};
 }
 
@@ -110,12 +111,12 @@ void waitForVest(const Now& n) {
     if (n.ms > vestUntil) vestUntil = 0, report("armour: no plates after the vest was put on"), say("Armour", "the vest did not bring any plates");
 }
 
-bool bodyIsOn() { return vestUntil || endlessFocus || stamina || lungs || standing || unseen || ignoredByAll || drunk || clean; }
+bool bodyIsOn() { return vestUntil || endlessFocus || onBike || stamina || lungs || standing || unseen || ignoredByAll || drunk || clean; }
 
 void bodyFrame(const Now& n) {
-    const Was want = {stamina != 0, lungs != 0, standing != 0, unseen != 0, ignoredByAll != 0, drunk != 0, endlessFocus != 0};
+    const Was want = {stamina != 0, lungs != 0, standing != 0, unseen != 0, ignoredByAll != 0, drunk != 0, endlessFocus != 0, onBike != 0};
     const bool isLess = (was.stamina && !want.stamina) || (was.lungs && !want.lungs) || (was.standing && !want.standing) || (was.unseen && !want.unseen) ||
-                        (was.ignored && !want.ignored) || (was.drunk && !want.drunk) || (was.focus && !want.focus);
+                        (was.ignored && !want.ignored) || (was.drunk && !want.drunk) || (was.focus && !want.focus) || (was.bike && !want.bike);
     if (body && (body != n.player || isLess)) undo(body), bodyAgain = 0;
     body = n.player;
     if (vestUntil) waitForVest(n);
@@ -123,6 +124,7 @@ void bodyFrame(const Now& n) {
     if (n.ms < bodyAgain) return;
     bodyAgain = n.ms + 400;
     if (endlessFocus) holdFocus(body);
+    if (onBike) native(Fact::StaySeated, body, 1);
     if (stamina) native(Fact::PersonFlag, body, 540, true);
     if (lungs) native(Fact::Breath, body, 100000.0f), native(Fact::PersonFlag, body, 211, false);
     if (standing) native(Fact::MayFall, body, false), native(Fact::FallCauses, body, 0x7ff);
@@ -138,7 +140,7 @@ void bodyFrame(const Now& n) {
 const Power shieldPower = {"God mode", [] { return godMode || shield.isWorn(); }, [](const Now& n) { shield.frame(n.player, n.ms); }, [] { return godMode = 0, shield.take(), true; }};
 const Power bodyPower = {"Body", bodyIsOn, bodyFrame, [] {
                              vestUntil = 0;
-                             endlessFocus = stamina = lungs = standing = unseen = ignoredByAll = drunk = clean = 0;
+                             endlessFocus = onBike = stamina = lungs = standing = unseen = ignoredByAll = drunk = clean = 0;
                              if (body) undo(body);
                              return true;
                          }};

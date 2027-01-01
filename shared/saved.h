@@ -100,7 +100,9 @@ struct Saved {
     int32_t isUpdateLookOff;     // since 1.2.0, in what was spare before
     int32_t isPanelKnown;        // since 1.3.0: the panel was shown once to somebody who had the list
     float moreRecords[4];        // since 1.3.0, behind the first 16
-    int32_t spare[16];
+    static constexpr int moreKeptPlaces = 12;
+    int32_t moreKept[moreKeptPlaces]; // since 1.3.0: kept switches for which the options had no room
+    int32_t spare[4];
 
     static uint32_t sumOf(const uint8_t* file, uint32_t size) { // a whole file, from its first byte
         uint32_t s = 2166136261u;

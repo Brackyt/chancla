@@ -156,6 +156,23 @@ public:
     float focus[2] = {60, 80}; // of 80
     float focusMost[2] = {80, 80};
     bool isFocusEndless[2] = {false, false};
+    // The scripts' own memory with how fit the two are, as the game has it: the one who is asked for has an object, that has the record.
+    struct Fit {
+        alignas(16) uint8_t object[0x90] = {}, record[0x80] = {}, list[0x20] = {}, room[0x28 + 8 * 16] = {};
+        int& number(uint32_t place) { return *reinterpret_cast<int*>(record + 8 + place); } // of the record
+        uint32_t* time(uint32_t kind);
+    };
+    struct FitMemory { alignas(16) uint8_t before[0x20000] = {}; Fit one[2]; uint8_t after[0x1000] = {}; } fit; // Jason, Lucia
+    void makeFit();
+    std::map<std::pair<int, int>, int> ranks;     // of a character: id, which
+    std::map<int, int> bodyRanks;                 // of the body that stands there
+    int switching = 0, switched = 0;              // frames that are left of the camera's way
+    std::set<Handle> hasNitro;
+    std::map<Handle, float> nitroRoom, nitroLevel;
+    bool nitroFits = true;
+    int uncovered = 0, redrawn = 0;
+    float eyeTurn = 0;
+    alignas(16) uint8_t weaponRate[0x180] = {};
     std::map<uint32_t, uint32_t> gun; // the parts of the gun, by slot
     std::set<uint32_t> gunUsed;
     bool gunRefuses = false;

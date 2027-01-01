@@ -401,7 +401,10 @@ constexpr Row driveRows[] = {
     act("On its wheels", Icon::Rewind, cars::flip, "When it lies on its roof").when(inCar, "Sit in a vehicle first"),
     flip("God mode for it", Icon::Shield, cars::safe, "No damage, no dents, no flat tyres. For any vehicle you drive").needs(with<Fact::SetInvincible>).under("Always"),
     flip("Endless fuel", Icon::Drop, cars::fuel, "Always full").needs(with<Fact::CarFuel>),
+    flip("Endless nitro", Icon::Fire, cars::nitro, "Always full. Vehicles without it get some").needs(with<Fact::NitroThere, Fact::NitroFill, Fact::CarPartOn>),
     flip("Always clean", Icon::Drop, cars::clean, "No dirt on it"),
+    flip("Never falls off a bike", Icon::Person, onBike, "Whatever you crash into").needs(with<Fact::StaySeated>),
+    pick("Speedometer", Icon::Clock, cars::speedometer, cars::speedometerNames, "At the lower right, while the menu is closed"),
     folder("Car workshop", Icon::Wrench, workPage, "Parts, paint and stance, with a camera on them").when(inCar, "Sit in a vehicle first").under("Change it"),
     folder("Power and grip", Icon::Bolt, powerPage, "Engine, top speed, brakes, drift, boost, hop"),
     folder("Doors and switches", Icon::Key, controlPage, "Doors, seats, lights, siren, alarm, engine").when(inCar, "Sit in a vehicle first"),
@@ -422,6 +425,8 @@ constexpr Row aimRows[] = {
     pick("Auto fire", Icon::Gun, trigger, triggerNames, "While you aim with L2 at somebody").needs(with<Fact::Ray, Fact::WeaponHeld, Fact::InCombat>),
     flip("No recoil", Icon::Down, noRecoil, "Your aim does not climb. Whoever has the same weapon gets it too").needs(with<Fact::Recoil>),
     flip("No spread", Icon::Pin, noSpread, "Every bullet goes to the middle. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
+    pick("Rapid fire", Icon::Bolt, rapid, rapidNames, "Less time from one shot to the next. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
+    flip("People through walls", Icon::Crowd, world::seesPeople, "A frame around everybody within 150 m. Red: they fight you, blue: police, green: yours").needs(with<Fact::ScreenPlace, Fact::CameraAhead>),
 };
 constexpr Page aimPage("Aim", Icon::Eye, aimRows);
 constexpr Row shotRows[] = {
@@ -694,6 +699,7 @@ constexpr Row worldRows[] = {
     folder("Moments", Icon::Pin, momentPage, "Keep this very moment and come back to it"),
     flip("Police on the map", Icon::Star, world::markPolice, "350 m around you").needs(marksReady).under("On the map"),
     flip("My people on the map", Icon::Crowd, world::markMine, "Friends, bodyguards, the convoy").needs(marksReady),
+    act("Reveal the whole map", Icon::Globe, world::uncoverMap, "As if you had been everywhere. Takes about half a minute").needs(with<Fact::MapUncover, Fact::MapRedraw>),
 };
 constexpr Page worldPage("World and time", Icon::Globe, worldRows);
 
@@ -714,23 +720,40 @@ constexpr Page castPage("People", Icon::Crowd, castRows);
 
 constexpr auto profileReady = with<Fact::ProfileOfNow, Fact::ProfileSet, Fact::ProfileNumber, Fact::ProfileLevel, Fact::ProfileStage, Fact::ProfileToStage>;
 constexpr Row profileRows[] = {
-    spin("Profile", Icon::Person, spinProfile, tellProfile, 0, "Of whom you play now. Saved with your game").needs(profileReady),
+    spin("Profile", Icon::Person, spinProfile, tellProfile, 0, "Of whom you play now").needs(profileReady),
     flip("It never gets worse", Icon::Shield, keepProfile, "Whatever you do").needs(profileReady),
 };
 constexpr Page profilePage("Criminal profile", Icon::Person, profileRows);
+
+constexpr auto canTrain = with<Fact::FitnessMemory, Fact::FitnessTold, Fact::CharacterNow, Fact::CharacterId, Fact::CharacterRank, Fact::CharacterRankSet, Fact::BodyRank, Fact::BodyRankSet>;
+constexpr Row trainRows[] = {
+    pick("Who", Icon::Person, fitWho, fitNames, ""),
+    spin("Strength", Icon::Fire, spinSkill, tellSkill, 0, "The muscles, and ten more health with each level").needs(canTrain).under("Training"),
+    spin("Cardio", Icon::Heart, spinSkill, tellSkill, 1, "Ten more stamina with each level").needs(canTrain),
+    spin("Focus", Icon::Eye, spinSkill, tellSkill, 2, "").needs(canTrain),
+    act("Everything to the top", Icon::Up, trainAll, "All three, for the one chosen above").needs(canTrain),
+    flip("Training never fades", Icon::Clock, staysFit, "Strength and cardio stay without the gym. For both").needs(with<Fact::FitnessMemory, Fact::FitnessRules>),
+    spin("Weight", Icon::Stone, spinWeight, tellWeight, 0, "").needs(canTrain).under("Body"),
+    act("Show my new body", Icon::Rewind, showBody, "After a new strength or weight. The camera leaves for a moment").needs(with<Fact::FitnessMemory, Fact::SwitchStart, Fact::SwitchGoes, Fact::SwitchStage>),
+    spin("Most health", Icon::Heart, spinMost, tellMost, 0, "How much fits in. Heal fills it").needs(canTrain),
+    spin("Most stamina", Icon::Wave, spinMost, tellMost, 1, "").needs(canTrain),
+    flip("Never hungry", Icon::Dice, staysFed, "As if they had just eaten. For both").needs(with<Fact::FitnessMemory>),
+};
+constexpr Page trainPage("Training", Icon::Fire, trainRows);
 
 constexpr Row meRows[] = {
     flip("God mode", Icon::Shield, godMode, "Nothing hurts you").needs(with<Fact::SetInvincible, Fact::GetProofs, Fact::SetProofs, Fact::DamageScale>),
     flip("Endless focus", Icon::Eye, endlessFocus, "Unlimited: the bar never runs out").needs(with<Fact::FocusAmount, Fact::FocusMeter>),
     act("Heal", Icon::Heart, heal, "Health, stamina and focus").needs(with<Fact::SetHealth, Fact::MostHealth>),
     act("Armour", Icon::Shield, armour, "Puts a vest on you if you have none, and fills it").needs(with<Fact::PlateSet>),
-    act("Get $10,000", Icon::Plus, cash, "In cash, up to $20,000 in the wallet. Saved with your game").needs(with<Fact::MoneyGive, Fact::Inventory, Fact::MoneyClass, Fact::MoneyCount>),
+    act("Get $10,000", Icon::Plus, cash, "In cash, up to $20,000 in the wallet").needs(with<Fact::MoneyGive, Fact::Inventory, Fact::MoneyClass, Fact::MoneyCount>),
     flip("Never wanted", Icon::Star, neverWanted, "Stars that are there go at once, and none come back").needs(with<Fact::WantedLevel, Fact::WantedClear, Fact::CrimesForget, Fact::ChaseEnd, Fact::WantedLimit>).under("Police"),
     dial("Stars", Icon::Star, stars, 0, 6, 1, "", "The police need 20 to 40 s").then(starsChanged).needs(with<Fact::WantedSet, Fact::WantedMost, Fact::WantedLimit, Fact::PoliceSaw>),
     flip("Keep the stars", Icon::Star, holdStars, "The police do not give up").needs(with<Fact::WantedSet>),
     folder("Criminal profile", Icon::Person, profilePage, "Professional to Irredeemable, for Jason and for Lucia"),
     folder("Superpowers", Icon::Bolt, heroPage, "Fly, no clip, jetpack, super punch, heat vision").under("Powers"),
     folder("Run and jump", Icon::Person, movePage_, "Super jump, fast run, ground slam, no fall damage"),
+    folder("Training", Icon::Fire, trainPage, "Strength, cardio, focus, weight, never hungry"),
     pick("Invisible", Icon::Eye, unseen, unseenNames, "People still notice you").needs(with<Fact::Alpha>),
     flip("Ignored by all", Icon::Crowd, ignoredByAll, "Nobody cares what you do").needs(with<Fact::Ignored>),
     folder("Clothes", Icon::Shirt, clothesPage, "Single pieces, whole outfits, hair, tattoos, your looks").under("Looks"),
@@ -951,8 +974,10 @@ constexpr Row tabRows[] = {
 // What "Keep my switches" remembers: plain helpers only, nothing that changes a mission or throws things around.
 constexpr int* kept[] = {&godMode, &neverWanted, &jump, &airJumps, &run, &swim, &stamina, &lungs, &standing, &noFallDamage, &ignoredByAll, &player::clean, &cars::safe, &cars::fuel, &cars::clean,
                          &cars::enginePower, &cars::topSpeed, &cars::grip, &cars::brakes, &cars::boost, &cars::hop, &endlessAmmo, &noReload, &noRecoil, &rampAngle, &rampForce, &rampSlow, &rampCamera,
-                         &rampTurned, &rewindReady, &rewindSpeed, &rampWay, &rampSide, &noSpread, &endlessFocus};
-static_assert(option::firstKept + size(kept) <= Saved::options);
+                         &rampTurned, &rewindReady, &rewindSpeed, &rampWay, &rampSide, &noSpread, &endlessFocus, &onBike, &cars::nitro, &cars::speedometer, &staysFit, &staysFed, &rapid, &world::seesPeople};
+constexpr int firstPlaces = Saved::options - option::firstKept; // the rest has a room of its own
+static_assert(size(kept) <= firstPlaces + Saved::moreKeptPlaces);
+int& keptPlace(int i) { return i < firstPlaces ? opt(option::firstKept + i) : saved().moreKept[i - firstPlaces]; }
 
 }
 
@@ -978,7 +1003,7 @@ void quickAction() {
 void option::save() {
     const Saving saving;
     if (of(keepOn))
-        for (int i = 0; i < size(kept); i++) of(firstKept + i) = *kept[i];
+        for (int i = 0; i < size(kept); i++) keptPlace(i) = *kept[i];
 }
 
 // What is on the wheel at first, from the top and to the right.
@@ -1030,7 +1055,7 @@ void option::setUp() {
     cast::takeOverLooks();
     if (of(keepOn))
         for (int i = 0; i < size(kept); i++)
-            if ((*kept[i] = of(firstKept + i)) != 0) report("kept switch ", "", i);
+            if ((*kept[i] = keptPlace(i)) != 0) report("kept switch ", "", i);
     // The loader noted what was at work when the game closed by itself. That one starts switched off.
     for (int i = 0; i < powers::count(); i++) {
         uint32_t& bits = saved().blocked[i / 32];

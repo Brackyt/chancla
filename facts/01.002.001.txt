@@ -440,3 +440,27 @@ native  profile_deed     option 0x70afe00 0x708516b9c4a33070 iih
 datum   profile_data     option -
 # what the game keeps about an object that is a door or a gate, by its id. Nothing for all others
 routine door_part        option -
+# how fit Jason and Lucia are: the scripts' own memory with what the game keeps of it (its size is 0x38 behind), what a level asks for,
+# and the ranks of a character and of the body that stands there: weight, muscles, the most health and stamina
+datum   fitness_memory     option 0xebc5210
+native  fitness_rules      option 0x70ae5c0 0x55413ad8fbd994c2 iiip>p
+native  fitness_told       option 0x70c1f60 0xebaf6c9480f85ae3 iii
+native  character_id       option 0x70af950 0x0cde8acb5d22736d i>i
+native  character_rank     option 0x6ee5550 0x5bea2e0b99571f5a ii>i
+native  character_rank_set option 0x6ee56a0 0xc9441974e6fa0bd7 iii
+native  body_rank          option 0x6ee53a0 0xd6fbf21f5b371dc1 hi>i
+native  body_rank_set      option 0x6ee5490 0xa2b82b1aa25ed1fd hii
+# the camera's way from one character to another. To the same one, where they stand: the body is made anew
+native  switch_start       option 0x70d5fa0 0x0d8ad85198086247 p
+native  switch_goes        option 0x70d5770 0xad6886e212df34e0 >b
+native  switch_stage       option 0x70d7340 0xced1e23992a1aa21 >i
+native  switch_stop        option - -
+# nitro: whether there is any, how full (0 to 1), and how much fits
+native  nitro_there        option 0x7199b20 0xcac43a3df62352dd h>b
+native  nitro_fill         option 0x7195000 0xf8608bd96bb7a1e7 hf
+native  nitro_room         option 0x71a93b0 0x20040cd6e8318d64 hf
+# what was not seen yet on the map: one place of it, and that the map has to be drawn anew
+native  map_uncover        option 0x7115a90 0xa99134918ccb7bfd vi
+native  map_redraw         option 0x7115ce0 0x0815ac2c9cd55ef4 bi
+# where a place in the world is on the screen, both from 0 to 1
+native  screen_place       option 0x71110f0 0x710ef4bd4c637e9d vpp>i

@@ -177,6 +177,43 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::FocusActive] = [](Call* c) { answer(c, false); };
     h[Fact::FocusEnabled] = [](Call* c) { answer(c, true); };
     h[Fact::FocusMeter] = [](Call* c) { w().focus[c->in[2] & 1] = w().focusMost[c->in[2] & 1] * f(c->in[3]); };
+    h[Fact::FitnessRules] = [](Call* c) {
+        static int rules[4][4] = {{0, 0, 100, 0}, {0, 0, 200, 96}, {0, 0, 300, 72}, {0, 0, 0, 48}};
+        const bool isThere = (c->in[0] == 0x072b3ff4 || c->in[0] == 0xd058819f) && c->in[2] < 4;
+        *reinterpret_cast<uint8_t*>(c->in[3]) = isThere;
+        answer(c, 0), c->out[0] = isThere ? reinterpret_cast<uint64_t>(rules[c->in[2]]) : 0;
+    };
+    h[Fact::CharacterId] = [](Call* c) { answer(c, c->in[0] == 0x072b3ff4 ? 71 : c->in[0] == 0xd058819f ? 72 : 0); };
+    h[Fact::CharacterRank] = [](Call* c) { answer(c, w().ranks[{static_cast<int>(c->in[0]), static_cast<int>(c->in[1])}]); };
+    h[Fact::CharacterRankSet] = [](Call* c) { w().ranks[{static_cast<int>(c->in[0]), static_cast<int>(c->in[1])}] = static_cast<int>(c->in[2]); };
+    h[Fact::BodyRank] = [](Call* c) { answer(c, w().bodyRanks[static_cast<int>(c->in[2])]); };
+    h[Fact::BodyRankSet] = [](Call* c) { w().bodyRanks[static_cast<int>(c->in[2])] = static_cast<int>(c->in[3]); };
+    h[Fact::SwitchStart] = [](Call* c) {
+        const auto* p = reinterpret_cast<const uint8_t*>(c->in[0]);
+        V from, to;
+        std::memcpy(&from, p, 16), std::memcpy(&to, p + 16, 16);
+        if (std::memcmp(&from, &to, 16) || get<uint64_t>(p, 0x20) != w().modelOf(w().player) || get<uint64_t>(p, 0x38)) broken("switch: not in place");
+        w().switching = 90, w().switched++;
+    };
+    h[Fact::SwitchGoes] = [](Call* c) { answer(c, w().switching > 0 && w().switching-- > 0); };
+    h[Fact::SwitchStage] = [](Call* c) { answer(c, w().switching > 40 ? 3 : 7); };
+    h[Fact::SwitchStop] = [](Call*) {
+        if (w().switching > 41) broken("switch: stopped too early");
+        w().switching = 0;
+    };
+    h[Fact::NitroThere] = [](Call* c) { answer(c, w().hasNitro.contains(handleAt(c, 0)) || w().nitroRoom[handleAt(c, 0)] > 0 || (w().nitroFits && E(0).parts.contains(0x587b20f4))); };
+    h[Fact::NitroFill] = [](Call* c) { w().nitroLevel[handleAt(c, 0)] = f(c->in[2]); };
+    h[Fact::NitroRoom] = [](Call* c) { w().nitroRoom[handleAt(c, 0)] = f(c->in[2]); };
+    h[Fact::MapUncover] = [](Call* c) { if (c->in[2] != 0x36548962) broken("map: another one"); w().uncovered++; };
+    h[Fact::MapRedraw] = [](Call*) { w().redrawn++; };
+    // A simple eye: what is ahead of it, as wide as it is far.
+    h[Fact::ScreenPlace] = [](Call* c) {
+        const V p = vectorAt(c, 0), ahead = w().var<V>(Fact::CameraAhead), eye = w().place(w().player);
+        const float x = p.x - eye.x, y = p.y - eye.y, flat = std::hypot(ahead.x, ahead.y), along = (x * ahead.x + y * ahead.y) / flat, side = (x * ahead.y - y * ahead.x) / flat;
+        float* const to[] = {reinterpret_cast<float*>(c->in[2]), reinterpret_cast<float*>(c->in[3])};
+        *to[0] = along > 0 ? 0.5f + side / along * 0.5f : 1, *to[1] = along > 0 ? 0.5f - (p.z - eye.z) / along * 0.9f : 1;
+        answer(c, along > 0 && std::abs(*to[0] - 0.5f) < 0.5f ? 0 : 2);
+    };
     h[Fact::FocusEndless] = [](Call* c) { w().isFocusEndless[c->in[2] & 1] = c->in[3]; };
     h[Fact::Collision] = [](Call* c) { E(0).hasCollision = c->in[2]; };
     h[Fact::Visible] = [](Call* c) { E(0).isVisible = c->in[2]; };
@@ -742,7 +779,7 @@ uint64_t clipSet(uint32_t name) {
 uint64_t weaponSheet(uint32_t id) {
     static uint64_t what[16], about[16];
     if (!id) return 0;
-    about[12] = reinterpret_cast<uint64_t>(w().sheet), what[5] = reinterpret_cast<uint64_t>(about);
+    about[12] = reinterpret_cast<uint64_t>(w().sheet), about[2] = reinterpret_cast<uint64_t>(w().weaponRate), what[5] = reinterpret_cast<uint64_t>(about);
     return reinterpret_cast<uint64_t>(what);
 }
 uint64_t somebody[8];
@@ -1222,6 +1259,26 @@ bool isTrue(const uint8_t* r, int stars) {
 }
 }
 // The list of deeds: one group for somebody else, one for everybody, as the game lays them out.
+uint32_t* World::Fit::time(uint32_t kind) {
+    for (uint32_t k = 0; k < *reinterpret_cast<uint32_t*>(list + 0x10); k++)
+        if (auto* const one = reinterpret_cast<uint32_t*>(room + 0x28 + 8 * k); one[1] == kind) return one;
+    return nullptr;
+}
+void World::makeFit() {
+    const uint32_t owners[] = {0x072b3ff4, 0xd058819f}, stats[] = {0x25350e5c, 0xb3634b85};
+    for (int i = 0; i < 2; i++) {
+        Fit& o = fit.one[i] = {};
+        put(o.object, 0x0c, owners[i]), put(o.object, 0x14, stats[i]), put(o.object, 0x50, static_cast<const void*>(o.record)), put(o.object, 0x60, 1000000u), put(o.object, 0x81, static_cast<uint8_t>(1));
+        put(o.record, 8, owners[i]), put(o.record, 8 + 0x68, static_cast<const void*>(o.list));
+        o.number(4) = 1, o.number(8) = 1, o.number(0x18) = 55, o.number(0x1c) = 2; // normal weight, on the first level of everything
+        put(o.list, 8, static_cast<const void*>(o.room)), put(o.list, 0x10, 2u), put(o.room, 8, 16u);
+        const uint32_t times[] = {1000500, 1, 900000, 9}; // strength soon falls, the last meal was 28 hours ago
+        std::memcpy(o.room + 0x28, times, sizeof times);
+        for (const auto& [which, v] : {std::pair{0, 90}, {1, 80}, {14, 60}, {29, 40}, {30, 100}, {31, 100}}) ranks[{71 + i, which}] = v, bodyRanks[which] = v;
+    }
+    uint8_t* const at = &var<uint8_t>(Fact::FitnessMemory);
+    put(at, 0, static_cast<const void*>(&fit)), put(at, 0x38, static_cast<uint64_t>(sizeof fit));
+}
 void World::makeDeeds() {
     using chancla::Fact;
     if (!version.rows[static_cast<int>(Fact::ProfileData)].address) return;
@@ -1470,7 +1527,7 @@ void World::reset() {
     lucia = make(3, 0x6b13b6b43f959856, {130, 200, ground + 1}, 0, 7);
     isOnline = isOnlineAlways = false, scoreMost = 17010, rampsAreTurned = rampsHaveNoShape = false, leansOnHeld = 0, fleeingWorks = walkingWorks = true, passes.clear(), pushed.clear();
     stars = starsNeed = refuseObjects = policeKnow = police = starsBefore = 0, starsAllowed = 5;
-    makePoliceList(), makeDeeds();
+    makePoliceList(), makeDeeds(), makeFit();
     starsForbidden = searchGoesOn = starsOff = false, tellsJumps = true;
     chaseEnded = crimesForgotten = policeCleared = false;
     broken.clear(), typed.clear();

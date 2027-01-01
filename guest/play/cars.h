@@ -2,6 +2,8 @@
 #pragma once
 #include "make.h"
 
+namespace chancla { class Sheet; }
+
 namespace chancla::cars {
 
 // ---- bringing (garage.cpp)
@@ -64,7 +66,13 @@ extern int colour1, colour2, colour3, finish, neon, height, wheelSize, rimSize, 
 void tellPaint(int zone, Text& out); // what the vehicle has, when that is none of ours
 void colourChanged(), finishChanged(), neonChanged(), stanceChanged();
 
+// ---- gauge.cpp
+extern int speedometer;
+extern const char* const speedometerNames[3];
+void paintSpeed(Sheet& sheet, float seconds);
+
 // ---- driving (driver.cpp)
+extern int nitro;
 extern int safe, clean, fuel, tyres, topSpeed, enginePower, grip, drift, brakes, hop, boost, onWater, underWater, glue, pull, rainbow, rainbowPace, glow, autopilot;
 extern const char* const underNames[3];
 extern const char* const paceNames[3];

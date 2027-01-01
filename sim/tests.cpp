@@ -175,7 +175,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("298 of 298"));
+        CHECK(r.console.logHas(world().version.name == std::string("01.002.001") ? "314 of 314" : "315 of 315"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -500,7 +500,7 @@ void usualControls() {
         CHECK(world().shownFigures() == 0);
         r.open();
         r.to({"Me"});
-        CHECK(r.shows("/ 16"));
+        CHECK(r.shows("/ 17"));
         // Cross switches, and the game does not see it.
         r.find("God mode");
         world().buttons = cross;
@@ -586,16 +586,16 @@ void usualDeck() {
         CHECK(r.shows("ENDLESS FOCUS") && r.shows("HEAL"));
         for (int i = 0; i < 5; i++) r.press(right);
         r.frames(20);
-        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("7 / 16"));
+        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("7 / 17"));
         r.press(up), r.press(up), r.press(up), r.press(down), r.frames(120);
         CHECK(world().stars == 2);
         r.press(up, 90), r.frames(world().hasPoliceList() ? 4000 : 120); // held: all the way
         CHECK(world().stars == 6);
         for (int i = 0; i < 6; i++) r.press(left);
         r.frames(20);
-        CHECK(r.shows("1 / 16"));
+        CHECK(r.shows("1 / 17"));
         r.press(up), r.press(down); // nothing to change there
-        CHECK(r.me().isInvincible && r.shows("1 / 16"));
+        CHECK(r.me().isInvincible && r.shows("1 / 17"));
         r.press(circle), r.frames(30);
         r.press(right), r.press(cross), r.frames(30); // Get a vehicle
         r.press(cross), r.frames(30);
@@ -3038,6 +3038,128 @@ void endlessFocus() {
     CHECK(r.console.logHas("endless focus: 0, had 20.0 of 80.0") && r.console.logHas("endless focus: 0, fell to 0.0 of 80.0") && !r.console.logHas("endless focus: 1"));
 }
 
+// The record that the phone shows: levels with all that comes with them, weight, meals, and what the gym is for.
+void training() {
+    Run r;
+    r.play([&] {
+        World& w = world();
+        auto &jason = w.fit.one[0], &lucia = w.fit.one[1];
+        constexpr int jasonId = 71, luciaId = 72;
+        const auto rank = [&](int id, int which) { return w.ranks[{id, which}]; };
+        r.open(), r.to({"Me", "Training"}), r.frames(60);
+        r.find("Strength"), CHECK(r.shows("1 of 4"));
+        r.press(right), r.press(right), r.frames(3);
+        CHECK(r.shows("3 of 4") && jason.number(0x14) == 2 && jason.number(0x18) == 0 && jason.number(0x1c) == 0 && jason.number(4) == 9);
+        CHECK(rank(jasonId, 29) == 80 && w.bodyRanks[29] == 80 && rank(jasonId, 30) == 120 && rank(jasonId, 0) == 110 && w.bodyRanks[30] == 120 && w.bodyRanks[0] == 110);
+        CHECK(w.last[Fact::FitnessTold][0] == 0x25350e5c && w.last[Fact::FitnessTold][1] == 0xba36579a && w.last[Fact::FitnessTold][2] == 2);
+        r.press(left), r.frames(3);
+        CHECK(jason.number(0x14) == 1 && rank(jasonId, 30) == 110 && rank(jasonId, 0) == 100 && lucia.number(0x14) == 0);
+        r.set("Who", 2);
+        r.to({"Everything to the top"}), r.frames(5);
+        CHECK(lucia.number(0x14) == 4 && lucia.number(0x20) == 3 && lucia.number(0x2c) == 3 && lucia.number(4) == 16 && rank(luciaId, 29) == 100 && rank(luciaId, 30) == 130 && rank(luciaId, 31) == 130);
+        CHECK(w.bodyRanks[29] == 60 && w.bodyRanks[30] == 110 && r.shows("fully trained")); // somebody else stands there
+        r.set("Who", -2);
+        r.set("Weight", 2), CHECK(jason.number(8) == 3 && jason.number(4) == 7 && rank(jasonId, 14) == 100 && r.shows("Very heavy"));
+        r.set("Most health", 3), CHECK(rank(jasonId, 30) == 140 && rank(jasonId, 0) == 130 && r.shows("140"));
+        // Time goes on: without us it gets worse, with us it does not.
+        CHECK(*jason.time(1) == 1000500 && *jason.time(9) == 900000);
+        r.to({"Training never fades"}), r.to({"Never hungry"}), r.frames(100);
+        CHECK(*jason.time(1) == 1000000 + 96 * 3600 && jason.time(0) == nullptr && *jason.time(9) == 1000000 && jason.object[0x81] == 0);
+        CHECK(*lucia.time(0) == 1000000 + 48 * 3600 && *lucia.time(9) == 1000000);
+        *reinterpret_cast<uint32_t*>(jason.object + 0x60) = 1100000, r.frames(100);
+        CHECK(*jason.time(1) == 1100000 + 96 * 3600 && *jason.time(9) == 1100000);
+        r.to({"Training never fades"}), r.to({"Never hungry"}), r.frames(5);
+        *reinterpret_cast<uint32_t*>(jason.object + 0x60) = 1200000, r.frames(100);
+        CHECK(*jason.time(1) == 1100000 + 96 * 3600 && *jason.time(9) == 1100000);
+        // The new body: once, in place, and not in a mission.
+        *reinterpret_cast<uint32_t*>(jason.object + 0x58) = 1, r.to({"Show my new body"}), r.frames(5);
+        CHECK(w.switched == 0 && r.shows("finish the mission first"));
+        *reinterpret_cast<uint32_t*>(jason.object + 0x58) = 0, r.press(cross), r.press(cross), r.frames(5);
+        CHECK(w.switched == 1 && jason.time(6) != nullptr);
+        *reinterpret_cast<uint32_t*>(jason.list + 0x10) -= 1, r.frames(120); // the game has seen to it
+        CHECK(w.switching == 0);
+        // As somebody else there is nobody to train. And another save has the two in other places.
+        const uint32_t him = w.character;
+        w.character = 0x1234, r.find("Cardio"), r.press(right), r.frames(3);
+        CHECK(r.shows("only as Jason or Lucia") && jason.number(0x20) == 0);
+        w.character = him;
+        std::memset(jason.object, 0, sizeof jason.object), r.frames(5), r.press(right), r.frames(3);
+        CHECK(jason.number(0x20) == 0);
+        w.makeFit(), r.frames(300), r.press(right), r.frames(3);
+        CHECK(jason.number(0x20) == 1);
+    });
+    for (const char* line : {"training: found Jason", "training: found Lucia", "training: Jason, Strength from 1 to 2", "training: the new body is there"}) CHECK(r.console.logHas(line));
+}
+
+// Nitro that never ends, also where there was none. Nobody falls off. And how fast it goes.
+void nitroBikeAndSpeed() {
+    for (const bool fits : {true, false}) {
+        Run r;
+        r.play([&] {
+            World& w = world();
+            w.nitroFits = fits;
+            const Handle car = r.drive();
+            r.open(), r.to({"My vehicle", "Endless nitro"}), r.frames(150);
+            CHECK(w.nitroLevel[car] == 1 && w.extra(car).parts.contains(0x587b20f4) && w.nitroRoom[car] == (fits ? 0 : 100));
+            w.nitroLevel[car] = 0.2f, r.frames(30), CHECK(w.nitroLevel[car] == 1);
+            r.press(cross), r.frames(30), w.nitroLevel[car] = 0.2f, r.frames(40);
+            CHECK(w.nitroLevel[car] == 0.2f && w.nitroRoom[car] == 0);
+            r.to({"Never falls off a bike"}), r.frames(40);
+            CHECK(w.last[Fact::StaySeated][2] == 1);
+            r.back(1), r.to({"Me", "God mode"}), r.frames(40), r.press(cross), r.frames(60);
+            CHECK(w.last[Fact::StaySeated][2] == 1); // God mode takes only its own away
+            r.back(1), r.to({"My vehicle", "Never falls off a bike"}), r.frames(10);
+            CHECK(w.last[Fact::StaySeated][2] == 0);
+            r.set("Speedometer", 1), r.frames(20), CHECK(!r.shows("km/h") || w.shownFigures() > 0);
+            r.back(3), w.extra(car).velocity = {0, 42, 0}, r.frames(60), CHECK(r.shows("km/h"));
+            std::ofstream("build/pictures/speedometer.svg") << w.svg("<rect width='1920' height='1080' fill='#556'/>");
+            r.open(), r.to({"My vehicle"}), r.set("Speedometer", 1), r.back(3), r.frames(60), CHECK(r.shows("mph") && !r.shows("km/h"));
+            w.sit(w.player, {}), r.frames(60), CHECK(r.shownNothing());
+        });
+    }
+}
+
+// The time between two shots, which is the game's own again when it is over.
+void rapidFire() {
+    Run r;
+    r.play([&] {
+        World& w = world();
+        float& rate = *reinterpret_cast<float*>(w.weaponRate + 0x170);
+        rate = 0.3f, w.sheet[8] = 2.5f, r.me().inHand = 0x362c337e;
+        r.open(), r.to({"Weapons", "Aim"}), r.set("Rapid fire", 1), r.frames(30);
+        CHECK(std::abs(rate - 0.15f) < 0.001f && w.sheet[8] == 2.5f);
+        r.set("Rapid fire", 2), r.frames(30), CHECK(std::abs(rate - 0.06f) < 0.001f);
+        r.to({"No spread"}), r.frames(30), CHECK(w.sheet[8] == 0 && std::abs(rate - 0.06f) < 0.001f);
+        r.to({"No spread"}), r.frames(30), CHECK(w.sheet[8] == 2.5f && std::abs(rate - 0.06f) < 0.001f);
+        r.set("Rapid fire", -3), r.frames(30), CHECK(rate == 0.3f);
+        rate = 1e9f, r.set("Rapid fire", 1), r.frames(30), CHECK(rate == 1e9f); // that is no time
+        rate = 0.3f, r.frames(30), CHECK(std::abs(rate - 0.15f) < 0.001f);
+    });
+    CHECK(*reinterpret_cast<float*>(world().weaponRate + 0x170) == 0.3f);
+}
+
+// Who stands ahead gets a frame, who stands behind gets none. And the whole map.
+void throughWalls() {
+    Run r;
+    r.play([&] {
+        World& w = world();
+        w.var<V>(Fact::CameraAhead) = {0, 1, 0, 0};
+        const V at = w.place(w.player);
+        for (const Handle h : w.all(3)) if (!(h == w.player)) w.setPlace(h, {at.x, at.y - 60, at.z});
+        r.open(), r.to({"Weapons", "Aim", "People through walls"}), r.back(3), r.frames(60);
+        CHECK(r.shownNothing());
+        const Handle a = w.make(3, 0x1234567890ull, {at.x + 2, at.y + 20, at.z}, 0), b = w.make(3, 0x1234567890ull, {at.x - 30, at.y + 90, at.z}, 0);
+        r.frames(5), CHECK(w.shownFigures() == 4);
+        std::ofstream("build/pictures/through-walls.svg") << w.svg("<rect width='1920' height='1080' fill='#556'/>");
+        w.extra(a).isDead = true, r.frames(5), CHECK(w.shownFigures() <= 4);
+        w.setPlace(b, {at.x, at.y + 400, at.z}), w.setPlace(a, {at.x, at.y - 9, at.z}), r.frames(5), CHECK(r.shownNothing());
+        r.open(), r.to({"Weapons", "Aim", "People through walls"}), r.back(2), r.to({"World and time", "Reveal the whole map"});
+        for (int i = 0; i < 100 && !w.redrawn; i++) r.frames(60);
+        if (!CHECK(w.uncovered == 573 * 733 && w.redrawn == 1)) printf("    %d places, drawn %d\n", w.uncovered, w.redrawn);
+    });
+    CHECK(r.console.logHas("map: all of it was shown"));
+}
+
 // The player sits beside the other one, with the police behind them: what the vehicle was told goes into the log.
 void howTheyDrive() {
     alignas(16) static uint8_t mind[0x100], tree[0x100], order[0x400], road[0x400];
@@ -5308,7 +5430,7 @@ std::vector<Test> tests() {
         {"version numbers", versionNumbers}, {"updating", updating}, {"update popup", updatePopup}, {"updates the file", updatesTheFile}, {"update stays", updateStays}, {"quiet looks", quietLooks}, {"looking by hand", lookingByHand}, {"updates that fail", updatesThatFail}, {"update cut short", updateCutShort}, {"handing over", handingOver}};
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
-        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"armour", armourWithVest}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"endless focus", endlessFocus}, {"the world", theWorld},
+        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"armour", armourWithVest}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"endless focus", endlessFocus}, {"training", training}, {"nitro, bike, speed", nitroBikeAndSpeed}, {"rapid fire", rapidFire}, {"through walls", throughWalls}, {"the world", theWorld},
         {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});

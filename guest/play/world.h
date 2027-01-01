@@ -2,6 +2,8 @@
 #pragma once
 #include "powers.h"
 
+namespace chancla { class Sheet; }
+
 namespace chancla::world {
 
 // ---- weather.cpp
@@ -16,6 +18,9 @@ uint32_t weatherKey();
 void setWeather(uint32_t key); // 0: the game decides
 void setClock(int h, int m);
 void slow(float speed, uint32_t ms); // for a short moment, by a toy
+// ---- sense.cpp
+extern int seesPeople;
+void uncoverMap(), paintPeople(Sheet& sheet);
 // ---- street.cpp
 extern int people, traffic, calm, panic, noPolice;
 void clearStreet(), callCrowd(), tellStreet(int, Text& out);
