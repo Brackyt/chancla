@@ -154,6 +154,8 @@ public:
     std::set<uint64_t> noModel;
     bool isShaking = false;
     float focus[2] = {60, 80}; // of 80
+    float focusMost[2] = {80, 80};
+    bool isFocusEndless[2] = {false, false};
     std::map<uint32_t, uint32_t> gun; // the parts of the gun, by slot
     std::set<uint32_t> gunUsed;
     bool gunRefuses = false;

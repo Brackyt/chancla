@@ -176,7 +176,8 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::FocusAmount] = [](Call* c) { answer(c, w().focus[c->in[2] & 1]); };
     h[Fact::FocusActive] = [](Call* c) { answer(c, false); };
     h[Fact::FocusEnabled] = [](Call* c) { answer(c, true); };
-    h[Fact::FocusMeter] = [](Call* c) { w().focus[c->in[2] & 1] = 80 * f(c->in[3]); };
+    h[Fact::FocusMeter] = [](Call* c) { w().focus[c->in[2] & 1] = w().focusMost[c->in[2] & 1] * f(c->in[3]); };
+    h[Fact::FocusEndless] = [](Call* c) { w().isFocusEndless[c->in[2] & 1] = c->in[3]; };
     h[Fact::Collision] = [](Call* c) { E(0).hasCollision = c->in[2]; };
     h[Fact::Visible] = [](Call* c) { E(0).isVisible = c->in[2]; };
     h[Fact::Alpha] = [](Call* c) { E(0).alpha = static_cast<int>(c->in[2]); };

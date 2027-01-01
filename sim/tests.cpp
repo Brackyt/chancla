@@ -175,7 +175,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("297 of 297"));
+        CHECK(r.console.logHas("298 of 298"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -500,7 +500,7 @@ void usualControls() {
         CHECK(world().shownFigures() == 0);
         r.open();
         r.to({"Me"});
-        CHECK(r.shows("/ 15"));
+        CHECK(r.shows("/ 16"));
         // Cross switches, and the game does not see it.
         r.find("God mode");
         world().buttons = cross;
@@ -557,7 +557,7 @@ void usualList() {
         CHECK(r.shows("GOD MODE") && r.shows("BACK") && r.shows("Nothing hurts you"));
         r.press(cross);
         CHECK(r.me().isInvincible && r.shows("ON"));
-        for (int i = 0; i < 5; i++) r.press(down);
+        for (int i = 0; i < 6; i++) r.press(down);
         r.frames(20);
         CHECK(r.shows("CHANGE"));
         r.press(circle), r.frames(30);
@@ -583,19 +583,19 @@ void usualDeck() {
         world().buttons = 0, r.frames(3);
         CHECK(r.me().isInvincible);
         r.press(right), r.frames(20);
-        CHECK(r.shows("HEAL"));
-        for (int i = 0; i < 4; i++) r.press(right);
+        CHECK(r.shows("ENDLESS FOCUS") && r.shows("HEAL"));
+        for (int i = 0; i < 5; i++) r.press(right);
         r.frames(20);
-        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("6 / 15"));
+        CHECK(r.shows("STARS") && r.shows("CHANGE") && r.shows("7 / 16"));
         r.press(up), r.press(up), r.press(up), r.press(down), r.frames(120);
         CHECK(world().stars == 2);
         r.press(up, 90), r.frames(world().hasPoliceList() ? 4000 : 120); // held: all the way
         CHECK(world().stars == 6);
-        for (int i = 0; i < 5; i++) r.press(left);
+        for (int i = 0; i < 6; i++) r.press(left);
         r.frames(20);
-        CHECK(r.shows("1 / 15"));
+        CHECK(r.shows("1 / 16"));
         r.press(up), r.press(down); // nothing to change there
-        CHECK(r.me().isInvincible && r.shows("1 / 15"));
+        CHECK(r.me().isInvincible && r.shows("1 / 16"));
         r.press(circle), r.frames(30);
         r.press(right), r.press(cross), r.frames(30); // Get a vehicle
         r.press(cross), r.frames(30);
@@ -2989,6 +2989,27 @@ void shakesAndFocus() {
     }
 }
 
+// The bar stays full, in the game's own way and by filling it. The ability without a bar belongs to the game, and off is off.
+void endlessFocus() {
+    Run r;
+    world().focus[1] = world().focusMost[1] = 0, world().isFocusEndless[1] = true;
+    const auto use = [&](float left) { world().focus[0] = left, r.frames(60); };
+    r.play([&] {
+        r.frames(2500); // what is held after loading has let go
+        use(20), CHECK(world().focus[0] == 20 && !world().isFocusEndless[0]);
+        r.open(), r.to({"Me", "Endless focus"}), r.frames(60);
+        CHECK(world().focus[0] == 80 && world().isFocusEndless[0] && world().isFocusEndless[1]);
+        use(0), CHECK(world().focus[0] == 80);
+        r.press(cross), r.frames(60);
+        CHECK(!world().isFocusEndless[0] && world().isFocusEndless[1]);
+        use(30), CHECK(world().focus[0] == 30);
+        r.press(cross), r.frames(60);
+        CHECK(world().focus[0] == 80 && world().isFocusEndless[0]);
+    });
+    CHECK(!world().isFocusEndless[0] && world().isFocusEndless[1]); // the menu has gone
+    CHECK(r.console.logHas("endless focus: 0, had 20.0 of 80.0") && r.console.logHas("endless focus: 0, fell to 0.0 of 80.0") && !r.console.logHas("endless focus: 1"));
+}
+
 // The player sits beside the other one, with the police behind them: what the vehicle was told goes into the log.
 void howTheyDrive() {
     alignas(16) static uint8_t mind[0x100], tree[0x100], order[0x400], road[0x400];
@@ -5259,7 +5280,7 @@ std::vector<Test> tests() {
         {"version numbers", versionNumbers}, {"updating", updating}, {"update popup", updatePopup}, {"updates the file", updatesTheFile}, {"update stays", updateStays}, {"quiet looks", quietLooks}, {"looking by hand", lookingByHand}, {"updates that fail", updatesThatFail}, {"update cut short", updateCutShort}, {"handing over", handingOver}};
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
-        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
+        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"endless focus", endlessFocus}, {"the world", theWorld},
         {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});

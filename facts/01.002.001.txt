@@ -163,6 +163,7 @@ native  focus_meter      option 0x7087cb0 0x74c5d2daf356c98e hif
 native  focus_amount     option 0x7087590 0xcb46515410d66217 hi>f
 native  focus_active     option 0x7080f40 0x82569a0f4e9ddc34 hi>b
 native  focus_enabled    option 0x7081940 0xa062b76b21937a68 hi>b
+native  focus_endless    option 0x7083470 0x4fa3c27cd75ec409 hib
 native  plate_most       option 0x704b4a0 0x9b2b5774602469a3 hi>f
 native  plate_set        option 0x7043ac0 0xc3357af4a6e5dec9 hfi
 native  may_fall         option 0x703ed40 0xa95ab1d54ed7c88f hb

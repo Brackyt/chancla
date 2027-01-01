@@ -5,7 +5,7 @@
 namespace chancla::player {
 
 // ---- body.cpp
-extern int godMode, stamina, lungs, standing, unseen, ignoredByAll, drunk, clean;
+extern int godMode, endlessFocus, stamina, lungs, standing, unseen, ignoredByAll, drunk, clean;
 void heal(), armour(), wash();
 void guardFocus(const Now& now, const char* during); // right after loading
 // ---- law.cpp

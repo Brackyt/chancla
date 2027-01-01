@@ -23,7 +23,7 @@ enum class Outcome {
 };
 
 #ifndef CHANCLA_BUILD
-#define CHANCLA_BUILD "1.3.0 test 6"
+#define CHANCLA_BUILD "1.3.0 test 7"
 #endif
 inline constexpr char buildName[] = CHANCLA_BUILD;
 

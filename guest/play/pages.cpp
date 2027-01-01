@@ -721,6 +721,7 @@ constexpr Page profilePage("Criminal profile", Icon::Person, profileRows);
 
 constexpr Row meRows[] = {
     flip("God mode", Icon::Shield, godMode, "Nothing hurts you").needs(with<Fact::SetInvincible, Fact::GetProofs, Fact::SetProofs, Fact::DamageScale>),
+    flip("Endless focus", Icon::Eye, endlessFocus, "Unlimited: the bar never runs out").needs(with<Fact::FocusAmount, Fact::FocusMeter>),
     act("Heal", Icon::Heart, heal, "Health, stamina and focus").needs(with<Fact::SetHealth, Fact::MostHealth>),
     act("Armour", Icon::Shield, armour, "All six plates, when you wear a vest").needs(with<Fact::PlateSet>),
     act("Get $10,000", Icon::Plus, cash, "In cash, up to $20,000 in the wallet. Saved with your game").needs(with<Fact::MoneyGive, Fact::Inventory, Fact::MoneyClass, Fact::MoneyCount>),
@@ -950,7 +951,7 @@ constexpr Row tabRows[] = {
 // What "Keep my switches" remembers: plain helpers only, nothing that changes a mission or throws things around.
 constexpr int* kept[] = {&godMode, &neverWanted, &jump, &airJumps, &run, &swim, &stamina, &lungs, &standing, &noFallDamage, &ignoredByAll, &player::clean, &cars::safe, &cars::fuel, &cars::clean,
                          &cars::enginePower, &cars::topSpeed, &cars::grip, &cars::brakes, &cars::boost, &cars::hop, &endlessAmmo, &noReload, &noRecoil, &rampAngle, &rampForce, &rampSlow, &rampCamera,
-                         &rampTurned, &rewindReady, &rewindSpeed, &rampWay, &rampSide, &noSpread};
+                         &rampTurned, &rewindReady, &rewindSpeed, &rampWay, &rampSide, &noSpread, &endlessFocus};
 static_assert(option::firstKept + size(kept) <= Saved::options);
 
 }

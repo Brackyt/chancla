@@ -3,7 +3,7 @@
 
 namespace chancla {
 
-int player::godMode, player::stamina, player::lungs, player::standing, player::unseen, player::ignoredByAll, player::drunk,
+int player::godMode, player::endlessFocus, player::stamina, player::lungs, player::standing, player::unseen, player::ignoredByAll, player::drunk,
     player::clean;
 
 namespace {
@@ -51,31 +51,61 @@ constinit Shield shield = {};
 
 // Everything else that stays on the body. Each line: what it is, how it starts, how it ends.
 Handle body;
-struct Was { bool stamina, lungs, standing, unseen, ignored, drunk; } was;
+struct Was { bool stamina, lungs, standing, unseen, ignored, drunk, focus; } was;
 uint64_t bodyAgain;
 
+// Of the two abilities only one has a bar. The other has nothing to fill, and the game may have made it endless itself: hands off.
+bool isBarHeld[2];
+
+void holdFocus(Handle b) {
+    static int falls;
+    for (int i = 0; i < 2; i++) {
+        const float before = native<float>(Fact::FocusAmount, b, i);
+        native(Fact::FocusMeter, b, i, 1.0f);
+        const float full = native<float>(Fact::FocusAmount, b, i);
+        if (!(full > 0)) continue;
+        if (!isBarHeld[i] || (before < full * 0.99f && falls++ < 5)) {
+            char room[60];
+            Text t(room);
+            t << i << (isBarHeld[i] ? ", fell to " : ", had ");
+            t.tenths(before) << " of ";
+            t.tenths(full);
+            report("endless focus: ", t.c_str());
+        }
+        native(Fact::FocusEndless, b, i, true); // the game's own: nothing is taken off the bar
+        isBarHeld[i] = true;
+    }
+}
+
+void letFocusGo(Handle b) {
+    for (int i = 0; i < 2; i++)
+        if (isBarHeld[i]) native(Fact::FocusEndless, b, i, false), isBarHeld[i] = false;
+}
+
 void undo(Handle b) {
-    if (!exists(b)) return void(was = {});
+    if (!exists(b)) return void((was = {}, isBarHeld[0] = isBarHeld[1] = false));
     if (was.stamina) native(Fact::PersonFlag, b, 540, false);
     if (was.lungs) native(Fact::Breath, b, -1.0f), native(Fact::PersonFlag, b, 211, true);
     if (was.standing) native(Fact::MayFall, b, true), native(Fact::FallCauses, b, 0);
     if (was.unseen) native(Fact::AlphaEnd, b), native(Fact::Visible, b, true);
     if (was.ignored) native(Fact::Ignored, b, false);
     if (was.drunk) native(Fact::Drunk, b, false, 0.0f);
+    if (was.focus) letFocusGo(b);
     was = {};
 }
 
-bool bodyIsOn() { return stamina || lungs || standing || unseen || ignoredByAll || drunk || clean; }
+bool bodyIsOn() { return endlessFocus || stamina || lungs || standing || unseen || ignoredByAll || drunk || clean; }
 
 void bodyFrame(const Now& n) {
-    const Was want = {stamina != 0, lungs != 0, standing != 0, unseen != 0, ignoredByAll != 0, drunk != 0};
+    const Was want = {stamina != 0, lungs != 0, standing != 0, unseen != 0, ignoredByAll != 0, drunk != 0, endlessFocus != 0};
     const bool isLess = (was.stamina && !want.stamina) || (was.lungs && !want.lungs) || (was.standing && !want.standing) || (was.unseen && !want.unseen) ||
-                        (was.ignored && !want.ignored) || (was.drunk && !want.drunk);
+                        (was.ignored && !want.ignored) || (was.drunk && !want.drunk) || (was.focus && !want.focus);
     if (body && (body != n.player || isLess)) undo(body), bodyAgain = 0;
     body = n.player;
     if (ignoredByAll) native(Fact::NoAlarmNow), native(Fact::NoAngerNow);
     if (n.ms < bodyAgain) return;
     bodyAgain = n.ms + 400;
+    if (endlessFocus) holdFocus(body);
     if (stamina) native(Fact::PersonFlag, body, 540, true);
     if (lungs) native(Fact::Breath, body, 100000.0f), native(Fact::PersonFlag, body, 211, false);
     if (standing) native(Fact::MayFall, body, false), native(Fact::FallCauses, body, 0x7ff);
@@ -90,7 +120,7 @@ void bodyFrame(const Now& n) {
 
 const Power shieldPower = {"God mode", [] { return godMode || shield.isWorn(); }, [](const Now& n) { shield.frame(n.player, n.ms); }, [] { return godMode = 0, shield.take(), true; }};
 const Power bodyPower = {"Body", bodyIsOn, bodyFrame, [] {
-                             stamina = lungs = standing = unseen = ignoredByAll = drunk = clean = 0;
+                             endlessFocus = stamina = lungs = standing = unseen = ignoredByAll = drunk = clean = 0;
                              if (body) undo(body);
                              return true;
                          }};
