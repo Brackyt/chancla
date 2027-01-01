@@ -294,7 +294,10 @@ std::map<Fact, Handler> makeHandlers() {
     };
     h[Fact::CameraPlace] = [](Call* c) { V p = w().place(w().player); p.y -= 4, p.z += 2, answer(c, p); };
     h[Fact::PersonFlag] = [](Call* c) { E(0).flags[static_cast<int>(c->in[2])] = c->in[3]; };
-    h[Fact::PlateMost] = [](Call* c) { answer(c, 25.0f); };
+    h[Fact::PlateMost] = [](Call* c) { // the plates come with the vest
+        const bool hasVest = std::ranges::any_of(E(0).wears, [](uint64_t p) { return w().vestHasPlates && World::slotOfPiece(static_cast<uint32_t>(p)) == World::slotOfPiece(0x63eebfa8); });
+        answer(c, hasVest ? 25.0f : 0.0f);
+    };
     h[Fact::IsJumping] = [](Call* c) { answer(c, w().tellsJumps && E(0).jumpLeft > 0); };
     h[Fact::IsShooting] = [](Call* c) { answer(c, E(0).flags[-2]); };
     h[Fact::GoTo] = [](Call* c) { E(0).follows = {}; if (w().walkingWorks) E(0).goal = vectorAt(c, 2), E(0).pace = f(c->in[4]); };

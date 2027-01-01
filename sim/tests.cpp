@@ -1676,6 +1676,34 @@ void clothesShop() {
     CHECK(r.console.logHas("clothes: pieces that this game does not know") && r.kept().dress[0].model == 0xfbf1dae41545b75d);
 }
 
+// A vest comes first when there is none, and only then. Everything else stays on.
+void armourWithVest() {
+    constexpr uint64_t base = 0x44e21c90ull << 32, vest = 0x63eebfa8 | base;
+    Run r;
+    r.play([&] {
+        world().player = world().make(3, 0xfbf1dae41545b75d, {100, 200, World::ground + 1}, 0, 7); // Jason
+        const std::vector<uint64_t> own = {0xb0d1 | base, 0xb0d2 | base};
+        auto& wears = world().extra(world().player).wears;
+        wears = own;
+        r.frames(20), r.open(), r.to({"Me", "Armour"});
+        for (int i = 0; i < 200 && !r.shows("vest on, and full"); i++) r.frames(1);
+        CHECK(wears.size() == own.size() + 1 && std::ranges::count(wears, vest) == 1 && world().calls[Fact::PlateSet] == 6 && r.shows("vest on, and full"));
+        r.to({"Armour"}), r.frames(100);
+        CHECK(wears.size() == own.size() + 1 && world().calls[Fact::PlateSet] == 12);
+        // A vest that brings nothing: it says so, and does not go on trying.
+        world().vestHasPlates = false, r.to({"Armour"}), r.frames(60);
+        CHECK(r.shows("this vest has no plates"));
+        wears = own, r.to({"Armour"});
+        for (int i = 0; i < 700 && !r.shows("did not bring any plates"); i++) r.frames(1);
+        CHECK(world().calls[Fact::PlateSet] == 12 && r.shows("did not bring any plates"));
+        // In a vehicle nobody can change.
+        wears = own, r.drive(), r.to({"Armour"}), r.frames(100);
+        CHECK(wears == own && r.shows("get out of the vehicle first"));
+    });
+    CHECK(r.console.logHas("armour: vest put on and filled") && r.console.logHas("armour: no plates after the vest was put on"));
+    for (const auto& d : world().drafts) CHECK(!d.isTaken);
+}
+
 void movingThings() {
     std::vector<uint8_t> disk;
     {
@@ -5280,7 +5308,7 @@ std::vector<Test> tests() {
         {"version numbers", versionNumbers}, {"updating", updating}, {"update popup", updatePopup}, {"updates the file", updatesTheFile}, {"update stays", updateStays}, {"quiet looks", quietLooks}, {"looking by hand", lookingByHand}, {"updates that fail", updatesThatFail}, {"update cut short", updateCutShort}, {"handing over", handingOver}};
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
-        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"endless focus", endlessFocus}, {"the world", theWorld},
+        {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"armour", armourWithVest}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"endless focus", endlessFocus}, {"the world", theWorld},
         {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});

@@ -435,6 +435,21 @@ void cast::tellSpot(int spot, Text& out) {
     out << garments.name(row);
     if (many > 1) out << " +" << many - 1;
 }
+bool cast::wearVest() {
+    constexpr const char* what = "Armour";
+    if (fitting.isBusy() || wanted >= 0 || takesOff >= 0) return say(what, "one moment"), false;
+    if (!canDress(what)) return false;
+    const int row = garments.find(powers::now().body.model() == jason ? 0x63eebfa8 : 0xaa9decef); // "Body Armor". The chest guards beside it in the list have no plates
+    int vest = -1;
+    for (int i = 0; row >= 0 && i < pieceCount; i++) {
+        if (entry(i).name != entry(row).name || !fits(i) || !slotOf(idOf(i))) continue;
+        if (wears(wornNow(), idOf(i))) return say(what, "this vest has no plates"), false;
+        if (vest < 0) vest = i;
+    }
+    if (vest < 0) return say(what, "this version of the game has no vest for you"), false;
+    wanted = vest, takesOne = 0, wantedAt = 0;
+    return true;
+}
 void cast::asBefore() {
     if (!first.count || firstModel != powers::now().body.model()) return say("Clothes", "nothing was changed yet");
     if (fitting.isBusy()) return say("Clothes", "one moment");

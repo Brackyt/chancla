@@ -211,6 +211,7 @@ public:
     std::map<uint32_t, Profile> profiles = {{jasonRecord, {}}, {luciaRecord, {}}}; // filed under another code than `character`
     uint32_t character = 0x072b3ff4; // Jason
     std::optional<V> waypoint; // set by us
+    bool vestHasPlates = true;
     bool hasBackSeats = true, hasBackDoors = true, alwaysPullsOut = false;
     int pulledOut = 0; // how often somebody went for a seat through another one
     bool knowsVariations = true;

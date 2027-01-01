@@ -1,3 +1,4 @@
+#include "cast.h"
 #include "menu.h"
 #include "player.h"
 
@@ -53,6 +54,7 @@ constinit Shield shield = {};
 Handle body;
 struct Was { bool stamina, lungs, standing, unseen, ignored, drunk, focus; } was;
 uint64_t bodyAgain;
+uint64_t vestUntil; // a vest is on its way, and is filled when it is on
 
 // Of the two abilities only one has a bar. The other has nothing to fill, and the game may have made it endless itself: hands off.
 bool isBarHeld[2];
@@ -94,7 +96,21 @@ void undo(Handle b) {
     was = {};
 }
 
-bool bodyIsOn() { return endlessFocus || stamina || lungs || standing || unseen || ignoredByAll || drunk || clean; }
+bool fillPlates(Handle who) {
+    bool hasPlates = false;
+    for (int plate = 0; plate < 6; plate++) {
+        const float full = native<float>(Fact::PlateMost, who, plate);
+        if (full > 0) native(Fact::PlateSet, who, full, plate), hasPlates = true;
+    }
+    return hasPlates;
+}
+
+void waitForVest(const Now& n) {
+    if (fillPlates(n.player)) return vestUntil = 0, report("armour: vest put on and filled"), say("Armour", "vest on, and full");
+    if (n.ms > vestUntil) vestUntil = 0, report("armour: no plates after the vest was put on"), say("Armour", "the vest did not bring any plates");
+}
+
+bool bodyIsOn() { return vestUntil || endlessFocus || stamina || lungs || standing || unseen || ignoredByAll || drunk || clean; }
 
 void bodyFrame(const Now& n) {
     const Was want = {stamina != 0, lungs != 0, standing != 0, unseen != 0, ignoredByAll != 0, drunk != 0, endlessFocus != 0};
@@ -102,6 +118,7 @@ void bodyFrame(const Now& n) {
                         (was.ignored && !want.ignored) || (was.drunk && !want.drunk) || (was.focus && !want.focus);
     if (body && (body != n.player || isLess)) undo(body), bodyAgain = 0;
     body = n.player;
+    if (vestUntil) waitForVest(n);
     if (ignoredByAll) native(Fact::NoAlarmNow), native(Fact::NoAngerNow);
     if (n.ms < bodyAgain) return;
     bodyAgain = n.ms + 400;
@@ -120,6 +137,7 @@ void bodyFrame(const Now& n) {
 
 const Power shieldPower = {"God mode", [] { return godMode || shield.isWorn(); }, [](const Now& n) { shield.frame(n.player, n.ms); }, [] { return godMode = 0, shield.take(), true; }};
 const Power bodyPower = {"Body", bodyIsOn, bodyFrame, [] {
+                             vestUntil = 0;
                              endlessFocus = stamina = lungs = standing = unseen = ignoredByAll = drunk = clean = 0;
                              if (body) undo(body);
                              return true;
@@ -170,14 +188,10 @@ void player::guardFocus(const Now& n, const char* during) {
     }
 }
 
+// Without a vest there is nothing to fill: so one is put on first, and filled as soon as it is there.
 void player::armour() {
-    const Handle me = powers::now().player;
-    bool hasVest = false;
-    for (int plate = 0; plate < 6; plate++) {
-        const float full = native<float>(Fact::PlateMost, me, plate);
-        if (full > 0) native(Fact::PlateSet, me, full, plate), hasVest = true;
-    }
-    say("Armour", hasVest ? "full" : "put on a vest first");
+    if (fillPlates(powers::now().player)) return say("Armour", "full");
+    if (cast::wearVest()) vestUntil = powers::now().ms + 8000;
 }
 
 void player::wash() {

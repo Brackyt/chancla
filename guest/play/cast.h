@@ -31,6 +31,7 @@ void spinKind(int, int by), tellKind(int, Text& out), spinGarment(int, int by), 
 void takeOffKind(), takeOffSpot(int spot), tellSpot(int spot, Text& out), asBefore();
 void forgetPieces(); // a whole outfit was put on, so single pieces are not put back any more
 void takeOverLooks();
+bool wearVest(); // with plates. false: it cannot be put on now, and the player was told why
 void useDress(int slot), keepDress(int slot), tellDress(int slot, Text& out);
 // ---- acts.cpp: animations
 void act(int row), stopAct();

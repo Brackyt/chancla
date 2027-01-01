@@ -46,7 +46,10 @@ Health	Santé
 the game does not say how much is full	le jeu ne dit pas combien fait le plein
 full	au maximum
 Armour	Gilet
-put on a vest first	mets d'abord un gilet
+vest on, and full	gilet mis, et rempli
+the vest did not bring any plates	le gilet n'a pas apporté de plaques
+this vest has no plates	ce gilet n'a pas de plaques
+this version of the game has no vest for you	cette version du jeu n'a pas de gilet pour toi
 Clean	Propre
 blood, dirt and water off	sang, saleté et eau partis
 Bowling	Bowling
@@ -1454,7 +1457,7 @@ How many people and cars, police patrols	Combien de gens et de voitures, patroui
 Who I pick becomes	Qui je choisis devient
 Me: you turn into them. All others are under Your people afterwards	Moi : tu deviens cette personne. Les autres sont ensuite dans Ton équipe
 Everybody you brought: weapons, jobs, one by one or all	Tous ceux que tu as amenés : armes, rôles, un par un ou tous
-All six plates, when you wear a vest	Les six plaques, si tu portes un gilet
+Puts a vest on you if you have none, and fills it	Te met un gilet si tu n'en as pas, et le remplit
 Super jump, fast run, ground slam, no fall damage	Super saut, course rapide, choc au sol, aucune chute mortelle
 Single pieces, whole outfits, hair, tattoos, your looks	Pièces, tenues, cheveux, tatouages, tes looks
 Blood, dirt and water off, once	Enlève sang, saleté et eau, une fois
