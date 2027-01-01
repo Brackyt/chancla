@@ -112,13 +112,16 @@ static void goLimp(Handle person, int least, int most) {
     native<bool>(Fact::GoLimp, person, &how[0]);
 }
 
+void Carried::limp(Handle person, uint64_t ms) {
+    if (ms < next_) return;
+    const bool isDown = known(Fact::IsFalling) && native<bool>(Fact::IsFalling, person);
+    if (isDown) tries_ = 0;
+    else tries_++ & 1 ? knockOver(person) : goLimp(person, 10000, 60000);
+    next_ = ms + (isDown ? 150 : 400);
+}
+
 void Carried::keep(Handle person, const Vec& to, uint64_t ms) {
-    if (ms >= next_) {
-        const bool isDown = known(Fact::IsFalling) && native<bool>(Fact::IsFalling, person);
-        if (isDown) tries_ = 0;
-        else tries_++ & 1 ? knockOver(person) : goLimp(person, 10000, 60000);
-        next_ = ms + (isDown ? 150 : 400);
-    }
+    limp(person, ms);
     const Vec now = placeOf(person), d = to - now;
     if (d.size() < 2) farSince_ = 0;
     else if (!farSince_) farSince_ = ms, from_ = d.size();
@@ -128,7 +131,9 @@ void Carried::keep(Handle person, const Vec& to, uint64_t ms) {
     }
 }
 
-void Carried::end(Handle person) { goLimp(person, 1500, 8000); }
+void Carried::end(Handle person) {
+    if (exists(person)) goLimp(person, 1500, 8000);
+}
 
 static Handle waiting_[8];
 

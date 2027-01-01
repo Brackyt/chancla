@@ -19,8 +19,7 @@ constexpr int dishes = 2, balls = 8, pieces = dishes + balls;
 Handle piece[pieces], car;
 int have, asked;
 bool hides, wasFlying;
-Handle beamed[6];
-int beamedCount;
+constinit Floating<12> beamed = {};
 
 void came(Handle h, int tag) {
     if (!h) return void(ufo = 0);
@@ -38,7 +37,7 @@ void takeOff() {
     }
     if (exists(car) && hides) native(Fact::AlphaEnd, car), native(Fact::Visible, car, true);
     if (car && !wasFlying) flying = 0;
-    car = {}, have = asked = 0, hides = false, beamedCount = 0;
+    car = {}, have = asked = 0, hides = false, beamed.end();
 }
 
 void build(const Now& n) {
@@ -87,14 +86,8 @@ void beam(const Now& n) {
         });
         for (int i = 0; i < found; i++) {
             const Handle h = handleOf(near[i].thing);
-            bool isNew = true;
-            for (int k = 0; k < beamedCount; k++) isNew = isNew && beamed[k] != h;
-            if (isNew) {
-                if (kind == Kind::Person) knockOver(h);
-                native(Fact::Wake, h);
-                if (beamedCount == size(beamed)) beamedCount = 0;
-                beamed[beamedCount++] = h;
-            }
+            if (!h) continue;
+            beamed.hold(h, kind == Kind::Person, n.ms);
             const float below = from.z - 4 - near[i].place.z;
             const Vec in = (Vec{from.x, from.y, 0} - Vec{near[i].place.x, near[i].place.y, 0}) * 1.5f;
             setVelocity(h, Vec{in.x + n.velocity.x, in.y + n.velocity.y, clamp(below * 1.2f, -6, 9) + n.velocity.z});
@@ -119,6 +112,7 @@ void frame(const Now& n) {
         native(Fact::LightNow, n.carThing.world({cosine(a) * 3, sine(a) * 3, -0.4f}), colours[i][0], colours[i][1], colours[i][2], 6.0f, 12.0f);
     }
     if (ufoBeam && (pad::held() & button::l3)) beam(n);
+    beamed.sweep(n.ms);
 }
 
 }

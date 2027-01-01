@@ -108,12 +108,59 @@ Handle rideOf(Handle person); // what they sit in. Nothing for all others
 // Somebody who is carried: they hang limp all the way, as on their feet they would not care for a speed.
 class Carried {
 public:
-    void keep(Handle person, const Vec& to, uint64_t ms);
+    void limp(Handle person, uint64_t ms);
+    void keep(Handle person, const Vec& to, uint64_t ms); // and helped along when they stay behind
     static void end(Handle person); // they get up when they lie still
 private:
     uint64_t next_ = 0, farSince_ = 0;
     float from_ = 0;
     int tries_ = 0;
+};
+// Everything that something pulls at, for as long as it does.
+template <int most> class Floating {
+public:
+    // In each frame in which it is pulled at. Nobody gets up meanwhile, and what slept is awake. true: it is new
+    bool hold(Handle h, bool isSomebody, uint64_t ms) {
+        int i = 0;
+        while (i < count_ && one_[i].who != h) i++;
+        const bool isNew = i == count_;
+        if (isNew) {
+            if (count_ == most) letGo(i = 0);
+            one_[i = count_++] = {h, isSomebody, ms, {}};
+            native(Fact::Wake, h);
+        }
+        one_[i].seenAt = ms;
+        if (isSomebody) one_[i].carried.limp(h, ms);
+        return isNew;
+    }
+    // Whoever is no longer pulled at may get up again.
+    void sweep(uint64_t ms) {
+        for (int i = 0; i < count_; i++)
+            if (ms - one_[i].seenAt > 500) letGo(i--);
+    }
+    template <class Each> void end(Each each) {
+        while (count_) {
+            const Handle h = one_[0].who;
+            letGo(0);
+            if (exists(h)) each(h);
+        }
+    }
+    void end() { end([](Handle) {}); }
+    bool isEmpty() const { return !count_; }
+
+private:
+    void letGo(int i) {
+        if (one_[i].isSomebody) Carried::end(one_[i].who);
+        one_[i] = one_[--count_];
+    }
+    struct One {
+        Handle who;
+        bool isSomebody;
+        uint64_t seenAt;
+        Carried carried;
+    };
+    One one_[most] = {};
+    int count_ = 0;
 };
 inline void keep(Handle h) { native(Fact::KeepEntity, h, true, true); }
 // Turning something sets its speed to 0, so this gives it back.

@@ -23,6 +23,7 @@ struct Caught {
     uint32_t id;
     bool isPerson, isUp;
     uint64_t since, thrownAt;
+    Carried carried;
 };
 constinit Caught caught[mostCaught] = {};
 constinit Made<mostRubbish> funnel = {};
@@ -109,10 +110,14 @@ void look(const Now& n) {
         for (int i = 0; i < found && count < mostCaught; i++) {
             const Handle h = handleOf(near[i].thing);
             if (!h || (isPerson && native<Handle>(Fact::CarOf, h, false))) continue;
-            isPerson ? knockOver(h) : void(native(Fact::Wake, h));
-            caught[count++] = {h, near[i].thing.id(), isPerson, false, n.ms, 0};
+            if (!isPerson) native(Fact::Wake, h);
+            caught[count++] = {h, near[i].thing.id(), isPerson, false, n.ms, 0, {}};
         }
     }
+}
+
+void letGo(const Caught& c) {
+    if (c.isPerson && !c.thrownAt) Carried::end(c.who);
 }
 
 // Round it, closer and up. At the top they are thrown out.
@@ -124,22 +129,22 @@ void pull(const Now& n) {
         const Vec d = exists(c.who) ? placeOf(c.who) - foot : Vec{1000, 0, 0};
         const float far = most(d.flat(), 0.1f), height = d.z;
         if (far > reach * 1.6f || (c.thrownAt && n.ms - c.thrownAt > 3500) || (c.who == n.car && !tornadoMe)) {
-            caught[i--] = caught[--count];
+            letGo(c), caught[i--] = caught[--count];
             continue;
         }
         if (c.thrownAt) continue;
+        if (c.isPerson) c.carried.limp(c.who, n.ms);
         const Vec out = Vec{d.x, d.y, 0} * (1 / far), round = {-out.y, out.x, 0};
         c.isUp = height > 4;
         flying += c.isUp;
         if (height > top || n.ms - c.since > 16000) {
-            c.thrownAt = n.ms;
+            letGo(c), c.thrownAt = n.ms;
             setVelocity(c.who, (round * (24 + 14 * chance()) + out * 14 + Vec{0, 0, 7}) * force);
             continue;
         }
         const float near = clamp(1 - far / reach, 0, 1), up = far < 15 ? 4 + 8 * near : 1.3f;
         const Vec want = (round * (7 + 17 * near) - out * clamp((far - wideAt(height) - 2) * 0.9f, -9, 11) + Vec{0, 0, up}) * force;
-        // Somebody on their feet does not care for a speed.
-        if (c.isPerson && !c.isUp && n.ms - c.since > 900) c.since = n.ms, knockOver(c.who);
+        if (c.isPerson && !c.isUp) c.since = n.ms;
         // What goes round flies outwards, and everything falls: both are taken back here.
         const Vec v = velocityOf(c.who);
         const float turning = v.dot(round), held = far < 25 ? least(turning * turning / most(far, 3.0f), 160.0f) : 0;
@@ -151,6 +156,7 @@ void pull(const Now& n) {
 
 bool end() {
     if (isThere) report("tornado: things that show it: ", "", funnel.count);
+    for (int i = 0; i < count; i++) letGo(caught[i]);
     isThere = false, count = ordered = 0, flashAt = 0;
     maker::cancel(came);
     sky(false);

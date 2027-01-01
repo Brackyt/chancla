@@ -335,10 +335,7 @@ public:
             for (int i = 0; i < found; i++) {
                 const Handle h = handleOf(near[i].thing);
                 if (!h || cast::isOurs(h)) continue;
-                if (isNew(h)) {
-                    if (kind == Kind::Person) knockOver(h);
-                    native(Fact::Wake, h);
-                }
+                known_.hold(h, kind == Kind::Person, n.ms);
                 const Vec d = middle - near[i].place, in = d.unit(), round = Vec{-in.y, in.x, 0.15f};
                 const float far = d.size(), pull = far < rest ? -3 : clamp(7 + (reach - far) * 0.35f, 7, 26);
                 setVelocity(h, in * pull + round * (mode_ == 1 ? 9.0f : 3.0f) + (mode_ == 2 ? n.velocity : Vec{}));
@@ -346,38 +343,28 @@ public:
                 held += far < rest * 3;
             }
         }
+        known_.sweep(n.ms);
         if (held) showScore(mode_ == 1 ? "Black hole" : "Magnet", static_cast<float>(held), "");
     }
     // It gives everything back at once.
     void end() {
         if (!mode_) return;
-        for (int i = 0; i < size(known_); i++) {
-            const Handle h = known_[i];
-            known_[i] = {};
-            if (!exists(h)) continue;
-            const Vec away = (placeOf(h) - at_).unit();
-            if (mode_ == 1) setVelocity(h, away * 26 + Vec{0, 0, 6});
-        }
-        mode_ = 0, next_ = 0;
+        known_.end([&](Handle h) {
+            if (mode_ == 1) setVelocity(h, (placeOf(h) - at_).unit() * 26 + Vec{0, 0, 6});
+        });
+        mode_ = 0;
     }
     bool isOn() const { return mode_ != 0; }
 
 private:
-    bool isNew(Handle h) {
-        for (const Handle& k : known_)
-            if (k == h) return false;
-        known_[next_] = h, next_ = (next_ + 1) % size(known_);
-        return true;
-    }
-    int mode_ = 0, next_ = 0;
+    int mode_ = 0;
     Vec at_;
-    Handle known_[40] = {};
+    Floating<40> known_;
 };
 constinit Hole pulls = {};
 
 // ---------------------------------------------------------------- no weight
-Handle light[40];
-int lightNext;
+constinit Floating<40> light = {};
 void drift(const Now& n) {
     static Near near[14];
     static constexpr Kind kinds[] = {Kind::Car, Kind::Person};
@@ -386,14 +373,7 @@ void drift(const Now& n) {
         for (int i = 0; i < found; i++) {
             const Handle h = handleOf(near[i].thing);
             if (!h || cast::isOurs(h)) continue;
-            bool isNew = true;
-            for (const Handle& l : light) isNew = isNew && l != h;
-            if (isNew) {
-                if (kind == Kind::Person) knockOver(h);
-                native(Fact::Wake, h);
-                light[lightNext] = h, lightNext = (lightNext + 1) % size(light);
-                native(Fact::SetSpin, h, Vec{chance() - 0.5f, chance() - 0.5f, chance() - 0.5f});
-            }
+            if (light.hold(h, kind == Kind::Person, n.ms)) native(Fact::SetSpin, h, Vec{chance() - 0.5f, chance() - 0.5f, chance() - 0.5f});
             const Vec v = velocityOf(h);
             const float height = native<float>(Fact::HeightAbove, h, false), rise = height < 5 ? 1.3f : height > 9 ? -0.5f : 0.2f;
             setVelocity(h, {v.x * 0.995f, v.y * 0.995f, mix(v.z, rise, 0.08f) + gravity * n.gameSeconds});
@@ -454,12 +434,13 @@ void sweepSome(const Now& n) {
     if (n.ms > sweepUntil || sweep != goes) sweep = none;
 }
 
-bool isOn() { return zombies || riot || mob.isOn() || hole || pulls.isOn() || floating || animalRain || beastsHere.count || sweep; }
+bool isOn() { return zombies || riot || mob.isOn() || hole || pulls.isOn() || floating || !light.isEmpty() || animalRain || beastsHere.count || sweep; }
 
 void frame(const Now& n) {
     if (zombies || riot || mob.isOn()) mob.frame(n);
     if (hole || pulls.isOn()) pulls.frame(n);
     if (floating) drift(n);
+    light.sweep(n.ms);
     if (animalRain && n.ms > beastAt && maker::waiting() == 0) {
         beastAt = n.ms + 900;
         maker::add({.kind = Kind::Person, .model = beasts[static_cast<int>(chance() * (size(beasts) - 0.01f))], .place = n.place + Vec{0, 0, 30}, .heading = chance() * 6, .done = fell});
@@ -471,7 +452,7 @@ void frame(const Now& n) {
 bool stop() {
     zombies = riot = hole = floating = animalRain = 0, sweep = none;
     maker::cancel(fell);
-    pulls.end();
+    pulls.end(), light.end();
     const bool isDone = beastsHere.clear();
     return mob.end() && isDone;
 }
