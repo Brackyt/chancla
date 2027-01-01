@@ -118,6 +118,73 @@ def loader(line, count=[0]):
     line.close()
 
 
+def manager(line):
+    """A pretended PS5 Payload Manager. It answers as PAYLOAD_API.md of the real one says."""
+    line.settimeout(5)
+    got = b""
+    while b"\r\n\r\n" not in got:
+        got += line.recv(4096) or b"\r\n\r\n"
+    first, _, body = got.partition(b"\r\n\r\n")
+    method, path = first.decode().split()[:2]
+    length = int(next(r for r in first.decode().lower().split("\r\n") if r.startswith("content-length")).split(":")[1])
+    how = (folder / "how").read_text() if (folder / "how").exists() else "good"
+    status, text = "200 OK", '{"ok":true}'
+    if path == "/list_payloads":
+        text = (folder / "has").read_text() if (folder / "has").exists() else '{"items": [], "usb": []}'
+    elif path == "/history_list":
+        text = '{"history":[\n  "' + how + '",\n  "/data/pldmgr/payloads/local/chancla/Chancla.elf"\n]}\n'
+    elif how == "old":
+        status, text = "404 Not Found", "Not found"
+    elif path == "/api/v1/info":
+        text = '{"ok":true,"version":"0.6.7","api":1,"enabled":' + ("false" if how == "off" else "true") + "}"
+    elif method == "POST" and b"X-PLDMGR-Request: 1" not in first:
+        status = "403 Forbidden"
+    elif path.startswith("/api/v1/update?slot=repo%2Fchancla%401a2b3c4d"):
+        if how == "busy":
+            status, text = "409 Conflict", '{"ok":false,"error":"busy","message":"Another install"}'
+        else:
+            text = '{"ok":true,"updated":true,"slot":"repo/chancla@1a2b3c4d","previous_version":"v1.1.0","version":"' + ("v1.1.0" if how == "behind" else "v1.3.0") + '"}'
+    elif path.startswith("/manage:upload"):
+        if how == "full":
+            status, text, length = "500 Internal Server Error", "Failed", 0
+        while len(body) < length:
+            body += line.recv(1 << 16)
+        (folder / "stored").write_bytes(path.encode() + b"\n" + body)
+        text = "OK"
+    line.sendall(f"HTTP/1.1 {status}\r\nConnection: close\r\nContent-Length: {len(text)}\r\n\r\n{text}".encode())
+    line.close()
+
+
+def names():
+    """A name server as it can be: another name first, then the address. And some that are no use."""
+    door = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    door.bind(("127.0.0.1", 0))
+
+    def run():
+        while True:
+            text, who = door.recvfrom(1500)
+            asked, at = text[12:], 0
+            labels = []
+            while asked[at]:
+                labels.append(asked[at + 1:at + 1 + asked[at]].decode())
+                at += 1 + asked[at]
+            name, question = ".".join(labels), asked[:at + 5]
+            start = text[:2] + b"\x81\x80\0\1\0\2\0\0\0\0" + question
+            other = b"\xc0\x0c\0\5\0\1\0\0\0\x3c\0\6\3abc\xc0\x0c"
+            good = start + other + b"\3abc\xc0\x0c\0\1\0\1\0\0\0\x3c\0\4" + bytes([140, 82, 121, 4])
+            if name == "github.com":
+                door.sendto(b"\0\0" + good[2:], who)  # somebody else's
+                door.sendto(good, who)
+            elif name == "cut.test":
+                door.sendto(good[:-3], who)
+            elif name == "loop.test":
+                door.sendto(start[:-len(question)] + b"\x3f" * 40, who)
+            elif name == "none.test":
+                door.sendto(text[:2] + b"\x81\x83\0\1\0\0\0\0\0\0" + question, who)
+    threading.Thread(target=run, daemon=True).start()
+    return door.getsockname()[1]
+
+
 def listen(what):
     door = socket.create_server(("127.0.0.1", 0))
 
@@ -128,7 +195,7 @@ def listen(what):
     return door.getsockname()[1]
 
 
-ports = f"{listen(serve)} {listen(loader)}\n"
+ports = f"{listen(serve)} {listen(loader)} {listen(manager)} {names()}\n"
 (folder / "ports.new").write_text(ports)
 (folder / "ports.new").rename(folder / "ports")
 time.sleep(float(sys.argv[2]) if len(sys.argv) > 2 else 90)

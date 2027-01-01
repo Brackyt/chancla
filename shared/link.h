@@ -41,6 +41,13 @@ enum class Update : uint32_t {
     Starting, // the new one was started, and will ask this one to leave
     Failed,   // and this one stays
 };
+// Where the file is that was started, as an update has to change it there too.
+enum class Origin : uint32_t {
+    Unknown,
+    Manager, // PS5 Payload Manager keeps it, and can put the new one in its place
+    Folder,  // of this console or a drive, where another program took it from
+    Device,  // sent from a computer or a phone
+};
 enum class UpdateWish : uint32_t { None, Look, Get }; // by the menu, and the loader takes it away
 enum class Trouble : uint32_t {
     None,
@@ -53,6 +60,7 @@ enum class Trouble : uint32_t {
     Damaged,   // not the file that was released
     NoLoader,  // nobody on this console takes the file
     NotStarted,
+    NotStored, // in the place that the file came from. Nothing else is wrong then
 };
 
 struct LogLine {
@@ -110,6 +118,7 @@ struct Link {
     uint32_t updatePart;   // of Getting, in percent
     char updateVersion[16]; // of the newer one
     UpdateWish updateWish;
+    Origin updateOrigin;
 
     uint32_t savedTurn; // odd while it is being changed, 2 more after each change
     Saved saved;

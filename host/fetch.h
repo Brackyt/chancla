@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include <atomic>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,10 +22,16 @@ struct Wanted {
     int patience = 0;     // in ms, for all of it
 };
 
+struct Source {
+    Origin origin = Origin::Unknown;
+    std::vector<std::string> files; // for the manager: its path for the file. Else: copies of it that were found
+};
+
 struct Fetched {
     Trouble trouble = Trouble::None;
     std::string detail; // for the log
-    std::vector<uint8_t> body;
+    std::vector<uint8_t> body = {};
+    Source source = {}; // of a search
 };
 
 // Who is trusted, and a way for tests: with a port, every name is looked for on this computer, there.
@@ -42,6 +49,13 @@ struct Progress {
 };
 
 Fetched fetch(const Wanted& wanted, const Trust& trust, Progress& progress);
+
+// Asks a web server on this console itself, without TLS. Nothing leaves the console.
+struct Said {
+    int status = 0; // 0: no answer
+    std::string body, detail;
+};
+Said askHere(uint16_t port, const char* method, const std::string& path, const std::vector<uint8_t>* body, int patience, Progress& progress);
 
 // Gives a file to the program of this console that starts such files. What it says when it does not like it, or why it could
 // not be given.

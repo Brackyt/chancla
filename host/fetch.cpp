@@ -21,6 +21,8 @@
 #include <mbedtls/ssl.h>
 #include <psa/crypto.h>
 
+#include "names.h"
+
 namespace chancla {
 
 // Text with one certificate after another. One that cannot be read is left out, the others stay.
@@ -136,13 +138,23 @@ std::optional<Address> split(const std::string& url) {
     return a;
 }
 
+struct Stream {
+    virtual ~Stream() = default;
+    virtual int read(uint8_t* to, size_t size) = 0; // 0: properly over. Less than 0: broken off
+};
+struct Plain final : Stream {
+    explicit Plain(Line& line) : line_(line) {}
+    int read(uint8_t* to, size_t size) override { return static_cast<int>(line_.take(to, size, INT32_MAX)); }
+    Line& line_;
+};
+
 // Mbed TLS with one connection. What it was given is given back in the end, whatever happened.
-class Safe {
+class Safe final : public Stream {
 public:
     Safe() {
         mbedtls_ssl_init(&ssl_), mbedtls_ssl_config_init(&how_), mbedtls_x509_crt_init(&roots_);
     }
-    ~Safe() {
+    ~Safe() override {
         mbedtls_ssl_free(&ssl_), mbedtls_ssl_config_free(&how_), mbedtls_x509_crt_free(&roots_);
     }
     Safe(const Safe&) = delete;
@@ -174,8 +186,7 @@ public:
         }
         return true;
     }
-    // 0: properly over. Less than 0: broken off.
-    int read(uint8_t* to, size_t size) {
+    int read(uint8_t* to, size_t size) override {
         for (;;) {
             const int n = mbedtls_ssl_read(&ssl_, to, size);
             if (n == MBEDTLS_ERR_SSL_WANT_READ || n == MBEDTLS_ERR_SSL_WANT_WRITE || n == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET) continue;
@@ -217,7 +228,7 @@ std::optional<size_t> numberIn(const std::string& s, int base) {
 // The answer as it comes in: the head, and then the body, in one of the three ways in which its length can be told.
 class Reply {
 public:
-    explicit Reply(Safe& from) : from_(from) {}
+    explicit Reply(Stream& from) : from_(from) {}
     int status = 0;
     std::string movedTo;
     std::optional<size_t> length;
@@ -302,20 +313,20 @@ private:
         }
         return true;
     }
-    Safe& from_;
+    Stream& from_;
     uint8_t room_[8192];
     size_t at_ = 0, have_ = 0;
     bool isOver_ = false;
 };
 
-Maybe find(const std::string& host, const Trust& trust, in_addr& address) {
+Maybe find(const std::string& host, const Trust& trust, in_addr& address, const Progress& progress) {
     if (trust.testPort) return address.s_addr = htonl(INADDR_LOOPBACK), std::nullopt;
     addrinfo how = {}, *found = nullptr;
     how.ai_family = AF_INET, how.ai_socktype = SOCK_STREAM;
     const int e = getaddrinfo(host.c_str(), nullptr, &how, &found);
-    if (e != 0 || !found) return Failure{Trouble::NoNetwork, host + ": not found, " + number(e)};
-    std::memcpy(&address, &reinterpret_cast<const sockaddr_in*>(found->ai_addr)->sin_addr, sizeof address);
-    freeaddrinfo(found);
+    if (e == 0 && found) std::memcpy(&address, &reinterpret_cast<const sockaddr_in*>(found->ai_addr)->sin_addr, sizeof address);
+    else if (!askServers(host, configuredServers(), address, progress.stop)) return Failure{Trouble::NoNetwork, host + ": not found, " + number(e)};
+    if (found) freeaddrinfo(found);
     // A console whose updates are blocked often gets such an answer for a name that is on a list.
     if (const uint32_t a = ntohl(address.s_addr); a == 0 || a >> 24 == 127) return Failure{Trouble::NoNetwork, host + ": blocked by the DNS"};
     return std::nullopt;
@@ -323,7 +334,7 @@ Maybe find(const std::string& host, const Trust& trust, in_addr& address) {
 
 Maybe once(const Address& a, const Wanted& wanted, const Trust& trust, uint64_t until, Progress& progress, std::vector<uint8_t>& body, std::string& movedTo) {
     in_addr address = {};
-    if (auto f = find(a.host, trust, address)) return f;
+    if (auto f = find(a.host, trust, address, progress)) return f;
     Line line(until, progress.stop);
     if (!line.open(address, trust.testPort ? trust.testPort : 443)) return Failure{Trouble::NoNetwork, a.host + ": no connection, error " + std::to_string(errno)};
     const auto safe = std::make_unique<Safe>();
@@ -353,6 +364,30 @@ Fetched fetch(const Wanted& wanted, const Trust& trust, Progress& progress) {
         url = movedTo[0] == '/' ? "https://" + address->host + movedTo : movedTo;
     }
     return {Trouble::Refused, "sent from one place to the next", {}};
+}
+
+Said askHere(uint16_t port, const char* method, const std::string& path, const std::vector<uint8_t>* body, int patience, Progress& progress) {
+    constexpr size_t most = 1 << 20;
+    Line line(clockMs() + static_cast<uint64_t>(patience), progress.stop);
+    if (!line.open({htonl(INADDR_LOOPBACK)}, port)) return {0, "", "no connection, error " + std::to_string(errno)};
+    const std::string head = std::string(method) + " " + path + " HTTP/1.1\r\nHost: 127.0.0.1:" + std::to_string(port) + "\r\nUser-Agent: Chancla\r\nX-PLDMGR-Request: 1\r\nContent-Length: " + std::to_string(body ? body->size() : 0) + "\r\nConnection: close\r\n\r\n";
+    const auto give = [&](const void* from, size_t size) {
+        for (size_t at = 0; at < size;) {
+            const ssize_t sent = line.give(static_cast<const uint8_t*>(from) + at, size - at);
+            if (sent <= 0) return false;
+            at += static_cast<size_t>(sent);
+        }
+        return true;
+    };
+    // Who refuses may do so before all of it was sent, so there can be an answer although the sending broke.
+    const bool isSent = give(head.data(), head.size()) && (!body || give(body->data(), body->size()));
+    Plain plain(line);
+    const auto reply = std::make_unique<Reply>(plain);
+    if (const auto f = reply->head()) return {0, "", (isSent ? "" : "not all of it was taken, ") + f->detail};
+    std::vector<uint8_t> text;
+    std::atomic<int> part;
+    if (const auto f = reply->body(text, most, part)) return {0, "", f->detail};
+    return {reply->status, {text.begin(), text.end()}, ""};
 }
 
 Fetched giveToLoader(const std::vector<uint8_t>& file, uint16_t port, Progress& progress) {
