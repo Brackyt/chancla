@@ -26,6 +26,7 @@ Handle watched;
 Vec watchFrom;
 uint64_t watchUntil;
 float watchAbove;
+uint64_t filmUntil; // somebody else leads it
 
 bool wantsOwn() { return camera != Own || watched; }
 
@@ -126,12 +127,14 @@ void lensFrame(const Now& n) {
     if (!native<bool>(Fact::CamShaking)) native(Fact::CamShake, joaat("hand_shake"), static_cast<float>(shake) / 25);
 }
 
-bool isOn() { return wantsOwn() || number || shake || isShaking || joltUntil; }
+bool isOn() { return filmUntil || wantsOwn() || number || shake || isShaking || joltUntil; }
 
 void frame(const Now& n) {
     lensFrame(n);
     if (watched && (n.ms > watchUntil || !exists(watched))) watched = {};
     const bool isBad = n.isDead || n.inScene;
+    if (filmUntil && n.ms < filmUntil && !isBad) return;
+    filmUntil = 0;
     if (isBad && camera != Own) camera = Own, say("Camera", "the game's again");
     if (!wantsOwn() || isBad) return watched = {}, endCamera();
     if (!number && !begin()) return void(camera = Own);
@@ -170,6 +173,15 @@ void world::jolt(float strength) {
 void world::watch(Handle what, const Vec& from, uint32_t ms, float above) {
     if (camera == Free) return;
     watched = what, watchFrom = from, watchUntil = nowMs() + ms, watchAbove = above;
+}
+void world::film(const Vec& from, const Vec& to, float angle) {
+    if (holdsPlayer) endCamera();
+    if (!number && !begin()) return;
+    eye = from, look = to, filmUntil = nowMs() + 300;
+    aim(angle);
+}
+void world::filmEnd() {
+    if (filmUntil || holdsPlayer) filmUntil = 0, endCamera();
 }
 bool world::isWatching() { return static_cast<bool>(watched); }
 

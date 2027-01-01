@@ -46,6 +46,10 @@ void bowl(), bowlAway();
 extern int flying, flySpeed, flyInverted;
 // ---- ufo.cpp
 extern int ufo, ufoBeam;
+// ---- drone.cpp
+extern int drone, droneView, droneDrops, droneCrash, droneSpeed, droneRange;
+extern const char* const droneViews[2];
+extern const char* const droneLoads[4];
 // ---- meteor.cpp: burning cars from the sky
 extern int meteors, meteorOften, meteorAim;
 extern const char* const meteorOftens[3];
@@ -75,7 +79,7 @@ bool isTaxi(); // on duty
 extern const char* const quickNames[8];
 void quick();
 
-enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling, bestDrift, bestStunt, bestSpeed, bestWave, bestRace, bestTaxi };
+enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling, bestDrift, bestStunt, bestSpeed, bestWave, bestRace, bestTaxi, bestDrone };
 bool isRecord(Record which, float value); // and keeps it
 float recordOf(Record which);
 

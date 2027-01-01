@@ -4090,6 +4090,107 @@ void profileIsTold() {
     CHECK(!r.console.logHas("C1") && !r.console.logHas("C2") && r.console.logHas("profile: told with") == isKnown);
 }
 
+void droneFlies() {
+    for (const bool inCar : {false, true}) {
+        Run r;
+        r.play([&] {
+            const Handle own = inCar ? r.drive() : world().player;
+            const int objects = world().count(4);
+            r.open(), r.to({"Toys", "Drone", "Drone"}), r.frames(5);
+            while (!world().chosenRow().empty()) r.back();
+            r.frames(400);
+            CHECK(world().extra(own).isFrozen && world().calls[Fact::CamMake] == 1 && world().count(4) == objects + 7);
+            const auto eye = [] { const auto& l = world().last[Fact::CamPlace]; V v; std::memcpy(&v, &l[1], 12); return v; };
+            CHECK(r.shows("SIGNAL"));
+            // Up, and forward over some people.
+            world().stick[5] = 255, r.frames(150), world().stick[5] = 0, r.frames(60);
+            CHECK(eye().z > World::ground + 15);
+            world().stick[1] = 0, r.frames(120), world().stick[1] = 128, r.frames(90);
+            const V over = world().place(world().all(4).front());
+            CHECK(over.y > 225 && world().place(own).y < 205);
+            CHECK(world().seenByGame == 0);
+            std::vector<Handle> below;
+            for (int i = 0; i < 4; i++) {
+                below.push_back(r.traffic(over.x + static_cast<float>(i) - 1.5f, over.y + 1));
+                world().sit(world().make(3, 0x3333333333333333, world().place(below.back()), 0, 3), below.back());
+            }
+            const int booms = world().calls[Fact::Explode];
+            r.press(cross), r.frames(200);
+            CHECK(world().calls[Fact::Explode] == booms + 1 && world().last[Fact::Explode][2] == 40 && r.shows("HITS"));
+            // Something under it comes along, and stays where it is let go.
+            r.press(square), r.frames(20), CHECK(r.shows("fly lower to grab"));
+            world().stick[4] = 255, r.frames(100), world().stick[4] = 0, r.frames(60);
+            r.press(square), r.frames(30);
+            world().stick[5] = 255, r.frames(100), world().stick[5] = 0, r.frames(60);
+            CHECK(std::ranges::count_if(below, [](Handle h) { return world().place(h).z > World::ground + 8; }) == 1);
+            CHECK(world().calls[Fact::GoLimp] == 0); // the vehicle, never whoever sits in it
+            r.press(square), r.frames(200);
+            CHECK(std::ranges::count_if(below, [](Handle h) { return world().place(h).z > World::ground + 8; }) == 0);
+            // It does not leave its range.
+            world().stick[1] = 0, world().buttons = l3, r.frames(2500), world().stick[1] = 128, world().buttons = 0, r.frames(30);
+            const V farthest = world().place(world().all(4).front());
+            CHECK(std::hypot(farthest.x - 100, farthest.y - 200) > 500 && std::hypot(farthest.x - 100, farthest.y - 200) < 640);
+            // The menu takes its own buttons, and the drone goes on.
+            r.open(), r.to({"Toys", "Drone"}), r.set("It drops", 2), r.press(cross), r.frames(10);
+            CHECK(world().extra(own).isFrozen);
+            r.find("It drops");
+            while (!world().chosenRow().empty()) r.back();
+            r.frames(30), CHECK(world().extra(own).isFrozen);
+            const int cars = world().count(2);
+            world().buttons = cross, r.frames(300), world().buttons = 0, r.frames(300);
+            CHECK(world().count(2) > cars && world().calls[Fact::CarExplode] > 0);
+            r.press(circle), r.frames(60);
+            CHECK(!world().extra(own).isFrozen && world().calls[Fact::CamDestroy] == world().calls[Fact::CamMake] && world().count(4) == objects);
+            r.frames(700), CHECK(world().count(2) == cars);
+            world().buttons = square, r.frames(3), CHECK(world().seenByGame == square), world().buttons = 0, r.frames(3);
+        });
+        CHECK(r.kept().moreRecords[0] >= 4);
+    }
+    {
+        Run r;
+        r.play([&] {
+            r.open(), r.to({"Camera"}), r.set("Camera", -1), r.frames(60), CHECK(r.me().isFrozen), r.back(); // out of free flight
+            r.to({"Toys", "Drone"}), r.set("View", 1), r.to({"Blow up in a crash"}), r.back(9), r.frames(30);
+            r.go({"Toys", "Drone", "Drone"}), r.back(2), r.back(), r.frames(300);
+            CHECK(r.me().isFrozen && world().calls[Fact::EffectOn] == 1);
+            world().stick[5] = 255, r.frames(80), world().stick[5] = 0, r.frames(20), world().stick[1] = 0, r.frames(100);
+            const int booms = world().calls[Fact::Explode];
+            world().stick[1] = 128, world().stick[4] = 255, r.frames(120), world().stick[4] = 0;
+            CHECK(world().calls[Fact::Explode] == booms + 1 && world().last[Fact::Explode][2] == 40);
+            r.frames(200), CHECK(r.me().isFrozen && world().calls[Fact::CamMake] == 2);
+            world().isInScene = true, r.frames(60), world().isInScene = false, r.frames(60);
+            CHECK(!r.me().isFrozen && world().calls[Fact::CamDestroy] == 2 && world().count(4) == 0 && world().calls[Fact::EffectOff] == 1);
+        });
+    }
+    // Somebody on foot hangs limp all the way, also when the game lets them get up, and when the call does nothing. Without the
+    // game's own drone it is built.
+    for (const bool works : {true, false}) {
+        Run r;
+        world().limpWorks = works, world().noModel = {0x755eadb389142843};
+        r.play([&] {
+            const Handle man = world().make(3, 0x3333333333333333, {100, 203, World::ground + 1}, 0, 3);
+            r.go({"Toys", "Drone", "Drone"}), r.back(2), r.back(), r.frames(100);
+            CHECK(world().count(4) == 11);
+            world().stick[1] = 90, r.frames(30), world().stick[1] = 128, r.frames(60);
+            r.press(square), r.frames(60), CHECK(world().calls[Fact::GoLimp] > 0 && world().extra(man).hasFallen);
+            world().stick[5] = 255, r.frames(60);
+            world().extra(man).hasFallen = false, r.frames(60), CHECK(world().extra(man).hasFallen);
+            world().stick[5] = 0, r.frames(60);
+            CHECK(world().place(man).z > World::ground + 10);
+            const int limp = world().calls[Fact::GoLimp];
+            r.press(square), r.frames(200), CHECK(world().place(man).z < World::ground + 2 && world().calls[Fact::GoLimp] == limp + 1);
+        });
+        CHECK(r.console.logHas("drone: built"));
+    }
+    // Taken out in the middle of it: nothing stays.
+    Run r;
+    r.play([&] {
+        r.open(), r.to({"Toys", "Drone", "Drone"}), r.frames(200);
+        CHECK(r.me().isFrozen);
+    });
+    CHECK(!r.me().isFrozen && world().count(4) == 0);
+}
+
 void meteorCars() {
     Run r;
     r.play([&] {
@@ -4312,6 +4413,7 @@ void pictures() {
             r.back(3), r.frames(30), save("panel-main");
             r.go({"Toys"}), r.back(), r.press(up), r.frames(30), save("panel-search-bar"), r.press(down), r.frames(20);
             r.go({"Toys", "Ramp car", "Ramp car"}), r.find("Angle"), r.frames(60), save("panel-ramp-car"), r.press(up), r.press(up), r.press(cross), r.frames(20);
+            r.go({"Toys", "Drone"}), r.find("It drops"), r.frames(60), save("panel-drone"), r.back(2);
             r.go({"People", "Your people"}), r.find("Come here"), r.frames(60), save("panel-people");
             r.go({"Chaos"}), r.frames(40), save("panel-chaos"), r.back(), r.to({"World and time"}), r.frames(40), save("panel-world"), r.back();
             r.to({"Me", "God mode"}), r.set("Stars", 6), r.frames(200);
@@ -5085,7 +5187,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

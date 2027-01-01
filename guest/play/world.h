@@ -26,6 +26,9 @@ extern const char* const effectNames[15];
 void lookChanged(), effectChanged(), firstPersonChanged();
 // A camera for a toy that wants to show something. Goes back by itself.
 void watch(Handle what, const Vec& from, uint32_t ms, float above = 0); // above: where it looks, seen from the middle
+// The same for a toy that leads the camera itself, in each frame. Without it for a moment, the game's own comes back.
+// filmEnd: at once, and free flight ends too.
+void film(const Vec& from, const Vec& to, float angle), filmEnd();
 bool isWatching();
 // ---- fun.cpp
 extern int fireworks, moneyRain, party, launchPad, carRain;

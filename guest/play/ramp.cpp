@@ -339,22 +339,29 @@ void toys::rampChanged() {
     if (ramp && !powers::now().car) say("Ramp car", "get into any vehicle");
 }
 
+static float& recordAt(int which) {
+    constexpr int first = 16;
+    return which < first ? saved().record[which] : saved().moreRecords[which - first];
+}
 bool toys::isRecord(Record which, float value) {
-    float& best = saved().record[which];
+    float& best = recordAt(which);
     if (value <= best) return false;
     const Saving saving;
     best = value;
     return true;
 }
-float toys::recordOf(Record which) { return saved().record[which]; }
+float toys::recordOf(Record which) { return recordAt(which); }
 void toys::clearRecords() {
     const Saving saving;
     for (float& r : saved().record) r = 0;
+    for (float& r : saved().moreRecords) r = 0;
     say("Records", "start again");
 }
 void toys::tellRamp(int which, Text& out) {
-    static constexpr const char* units[] = {" m", " m", " s", "", " m", "", "", "", " m", " points", " points", " points", " km/h", " waves", " km/h", " dollars"};
-    out.tenths(recordOf(static_cast<Record>(which))) << units[which];
+    static constexpr const char* units[] = {" m", " m", " s", "", " m", "", "", "", " m", " points", " points", " points", " km/h", " waves", " km/h", " dollars", " at once"};
+    const float value = recordOf(static_cast<Record>(which));
+    const bool isMeasured = units[which][0] && (units[which][1] == 'm' || units[which][1] == 's' || units[which][1] == 'k'); // the others are counted
+    (isMeasured ? out.tenths(value) : out << static_cast<int>(value)) << units[which];
 }
 
 }

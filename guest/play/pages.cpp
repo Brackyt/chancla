@@ -156,6 +156,17 @@ constexpr Row flyRows[] = {
 };
 constexpr Page flyPage("Flying car", Icon::Up, flyRows);
 
+constexpr Row droneRows[] = {
+    flip("Drone", Icon::Camera, drone, "Cross drops, Square grabs, Circle brings you back. You stand still meanwhile").needs(with<Fact::CamMake, Fact::CamPlace, Fact::CamTurn, Fact::CamShow, Fact::Freeze, Fact::SetPlace, Fact::Ray, Fact::Surface, Fact::LoadAround>),
+    pick("View", Icon::Eye, droneView, droneViews, ""),
+    dial("Speed", Icon::Bolt, droneSpeed, 20, 200, 10, " km/h", "Hold L3: twice as fast. R2 goes up, L2 down"),
+    dial("Range", Icon::Pin, droneRange, 200, 1500, 100, " m", "How far it flies away from you"),
+    pick("It drops", Icon::Down, droneDrops, droneLoads, "Hold Cross for more. The red light is where it lands").needs(with<Fact::Explode>).under("Bombs"),
+    flip("Blow up in a crash", Icon::Fire, droneCrash, "Fly it into something. A new one comes at once").needs(with<Fact::Explode>),
+    fact("Most at once", Icon::Flag, tellRamp, bestDrone, "People and vehicles with one bomb. Your record"),
+};
+constexpr Page dronePage("Drone", Icon::Camera, droneRows);
+
 constexpr Row meteorRows[] = {
     flip("Meteor cars", Icon::Fire, meteors, "Burning cars fall from the sky").needs(with<Fact::CarMake, Fact::Burn, Fact::Explode>),
     pick("How often", Icon::Clock, meteorOften, meteorOftens, ""),
@@ -764,6 +775,7 @@ constexpr Row toyRows[] = {
     folder("Huge ramp", Icon::Ramp, hugePage, "In front of you, for the longest jump").needs(with<Fact::ThingMake, Fact::ThingQueue, Fact::SetRotation>),
     folder("Looping", Icon::Rewind, loopPage, "In front of you, to drive through").needs(with<Fact::ThingMake, Fact::ThingQueue, Fact::SetRotation>),
     folder("Flying car", Icon::Up, flyPage, "Yours, with the sticks. The UFO is in here too"),
+    folder("Drone", Icon::Camera, dronePage, "Fly it, drop bombs, lift people"),
     folder("Echo", Icon::Ghost, echoPage, "Drive beside solid copies of yourself"),
     flip("Snake", Icon::Chain, tail, "Every vehicle you touch follows on your way. Do not bite your tail").needs(with<Fact::SetVelocity, Fact::SetRotation>),
     flip("Part the traffic", Icon::Split, parting, "The cars ahead slide out of your way, like the Red Sea").needs(with<Fact::SetVelocity>),
