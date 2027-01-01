@@ -34,4 +34,13 @@ Settings, Help and problems, Last problems keeps the last ten, also after a rest
 | **T1** | took too long in a frame again and again, switched off | report it |
 | **T2** | no ground found at the end of a trip, back again | where to? |
 | **H1** | full health is not known | report it |
+| **U1** | Updates: no connection to GitHub | is the console online, and does its DNS let github.com through? |
+| **U2** | the certificate of who answered is not good. Nothing was taken | report it, with the log |
+| **U3** | the same, only because the date of the console is wrong | set the date |
+| **U4** | GitHub answered something else than the file | try later |
+| **U5** | the download broke off or took too long | try again |
+| **U6** | the list of versions makes no sense | try later, then report it |
+| **U7** | what came is not the released file: its checksum is another one. It was thrown away | try again, then report it |
+| **U8** | nothing on the console takes files at port 9021. The update is kept, press again when your ELF loader runs | |
+| **U9** | the new version was started and did not come within 30 s, or the ELF loader refused it. The old one stays | report it, with the log |
 | **N1** | not in this game version, or not right now (such as a vehicle row on foot) | |

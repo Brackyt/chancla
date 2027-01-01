@@ -5,7 +5,7 @@ namespace chancla {
 
 inline constexpr char folder[] = "/data/chancla";
 
-class Ps5 final : public Console {
+class Ps5 : public Console {
 public:
     explicit Ps5(const char* logName);
     ~Ps5() override;
@@ -30,6 +30,9 @@ public:
     size_t readSaved(void* to, size_t size) override;
     bool writeSaved(const void* from, size_t size) override;
     void putSavedAside() override;
+    std::vector<uint8_t> readFile(const char* name, size_t most) override;
+    bool writeFile(const char* name, const void* from, size_t size) override;
+    void removeFile(const char* name) override;
     bool wantsLeave() override;
     void forgetLeave() override;
     uint64_t nowMs() override;

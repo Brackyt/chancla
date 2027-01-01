@@ -52,7 +52,10 @@ void Session::say(const std::string& text) {
 
 Outcome Session::run() {
     constexpr int patience = 3 * minute;
+    updater_.remember();
+    bool isAlone = true;
     if (!console_.takeLock()) {
+        isAlone = false;
         // An older build is at work. It undoes everything itself and makes room, without a restart of the game.
         console_.notify("Chancla: replacing the build that is running. Stay in the game.");
         console_.askLeave();
@@ -71,6 +74,9 @@ Outcome Session::run() {
         say("This file is damaged. Nothing was changed.");
         return Outcome::NotPlaced;
     }
+    if (!isAlone) updater_.isWanted();
+    else if (updater_.handOver()) return Outcome::HandedOver;
+    updater_.begins();
     // A game can close while it starts and come back. That is no reason to be sent again.
     for (;;) {
         if (const auto end = waitForGame()) return *end;
@@ -79,6 +85,7 @@ Outcome Session::run() {
         if (*end != Outcome::GameClosed) return *end;
         console_.log("the game closed before story mode, waiting for the next start");
     }
+    updater_.goesIn();
     if (const auto end = place()) return *end;
     if (const auto end = climb()) return *end;
     return watch();
@@ -605,9 +612,11 @@ void Session::noteEnd() {
 
 Outcome Session::watch() {
     constexpr int poll = 50, numbersEvery = 10 * second;
+    updater_.works();
     for (int time = 0;; time += poll) {
         passLog();
         storeSaved(false);
+        updater_.turn(link());
         if (!isAlive()) return noteEnd(), Outcome::GameClosed;
         if (time && time % numbersEvery == 0 && (time <= minute || time % (10 * minute) == 0)) logNumbers();
         if (console_.wantsLeave() || get(link().askedLeave)) return leave(Outcome::Left);

@@ -315,13 +315,31 @@ size_t Ps5::readSaved(void* to, size_t size) {
 }
 
 // Into a new file first, so that there is always a whole one.
-bool Ps5::writeSaved(const void* from, size_t size) {
-    const std::string next = path("settings.new"), name = path(savedName);
+static bool writeWhole(const std::string& next, const std::string& name, const void* from, size_t size) {
     const int file = open(next.c_str(), O_CREAT | O_TRUNC | O_WRONLY, 0666);
     if (file < 0) return false;
-    const bool isWhole = ::write(file, from, size) == static_cast<ssize_t>(size) && fsync(file) == 0;
+    bool isWhole = true;
+    for (size_t at = 0; isWhole && at < size;) {
+        const ssize_t n = ::write(file, static_cast<const char*>(from) + at, size - at);
+        n > 0 ? void(at += static_cast<size_t>(n)) : void(isWhole = false);
+    }
+    isWhole = fsync(file) == 0 && isWhole;
     close(file);
-    return isWhole && rename(next.c_str(), name.c_str()) == 0;
+    if (isWhole && rename(next.c_str(), name.c_str()) == 0) return true;
+    unlink(next.c_str());
+    return false;
+}
+bool Ps5::writeSaved(const void* from, size_t size) { return writeWhole(path("settings.new"), path(savedName), from, size); }
+bool Ps5::writeFile(const char* name, const void* from, size_t size) { return writeWhole(path(name) + ".new", path(name), from, size); }
+void Ps5::removeFile(const char* name) { unlink(path(name).c_str()); }
+std::vector<uint8_t> Ps5::readFile(const char* name, size_t most) {
+    std::vector<uint8_t> all;
+    const int file = open(path(name).c_str(), O_RDONLY);
+    if (file < 0) return all;
+    static uint8_t piece[1 << 16];
+    for (ssize_t got; all.size() < most && (got = ::read(file, piece, std::min(sizeof piece, most - all.size()))) > 0;) all.insert(all.end(), piece, piece + got);
+    close(file);
+    return all;
 }
 
 void Ps5::putSavedAside() {

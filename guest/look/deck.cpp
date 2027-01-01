@@ -15,16 +15,6 @@ struct Card {
     float left() const { return x - w / 2; }
 };
 
-template <uint32_t n> void shout(char (&out)[n], const char* text) {
-    Text t(out);
-    bool isAccent = false; // the small ones of these are 0x20 above the large ones
-    for (text = tr(text); *text; text++) {
-        const auto c = static_cast<uint8_t>(*text);
-        t << (isAccent && c >= 0xa0 && c != 0xb7 && c != 0xbf ? static_cast<char>(c - 0x20) : upper(*text));
-        isAccent = c == 0xc3;
-    }
-}
-
 // Where the chosen card stands: with few cards the row is in the middle, with many it runs through below.
 float middleOf(float glide, int count) {
     constexpr float around = 3;

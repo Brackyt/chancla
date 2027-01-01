@@ -864,6 +864,21 @@ constexpr Row helpRows[] = {
 };
 constexpr Page helpPage("Help and problems", Icon::Flag, helpRows);
 
+int looksForUpdates = 1; // the file keeps that it is off, so that it is on for everybody at first
+void updateChanged() {
+    const Saving saving;
+    saved().isUpdateLookOff = !looksForUpdates;
+}
+constexpr Row updateRows[] = {
+    act("Update now", Icon::Down, update::get, "Gets it from GitHub, checks it and changes over. The game goes on").reads(update::tellPart).when(update::isThere, "There is nothing newer that we know of. Look for it first"),
+    act("Look for an update", Icon::Search, update::look, "Asks GitHub which version is the newest"),
+    fact("Newest version", Icon::Star, update::tellNewest),
+    fact("Your version", Icon::Slipper, [](int, Text& out) { out << link().build; }),
+    fact("You started it from", Icon::Folder, update::tellOrigin, 0, "An update replaces your file. Only one on another device you replace yourself"),
+    flip("Look at every start", Icon::Globe, looksForUpdates, "Asks GitHub once, a few seconds after the menu is ready").then(updateChanged),
+};
+constexpr Page updatePage("Updates", Icon::Down, updateRows);
+
 constexpr Row settingRows[] = {
     pick("Look", Icon::Eye, opt(option::layout), layoutNames, "List: cards below each other. Deck: cards at the bottom. Classic: a panel").then(saveNow),
     pick("Colour", Icon::Paint, opt(option::accent), accentNames, "Of the menu").then(saveNow),
@@ -874,6 +889,7 @@ constexpr Row settingRows[] = {
     flip("Counters", Icon::Flag, opt(option::scores), "Numbers of the toys on the screen").then(saveNow),
     flip("Keep my switches", Icon::Key, opt(option::keepOn), "God mode, stars, run and jump, car power, ammo, ramp, rewind").then(saveNow),
     act("Everything off", Icon::Box, allOff, "Every switch. Your people and your things go too"),
+    folder("Updates", Icon::Down, updatePage, "Whether there is a newer version, and how to get it").reads(update::tell),
     folder("Help and problems", Icon::Flag, helpPage, "The buttons explained, what went wrong, version"),
 };
 constexpr Page settingPage("Settings", Icon::Gear, settingRows);
@@ -939,6 +955,7 @@ static void setUpWheel() {
 }
 
 void option::setUp() {
+    looksForUpdates = !saved().isUpdateLookOff;
     cars::setUpTuning();
     setUpWheel();
     static constexpr int quickOptions[] = {quickUp, quickRight, quickLeft};

@@ -23,7 +23,7 @@ def joaat(b):
 def used():
     """Every text of ours that can be on the screen."""
     texts = {}
-    files = sorted(root.glob("guest/play/*.cpp")) + [root / "guest/ui" / n for n in ("menu.cpp", "problems.cpp", "keyboard.cpp")] + sorted(root.glob("guest/look/*.cpp")) + [root / "guest/ui/look.h"]
+    files = sorted(root.glob("guest/play/*.cpp")) + [root / "guest/ui" / n for n in ("menu.cpp", "problems.cpp", "keyboard.cpp", "updates.cpp")] + sorted(root.glob("guest/look/*.cpp")) + [root / "guest/ui/look.h"]
     for path in files:
         for line in path.read_text().splitlines():
             line = re.sub(r'(?<!:)//.*', "", line)

@@ -59,6 +59,27 @@ struct WheelScene {
     const Seen* place; // all of them, from the top and to the right. Without a name: free
 };
 void paintWheel(const WheelScene& wheel, Sheet& sheet);
+// In capitals, and in the language of the menu.
+template <uint32_t n> void shout(char (&out)[n], const char* text) {
+    Text t(out);
+    bool isAccent = false; // the small ones of these are 0x20 above the large ones
+    for (text = tr(text); *text; text++) {
+        const auto c = static_cast<uint8_t>(*text);
+        t << (isAccent && c >= 0xa0 && c != 0xb7 && c != 0xbf ? static_cast<char>(c - 0x20) : upper(*text));
+        isAccent = c == 0xc3;
+    }
+}
+
+// The one thing that comes by itself: that there is a newer version.
+enum class PopupKind : uint8_t { None, Ask, Getting, Starting, Failed };
+struct PopupScene {
+    PopupKind kind;
+    float open, hold, part; // each from 0 to 1. hold: of the button that says yes
+    const char *ours, *newer;
+    const char* where; // what happens to the file that the player starts
+    const char *code, *why; // of Failed
+};
+void paintPopup(const PopupScene& popup, Sheet& sheet);
 inline constexpr const char* const barText = "Search the whole menu";
 inline constexpr const char* const barHint = "Type what you look for: a switch, a car, a person, a place";
 

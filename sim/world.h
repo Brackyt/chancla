@@ -266,6 +266,30 @@ public:
     bool writeSaved(const void* from, size_t size) override;
     void putSavedAside() override { aside = disk ? *disk : std::vector<uint8_t>(); }
     std::vector<uint8_t> aside;
+    std::vector<uint8_t> readFile(const char* name, size_t most) override;
+    bool writeFile(const char* name, const void* from, size_t size) override;
+    void removeFile(const char* name) override { files.erase(name); }
+    void startFetching(const chancla::Wanted& wanted) override;
+    void startGiving(std::vector<uint8_t> file) override;
+    chancla::Source startedFrom() override { return source; }
+    void startSearching(const chancla::Source& from, const std::string& version, uint32_t done) override {
+        searched.push_back(version + " " + std::to_string(done)), busyUntil = now + 200;
+        underway = chancla::Fetched{chancla::Trouble::None, "searched", {}, from.origin == chancla::Origin::Unknown || done & 1u << static_cast<uint32_t>(from.origin) ? found : from};
+    }
+    std::vector<std::string> searched;
+    void startStoring(const chancla::Source& source, const std::string& version, std::vector<uint8_t> file) override;
+    chancla::Source source, found; // told at the start, and only by a search
+    std::function<chancla::Fetched(const chancla::Source&, const std::string& version, const std::vector<uint8_t>&)> store;
+    std::optional<chancla::Fetched> fetched() override;
+    int fetchedPart() override { return busyUntil > now ? static_cast<int>(100 - (busyUntil - now) * 100 / internetTakes) : 100; }
+    // The internet, and the program that starts files. Each answers after a while. Without them nothing answers.
+    std::function<chancla::Fetched(const chancla::Wanted&)> internet;
+    std::function<chancla::Fetched(const std::vector<uint8_t>&)> loader;
+    uint64_t internetTakes = 1500, busyUntil = 0;
+    std::vector<chancla::Wanted> wanted;
+    std::map<std::string, std::vector<uint8_t>> files;
+    bool diskIsFull = false;
+    std::optional<chancla::Fetched> underway;
     bool wantsLeave() override { return leaveAsked; }
     void forgetLeave() override { leaveAsked = false; }
     uint64_t nowMs() override { return now; }

@@ -1959,6 +1959,35 @@ bool SimConsole::writeSaved(const void* from, size_t size) {
     return true;
 }
 
+std::vector<uint8_t> SimConsole::readFile(const char* name, size_t most) {
+    const auto file = files.find(name);
+    if (file == files.end()) return {};
+    return {file->second.begin(), file->second.begin() + static_cast<long>(std::min(most, file->second.size()))};
+}
+bool SimConsole::writeFile(const char* name, const void* from, size_t size) {
+    if (diskIsFull) return false;
+    files[name].assign(static_cast<const uint8_t*>(from), static_cast<const uint8_t*>(from) + size);
+    return true;
+}
+void SimConsole::startFetching(const chancla::Wanted& what) {
+    wanted.push_back(what), busyUntil = now + internetTakes;
+    underway = internet ? internet(what) : chancla::Fetched{chancla::Trouble::NoNetwork, "nobody answers", {}};
+}
+void SimConsole::startGiving(std::vector<uint8_t> file) {
+    busyUntil = now + 300;
+    underway = loader ? loader(file) : chancla::Fetched{chancla::Trouble::NoLoader, "nobody takes it", {}};
+}
+void SimConsole::startStoring(const chancla::Source& from, const std::string& version, std::vector<uint8_t> file) {
+    busyUntil = now + 500;
+    underway = store ? store(from, version, file) : chancla::Fetched{chancla::Trouble::NotStored, "nothing to replace"};
+}
+std::optional<chancla::Fetched> SimConsole::fetched() {
+    if (!underway || now < busyUntil) return std::nullopt;
+    auto answer = std::move(underway);
+    underway.reset();
+    return answer;
+}
+
 void SimConsole::sleep(int ms) {
     if (now > 3 * 3600 * 1000) printf("FAIL  no end after three hours\n"), exit(1);
     for (int left = ms; left > 0; left -= 16) {

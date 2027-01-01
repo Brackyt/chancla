@@ -114,6 +114,7 @@ struct Seen {
 void say(const char* what, const char* value);
 void say(const char* what, int64_t number, const char* unit = "");
 void sayLonger(const char* what, const char* value); // long enough to read it out to somebody
+void sayNothing(); // the last answer goes away at once
 // Something did not work: on the screen with a code that can be read out to somebody, in the log, and on the page "Last
 // problems", also after a restart. What each code means: PROBLEMS.md.
 void problem(const char* code, const char* what, const char* why);
@@ -121,6 +122,21 @@ void tellProblem(int which, Text& out); // 0: the newest
 void tellLastLog(int which, Text& out); // of the time before
 void tellLog(int which, Text& out);     // of now, 0: the newest
 void tellNews();                        // when the game closed by itself the last time
+
+// A newer version of Chancla.
+namespace update {
+bool isThere();
+void look();
+void get();
+void tell(int, Text& out); // its number, when there is one
+void tellNewest(int, Text& out);
+void tellPart(int, Text& out);
+void tellOrigin(int, Text& out);
+void frame();
+// The popup: which buttons are its own right now, 0 when there is none. It only comes when `mayCome`.
+uint32_t popup(bool mayCome, uint32_t fresh, uint32_t held, uint64_t now);
+void paint(Sheet& sheet, float seconds);
+}
 
 // Numbers of the toys, such as how far a car flew. Set again in each frame in which they are to be seen.
 struct Score {

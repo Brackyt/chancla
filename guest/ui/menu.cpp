@@ -493,7 +493,9 @@ constinit Wheel wheel = {};
 float wheelOpen;
 
 void handle(uint64_t now) {
-    const uint32_t held = pad::held(), fresh = pad::takePressed();
+    const uint32_t held = pad::held(), all = pad::takePressed();
+    // The popup of an update has two buttons of its own. Everything else goes on as without it.
+    const uint32_t its = update::popup(!opened && !wheel.isBusy() && !waitForRelease && !keyboard::isOpen(), all, held, now), fresh = all & ~its;
     if (keyboard::isOpen()) waitForRelease = true;
     if (waitForRelease) {
         slideThrough();
@@ -520,7 +522,7 @@ void handle(uint64_t now) {
     slideThrough();
     // With R1 held, the arrows that mean something to us are hidden before they are pressed.
     const uint32_t withR1 = (wheel.isBusy() ? button::arrows : 0) | (!(held & button::r1) ? 0 : quickArrows() | (how == 0 ? button::down : 0));
-    pad::keepFromGame(opened ? ours() : withR1 | (how == 1 ? openTap.hidden() : 0) | (option::of(option::quick) ? quickTap.hidden() : 0));
+    pad::keepFromGame(opened ? ours() : its | withR1 | (how == 1 ? openTap.hidden() : 0) | (option::of(option::quick) ? quickTap.hidden() : 0));
     // Also the press that closed it: the game sees none of it.
     if (opened) pad::keepUntilReleased(ours());
 }
@@ -673,6 +675,7 @@ void say(const char* what, const char* value) {
     saidAt = nowMs(), saidFor = answerTime;
 }
 void sayLonger(const char* what, const char* value) { say(what, value), saidFor = 7; }
+void sayNothing() { saidAt = 0; }
 void say(const char* what, int64_t number, const char* unit) {
     char value[48];
     Text(value) << number << tr(unit);
@@ -758,6 +761,7 @@ void menu::frame(Sheet& sheet) {
     keyboard::frame();
     typed();
     handle(now);
+    update::frame();
     openness = opened ? approach(openness, 1, seconds, 15) : approach(openness, 0, seconds, 22);
     swing(glide, speed, static_cast<float>(here().cursor), seconds);
     turning = approach(turning, 1, seconds, 11);
@@ -788,6 +792,7 @@ void menu::frame(Sheet& sheet) {
         }
         paintWheel({wheelOpen, wheel.isOpen() ? wheel.chosen() : -1, places}, sheet);
     }
+    update::paint(sheet, seconds);
     if (now < partyUntil) showScore(party.name, party.value, true);
     const Scene scored = {scene.path, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, false, scene.time, nullptr, nullptr, 0, 0, scores, scoreCount};
     if (scoreCount) paintScores(scored, sheet);

@@ -1777,3 +1777,51 @@ felt sick, and did not pay	a eu la nausée, sans payer
 Fare and a big tip	Course et gros pourboire
 Fare and tip	Course et pourboire
  dollars	 dollars
+Updates	Mises à jour
+Whether there is a newer version, and how to get it	S'il y a une version plus récente, et comment l'avoir
+Update now	Mettre à jour
+Gets it from GitHub, checks it and changes over. The game goes on	La prend sur GitHub, la vérifie et la met en place. Le jeu continue
+There is nothing newer that we know of. Look for it first	Rien de plus récent pour l'instant. Cherche d'abord
+Look for an update	Chercher une mise à jour
+Asks GitHub which version is the newest	Demande à GitHub quelle est la dernière version
+Newest version	Dernière version
+Your version	Ta version
+Look at every start	Chercher à chaque démarrage
+Asks GitHub once, a few seconds after the menu is ready	Demande une fois à GitHub, quelques secondes après l'arrivée du menu
+Update	Mise à jour
+New version of Chancla	Nouvelle version de Chancla
+you have the newest version	tu as la dernière version
+it is here and starts. Stay in the game	elle est là et démarre. Reste dans le jeu
+stay in the game until it is ready	reste dans le jeu jusqu'à ce qu'elle soit prête
+not looked yet	pas encore cherché
+you have it	tu l'as
+not known	inconnue
+starting	démarre
+it did not work	ça n'a pas marché
+no connection to GitHub. This version stays	pas de connexion à GitHub. Cette version reste
+the connection is not safe, nothing was taken	la connexion n'est pas sûre, rien n'a été pris
+the date of the console is wrong. Set it, then try again	la date de la console est fausse. Règle-la, puis réessaie
+GitHub did not give it. Try again later	GitHub ne l'a pas donnée. Réessaie plus tard
+the download broke off. This version stays	le téléchargement s'est coupé. Cette version reste
+the list of versions cannot be read. Try again later	la liste des versions est illisible. Réessaie plus tard
+not the released file. It was thrown away	ce n'est pas le fichier publié. Il a été jeté
+no ELF loader answers on this console (port #)	aucun lanceur ELF ne répond sur la console (port #)
+the new one did not start. This version stays	la nouvelle n'a pas démarré. Cette version reste
+New version	Nouvelle version
+The update did not work	La mise à jour n'a pas marché
+Hold D-pad Right: update	Maintenir droite : mettre à jour
+Hold D-pad Right: try again	Maintenir droite : réessayer
+D-pad Left: later	Gauche : plus tard
+D-pad Left: close	Gauche : fermer
+It starts. Stay in the game	Elle démarre. Reste dans le jeu
+Loading. Stay in the game	Chargement. Reste dans le jeu
+it stays in Settings, Updates	elle reste dans Réglages, Mises à jour
+You started it from	Tu l'as lancé depuis
+An update replaces your file. Only one on another device you replace yourself	La mise à jour remplace ton fichier. Sur un autre appareil, c'est à toi de le faire
+Payload Manager	Payload Manager
+another device	un autre appareil
+a folder	un dossier
+The file that you start is replaced too	Le fichier que tu lances est remplacé aussi
+The file that you start yourself stays the old one	Le fichier que tu lances toi-même reste l'ancien
+Your file in Payload Manager is replaced too	Ton fichier dans Payload Manager est remplacé aussi
+You sent it from another device: update the file there too	Envoyé depuis un autre appareil : mets-y le fichier à jour aussi

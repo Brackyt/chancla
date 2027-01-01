@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "fetch.h"
+
 namespace chancla {
 
 struct Range {
@@ -74,6 +76,19 @@ public:
     virtual size_t readSaved(void* to, size_t size) = 0; // how much there was
     virtual bool writeSaved(const void* from, size_t size) = 0;
     virtual void putSavedAside() = 0; // the file that was read cannot be used. It must not be lost
+    // Other files of ours, each by its name. What is written is there as a whole or not at all.
+    virtual std::vector<uint8_t> readFile(const char* name, size_t most) = 0; // empty when there is none
+    virtual bool writeFile(const char* name, const void* from, size_t size) = 0;
+    virtual void removeFile(const char* name) = 0;
+    // Both go on by themselves, one thing at a time. `fetched` has the answer once, when it is over.
+    virtual void startFetching(const Wanted&) {}
+    virtual void startGiving(std::vector<uint8_t>) {} // to the program of this console that starts files
+    // Where the file is that we are: what can be told at once, and with a search through the folders. And puts a new one in its place.
+    virtual Source startedFrom() { return {}; }
+    virtual void startSearching(const Source&, const std::string& /* version */, uint32_t /* done */) {} // as in place.h. The answer has the source
+    virtual void startStoring(const Source&, const std::string& /* version */, std::vector<uint8_t>) {}
+    virtual std::optional<Fetched> fetched() { return Fetched{Trouble::NoNetwork, "no internet in this program", {}}; }
+    virtual int fetchedPart() { return 0; } // in percent
     virtual bool wantsLeave() = 0;
     virtual void forgetLeave() = 0;
     virtual uint64_t nowMs() = 0;

@@ -5,6 +5,7 @@
 
 #include "image.h"
 #include "inspect.h"
+#include "update.h"
 
 namespace chancla {
 
@@ -18,13 +19,17 @@ enum class Outcome {
     GameClosed,
     Left,           // taken out because somebody asked
     HalfLeft,       // as Left, but not everything could be undone
+    HandedOver,     // a newer one that this console has took over, before anything was done
 };
 
-inline constexpr char buildName[] = "1.2.0 test 13";
+#ifndef CHANCLA_BUILD
+#define CHANCLA_BUILD "1.2.0 test 14"
+#endif
+inline constexpr char buildName[] = CHANCLA_BUILD;
 
 class Session {
 public:
-    Session(Console& console, std::span<const uint8_t> guest) : console_(console), image_(guest), inspector_(console) {}
+    Session(Console& console, std::span<const uint8_t> guest) : console_(console), image_(guest), inspector_(console), updater_(console) {}
     Outcome run();
 
 private:
@@ -66,6 +71,7 @@ private:
     Console& console_;
     Image image_;
     Inspector inspector_;
+    Updater updater_;
     Game game_;
     Shared memory_;
     uint64_t there_ = 0; // where the game has it
