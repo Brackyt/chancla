@@ -323,6 +323,8 @@ native  car_enter        option 0x6eecbe0 0xb92f63573df1af55 hhiifi
 native  car_leave        option 0x712d810 0xc090ddb8afb2ab20 hii
 native  car_seat_free    option 0x7197c60 0x355b131b1fad3e4e hi>b
 native  car_seats        option 0x71b84b0 0x00c5e83c65a878c9 k>i
+native  car_door_clear   option 0x71ac090 0x0b5c14a87f22334d hhiii>b
+native  is_pulling_out   option 0x7037320 0xe2049e25b51b006e h>b
 native  stand_still      option 0x7122410 0x126ce6a66e641ec1 hi
 native  hands_up         option 0x711cbf0 0x865806ef0d154ce6 hihii
 native  set_most_health  option 0x6f68170 0x7a68274ae9918309 hi

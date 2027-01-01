@@ -5,6 +5,7 @@
 #include "catalog.h"
 #include "parts.h"
 #include "player.h"
+#include "wayin.h"
 
 namespace chancla {
 
@@ -39,7 +40,8 @@ struct One {
     uint32_t side; // that they came with
     Handle target;
     Duel duel;
-    uint64_t next, lookAt, carSince;
+    uint64_t next, lookAt;
+    WayIn way;
     Vec ordered;
 };
 constinit One ones[mostOnes] = {};
@@ -84,7 +86,7 @@ void joinCrew(One& o) {
 }
 
 void setJob(One& o, int job) {
-    o.job = job, o.act = 0, o.wantsAct = false, o.target = {}, o.carSince = 0;
+    o.job = job, o.act = 0, o.wantsAct = false, o.target = {}, o.way.stop();
     if (o.isDown) return;
     stopTasks(o);
     if (job == follows || job == guards) joinCrew(o);
@@ -280,18 +282,14 @@ Vec besideMe(int i, int all) {
 
 void intoSeat(const Now& n, One& o, bool atOnce) {
     if (!n.car || o.isDown || !o.isHuman || native<Handle>(Fact::CarOf, o.who, false)) return;
-    const int seats = native<int>(Fact::CarSeats, n.carThing.model());
-    int taken = 0; // by those who are on their way
-    for (int i = 0; i < count; i++) taken += ones[i].carSince && &ones[i] != &o && !native<Handle>(Fact::CarOf, ones[i].who, false);
-    for (int s = 0; s + 1 < least(seats, 4); s++) {
-        if (s > 0 && cars::seatKind(n.car, s) == cars::Seat::Outside) continue; // holding on to the vehicle
-        if (!native<bool>(Fact::CarSeatFree, n.car, s) || taken-- > 0) continue;
-        o.target = {}, o.act = 0;
-        if (atOnce) native(Fact::SeatIn, o.who, n.car, s);
-        else native(Fact::CarEnter, o.who, n.car, -1, s, 2.0f, 1);
-        o.carSince = n.ms;
-        return;
-    }
+    uint32_t taken = 0; // by those who are on their way
+    for (int i = 0; i < count; i++)
+        if (&ones[i] != &o) taken |= ones[i].way.bit();
+    const int seat = WayIn::seatFor(n, placeOf(o.who), taken, true);
+    if (seat < 0) return;
+    o.target = {}, o.act = 0;
+    if (atOnce) o.way.stop(), native(Fact::SeatIn, o.who, n.car, seat);
+    else o.way.begin(n, o.who, seat, 2);
 }
 
 void goAlong(const Now& n) {
@@ -301,18 +299,19 @@ void goAlong(const Now& n) {
     if (looksForSeats) seatsAt = n.ms + 500;
     for (int i = 0; i < count; i++) {
         One& o = ones[i];
+        if (o.isDown || o.job > guards || o.target || o.act) o.way.stop(); // something else to do
         if (o.isDown || o.job > guards) continue;
         const int mine = o.job == guards ? place++ : i;
         if (o.target || o.act) continue;
         const Handle car = native<Handle>(Fact::CarOf, o.who, false);
         const Vec at = placeOf(o.who);
         const float far = (at - n.place).size();
+        o.way.frame(n, o.who);
         if (n.car && looksForSeats && !car && o.isHuman) {
-            if (!o.carSince) intoSeat(n, o, false);
-            else if (n.ms - o.carSince > 8000 || far > 45) intoSeat(n, o, true);
+            if (!o.way.isOn()) intoSeat(n, o, false);
+            else if (far > 45) intoSeat(n, o, true);
         }
-        if (n.car && (car || o.carSince)) continue;
-        if (!n.car) o.carSince = 0;
+        if (n.car && (car || o.way.isOn())) continue;
         if (car) {
             if (n.ms > o.next) native(Fact::CarLeave, o.who, 0, 0), o.next = n.ms + 3000;
             continue;

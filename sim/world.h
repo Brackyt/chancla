@@ -85,6 +85,8 @@ struct Extra {
     uint32_t brawl = 0x1111;
     Handle fights, follows, entering;
     size_t seat = 0; // that they are on their way to
+    float climbs = 0; // seconds since they began to get in: the seat is no longer free, and they are not in yet
+    bool pullsOut = false; // somebody, because they go through another seat
     std::array<Handle, 3> guests; // beside and behind the driver
     uint32_t side = 0, inHand = 0;
     std::vector<uint64_t> wears; // number, and style above it
@@ -207,7 +209,8 @@ public:
     std::map<uint32_t, Profile> profiles = {{jasonRecord, {}}, {luciaRecord, {}}}; // filed under another code than `character`
     uint32_t character = 0x072b3ff4; // Jason
     std::optional<V> waypoint; // set by us
-    bool hasBackSeats = true;
+    bool hasBackSeats = true, hasBackDoors = true, alwaysPullsOut = false;
+    int pulledOut = 0; // how often somebody went for a seat through another one
     bool knowsVariations = true;
     bool enterWorks = false; // whoever gets to a vehicle sits down in it
     std::set<Handle> letGo;  // people whom the game may take away again

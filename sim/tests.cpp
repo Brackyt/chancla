@@ -175,7 +175,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("295 of 295"));
+        CHECK(r.console.logHas("297 of 297"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -3860,8 +3860,8 @@ void taxiJob() {
             const Handle h = fetch();
             for (const char* line : {"no hurry", "step on it", "scare me", "slowly please"}) if (r.shows(line)) wishes.insert(line);
             if (!world().waypoint || !h.low) break;
-            CHECK(seatOf(h) == (world().hasBackSeats && knowsSeats ? 2 : 0));
-            world().hasBackSeats = i % 2;
+            CHECK(seatOf(h) == (world().hasBackSeats && knowsSeats ? 1 : 0)); // they come from the left
+            world().hasBackSeats = i % 2, world().hasBackDoors = i % 3, world().alwaysPullsOut = i > 10;
             const V goal = *world().waypoint;
             CHECK(std::hypot(goal.x - world().place(car).x, goal.y - world().place(car).y) > 140);
             const int before = world().calls[Fact::MoneyGive];
@@ -3872,7 +3872,8 @@ void taxiJob() {
             CHECK(!isIn(h) && r.shows("FARE") && !world().extra(h).isKept && world().letGo.contains(h) && !world().waypoint && !world().extra(h).isCalm);
             r.frames(320);
         }
-        CHECK(paid == 14 && wishes.size() >= 3);
+        CHECK(paid == 14 && wishes.size() >= 3 && world().pulledOut <= 3);
+        world().alwaysPullsOut = false, world().hasBackDoors = true;
 
         // The driver leaves for good: no money.
         Handle h = fetch();

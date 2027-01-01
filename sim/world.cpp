@@ -193,7 +193,7 @@ std::map<Fact, Handler> makeHandlers() {
         else e.goal = {at.x + 10 * (at.x - from.x), at.y + 10 * (at.y - from.y), at.z}, e.pace = 3;
     };
     h[Fact::IsFleeing] = [](Call* c) { answer(c, E(0).isFleeing); };
-    h[Fact::TasksStop] = [](Call* c) { if (E(0).car.low && !(handleAt(c, 0) == w().player)) w().extras[E(0).car].pace = 0; E(0).isFleeing = false, E(0).pace = 0, E(0).fights = {}, E(0).follows = {}, E(0).entering = {}; };
+    h[Fact::TasksStop] = [](Call* c) { if (E(0).car.low && !(handleAt(c, 0) == w().player)) w().extras[E(0).car].pace = 0; E(0).isFleeing = false, E(0).pace = 0, E(0).fights = {}, E(0).follows = {}, E(0).entering = {}, E(0).pullsOut = false, E(0).climbs = 0; };
     h[Fact::CalmPerson] = [](Call* c) { E(0).isCalm = c->in[2]; };
     h[Fact::Attach] = [](Call* c) { Extra& e = E(0); e.isSolidWhenAttached = c->in[11]; e.attachedTo = handleAt(c, 2), e.offset = vectorAt(c, 5), e.turned = vectorAt(c, 7); };
     h[Fact::Detach] = [](Call* c) { E(0).attachedTo = {}; };
@@ -318,13 +318,28 @@ std::map<Fact, Handler> makeHandlers() {
         if (seat > 2 || E(2).guests[static_cast<size_t>(seat)].low) return broken("a seat that is not free");
         E(2).guests[static_cast<size_t>(seat)] = handleAt(c, 0), E(0).car = handleAt(c, 2);
     };
-    h[Fact::CarEnter] = [](Call* c) { if (E(0).car.low) broken("gets in twice"); E(0).entering = handleAt(c, 2), E(0).seat = static_cast<size_t>(c->in[5]); };
+    h[Fact::CarEnter] = [](Call* c) { if (E(0).car.low) broken("gets in twice"); 
+        // From the other side, or to a seat behind without a door, they go through the seat of somebody else.
+        const V at = w().place(handleAt(c, 0)), to = w().place(handleAt(c, 2));
+        const float* right = reinterpret_cast<const float*>(w().memory(handleAt(c, 2)) + 0x40);
+        const bool isLeft = (at.x - to.x) * right[0] + (at.y - to.y) * right[1] < 0;
+        E(0).entering = handleAt(c, 2), E(0).seat = static_cast<size_t>(c->in[5]);
+        E(0).pullsOut = w().alwaysPullsOut || isLeft != (E(0).seat == 1) || (E(0).seat && !w().hasBackDoors);
+        w().pulledOut += E(0).pullsOut;
+    };
+    h[Fact::CarDoorClear] = [](Call* c) { answer(c, c->in[4] == 0 || w().hasBackDoors); };
+    h[Fact::IsPullingOut] = [](Call* c) { answer(c, E(0).pullsOut); };
     h[Fact::CarLeave] = [](Call* c) {
         for (Handle& g : w().extras[E(0).car].guests) if (g == handleAt(c, 0)) g = {};
         E(0).car = {};
     };
     h[Fact::CarSeats] = [](Call* c) { answer(c, 4); };
-    h[Fact::CarSeatFree] = [](Call* c) { const auto seat = static_cast<int>(c->in[2]); answer(c, seat >= 0 && seat < 3 && !E(0).guests[static_cast<size_t>(seat)].low); };
+    h[Fact::CarSeatFree] = [](Call* c) {
+        const auto seat = static_cast<int>(c->in[2]);
+        bool isFree = seat >= 0 && seat < 3 && !E(0).guests[static_cast<size_t>(seat)].low;
+        for (const auto& [h, e] : w().extras) isFree = isFree && !(e.climbs > 0 && e.entering == handleAt(c, 0) && e.seat == static_cast<size_t>(seat));
+        answer(c, isFree);
+    };
     h[Fact::InCombat] = [](Call* c) { answer(c, E(0).fights == handleAt(c, 2)); };
     h[Fact::InMelee] = [](Call* c) {
         const V a = w().place(handleAt(c, 0)), b = E(0).fights.low ? w().place(E(0).fights) : V{1e9f, 0, 0};
@@ -1649,7 +1664,9 @@ void World::physics(float dt) {
                 e.goal = {to.x + e.offset.x, to.y + e.offset.y, to.z};
             }
             if (k == 3 && e.entering.low && memory(e.entering)) e.goal = place(e.entering), e.pace = 2;
-            if (k == 3 && enterWorks && e.entering.low && memory(e.entering) && std::hypot(e.goal.x - at.x, e.goal.y - at.y) < 2.5f) {
+            if (k == 3 && enterWorks && e.entering.low && memory(e.entering) && !e.pullsOut && std::hypot(e.goal.x - at.x, e.goal.y - at.y) < 2.5f) {
+                if ((e.climbs += dt) < 1) continue;
+                e.climbs = 0;
                 extras[e.entering].guests[e.seat] = h, e.car = e.entering, e.entering = {}, e.pace = 0;
                 continue;
             }
