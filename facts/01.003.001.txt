@@ -463,3 +463,5 @@ native  map_uncover        option 0x7030270 0xa99134918ccb7bfd vi
 native  map_redraw         option 0x70304c0 0x0815ac2c9cd55ef4 bi
 # where a place in the world is on the screen, both from 0 to 1
 native  screen_place       option 0x702b6d0 0x710ef4bd4c637e9d vpp>i
+# whether the player chose kilometres in the game's own settings. No: miles
+native  in_metric          option 0x6f17140 0x45adeef5a743238a >i

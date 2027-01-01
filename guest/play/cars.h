@@ -68,7 +68,6 @@ void colourChanged(), finishChanged(), neonChanged(), stanceChanged();
 
 // ---- gauge.cpp
 extern int speedometer;
-extern const char* const speedometerNames[3];
 void paintSpeed(Sheet& sheet, float seconds);
 
 // ---- driving (driver.cpp)

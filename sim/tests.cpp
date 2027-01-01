@@ -175,7 +175,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas(world().version.name == std::string("01.002.001") ? "314 of 314" : "315 of 315"));
+        CHECK(r.console.logHas(world().version.name == std::string("01.002.001") ? "315 of 315" : "316 of 316"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -3110,10 +3110,17 @@ void nitroBikeAndSpeed() {
             CHECK(w.last[Fact::StaySeated][2] == 1); // God mode takes only its own away
             r.back(1), r.to({"My vehicle", "Never falls off a bike"}), r.frames(10);
             CHECK(w.last[Fact::StaySeated][2] == 0);
-            r.set("Speedometer", 1), r.frames(20), CHECK(!r.shows("km/h") || w.shownFigures() > 0);
-            r.back(3), w.extra(car).velocity = {0, 42, 0}, r.frames(60), CHECK(r.shows("km/h"));
+            // The number is the vehicle's own speed, which falls while it rolls.
+            const auto reads = [&](float times, const char* unit, const char* other) {
+                const float speed = w.extra(car).velocity.y * times;
+                bool isNear = false;
+                for (int i = -3; i <= 3; i++) isNear |= r.shows(std::to_string(static_cast<int>(speed) + i));
+                return speed > 20 && isNear && r.shows(unit) && !r.shows(other);
+            };
+            r.to({"Speedometer"}), r.back(3), w.extra(car).velocity = {0, 42, 0}, r.frames(60), CHECK(reads(3.6f, "km/h", "mph"));
             std::ofstream("build/pictures/speedometer.svg") << w.svg("<rect width='1920' height='1080' fill='#556'/>");
-            r.open(), r.to({"My vehicle"}), r.set("Speedometer", 1), r.back(3), r.frames(60), CHECK(r.shows("mph") && !r.shows("km/h"));
+            w.isMetric = false, r.frames(60), CHECK(reads(2.23694f, "mph", "km/h")); // changed in the game while driving
+            w.isMetric = true, r.frames(60), CHECK(reads(3.6f, "km/h", "mph"));
             w.sit(w.player, {}), r.frames(60), CHECK(r.shownNothing());
         });
     }

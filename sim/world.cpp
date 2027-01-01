@@ -501,6 +501,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::ClockSet] = [](Call* c) { if (c->in[0] > 23) broken("clock: 24"); std::array<int, 3> t = {static_cast<int>(c->in[0]), static_cast<int>(c->in[1]), 0}; std::memcpy(&w().var<int>(Fact::Clock), t.data(), 12); };
     h[Fact::GameSpeed] = [](Call* c) { w().gameSpeed = f(c->in[0]); if (w().gameSpeed < 0.05f || w().gameSpeed > 1) broken("game speed that locks the game"); };
     h[Fact::FrameSeconds] = [](Call* c) { answer(c, 0.016f * w().gameSpeed); };
+    h[Fact::InMetric] = [](Call* c) { answer(c, w().isMetric ? 1 : 0); };
     h[Fact::CamMake] = [](Call* c) { answer(c, 31); };
     h[Fact::CamPlayerShown] = [](Call* c) { answer(c, true); };
     h[Fact::InScene] = [](Call* c) { answer(c, w().isInScene); };

@@ -404,7 +404,7 @@ constexpr Row driveRows[] = {
     flip("Unlimited nitro", Icon::Fire, cars::nitro, "Always full. Vehicles without it get some").needs(with<Fact::NitroThere, Fact::NitroFill, Fact::CarPartOn>),
     flip("Always clean", Icon::Drop, cars::clean, "No dirt on it"),
     flip("Never falls off a bike", Icon::Person, onBike, "Whatever you crash into").needs(with<Fact::StaySeated>),
-    pick("Speedometer", Icon::Clock, cars::speedometer, cars::speedometerNames, "At the lower right, while the menu is closed"),
+    flip("Speedometer", Icon::Clock, cars::speedometer, "At the lower right. In km/h or mph, as in the game's settings"),
     folder("Car workshop", Icon::Wrench, workPage, "Parts, paint and stance, with a camera on them").when(inCar, "Sit in a vehicle first").under("Change it"),
     folder("Handling", Icon::Bolt, powerPage, "Engine, top speed, brakes, drift, boost, hop"),
     folder("Doors and switches", Icon::Key, controlPage, "Doors, seats, lights, siren, alarm, engine").when(inCar, "Sit in a vehicle first"),
