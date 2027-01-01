@@ -5,7 +5,7 @@
 - **Updates from inside the menu**: a few seconds after it is ready, Chancla asks GitHub whether there is a newer version, and tells you in a popup. Hold D-pad Right and it is fetched, checked and started, and the game goes on. It also replaces the file you start, in PS5 Payload Manager or on the console. A file that you send from a PC or phone you replace yourself. Settings, Updates has all of it, and the switch to turn it off.
 - **Police at six stars**: they keep coming, as many as at five. In game version 01.002.001 still nobody comes at six.
 - **Taxi job**, under Toys, Games, Taxi: people on the street want a ride, in any vehicle with a free seat. Each one wants another kind of ride, and tips for it. **Bring me a taxi** gives you a real one, of another company each time.
-- **Criminal profile**, under Me: Professional, Hardened, Violent, Psycho or Irredeemable, for Jason and for Lucia, and back again. The game shows the new one. With **It never gets worse**, bad deeds do not count. It is saved with your game. In 01.002.001 the game does not show it.
+- **Criminal profile**, under Me: Professional, Hardened, Violent, Psycho or Irredeemable, for Jason and for Lucia, and back again. The game shows the new one. With **It never gets worse**, bad deeds do not count. In 01.002.001 the game does not show it.
 - **Open a door or gate**, under Travel: unlocks the nearest one and opens it. **Walk through doors** also knows wide gates now.
 - In a vehicle with two seats, whoever comes along sits next to you, and nobody holds on outside any more.
 - Me: Clean up is under Clothes now.

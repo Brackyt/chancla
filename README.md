@@ -16,7 +16,7 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **Toys**: rewind the last 20 seconds, stop time, keep a moment and come back to it, a snake of cars, copies of what you just drove, dominoes, a skipping stone, a parade.
 - **Your people**: bodyguards who fight for you, copies of yourself, and everybody else you bring, managed one by one or all together: weapon, job, clothes, 235 animations. Or take over anybody on the street, animals too.
 - **Clothes shop**: 6,312 single pieces, from hats to tattoos, hair and beards, in every colour, with a camera on you while you choose.
-- **Gun workshop**: sights, magazines, camos, colours and more for the gun in your hands. The game saves it with the gun, so keep a copy of your saves.
+- **Gun workshop**: sights, magazines, camos, colours and more for the gun in your hands.
 - **Car workshop**: every part that fits your vehicle, seen on it at once, with paint, neon and stance.
 - **Convoy**: vehicles with drivers that come along, and the police as backup.
 - **Building**: 10,721 objects to put down, move, turn and copy, and up to six kept builds.
@@ -35,7 +35,6 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 |---|---|
 | Console | a PS5 with a jailbreak and something that starts payloads, such as [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager) |
 | Game | GTA VI, story mode, one of the versions below. It was tried with one repackaged copy on firmware 14.23. Official copies on 14.40 and 14.42 are said to hide their code. For them Chancla needs **kstuff** and goes another way in. That way works on 14.23 with the repackaged copy, but nobody has tried it on an official one yet: please tell how it went, with the log |
-| Before the first time | a backup of your saves |
 
 | Game version | |
 |---|---|
@@ -105,7 +104,6 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 - Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.
 - One console, one player: the big things were seen working there, but not every single row. The bank vault and big gates, such as that of the impound lot, have not been reported yet. If a row does nothing, that is worth a report.
 - Objects are named after what the game calls them. Some may be missing in one of the versions.
-- Money, the parts of your guns and the criminal profile are saved with your game. Back up first.
 
 ## When something goes wrong
 
