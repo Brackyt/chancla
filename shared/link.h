@@ -31,6 +31,30 @@ enum class Wish : uint32_t {
     Sleep, // only pass calls on
 };
 
+// What the loader knows about a newer Chancla. It writes this, the menu shows it.
+enum class Update : uint32_t {
+    Unknown,  // not looked yet, or there was no answer
+    Looking,
+    Newest,   // there is nothing newer
+    Found,
+    Getting,
+    Starting, // the new one was started, and will ask this one to leave
+    Failed,   // and this one stays
+};
+enum class UpdateWish : uint32_t { None, Look, Get }; // by the menu, and the loader takes it away
+enum class Trouble : uint32_t {
+    None,
+    NoNetwork, // no answer at all
+    NotSafe,   // the certificate of who answered is not good
+    Clock,     // the same, but only because of the date
+    Refused,   // an answer, and not the one that was asked for
+    Cut,       // it broke off, or took too long
+    List,      // the list of versions makes no sense
+    Damaged,   // not the file that was released
+    NoLoader,  // nobody on this console takes the file
+    NotStarted,
+};
+
 struct LogLine {
     uint32_t number; // 1 + its place in the log, written last
     char text[124];
@@ -80,6 +104,12 @@ struct Link {
     uint64_t worstTick, worstRender; // in cycles
     uint32_t lineNext;
     LogLine lines[lineCount];
+
+    Update update;
+    Trouble trouble;       // of Failed
+    uint32_t updatePart;   // of Getting, in percent
+    char updateVersion[16]; // of the newer one
+    UpdateWish updateWish;
 
     uint32_t savedTurn; // odd while it is being changed, 2 more after each change
     Saved saved;

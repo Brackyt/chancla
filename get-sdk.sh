@@ -17,3 +17,4 @@ if ! command -v wget >/dev/null; then
 fi
 (cd sdk-source && PS5_PAYLOAD_SDK="$OLDPWD/sdk" ./libcxx.sh)
 echo "the SDK is in sdk/"
+sh get-tls.sh
