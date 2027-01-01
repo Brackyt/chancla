@@ -1,6 +1,7 @@
 #include "travel.h"
 
 #include "catalog.h"
+#include "world.h"
 
 namespace chancla {
 
@@ -141,10 +142,8 @@ void travel::back() {
 }
 
 void travel::toWaypoint() {
-    const uint64_t mark = game<uint64_t>(Fact::Waypoint);
-    if (!isPointer(mark) || at<uint8_t>(mark + 0x14a) != 0) return say("Waypoint", "set one on the map first");
-    const Vec to = {at<float>(mark + 0xd0), at<float>(mark + 0xd4), 0};
-    if (!to.isSane() || (to.x == 0 && to.y == 0)) return say("Waypoint", "set one on the map first");
+    Vec to;
+    if (!world::waypointAt(to)) return say("Waypoint", "set one on the map first");
     go("Waypoint", to, sameHeading, How::FindGround);
 }
 

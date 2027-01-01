@@ -714,10 +714,19 @@ constexpr Row timeRows[] = {
 };
 constexpr Page timePage("Time", Icon::Clock, timeRows);
 
+constexpr Row taxiRows[] = {
+    slot("Taxi job", Icon::Car, [](int) { taxi(); }, tellTaxi, 0, "People on the street want a ride. Any vehicle with a free seat will do").needs(with<Fact::RoadNear, Fact::WaypointSet, Fact::WaypointOff, Fact::PersonFree, Fact::CarEnter, Fact::CarLeave, Fact::CarSeats>),
+    act("Another customer", Icon::Person, anotherCustomer, "This one can walk").when(isTaxi, "Start the job first"),
+    act("Bring me a taxi", Icon::Key, bringTaxi, "Another company each time. The job works without it").needs(with<Fact::CarMake>),
+    fact("Best shift", Icon::Flag, tellRamp, bestTaxi, "All you earned until you stopped"),
+};
+constexpr Page taxiPage("Taxi", Icon::Car, taxiRows);
+
 constexpr Row gameRows[] = {
     slot("Checkpoint race", Icon::Flag, [](int) { race(); }, tellRace, 0, "Gates on the roads ahead, against the clock").needs(with<Fact::RoadNear, Fact::Freeze>),
     dial("Gates", Icon::Plus, raceLength, 5, 30, 5, "", "Of the race"),
     slot("Survival", Icon::Gun, [](int) { world::survival(); }, world::tellSurvival, 0, "Wave after wave, each one bigger. You heal in between").needs(with<Fact::PersonMake, Fact::Attack, Fact::WeaponGive>),
+    folder("Taxi", Icon::Car, taxiPage, "Drive people around for money. Each one wants another kind of ride").needs(with<Fact::RoadNear, Fact::WaypointSet>),
     folder("Car bowling", Icon::Dice, bowlPage, "Ten cars are the pins, you are the ball").needs(with<Fact::CarMake, Fact::Freeze, Fact::SetRotation>),
     flip("Skipping stone", Icon::Stone, stone, "Drive fast onto the water, and count").needs(with<Fact::WaterHeight, Fact::SetVelocity>),
     flip("Drift points", Icon::Wheel, driftPoints, "Longer slides count more"),
@@ -747,7 +756,7 @@ constexpr Row toyRows[] = {
     folder("Time", Icon::Clock, timePage, "Rewind, time stop, slow motion, moments"),
     folder("Chaos", Icon::Fire, chaosPage, "Chaos mode, zombies, riot, earthquake, purge night"),
     folder("Fun", Icon::Dice, funPage, "Portals, giant and tiny, launch cars, fireworks, parade"),
-    folder("Games", Icon::Flag, gamePage, "Race, survival, bowling, drift and stunt points"),
+    folder("Games", Icon::Flag, gamePage, "Race, survival, taxi, bowling, drift and stunt points"),
 };
 constexpr Page toyPage("Toys", Icon::Bolt, toyRows);
 

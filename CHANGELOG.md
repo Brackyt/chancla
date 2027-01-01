@@ -1,9 +1,5 @@
 # Changelog
 
-## 1.2.0, not released
-
-- **Police at six stars**: the game sends nobody new at six. Now they keep coming, the way they do at five, and the game shows six stars. On an official copy it should still show five, and in game version 01.002.001 nobody comes at six, as before.
-
 ## 1.1.0, 31 December 2026
 
 - **Search the whole menu**: up from the first row of any page. Finds switches, pages, vehicles, people, weapons, clothes, objects and places, and you can use what it found right there.

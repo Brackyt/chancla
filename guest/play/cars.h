@@ -6,7 +6,7 @@ namespace chancla::cars {
 
 // ---- bringing (garage.cpp)
 void useVehicle(int row);
-bool bring(uint64_t model, const SavedCar* dressed, const char* name, bool isInside = false); // isInside: whatever the settings say
+bool bring(uint64_t model, const SavedCar* dressed, const char* name, bool isInside = false, const CarLook* look = nullptr); // isInside: whatever the settings say
 void removeLast();
 void removeCurrent();
 void walkToLast(); // puts the player back into the last vehicle
@@ -28,6 +28,8 @@ extern int engineOff, lights, indicators, alarm, siren, horn, locked;
 extern const char* const lightNames[3];
 extern const char* const indicatorNames[4];
 void controlChanged(), spinDoor(int which, int by), tellDoor(int which, Text& out), doorsOff(), windows(), popTyres(), nextSeat();
+enum class Seat : uint8_t { Unknown, Inside, Outside };
+Seat seatKind(Handle car, int seat); // seat: as the game counts, -1 at the wheel
 
 // ---- convoy.cpp: vehicles with drivers that come along
 extern int convoyKind, convoySize;
@@ -37,6 +39,7 @@ bool isEscort(Handle person);
 
 // ---- dressing (dress.cpp)
 void dress(Handle car, const SavedCar& as);
+void tellVariations(Handle car); // for the log
 void paint(Handle car, int zones, int colour); // zones: bits
 void notePaint(Handle car), paintAsBefore(Handle car, int zones = 15); // before the first change, and back to that. 8: the finish
 void repair();

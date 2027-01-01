@@ -12,7 +12,7 @@ struct Arrival {
     Handle car;
     uint64_t since;
     SavedCar as;
-    bool isDressed, wantsDriver;
+    bool isDressed, wantsDriver, isVaried;
     int looks;
 };
 constinit Arrival arrivals[4] = {};
@@ -20,7 +20,7 @@ constinit Handle lastMade, leftBehind;
 
 // What was ordered, until it is there. Each one keeps its own clothes, as two may be on their way at once.
 struct Request {
-    bool isTaken, isDressed, isInside;
+    bool isTaken, isDressed, isInside, isVaried; // varied: has its look from the game, which our colours and parts would spoil
     SavedCar as;
     Vec speed; // of the vehicle one comes from
 };
@@ -43,8 +43,9 @@ void arrived(Handle car, int which) {
     Arrival* a = &arrivals[0];
     for (Arrival& other : arrivals)
         if (!other.car || other.since < a->since) a = &other;
-    *a = {car, n.ms, {}, r.isDressed, r.isInside, 0};
+    *a = {car, n.ms, {}, r.isDressed, r.isInside, r.isVaried, 0};
     if (r.isDressed) a->as = r.as, cars::dress(car, r.as);
+    else if (r.isVaried) cars::tellVariations(car);
     else if (const int colour = option::of(option::spawnColour)) cars::paint(car, 3, colour - 1);
     if (!r.isInside) return;
     sitIn(car);
@@ -59,7 +60,7 @@ void lookAgain(const Now& n, Arrival& a) {
     if (a.looks == 0 && age > 450) {
         a.looks++;
         if (a.wantsDriver && n.car != a.car && a.car == lastMade) sitIn(a.car);
-        if (option::of(option::spawnMaxed) && n.car == a.car) cars::fullyTuned();
+        if (option::of(option::spawnMaxed) && !a.isVaried && n.car == a.car) cars::fullyTuned();
     } else if (a.looks == 1 && age > 1700) {
         if (a.isDressed) cars::dress(a.car, a.as); // what the game dropped the first time
         a.car = {};
@@ -105,7 +106,7 @@ const char* cars::nameOf(uint64_t model) {
     return row < 0 ? "Vehicle" : vehicles.name(row);
 }
 
-bool cars::bring(uint64_t model, const SavedCar* dressed, const char* name, bool isInside) {
+bool cars::bring(uint64_t model, const SavedCar* dressed, const char* name, bool isInside, const CarLook* look) {
     int which = 0;
     while (which < size(requests) && requests[which].isTaken) which++;
     if (which == size(requests)) return say(name, "too many are on their way"), false;
@@ -122,10 +123,10 @@ bool cars::bring(uint64_t model, const SavedCar* dressed, const char* name, bool
     else to.z -= n.car ? 0.5f : 0.9f;
     if (option::of(option::spawnAir) && (group == plane || group == helicopter)) to.z += 100;
     Request& r = requests[which];
-    r.isDressed = dressed != nullptr, r.isInside = inside, r.speed = n.car ? n.velocity : Vec{};
+    r.isDressed = dressed != nullptr, r.isVaried = look != nullptr, r.isInside = inside, r.speed = n.car ? n.velocity : Vec{};
     if (dressed) r.as = *dressed;
     say(name, "coming");
-    if (maker::add({.kind = Kind::Car, .model = model, .place = to, .heading = n.heading, .tag = which, .done = arrived})) return r.isTaken = true;
+    if (maker::add({.kind = Kind::Car, .model = model, .place = to, .heading = n.heading, .tag = which, .done = arrived, .look = look})) return r.isTaken = true;
     say(name, maker::lastProblem());
     return false;
 }

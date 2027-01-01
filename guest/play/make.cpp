@@ -29,7 +29,7 @@ public:
         step_ = Step::Model;
         since_ = nowMs();
         asked_ = hasOutfit_ = isCancelled_ = false;
-        number_ = 0;
+        number_ = 0, askedAt_ = 0;
         if (!native<bool>(Fact::ModelExists, o.model)) return fail("not in this version of the game");
         if (o.kind == Kind::Person && crowd.count >= mostPeople) crowd.forgetLost();
         if (o.kind == Kind::Person && crowd.count >= mostPeople) return fail("enough people are here already");
@@ -81,6 +81,11 @@ private:
         put(request, 0x30, order_.heading);
         put(request, 0x3a, uint8_t{1}), put(request, 0x45, uint8_t{1});
         put(request, 0x54, 3.0f);
+        if (order_.look && !vary(request)) {
+            if (!askedAt_) askedAt_ = nowMs();
+            if (nowMs() - askedAt_ < 1000) return; // the game may not know them yet
+            report("variation: none for this vehicle");
+        }
         remember();
         int32_t status = 0;
         const Calling calling(Fact::CarMake);
@@ -89,6 +94,22 @@ private:
         if (status != 5 || number == -1) return fail("the game refused, too many vehicles?");
         number_ = static_cast<uint32_t>(number);
         step_ = Step::Appear;
+    }
+
+    // The variation takes the place of the model, and up to two more come with it.
+    bool vary(uint8_t (&request)[0xb0]) {
+        if (!have<Fact::VariationFits, Fact::VariationWhole>()) return false;
+        const CarLook& l = *order_.look;
+        const uint32_t mains[] = {l.own, l.clean, l.used, l.plain};
+        uint32_t main = 0;
+        for (const uint32_t one : mains)
+            if (!main && one && native<bool>(Fact::VariationFits, order_.model, one) && native<bool>(Fact::VariationWhole, one)) main = one;
+        if (!main) return false;
+        static uint32_t more[1];
+        put(request, 0x00, static_cast<uint64_t>(main)), put(request, 0x47, uint8_t{1});
+        if (main != l.own) put(request, 0x18, l.own);
+        if (main == l.plain) more[0] = l.clean, put(request, 0x5c, 1u), put(request, 0x60, static_cast<const void*>(more));
+        return true;
     }
 
     void createObject() {
@@ -226,7 +247,7 @@ private:
 
     Order order_ = {};
     Step step_ = Step::Idle;
-    uint64_t since_ = 0;
+    uint64_t since_ = 0, askedAt_ = 0;
     bool asked_ = false, hasOutfit_ = false, isCancelled_ = false;
     Outfit outfit_ = {};
     uint32_t number_ = 0, twin_[mostTwins] = {};

@@ -67,6 +67,12 @@ const Power marksPower = {"Marks on the map", [] { return markPolice || markMine
 
 int world::markOf(Handle who, uint32_t style) { return native<int>(Fact::BlipEntity, style, who, 0, 0, Vec{}, false); }
 int world::markPlace(const Vec& where) { return native<int>(Fact::BlipAt, joaat("blip_style_objective"), where); }
+bool world::waypointAt(Vec& where) {
+    const uint64_t mark = game<uint64_t>(Fact::Waypoint);
+    if (!isPointer(mark) || at<uint8_t>(mark + 0x14a) != 0) return false;
+    where = {at<float>(mark + 0xd0), at<float>(mark + 0xd4), 0};
+    return where.isSane() && (where.x != 0 || where.y != 0);
+}
 void world::unmark(int mark) {
     if (!mark || !native<bool>(Fact::BlipExists, mark)) return;
     alignas(16) static int number[4];

@@ -19,6 +19,17 @@
 namespace sim {
 
 namespace {
+// Variations of vehicles: one company is whole by itself, one goes onto the clean taxi, one only onto the plain vehicle.
+struct Variation { uint32_t id; uint64_t model; bool isWhole; };
+const Variation* variationOf(uint32_t id) {
+    static constexpr Variation all[] = {
+        {0x9df1da5c, 0xbf0a70c52349c98f, true}, {0xf090d78e, 0xbf0a70c52349c98f, true}, {0x6d44b3a6, 0xbf0a70c52349c98f, true},
+        {0x27d61769, 0xafb9906d03f76a66, false}, {0x3277d47d, 0xafb9906d03f76a66, true},
+        {0xa04b9dd2, 0xbcaf15c845737bdd, false}, {0x9a557cd4, 0xbcaf15c845737bdd, false}, {0xfa671efe, 0xbcaf15c845737bdd, true}};
+    for (const Variation& v : all)
+        if (v.id == id && world().knowsVariations) return &v;
+    return nullptr;
+}
 
 constexpr uint64_t scriptResult = 0x5c217, renderResult = 0x7e4de7;
 constexpr int playersPerFrame = 4;
@@ -103,7 +114,11 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::MostHealth] = [](Call* c) { answer(c, 200); };
     h[Fact::IsDead] = [](Call* c) { answer(c, E(0).isDead); };
     h[Fact::Place] = [](Call* c) { answer(c, w().place(handleAt(c, 0))); };
-    h[Fact::SetPlace] = [](Call* c) { w().setPlace(handleAt(c, 0), vectorAt(c, 2)); };
+    h[Fact::SetPlace] = [](Call* c) {
+        if (const Handle in = E(0).car; in.low) // a passenger is out of the vehicle then
+            for (Handle& g : w().extras[in].guests) if (g == handleAt(c, 0)) g = {}, E(0).car = {};
+        w().setPlace(handleAt(c, 0), vectorAt(c, 2));
+    };
     h[Fact::Rotation] = [](Call* c) { answer(c, E(0).angles); };
     h[Fact::SetRotation] = [](Call* c) { w().setAngles(handleAt(c, 0), vectorAt(c, 2)), E(0).velocity = {}; };
     h[Fact::Heading] = [](Call* c) { answer(c, E(0).angles.z); };
@@ -296,7 +311,7 @@ std::map<Fact, Handler> makeHandlers() {
         if (seat > 2 || E(2).guests[static_cast<size_t>(seat)].low) return broken("a seat that is not free");
         E(2).guests[static_cast<size_t>(seat)] = handleAt(c, 0), E(0).car = handleAt(c, 2);
     };
-    h[Fact::CarEnter] = [](Call* c) { if (E(0).car.low) broken("gets in twice"); E(0).entering = handleAt(c, 2); };
+    h[Fact::CarEnter] = [](Call* c) { if (E(0).car.low) broken("gets in twice"); E(0).entering = handleAt(c, 2), E(0).seat = static_cast<size_t>(c->in[5]); };
     h[Fact::CarLeave] = [](Call* c) {
         for (Handle& g : w().extras[E(0).car].guests) if (g == handleAt(c, 0)) g = {};
         E(0).car = {};
@@ -367,6 +382,18 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::Drunk] = [](Call* c) { E(0).isDrunk = c->in[2]; };
     h[Fact::BlipEntity] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };
     h[Fact::BlipAt] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };
+    // The map keeps its mark for good, and hides it when there is no waypoint.
+    static uint8_t mapMark[0x200];
+    h[Fact::WaypointSet] = [](Call* c) {
+        const float at[2] = {f(c->in[0]), f(c->in[1])};
+        std::memcpy(mapMark + 0xd0, at, 8), mapMark[0x14a] = 0, w().var<uint8_t*>(Fact::Waypoint) = mapMark, w().waypoint = V{at[0], at[1], f(c->in[2])};
+    };
+    h[Fact::WaypointOff] = [](Call*) { if (uint8_t* mark = w().var<uint8_t*>(Fact::Waypoint)) mark[0x14a] = 1; w().waypoint = {}; };
+    h[Fact::PersonFree] = [](Call* c) {
+        const Handle h = *reinterpret_cast<Handle*>(c->in[0]);
+        if (!w().memory(h) || !w().extra(h).isKept) return broken("somebody is let go who was not kept");
+        w().extra(h).isKept = false, w().letGo.insert(h);
+    };
     h[Fact::BlipExists] = [](Call* c) { answer(c, w().blips.contains(static_cast<int>(c->in[0]))); };
     h[Fact::BlipRemove] = [](Call* c) { if (!w().blips.erase(*reinterpret_cast<int*>(c->in[0]))) broken("a mark that is not there"); };
     // Roads: a net of streets, one every 50 m.
@@ -388,6 +415,8 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::CarOf] = [](Call* c) { answer(c, E(0).car); };
     h[Fact::CarSeat] = [](Call* c) { answer(c, static_cast<int>(c->in[2]) == -1 ? E(0).driver : Handle()); };
     h[Fact::CarEngine] = [](Call* c) { E(0).engine = static_cast<int>(c->in[2]); };
+    h[Fact::VariationFits] = [](Call* c) { const Variation* v = variationOf(static_cast<uint32_t>(c->in[1])); answer(c, v && v->model == c->in[0]); };
+    h[Fact::VariationWhole] = [](Call* c) { const Variation* v = variationOf(static_cast<uint32_t>(c->in[0])); answer(c, v && v->isWhole); };
     h[Fact::CarPartOn] = [](Call* c) { E(0).parts.insert(static_cast<uint32_t>(c->in[2])); };
     h[Fact::CarPartOff] = [](Call* c) { E(0).parts.erase(static_cast<uint32_t>(c->in[2])); };
     h[Fact::Surface] = [](Call* c) {
@@ -503,7 +532,14 @@ int32_t carMake(const uint8_t* r, const uint8_t* callbacks, int32_t* status) {
     for (int i = 0; i < 0x60; i++) if (callbacks[i]) broken("car: callbacks");
     if (++busy % 3 == 0) return *status = 1, -1;
     if (w().count(2) > World::slotsEach[2] - 6) return *status = 0, -1;
-    w().pending.push_back({w().frameCount + 3, 2, get<uint64_t>(r, 0), get<V>(r, 0x20), get<float>(r, 0x30), {}});
+    uint64_t model = get<uint64_t>(r, 0);
+    std::array<uint32_t, 3> looks = {};
+    if (r[0x47]) {
+        const Variation* v = variationOf(static_cast<uint32_t>(model));
+        if (!v || !v->isWhole || model >> 32 || get<uint32_t>(r, 0x5c) > 1) return broken("car: no such variation"), *status = 2, -1;
+        model = v->model, looks = {v->id, get<uint32_t>(r, 0x18), get<uint32_t>(r, 0x5c) ? *get<const uint32_t*>(r, 0x60) : 0};
+    }
+    w().pending.push_back({w().frameCount + 3, 2, model, get<V>(r, 0x20), get<float>(r, 0x30), {}, looks});
     w().pending.back().at.w = 0;
     return *status = 5, 0x7fff0001; // a number that fits nothing: the menu has to look for it
 }
@@ -636,6 +672,24 @@ uint64_t wornParts(uint32_t id) {
         return reinterpret_cast<uint64_t>(kit.worn);
     }
     return 0;
+}
+// Four seats: at the wheel, in front, and two behind. Without a back, those two are outside: one is at the boot, the other at a
+// point that the vehicle does not have.
+uint64_t carSeating(uint32_t) {
+    alignas(16) static uint8_t own[0x700], seating[0x900], all[0x60], rows[5][0x30], ones[5][0x40], points[5][0x20];
+    const bool hasBack = w().hasBackSeats;
+    static constexpr int order[] = {2, 0, 4, 1};
+    const uint32_t names[] = {0xd4d2e46a, 0xa5e7c55c, hasBack ? 0x0db45630u : 0xb55e9119u, 0x8c981385};
+    for (int i = 0; i < 4; i++) {
+        const int row = order[i];
+        put(points[row], 0xc, names[i]), put(ones[row], 0x10, static_cast<const void*>(points[row])), put(rows[row], 8, static_cast<const void*>(ones[row]));
+        seating[0x82c + i] = static_cast<uint8_t>(row);
+        put(seating, static_cast<size_t>(0x7e8 + 2 * i), static_cast<int16_t>(i == 3 && !hasBack ? -1 : 10 + i));
+    }
+    put(all, 0x2c, 5), put(all, 0x30, static_cast<const void*>(rows));
+    put(seating, 0, static_cast<const void*>(all)), seating[0x83d] = 4;
+    put(own, 0x668, static_cast<const void*>(seating));
+    return reinterpret_cast<uint64_t>(own);
 }
 // A set of moves, once it is loaded: three of them, in two rows.
 uint64_t clipSet(uint32_t name) {
@@ -945,7 +999,7 @@ const std::map<Fact, const void*> routines = {
     {Fact::HandleThing, (void*)handleThing}, {Fact::CarMake, (void*)carMake}, {Fact::CarDelete, (void*)removeThing}, {Fact::ThingDelete, (void*)removeThing},
     {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree}, {Fact::DraftLoad, (void*)draftLoad}, {Fact::PersonLook, (void*)personLook},
     {Fact::PersonMake, (void*)personMake}, {Fact::PersonClone, (void*)personClone}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
-    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::Inventory, (void*)inventory},
+    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::CarSeating, (void*)carSeating}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::Inventory, (void*)inventory},
     {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}, {Fact::PlayerRecord, (void*)recordOf}};
 
 }
@@ -1493,7 +1547,7 @@ void World::fall(Handle h, V& a, float dt) {
 
 void World::physics(float dt) {
     for (auto& p : pending)
-        if (p.frame <= frameCount) make(p.kind, p.model, p.at, p.heading, p.kind == 2 ? 5 : 7);
+        if (p.frame <= frameCount) { const Handle h = make(p.kind, p.model, p.at, p.heading, p.kind == 2 ? 5 : 7); extras[h].looks = p.looks; }
     std::erase_if(pending, [&](const auto& p) { return p.frame <= frameCount; });
     for (int k = 2; k < 5; k++)
         for (const Handle h : all(k)) {
@@ -1532,6 +1586,10 @@ void World::physics(float dt) {
                 e.goal = {to.x + e.offset.x, to.y + e.offset.y, to.z};
             }
             if (k == 3 && e.entering.low && memory(e.entering)) e.goal = place(e.entering), e.pace = 2;
+            if (k == 3 && enterWorks && e.entering.low && memory(e.entering) && std::hypot(e.goal.x - at.x, e.goal.y - at.y) < 2.5f) {
+                extras[e.entering].guests[e.seat] = h, e.car = e.entering, e.entering = {}, e.pace = 0;
+                continue;
+            }
             if (k == 3 && e.pace > 0) {
                 const float dx = e.goal.x - at.x, dy = e.goal.y - at.y, far = std::sqrt(dx * dx + dy * dy);
                 if (far > std::max(0.3f, e.follows.low && !e.offset.y && !e.offset.x ? e.nearEnough : 0)) at.x += dx / far * e.pace * 1.6f * dt, at.y += dy / far * e.pace * 1.6f * dt;
@@ -1554,6 +1612,9 @@ void World::physics(float dt) {
                 setAngles(h, a);
             }
             if (k == 2 && e.driver.low && memory(e.driver)) setPlace(e.driver, at);
+            if (k == 2 && enterWorks)
+                for (const Handle& g : e.guests)
+                    if (g.low && memory(g)) setPlace(g, at);
         }
 }
 

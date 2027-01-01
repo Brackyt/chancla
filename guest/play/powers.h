@@ -43,6 +43,6 @@ bool isStory(const Now& now); // offline.cpp
 extern const Power shieldPower, pardonPower, bodyPower, movesPower, spawnPower, garagePower, driverPower, lookPower, armsPower, castPower, crewPower, travelPower, worldPower,
     streetPower, cameraPower, funPower, rampPower, momentsPower, rewindPower, tailPower, timeStopPower, echoPower, dominoPower, partingPower, stonePower,
     leadPower, launchPower, picturePower, moneyPower, loopPower, grabPower, stormPower, bowlPower, flyPower, meteorPower, editorPower, fleetPower, heroPower, actsPower, controlsPower, convoyPower, ufoPower, chaosPower, wavesPower, marksPower, passagePower, gamesPower, shopPower, watcherPower, gunsmithPower, limitsPower,
-    sizesPower, portalsPower, disastersPower, mayhemPower, heroSetsPower;
+    sizesPower, portalsPower, disastersPower, mayhemPower, heroSetsPower, taxiPower;
 
 }

@@ -4,6 +4,12 @@
 
 namespace chancla {
 
+// A vehicle as the game itself makes those of a company: by variations of its model. They bring the body, the paint and what is on
+// it. `own` is what makes it that company's. Where that is no whole vehicle, it goes onto the first whole one of the others.
+struct CarLook {
+    uint32_t own, clean, used, plain;
+};
+
 struct Order {
     Kind kind;
     uint64_t model;
@@ -12,6 +18,7 @@ struct Order {
     float pitch = 0;        // objects only
     int tag = 0;
     void (*done)(Handle made, int tag) = nullptr; // with nothing when it did not work
+    const CarLook* look = nullptr; // vehicles only
 };
 
 namespace maker {

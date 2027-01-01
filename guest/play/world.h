@@ -50,6 +50,7 @@ void tellSurvival(int, Text& out);
 extern int markPolice, markMine;
 int markPlace(const Vec& where), markOf(Handle who, uint32_t style);
 void unmark(int mark);
+bool waypointAt(Vec& where); // the one on the map, by the player or by us. Without its height
 // ---- passage.cpp: doors and gates that are no obstacle
 extern int openDoors;
 void openVault();

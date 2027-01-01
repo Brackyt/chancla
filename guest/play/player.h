@@ -16,6 +16,7 @@ bool openSixth(); // whether police come then
 void closeSixth(), holdSixth(const Now& n);
 // ---- money.cpp
 void cash();
+bool pay(int dollars); // as far as the wallet has room
 // ---- moves.cpp
 extern int jump, run, noFallDamage, airJumps, slam, swim;
 void leap(); // one jump from where they stand, for a body that has none of its own

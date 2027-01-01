@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "parts.h"
 #include "player.h"
+#include "world.h"
 
 namespace chancla {
 
@@ -519,9 +520,9 @@ const Power driverPower = {"Driving", isOn, frame, stop};
 void cars::driveToWaypoint() {
     const Now& n = powers::now();
     if (!canDrive()) return;
-    const uint64_t mark = game<uint64_t>(Fact::Waypoint);
-    const Vec to = isPointer(mark) && !at<uint8_t>(mark + 0x14a) ? Vec{at<float>(mark + 0xd0), at<float>(mark + 0xd4), n.place.z + 1} : Vec{};
-    if (to.x == 0 && to.y == 0) return say("Autopilot", "set a waypoint first");
+    Vec to;
+    if (!world::waypointAt(to)) return say("Autopilot", "set a waypoint first");
+    to.z = n.place.z + 1;
     pilot.start(n, to, true);
     autopilotNow = 1;
     say("Autopilot", "to the waypoint. Steer to take over");

@@ -67,12 +67,15 @@ extern int parade;
 // ---- games.cpp: against the clock, and against oneself
 extern int driftPoints, stuntPoints, speedTop, raceLength;
 void race(), tellRace(int, Text& out);
+// ---- taxi.cpp: people who want a ride
+void taxi(), anotherCustomer(), bringTaxi(), tellTaxi(int, Text& out);
+bool isTaxi(); // on duty
 
 // What two taps on D-pad Left do without the menu.
 extern const char* const quickNames[8];
 void quick();
 
-enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling, bestDrift, bestStunt, bestSpeed, bestWave, bestRace };
+enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling, bestDrift, bestStunt, bestSpeed, bestWave, bestRace, bestTaxi };
 bool isRecord(Record which, float value); // and keeps it
 float recordOf(Record which);
 

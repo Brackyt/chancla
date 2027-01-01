@@ -1,5 +1,6 @@
 // The people we brought: friends, bodyguards, copies of the player. Told what to do one by one, or all of them at once.
 #include "aim.h"
+#include "cars.h"
 #include "cast.h"
 #include "catalog.h"
 #include "parts.h"
@@ -282,7 +283,8 @@ void intoSeat(const Now& n, One& o, bool atOnce) {
     const int seats = native<int>(Fact::CarSeats, n.carThing.model());
     int taken = 0; // by those who are on their way
     for (int i = 0; i < count; i++) taken += ones[i].carSince && &ones[i] != &o && !native<Handle>(Fact::CarOf, ones[i].who, false);
-    for (int s = 0; s + 1 < least(seats, 4); s++) { // further ones may be outside, holding on to the vehicle
+    for (int s = 0; s + 1 < least(seats, 4); s++) {
+        if (s > 0 && cars::seatKind(n.car, s) == cars::Seat::Outside) continue; // holding on to the vehicle
         if (!native<bool>(Fact::CarSeatFree, n.car, s) || taken-- > 0) continue;
         o.target = {}, o.act = 0;
         if (atOnce) native(Fact::SeatIn, o.who, n.car, s);

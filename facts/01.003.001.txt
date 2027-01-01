@@ -414,3 +414,11 @@ datum   police_more_up_to option 0xcc1d380
 routine player_record    option 0x1c909e0
 # scripts ask for what the police are doing, with the stars of the search in it: the jump at the end of that native, which drops the lock
 call    law_answer       option 0x6ee1c62 0x400ff0
+# the waypoint on the map, by the game's own calls, and somebody whom the game may take away again
+native  waypoint_set     option 0x7030d80 0x43d5f41aed047ff0 fffi
+native  waypoint_off     option 0x702f360 0xfdf2cbc60573be17 -
+native  person_free      option 0x6e8dea0 0xc9ab631cda6a22bd p
+# whether a variation of vehicles is for this model, and whether it makes a whole one. Where the seats are
+native  variation_fits   option 0x70bbd20 0xd6aebf3b054e328c ki>b
+native  variation_whole  option 0x70cb560 0x6926dc255aace5be i>b
+routine car_seating      option 0x410570
