@@ -182,11 +182,6 @@ private:
 };
 constinit Steady steady = {};
 
-bool isPersonThing(Handle h) {
-    const Thing t = exists(h) ? thingOf(h) : Thing();
-    return t && at<uint8_t>(t.address() + 0x30) == static_cast<uint8_t>(Kind::Person);
-}
-
 // Who is the nearest to the middle of the screen, not one of ours, alive, and with nothing in between. How near is measured
 // from the whole body, not from a point in it: beside somebody close there is always somebody far away with a smaller angle.
 // And who is far away has to be nearer to the middle to count the same. No animals, unless they attack.
@@ -337,15 +332,15 @@ void doSpecial(const Now& n, const Vec& where, Handle what) {
     }
     case 3:
         if (!what || what == n.car) break;
-        if (isPersonThing(what)) native(Fact::ForceDeath, what, n.player, inHand(n.player));
-        else if (at<uint8_t>(thingOf(what).address() + 0x30) == static_cast<uint8_t>(Kind::Car)) native(Fact::CarExplode, what, true, false, Handle{});
+        if (isPerson(what)) native(Fact::ForceDeath, what, n.player, inHand(n.player));
+        else if (thingOf(what).kind() == Kind::Car) native(Fact::CarExplode, what, true, false, Handle{});
         break;
     case 4:
         if (what && what != n.car) remove(what);
         break;
     case 5:
         if (!what || what == n.car) break;
-        if (isPersonThing(what)) knockOver(what);
+        if (isPerson(what)) knockOver(what);
         native(Fact::Wake, what), setVelocity(what, {0, 0, 26});
         break;
     default: break;
@@ -357,7 +352,7 @@ void onShot(const Now& n) {
     Vec where;
     Handle what;
     if (!aimedAt(n, 250, where, what)) return;
-    if (homing && !isPersonThing(what))
+    if (homing && !isPerson(what))
         if (const Handle poor = pad::held() & button::l2 ? aimLock.target() : victim(n, homing == 1 ? 0.08f : 0.3f, 90, false)) {
             const Vec head = headOf(poor), way = (head - n.place).unit(), from = n.place + Vec{0, 0, 0.55f} + way * 0.9f;
             native(Fact::Bullet, from, head, 60, true, inHand(n.player), n.player, false, -1.0f, false);

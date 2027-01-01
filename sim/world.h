@@ -183,7 +183,7 @@ public:
     static std::vector<uint8_t> policeList(); // all of its bytes
     static void dropPoliceUnits(); // the game gives up a part of it
     // The ramps. Whether the real game does any of this is not known: here it shows that our own part does what it should.
-    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, followingWorks = true, combatWorks = true, chaseWorks = true, autopilotWorks = true, meleeWorks = false;
+    bool rampsAreTurned = false, rampsHaveNoShape = false, fleeingWorks = true, walkingWorks = true, limpWorks = true, followingWorks = true, combatWorks = true, chaseWorks = true, autopilotWorks = true, meleeWorks = false;
     bool hasOwnBonnet = false, hasKit = false, hasNoStrikes = false, isVaultOpen = false;
     alignas(16) uint8_t vaultLocks[16] = {};
     std::set<int> limits, stubborn; // of the place where the player is, and those that no switch lifts

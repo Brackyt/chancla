@@ -175,7 +175,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("294 of 294"));
+        CHECK(r.console.logHas("295 of 295"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -2452,6 +2452,14 @@ void gravityGun() {
         hold(0, 10);
         CHECK(std::abs(world().extra(man).velocity.x) < 13);
         hold(0, 60);
+        // They got up in the air: limp again. And a driver in the middle of the screen brings the vehicle.
+        hold(l2, 60), world().extra(man).hasFallen = false, hold(l2, 60), CHECK(world().extra(man).hasFallen), hold(0, 60);
+        const Handle full = r.traffic(100, 220), driver = world().make(3, 0x3333333333333333, {100, 220, World::ground + 1}, 0, 3);
+        world().sit(driver, full), world().setPlace(driver, {100, 219.5f, World::ground + 1});
+        world().var<V>(Fact::CameraAhead) = {0, 1, 0, 0}, world().setPlace(car, {300, 300, World::ground});
+        hold(l2, 100), CHECK(world().place(full).z > World::ground + 1.2f && !world().extra(driver).hasFallen), hold(0, 10);
+        world().setPlace(full, {300, 320, World::ground}), world().setPlace(man, {112, 202.5f, World::ground + 1}), world().destroy(driver);
+        world().var<V>(Fact::CameraAhead) = {0.976f, 0.195f, -0.098f, 0};
         // Gone while it hangs there.
         hold(l2, 60), world().destroy(man), hold(l2, 10), hold(l2 | r2, 5);
         CHECK(world().seenByGame & r2);

@@ -49,6 +49,7 @@ public:
         const Handle h = who_;
         who_ = {};
         if (!exists(h)) return;
+        if (kind_ == Kind::Person) Carried::end(h);
         if (speed <= 0) {
             const Vec v = velocityOf(h);
             return setVelocity(h, v * (v.size() > 12 ? 12 / v.size() : 1));
@@ -68,13 +69,14 @@ private:
         Vec where;
         Handle what = {};
         const float skip = most(0.5f, (n.place - look.eye).dot(look.ahead));
-        if (!lineHits(look.eye + look.ahead * skip, look.eye + look.ahead * (skip + reach), 0x1f, n.player, where, &what) || !isGood(n, what)) what = nearLine(n, look);
+        if (!lineHits(look.eye + look.ahead * skip, look.eye + look.ahead * (skip + reach), 0x1f, n.player, where, &what)) what = {};
+        if (const Handle car = rideOf(what)) what = car; // it was the driver that is in the middle of the screen
+        if (!isGood(n, what)) what = nearLine(n, look);
         if (!what) return;
         const Thing t = thingOf(what);
-        who_ = what, kind_ = static_cast<Kind>(at<uint8_t>(t.address() + 0x30)), since_ = n.ms, farSince_ = 0;
+        who_ = what, kind_ = t.kind(), since_ = n.ms, farSince_ = 0, carried_ = {};
         size_ = (t.high() - t.low()).size() / 2;
-        if (kind_ == Kind::Person) knockOver(what);
-        else {
+        if (kind_ != Kind::Person) {
             if (kind_ == Kind::Car) hold(what, false); // a domino or a pin
             native(Fact::Wake, what);
         }
@@ -83,8 +85,8 @@ private:
     static bool isGood(const Now& n, Handle h) {
         if (!exists(h) || h == n.player) return false;
         const Thing t = thingOf(h);
-        if (at<uint8_t>(t.address() + 0x30) != static_cast<uint8_t>(Kind::Person)) return true;
-        return t.isOut() && !native<Handle>(Fact::CarOf, h, false);
+        if (t.kind() != Kind::Person) return true;
+        return t.isOut() && !rideOf(h);
     }
     static Handle nearLine(const Now& n, const Look& look) {
         Handle best = {};
@@ -119,22 +121,24 @@ private:
         const Vec d = to - now;
         Vec v = d * 6.5f;
         if (v.size() > 48) v = v.unit() * 48;
+        if (kind_ == Kind::Person) carried_.keep(who_, to, n.ms);
         setVelocity(who_, v);
+        show(n, now);
+        if (kind_ == Kind::Person) return;
         // It hangs there quietly and turns slowly.
         const Vec up = thingOf(who_).up();
         native(Fact::SetSpin, who_, Vec{up.y, -up.x, 0} * 2.5f + Vec{0, 0, 0.7f});
-        // Somebody on their feet does not care for a speed, and what belongs to the street does not move at all.
+        // What belongs to the street does not move at all.
         if (d.size() < 2) farSince_ = 0;
         else if (!farSince_) farSince_ = n.ms, from_ = d.size();
         else if (n.ms - farSince_ > 700) {
             farSince_ = 0;
-            if (d.size() > from_ * 0.8f) {
-                if (kind_ == Kind::Object) return who_ = {}, isSpent_ = true, pad::keepForToy(0), say("Gravity gun", "that one is fixed");
-                if (kind_ == Kind::Person) knockOver(who_), setPlace(who_, now + d * 0.5f);
-            }
+            if (d.size() > from_ * 0.8f && kind_ == Kind::Object) who_ = {}, isSpent_ = true, pad::keepForToy(0), say("Gravity gun", "that one is fixed");
         }
-        native(Fact::LightNow, now, 90, 160, 255, 7.0f, 9.0f);
-        showScore("Gravity gun", (now - n.place).size(), " m", false);
+    }
+    static void show(const Now& n, const Vec& where) {
+        native(Fact::LightNow, where, 90, 160, 255, 7.0f, 9.0f);
+        showScore("Gravity gun", (where - n.place).size(), " m", false);
     }
 
     Handle who_ = {};
@@ -143,6 +147,7 @@ private:
     uint32_t before_ = 0;
     uint64_t next_ = 0, since_ = 0, farSince_ = 0;
     bool isSpent_ = false;
+    Carried carried_;
 };
 constinit Hand hand = {};
 

@@ -13,6 +13,7 @@ public:
     bool operator==(const Thing&) const = default;
 
     uint64_t address() const { return at_; }
+    Kind kind() const { return static_cast<Kind>(at<uint8_t>(at_ + 0x30)); }
     uint32_t id() const { return at<uint32_t>(at_ + 0x9c); }
     uint64_t model() const { return at<uint64_t>(shape() + 0x60); }
     Vec right() const { return vec(0x40); }
@@ -102,6 +103,18 @@ inline void setPlace(Handle h, const Vec& v) { native(Fact::SetPlace, h, v, true
 void hold(Handle h, bool on); // in its place, or free again. Nothing when it is gone
 bool isHeld(Handle h); // by anybody of us
 void knockOver(Handle person); // so that a speed moves them. Harms nobody
+bool isPerson(Handle h);
+Handle rideOf(Handle person); // what they sit in. Nothing for all others
+// Somebody who is carried: they hang limp all the way, as on their feet they would not care for a speed.
+class Carried {
+public:
+    void keep(Handle person, const Vec& to, uint64_t ms);
+    static void end(Handle person); // they get up when they lie still
+private:
+    uint64_t next_ = 0, farSince_ = 0;
+    float from_ = 0;
+    int tries_ = 0;
+};
 inline void keep(Handle h) { native(Fact::KeepEntity, h, true, true); }
 // Turning something sets its speed to 0, so this gives it back.
 void turn(Handle h, const Vec& angles, const Vec& velocity);

@@ -16,7 +16,7 @@ Handle lookedAt(const Now& n, Kind kind, float reach) {
     const auto isKind = [&](Handle h) {
         if (!exists(h) || h == n.player || h == n.car) return false;
         const Thing t = thingOf(h);
-        return t && at<uint8_t>(t.address() + 0x30) == static_cast<uint8_t>(kind);
+        return t && t.kind() == kind;
     };
     Vec where;
     Handle what = {};

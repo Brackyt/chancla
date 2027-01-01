@@ -167,6 +167,8 @@ native  plate_most       option 0x704b4a0 0x9b2b5774602469a3 hi>f
 native  plate_set        option 0x7043ac0 0xc3357af4a6e5dec9 hfi
 native  may_fall         option 0x703ed40 0xa95ab1d54ed7c88f hb
 native  is_falling       option 0x70374d0 0xa7e3a4aab81b1688 h>b
+# falls by itself, without a blow: what kind, at least and at most how long (ms)
+native  go_limp          option 0x7051b20 0x54b629567f80cd9a hp>b
 native  fall_causes      option 0x70558c0 0x988d727bd996a138 hi
 native  is_jumping       option 0x70373f0 0xff5f4068312543a6 h>b
 native  is_swimming      option 0x70393b0 0xed6a4b3d621cd89c h>b

@@ -148,6 +148,13 @@ std::map<Fact, Handler> makeHandlers() {
             if (c->in[2] == 12 && !(p == w().player) && std::hypot(o.x - at.x, o.y - at.y, o.z - at.z) < 2) w().extra(p).hasFallen = true;
         }
     };
+    h[Fact::GoLimp] = [](Call* c) {
+        const auto* p = reinterpret_cast<const int32_t*>(c->in[2]);
+        if (w().memory(handleAt(c, 0))[0x30] != 3 || static_cast<uint32_t>(p[0]) != 0x4349e22b || p[1] < 500 || p[2] < p[1]) broken("go limp: wrong numbers");
+        if (w().limpWorks) E(0).hasFallen = true;
+        answer(c, true);
+    };
+    h[Fact::IsFalling] = [](Call* c) { answer(c, E(0).hasFallen); };
     h[Fact::Burn] = [](Call* c) { E(0).isBurning = f(c->in[2]) > 0; };
     h[Fact::CarExplode] = [](Call* c) { E(0).isDead = true; };
     h[Fact::Spin] = [](Call* c) { answer(c, E(0).spin); };

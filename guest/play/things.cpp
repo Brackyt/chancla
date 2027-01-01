@@ -89,12 +89,46 @@ void hold(Handle h, bool on) {
             if (o == h) o = {};
     if (!exists(h)) return;
     // The game notes which script holds a person, and nobody else can let them go.
-    if (const Thing t = thingOf(h); !t || static_cast<Kind>(at<uint8_t>(t.address() + 0x30)) != Kind::Person) return void(native(Fact::Freeze, h, on));
+    if (const Thing t = thingOf(h); !t || t.kind() != Kind::Person) return void(native(Fact::Freeze, h, on));
     const SameScript script;
     if (script.isGood()) native(Fact::Freeze, h, on);
 }
 
 void knockOver(Handle person) { native(Fact::Explode, placeOf(person) - Vec{0, 0, 0.5f}, 12, 0, 0.02f, false, true, 0.0f); }
+
+bool isPerson(Handle h) {
+    const Thing t = exists(h) ? thingOf(h) : Thing();
+    return t && t.kind() == Kind::Person;
+}
+
+Handle rideOf(Handle person) { return isPerson(person) ? native<Handle>(Fact::CarOf, person, false) : Handle{}; }
+
+static void goLimp(Handle person, int least, int most) {
+    constexpr uint32_t relaxed = 0x4349e22b;
+    if (!known(Fact::GoLimp)) return knockOver(person);
+    alignas(16) static uint32_t how[32];
+    how[0] = relaxed, how[1] = static_cast<uint32_t>(least), how[2] = static_cast<uint32_t>(most);
+    native(Fact::MayFall, person, true);
+    native<bool>(Fact::GoLimp, person, &how[0]);
+}
+
+void Carried::keep(Handle person, const Vec& to, uint64_t ms) {
+    if (ms >= next_) {
+        const bool isDown = known(Fact::IsFalling) && native<bool>(Fact::IsFalling, person);
+        if (isDown) tries_ = 0;
+        else tries_++ & 1 ? knockOver(person) : goLimp(person, 10000, 60000);
+        next_ = ms + (isDown ? 150 : 400);
+    }
+    const Vec now = placeOf(person), d = to - now;
+    if (d.size() < 2) farSince_ = 0;
+    else if (!farSince_) farSince_ = ms, from_ = d.size();
+    else if (ms - farSince_ > 700) { // does not come along: helped once
+        farSince_ = 0;
+        if (d.size() > from_ * 0.8f) setPlace(person, now + d * 0.5f), next_ = 0;
+    }
+}
+
+void Carried::end(Handle person) { goLimp(person, 1500, 8000); }
 
 static Handle waiting_[8];
 
@@ -114,8 +148,7 @@ void remove(Handle h) {
             if (!w || w == h) return void(w = h);
         return;
     }
-    const auto kind = static_cast<Kind>(at<uint8_t>(t.address() + 0x30));
-    const Fact how = kind == Kind::Car ? Fact::CarDelete : Fact::ThingDelete;
+    const Fact how = t.kind() == Kind::Car ? Fact::CarDelete : Fact::ThingDelete;
     if (known(how)) routine<void(uint64_t)>(how)(t.address());
 }
 
