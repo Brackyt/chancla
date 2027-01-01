@@ -1755,7 +1755,7 @@ void World::frame() {
 namespace {
 
 struct Seen {
-    std::string chosen; // the name of the row that is lit, in the Classic look
+    std::string chosen; // the name of the row that is lit, in the panel
     size_t figures = 0;
     std::vector<std::string> texts;
     std::string svg;

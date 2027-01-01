@@ -93,7 +93,7 @@ private:
         if (status == 1) return; // busy: again in the next frame
         if (status != 5 || number == -1) return fail("the game refused, too many vehicles?");
         number_ = static_cast<uint32_t>(number);
-        step_ = Step::Appear;
+        step_ = Step::Appear, madeAt_ = nowMs();
     }
 
     // The variation takes the place of the model, and up to two more come with it.
@@ -138,7 +138,7 @@ private:
         const Calling calling(Fact::ThingMake);
         using Make = int(uint64_t, const void*, uint64_t, void*, void*, Zeros128);
         if (routine<Make>(Fact::ThingMake)(queue, options, 0, options + 0xc0, result, Zeros128{}) < 0) return fail("the game refused");
-        step_ = Step::Appear;
+        step_ = Step::Appear, madeAt_ = nowMs();
     }
 
     bool askOutfit() {
@@ -205,7 +205,8 @@ private:
         return false;
     }
     Handle find() {
-        constexpr float close = 12;
+        // Where it was ordered. After a moment farther away too: something may have moved it before we looked, as after a scene.
+        const float close = nowMs() - madeAt_ < 2000 ? 12 : 120;
         const Things all(order_.kind);
         if (number_) {
             const Thing t = all.byId(number_);
@@ -247,7 +248,7 @@ private:
 
     Order order_ = {};
     Step step_ = Step::Idle;
-    uint64_t since_ = 0, askedAt_ = 0;
+    uint64_t since_ = 0, askedAt_ = 0, madeAt_ = 0;
     bool asked_ = false, hasOutfit_ = false, isCancelled_ = false;
     Outfit outfit_ = {};
     uint32_t number_ = 0, twin_[mostTwins] = {};

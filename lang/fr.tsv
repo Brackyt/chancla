@@ -529,7 +529,6 @@ Ramp car	Voiture rampe
 Unfolds in front of any vehicle. Drive into the traffic	Se déplie devant n'importe quel véhicule. Fonce dans la circulation
 Where	Où
 At the back it lifts whoever drives into you, or whom you reverse into	À l'arrière, elle soulève ceux qui te rentrent dedans
-Ramp physics	Physique de la rampe
 # works best. The one at the back always takes #	# marche le mieux. Celle de l'arrière prend toujours #
 Angle	Angle
 How steep they go up	La pente
@@ -537,9 +536,7 @@ Extra push	Poussée en plus
 # is the pure physics of the game. More helps them up	# est la physique pure du jeu. Plus les aide à monter
 Slow motion	Ralenti
 Slows down for the good hits	Ralentit pour les beaux chocs
-Hit camera	Caméra de choc
 Shows the good hits from the side of the road	Montre les beaux chocs depuis le bord de la route
-Turn it around	Retourner
 Only if the high end is not at your bonnet. It looks by itself first	Seulement si le côté haut n'est pas contre ton capot
 Farthest flight	Vol le plus long
 Your record	Ton record
@@ -739,7 +736,6 @@ Into the last one	Dans le dernier
 Sit in your last vehicle, wherever it is	Monte dans ton dernier véhicule, où qu'il soit
 The last one that you brought	Le dernier que tu as fait venir
 The one you sit in	Celui où tu es assis
-Vehicles	Véhicules
 Main colour	Couleur principale
 # colours	# couleurs
 Second colour	Deuxième couleur
@@ -1020,7 +1016,6 @@ Through your own eyes	Par tes propres yeux
 Colours, glow, effects	Couleurs, halo, effets
 Deck	Deck
 List	Liste
-Classic	Classique
 Sunset	Sunset
 Volt	Volt
 Lagoon	Lagoon
@@ -1279,7 +1274,6 @@ you are there	tu y es
 Around you now	Autour de toi
 People and vehicles of the street, # m around you	Gens et véhicules de la rue, à # m autour de toi
  people, 	 personnes, 
-# people, # cars	# personnes, # voitures
 Press to take it off	Appuie pour l'enlever
 Hat	Chapeau
 Glasses	Lunettes
@@ -1422,7 +1416,6 @@ No damage, no dents, no flat tyres. For any vehicle you drive	Aucun dégât, auc
 No dirt on it	Aucune saleté
 Engine, top speed, brakes, drift, boost, hop	Moteur, vitesse, freins, drift, boost, saut
 Colours, finish, neon, plate	Couleurs, finition, néon, plaque
-This car	Ce véhicule
 Each shot also	Chaque tir aussi
 Auto fire	Tir automatique
 press again, and all of them go	appuie encore, et tout part
@@ -1472,7 +1465,6 @@ Burning cars from the sky	Des voitures en feu tombent du ciel
 Every vehicle you touch follows on your way. Do not bite your tail	Chaque véhicule touché suit ta route. Ne mords pas ta queue
 Part the traffic	Écarter la circulation
 The cars ahead slide out of your way, like the Red Sea	Les voitures devant s'écartent, comme la mer Rouge
-Rewind, time stop, slow motion, moments	Rembobiner, arrêt du temps, ralenti, moments
 Race, survival, taxi, bowling, drift and stunt points	Course, survie, taxi, bowling, points de drift et de cascade
 Choose an effect first	Choisis d'abord un effet
 You are where it is	Tu es là où elle est
@@ -1496,11 +1488,9 @@ Hold Cross in a list: it is a favourite	Tiens Croix dans une liste : c'est un fa
 A grey row says what it needs when you press it	Une ligne grise dit ce qu'il lui faut quand tu appuies
 How to use it	Mode d'emploi
 Help and problems	Aide et problèmes
-List: cards below each other. Deck: cards at the bottom. Classic: a panel	List : cartes en colonne. Deck : cartes en bas. Classic : un panneau
 watching how they drive	regarde comment ça conduit
 seen, it is in the log	vu, c'est dans le journal
 Of the menu	Du menu
-Where List and Classic stand	Où se placent List et Classic
 How it opens, quick buttons, D-pad only, touch pad	Ouverture, boutons rapides, croix seule, pavé tactile
 God mode, stars, run and jump, car power, ammo, ramp, rewind	Invincible, étoiles, course et saut, moteur, munitions, rampe, rembobinage
 Every switch. Your people and your things go too	Toutes les options. Ton équipe et tes objets partent aussi
@@ -1648,8 +1638,6 @@ Early	Tôt
 starts from there	part de là
 drives like that now	roule comme ça maintenant
 is kept	est gardée
-# km/h, # hits, # stuck	# km/h, # chocs, # blocages
-# km/h, # hit, # stuck	# km/h, # choc, # blocages
 Strong	Fort
 The big one	Le gros
 Purge night	Nuit de purge
@@ -1710,8 +1698,6 @@ Of the chaos mode	Du mode chaos
 Vehicles jump, people fall, the lights flicker	Les véhicules sautent, les gens tombent, la lumière clignote
 The wind takes vehicles and people along	Le vent emporte les véhicules et les gens
 Night, no light, no police, everybody armed, and somebody comes for you	Nuit, sans lumière ni police, tous armés, et on vient te chercher
-Chaos mode, zombies, riot, earthquake, purge night	Mode chaos, zombies, émeute, tremblement de terre, nuit de purge
-Portals, giant and tiny, launch cars, fireworks, parade	Portails, géant et minuscule, voitures en l'air, feux d'artifice, défilé
 Hold select on any switch or action to put it on the wheel. Select takes it off	Reste appuyé sur une option pour la mettre sur la roue. Appuie ici pour l'enlever
 Quick wheel	Roue rapide
 Hold what opens the menu, right stick, let go. Off: the menu opens at once	Garde les touches du menu, stick droit, relâche. Non : menu direct
@@ -1721,7 +1707,6 @@ Bottom	En bas
 Bottom left	En bas à gauche
 Top left	En haut à gauche
 Eight things around the right stick	Huit choses autour du stick droit
-Up from the first row: search the whole menu	Haut depuis la première ligne : chercher dans tout le menu
 Hold what opens the menu, then the right stick: quick wheel	Garde les touches du menu, puis stick droit : roue rapide
 The buttons, in eight lines	Les touches, en huit lignes
 For people	Pour les gens
@@ -1842,3 +1827,79 @@ Open a door or gate	Ouvrir une porte ou un portail
 The nearest one that is shut, within # m. Unlocks it first	La plus proche qui est fermée, à moins de # m. Déverrouillée d'abord
 Door or gate	Porte ou portail
 none within # m	aucune à moins de # m
+My records	Mes records
+Ramp	Rampe
+Turned around	Retournée
+Physics	Physique
+When you hit something	Quand tu percutes
+Farthest, highest, longest in the air	Le plus loin, le plus haut, le plus longtemps en l'air
+Walls	Murs
+Fighting	Combat
+Get to it	Le rejoindre
+Its state	Son état
+Away with it	S'en débarrasser
+Yours	À toi
+Get a vehicle	Obtenir un véhicule
+Lights and rainbow	Lumières et arc-en-ciel
+Looks	Apparence
+Windows and tyres	Vitres et pneus
+Speed and brakes	Vitesse et freins
+Character	Caractère
+Compare	Comparer
+The driver	Le conducteur
+On the road	Sur la route
+With L#	Avec L#
+Always	Toujours
+Change it	Le modifier
+Where it drives	Où il roule
+Ammo	Munitions
+The gun in your hands	L'arme en main
+Where they are	Où ils sont
+Away with them	S'en débarrasser
+Lists	Listes
+Move	Déplacer
+The thing	L'objet
+What you put down	Ce que tu as posé
+Doors and areas	Portes et zones
+Time of day	Heure de la journée
+Sea and city	Mer et ville
+How they behave	Leur comportement
+At once	Tout de suite
+All at once	Tout d'un coup
+Disasters	Catastrophes
+Launch, burn or blow up whatever is around you	Envoie en l'air, brûle ou fais exploser ce qui t'entoure
+Fireworks, money rain, parade, party lights, raining animals	Feux d'artifice, pluie d'argent, défilé, lumières de fête, pluie d'animaux
+On the map	Sur la carte
+World and time	Monde et temps
+Against you	Contre toi
+Be somebody else	Être quelqu'un d'autre
+Get $#,#	Recevoir $#,#
+Powers	Pouvoirs
+Jobs	Boulots
+Points while you drive	Des points en roulant
+Your best of each, and clear them	Tes meilleurs résultats, et les effacer
+Games and jobs	Jeux et boulots
+For you	Pour toi
+Colours	Couleurs
+Controls	Commandes
+Panel	Panneau
+Main menu	Menu principal
+Main menu, up from the first row: search everything	Menu principal, haut depuis la première ligne : tout chercher
+Panel: calm. List: cards below each other. Deck: cards at the bottom	Panneau : sobre. Liste : cartes en colonne. Deck : cartes en bas
+Where Panel and List stand	Où se placent Panneau et Liste
+Ramp car, flying car, portals, gravity gun	Voiture rampe, voiture volante, portails, gravity gun
+Zombies, riot, earthquake, purge night, fireworks	Zombies, émeute, tremblement de terre, nuit de purge, feux d'artifice
+God mode, police, superpowers, clothes, money	Invincible, police, superpouvoirs, vêtements, argent
+All of them, your garage, a convoy	Tous, ton garage, un convoi
+The one you drive: repair, workshop, power, autopilot	Celui que tu conduis : réparer, atelier, puissance, pilote auto
+All of them, ammo, aim, gun workshop	Toutes, munitions, visée, atelier d'armes
+Friends, bodyguards, enemies, be somebody else	Amis, gardes du corps, ennemis, être quelqu'un d'autre
+Waypoint, places, doors and gates	Repère, lieux, portes et portails
+Weather, streets, build, rewind, time stop	Météo, rues, construction, rembobiner, arrêt du temps
+Our own cameras, first person, colours	Nos caméras, vue à la première personne, couleurs
+Look, language, buttons, updates, help	Apparence, langue, boutons, mises à jour, aide
+New look	Nouvelle apparence
+the old one: Settings, Look, List	l'ancienne : Réglages, Apparence, Liste
+# km/h, # hit, # stuck	# km/h, # choc, # blocages
+# km/h, # hits, # stuck	# km/h, # chocs, # blocages
+# people, # cars	# personnes, # voitures
