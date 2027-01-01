@@ -97,7 +97,8 @@ struct Saved {
     static constexpr int wheelPlaces = 8;
     int32_t wheel[wheelPlaces];  // the quick wheel, from the top and to the right, each as a quick button has it. 0: free
     int32_t isWheelSet, isWheelOff;
-    int32_t isUpdateLookOff, spare[21]; // since 1.2.0, in what was spare before
+    int32_t isUpdateLookOff;     // since 1.2.0, in what was spare before
+    int32_t isPanelKnown, spare[20]; // since 1.3.0: the panel was shown once to somebody who had the list
 
     static uint32_t sumOf(const uint8_t* file, uint32_t size) { // a whole file, from its first byte
         uint32_t s = 2166136261u;

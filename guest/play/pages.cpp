@@ -795,7 +795,7 @@ constexpr Row cameraRows[] = {
 constexpr Page cameraPage("Camera", Icon::Camera, cameraRows);
 
 // ---------------------------------------------------------------- settings
-constexpr const char* const layoutNames[] = {"Deck", "List", "Classic"};
+constexpr const char* const layoutNames[] = {"Deck", "List", "Panel"};
 constexpr const char* const accentNames[] = {"Sunset", "Volt", "Lagoon", "Flamingo", "Midnight"};
 constexpr const char* const sideNames[] = {"Left", "Right"};
 constexpr const char* const languageNames[] = {"English", "Fran\xc3\xa7" "ais"};
@@ -889,7 +889,7 @@ constexpr Row updateRows[] = {
 constexpr Page updatePage("Updates", Icon::Down, updateRows);
 
 constexpr Row settingRows[] = {
-    pick("Look", Icon::Eye, opt(option::layout), layoutNames, "List: cards below each other. Deck: cards at the bottom. Classic: a panel").then(saveNow),
+    pick("Look", Icon::Eye, opt(option::layout), layoutNames, "Panel: calm. List: cards below each other. Deck: cards at the bottom").then(saveNow),
     pick("Colour", Icon::Paint, opt(option::accent), accentNames, "Of the menu").then(saveNow),
     pick("Side", Icon::Right, opt(option::side), sideNames, "Where List and Classic stand").then(saveNow),
     pick("Language", Icon::Globe, opt(option::language), languageNames, "Langue").then(saveNow),
@@ -970,8 +970,13 @@ void option::setUp() {
     static constexpr int quickOptions[] = {quickUp, quickRight, quickLeft};
     if (!of(isSetUp)) {
         const Saving saving;
-        of(isSetUp) = 1, of(layout) = list, of(spawnInside) = of(spawnReplace) = of(glide) = of(pictures_) = of(scores) = 1;
+        of(isSetUp) = saved().isPanelKnown = 1, of(layout) = panel, of(spawnInside) = of(spawnReplace) = of(glide) = of(pictures_) = of(scores) = 1;
         return;
+    }
+    if (!saved().isPanelKnown) { // the list came first until 1.2.0, so nobody had to choose it
+        const Saving saving;
+        saved().isPanelKnown = 1;
+        if (of(layout) == list) of(layout) = panel, sayLonger("New look", "the old one: Settings, Look, List");
     }
     for (const int which : quickOptions) {
         const int before = of(which);

@@ -6,7 +6,7 @@
 // and Triangle always stay with the game, so one can walk, drive, aim and shoot with the menu open.
 //
 //                      Usual (at first)                       D-pad only (a switch in Settings)
-//                      Deck               List, Classic       Deck                   List, Classic
+//                      Deck               List, Panel         Deck                   List, Panel
 //   another row        Left / Right       Up / Down           Left / Right           Up / Down
 //   select             Cross              Cross               Up                     Right
 //   back, close        Circle             Circle              Down                   Left
@@ -18,7 +18,7 @@
 //   scroll, or change  hold the arrow, faster and faster: the same in all of them
 //   open and close     R1 + D-pad Down (or Down twice, or L1 + Down: Settings)
 //   quick buttons      menu closed: R1 + Up, Right or Left, each with a switch or an action. Hold select on its row to set it
-//   search             up from the first row, or in the Deck left of it: the search bar. Select opens the keyboard
+//   search             main menu: up from the first row, or in the Deck left of it. Select opens the keyboard
 //   quick wheel        menu closed: hold what opens it, right stick, let go
 //   quick toy          menu closed: Left twice, the toy chosen in Settings
 //   touch pad          slide a finger to run through a list
@@ -293,11 +293,11 @@ void move(int by, bool isFresh) {
         if (count) here().cursor = by < 0 ? count - 1 : 0;
         return;
     }
-    if (isFresh && by == -1 && here().cursor == 0) return void(onBar = true);
+    if (isFresh && by == -1 && here().cursor == 0 && !depth) return void(onBar = true); // only the main menu has it
     if (count == 0) return;
     int to = here().cursor + by;
     // A held button stops at the end, a new press goes on at the other one.
-    if (to < 0) to = 0;
+    if (to < 0) to = isFresh && by == -1 ? count - 1 : 0;
     if (to >= count) to = isFresh && by == 1 ? 0 : count - 1;
     if (to - here().cursor > count / 2 && isFresh && count > 9) glide += static_cast<float>(count);
     if (here().cursor - to > count / 2 && isFresh && count > 9) glide -= static_cast<float>(count);
@@ -363,7 +363,7 @@ void across(uint32_t fresh, uint32_t again) {
     if (stop.catalog) return move(by * least(10, most(1, countOf(stop) / 3)), false);
     const Row* const chosen = rowHere();
     if (!chosen || (chosen->kind != RowKind::Dial && chosen->kind != RowKind::Pick && chosen->kind != RowKind::Spin)) {
-        if (!isDownwards() && (fresh & more)) onBar = true;
+        if (!isDownwards() && !depth && (fresh & more)) onBar = true;
         return;
     }
     const Row& row = *chosen;
@@ -777,7 +777,7 @@ void menu::frame(Sheet& sheet) {
     wasOpen = opened;
     if (openness > 0 || speaks) {
         const int look = option::of(option::layout);
-        look == option::classic ? paintClassic(scene, sheet) : look == option::list ? paintStack(scene, sheet) : paintDeck(scene, sheet);
+        look == option::deck ? paintDeck(scene, sheet) : look == option::list ? paintStack(scene, sheet) : paintPanel(scene, sheet);
     }
     wheelOpen = approach(wheelOpen, wheel.isOpen() ? 1 : 0, seconds, 20);
     if (wheelOpen > 0) {

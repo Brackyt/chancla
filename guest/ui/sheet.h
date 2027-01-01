@@ -47,7 +47,7 @@ enum class Icon : uint8_t {
 // Everything in the upper layer covers everything in the lower one. In a layer, texts are over figures.
 class Sheet {
 public:
-    static constexpr int layers = 2, mostFigures = 120, mostWords = 44;
+    static constexpr int layers = 2, mostFigures = 120, mostWords = 56;
 
     struct Layer {
         Figure figure[mostFigures];

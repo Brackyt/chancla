@@ -31,6 +31,7 @@ struct Row {
     bool (*fits)() = nullptr;               // the same, but only right now, and `why` says what is missing
     const char* why = "";
     const char* onceOn = nullptr;           // Switch: what to do next, said when it goes on
+    const char* above = nullptr;            // a heading over it, for the looks that have room. Empty: only a gap
 
     bool fitsNow() const { return !fits || fits(); }
     bool isReady() const { return (!ready || ready()) && fitsNow(); }
@@ -40,6 +41,7 @@ struct Row {
     constexpr Row then(void (*f)()) const { Row c = *this; c.changed = f; return c; }
     constexpr Row when(bool (*f)(), const char* why_) const { Row c = *this; c.fits = f, c.why = why_; return c; }
     constexpr Row reads(void (*t)(int, Text&), int w = 0) const { Row c = *this; c.tell = t, c.which = w; return c; }
+    constexpr Row under(const char* heading) const { Row c = *this; c.above = heading; return c; }
     constexpr Row told(const char* text) const { Row c = *this; c.onceOn = text; return c; }
 };
 
@@ -162,7 +164,7 @@ enum : int {
     layout = 0, accent = 1, side = 4, glide, keepOn, spawnInside, spawnReplace, spawnMaxed, spawnColour,
     spawnAir = 12, pictures_, scores, quick, isSetUp, padOnly, opensWith, language, quickUp = 20, quickRight, quickLeft, firstKept = 24
 };
-enum Layout : int { deck, list, classic };
+enum Layout : int { deck, list, panel };
 inline int& of(int which) { return saved().option[which]; }
 void setUp(); // what is not on the disk yet gets its usual value, and what was kept comes back
 void save();

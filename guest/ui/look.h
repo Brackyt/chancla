@@ -49,9 +49,9 @@ struct Theme {
 };
 const Theme& theme();
 
-void paintDeck(const Scene& scene, Sheet& sheet);  // the main one: cards at the lower edge
+void paintDeck(const Scene& scene, Sheet& sheet);  // cards at the lower edge
 void paintStack(const Scene& scene, Sheet& sheet); // List: such cards below each other
-void paintClassic(const Scene& scene, Sheet& sheet);
+void paintPanel(const Scene& scene, Sheet& sheet); // the one that comes first: a calm panel at the side
 void paintScores(const Scene& scene, Sheet& sheet); // also without the menu
 struct WheelScene {
     float open; // 0 to 1

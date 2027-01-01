@@ -1,4 +1,4 @@
-// The main look: cards at the lower edge of the screen, leaning forward, with the road above them left free.
+// Deck: cards at the lower edge of the screen, leaning forward, with the road above them left free.
 #include "look.h"
 #include "pictures.h"
 
@@ -161,9 +161,11 @@ void ground(Sheet& sheet, const Scene& s) {
     // The search bar stands behind the tabs.
     constexpr float barX = 1732, barW = 150;
     if (s.onBar) sheet.slab(barX - 4, tabY - 4, barW + 8, tabH + 8, lean, {white, a}), sheet.slab(barX, tabY, barW, tabH, lean, {t.from, a}, {t.to, a});
-    else sheet.slab(barX, tabY, barW, tabH, lean, {dark, 0.72f * a});
-    sheet.icon(Icon::Search, barX + 14, tabY + 11, 20, {s.onBar ? t.ink : t.to, a});
-    sheet.fit("SEARCH", barX + 40, tabY + 10, barW - 54, 20, {s.onBar ? t.ink : 0xd5d3df, a});
+    else if (!s.depth) sheet.slab(barX, tabY, barW, tabH, lean, {dark, 0.72f * a});
+    if (!s.depth) {
+        sheet.icon(Icon::Search, barX + 14, tabY + 11, 20, {s.onBar ? t.ink : t.to, a});
+        sheet.fit("SEARCH", barX + 40, tabY + 10, barW - 54, 20, {s.onBar ? t.ink : 0xd5d3df, a});
+    }
     sheet.slab(left - 78, tabY, 58, tabH, lean, {t.from, a}, {t.to, a});
     sheet.icon(Icon::Slipper, left - 64, tabY + 6, 30, {t.ink, a});
     if (s.depth <= 1) {
@@ -266,8 +268,8 @@ void paintDeck(const Scene& s, Sheet& sheet) {
 // ---- List: such cards below each other
 namespace {
 
-constexpr float stackW = 500, rowH = 50, rowBig = 74, gap = 5, titleTop = 108, barTop = 180, barH = 36, stackTop = 226;
-constexpr int stackRows = 11;
+constexpr float stackW = 500, rowH = 50, rowBig = 74, gap = 5, titleTop = 108, barTop = 180, barH = 36;
+constexpr int stackRows = 12;
 
 void rowCard(Sheet& sheet, float x, float y, float w, float h, float focus, float alpha, float leaning, const Seen& r, const Scene& s, bool isChosen) {
     const Theme& t = theme();
@@ -332,7 +334,7 @@ void paintStack(const Scene& s, Sheet& sheet) {
         const bool isRight = option::of(option::side) == 1;
         const float x = (isRight ? 1920 - 96 - stackW : 96) + (isRight ? 60 : -60) * (1 - ease(a)), rows = static_cast<float>(least(s.count, stackRows));
         const float first = clamp(s.glide - static_cast<float>(stackRows / 2), 0, static_cast<float>(most(0, s.count - stackRows)));
-        const float grows = s.onBar ? 0 : rowBig - rowH, height = rows * (rowH + gap) + grows;
+        const float grows = s.onBar ? 0 : rowBig - rowH, stackTop = s.depth ? barTop + 2 : barTop + barH + 10, height = rows * (rowH + gap) + grows;
         // Where we are.
         char title[100], text[48];
         shout(title, titleOf(s.here()));
@@ -342,15 +344,17 @@ void paintStack(const Scene& s, Sheet& sheet) {
         Text(text) << s.here().cursor + (s.count > 0) << " / " << s.count;
         sheet.words(text, x + stackW - 170, titleTop + 20, 146, 22, {t.ink, 0.85f * a}, Side::Right);
         if (s.depth > 1) sheet.fit(titleOf(s.path[s.depth - 1]), x + stackW - 200, titleTop + 4, 180, 15, {t.ink, 0.6f * a}, Side::Right);
-        // The search bar: up from the first row.
+        // The search bar of the main menu: up from the first row.
         if (s.onBar) {
             sheet.slab(x - 4, barTop - 4, stackW + 8, barH + 8, lean, {white, a}, 10);
             sheet.slab(x, barTop, stackW, barH, lean, {blend(t.from, white, s.punch), a}, {t.to, a}, 8);
-        } else {
+        } else if (!s.depth) {
             sheet.slab(x, barTop, stackW, barH, lean, {dark, 0.8f * a}, {dusk, 0.66f * a}, 8);
         }
-        sheet.icon(Icon::Search, x + 26, barTop + 9, 19, {s.onBar ? t.ink : t.to, a});
-        sheet.words(barText, x + 58, barTop + 7, stackW - 90, 20, {s.onBar ? t.ink : grey, a});
+        if (!s.depth) {
+            sheet.icon(Icon::Search, x + 26, barTop + 9, 19, {s.onBar ? t.ink : t.to, a});
+            sheet.words(barText, x + 58, barTop + 7, stackW - 90, 20, {s.onBar ? t.ink : grey, a});
+        }
         if (!s.count) sheet.words("NOTHING HERE YET", x + 26, stackTop, stackW, 24, {white, 0.8f * a});
         const float whip = clamp(s.speed * 0.012f, -0.2f, 0.2f);
         Seen chosen = {};
