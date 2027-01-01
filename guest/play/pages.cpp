@@ -746,6 +746,15 @@ constexpr Row taxiRows[] = {
 };
 constexpr Page taxiPage("Taxi", Icon::Car, taxiRows);
 
+constexpr Row getawayRows[] = {
+    slot("Getaway job", Icon::Car, [](int) { getaway(); }, tellGetaway, 0, "Pick up the robbers, lose the police, bring them to the hideout").needs(with<Fact::RoadNear, Fact::WaypointSet, Fact::WaypointOff, Fact::PersonMake, Fact::PersonFree, Fact::CarEnter, Fact::CarLeave, Fact::CarSeats, Fact::WantedLevel, Fact::WantedSet>),
+    act("Another job", Icon::Person, anotherGetaway, "These robbers can walk").when(isGetaway, "Start the job first"),
+    pick("Police", Icon::Star, getawayHeat, getawayHeats, "More stars, more money"),
+    act("Bring me a getaway car", Icon::Key, bringGetawayCar, "Fast, with four doors. Any other vehicle will do too").needs(with<Fact::CarMake>),
+    fact("Best haul", Icon::Flag, tellRamp, bestHaul, "All you earned until you stopped"),
+};
+constexpr Page getawayPage("Getaway driver", Icon::Car, getawayRows);
+
 constexpr Row recordRows[] = {
     fact("Best race", Icon::Flag, tellRamp, bestRace, "Average speed"),
     fact("Best survival", Icon::Flag, tellRamp, bestWave),
@@ -762,6 +771,7 @@ constexpr Row gameRows[] = {
     slot("Survival", Icon::Gun, [](int) { world::survival(); }, world::tellSurvival, 0, "Wave after wave, each one bigger. You heal in between").needs(with<Fact::PersonMake, Fact::Attack, Fact::WeaponGive>),
     folder("Car bowling", Icon::Dice, bowlPage, "Ten cars are the pins, you are the ball").needs(with<Fact::CarMake, Fact::Freeze, Fact::SetRotation>),
     folder("Taxi", Icon::Car, taxiPage, "Drive people around for money. Each one wants another kind of ride").needs(with<Fact::RoadNear, Fact::WaypointSet>).under("Jobs"),
+    folder("Getaway driver", Icon::Bolt, getawayPage, "Robbers need somebody who can drive. Hotter and better paid each time").needs(with<Fact::RoadNear, Fact::WaypointSet, Fact::PersonMake>),
     flip("Skipping stone", Icon::Stone, stone, "Drive fast onto the water, and count").needs(with<Fact::WaterHeight, Fact::SetVelocity>).under("Points while you drive"),
     flip("Drift points", Icon::Wheel, driftPoints, "Longer slides count more"),
     flip("Stunt points", Icon::Up, stuntPoints, "Air, height, flips and spins. Land on your wheels"),
@@ -925,7 +935,7 @@ constexpr Page settingPage("Settings", Icon::Gear, settingRows);
 constexpr Row tabRows[] = {
     folder("Toys", Icon::Bolt, toyPage, "Ramp car, flying car, portals, gravity gun"),
     folder("Chaos", Icon::Fire, chaosPage, "Zombies, riot, earthquake, purge night, fireworks"),
-    folder("Games and jobs", Icon::Flag, gamePage, "Race, survival, taxi, bowling, drift and stunt points"),
+    folder("Games and jobs", Icon::Flag, gamePage, "Race, survival, taxi, getaway, bowling, drift and stunt points"),
     folder("Me", Icon::Person, mePage, "God mode, police, superpowers, clothes, money").under(""),
     folder("Get a vehicle", Icon::Key, garagePage, "All of them, your garage, a convoy"),
     folder("My vehicle", Icon::Car, drivePage, "The one you drive: repair, workshop, power, autopilot"),

@@ -358,7 +358,7 @@ void toys::clearRecords() {
     say("Records", "start again");
 }
 void toys::tellRamp(int which, Text& out) {
-    static constexpr const char* units[] = {" m", " m", " s", "", " m", "", "", "", " m", " points", " points", " points", " km/h", " waves", " km/h", " dollars", " at once"};
+    static constexpr const char* units[] = {" m", " m", " s", "", " m", "", "", "", " m", " points", " points", " points", " km/h", " waves", " km/h", " dollars", " at once", " dollars"};
     const float value = recordOf(static_cast<Record>(which));
     const bool isMeasured = units[which][0] && (units[which][1] == 'm' || units[which][1] == 's' || units[which][1] == 'k'); // the others are counted
     (isMeasured ? out.tenths(value) : out << static_cast<int>(value)) << units[which];

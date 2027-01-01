@@ -74,12 +74,17 @@ void race(), tellRace(int, Text& out);
 // ---- taxi.cpp: people who want a ride
 void taxi(), anotherCustomer(), bringTaxi(), tellTaxi(int, Text& out);
 bool isTaxi(); // on duty
+// ---- getaway.cpp: robbers who need a driver
+extern int getawayHeat;
+extern const char* const getawayHeats[5];
+void getaway(), anotherGetaway(), bringGetawayCar(), tellGetaway(int, Text& out);
+bool isGetaway();
 
 // What two taps on D-pad Left do without the menu.
 extern const char* const quickNames[8];
 void quick();
 
-enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling, bestDrift, bestStunt, bestSpeed, bestWave, bestRace, bestTaxi, bestDrone };
+enum Record { bestFlight, bestHeight, bestAir, bestSkips, bestSkipWay, bestTail, bestBlast, bestDominoes, bestJump, bestBowling, bestDrift, bestStunt, bestSpeed, bestWave, bestRace, bestTaxi, bestDrone, bestHaul };
 bool isRecord(Record which, float value); // and keeps it
 float recordOf(Record which);
 

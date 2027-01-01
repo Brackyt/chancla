@@ -3931,6 +3931,78 @@ void taxiJob() {
     CHECK(r.kept().record[15] > 14 * 40);
 }
 
+// Robbers who need a driver: picked up, the police shaken off, brought to the hideout, paid for. And what can go wrong.
+void getawayJob() {
+    Run r;
+    r.play([&] {
+        Handle car = r.drive();
+        world().enterWorks = true;
+        // Where the further seats are is not known in the older version: then only the front one is used.
+        const long all = world().version.rows[static_cast<uint32_t>(Fact::CarSeating)].address ? 3 : 1;
+        world().hasBackSeats = true;
+        const auto robbers = [&] {
+            std::vector<Handle> those;
+            for (const Handle h : world().all(3)) if (!(h == world().player) && world().extra(h).isKept) those.push_back(h);
+            return those;
+        };
+        const auto inside = [&] { return std::ranges::count_if(robbers(), [&](Handle h) { return world().carOf(h) == car; }); };
+        const auto rideTo = [&](V to) { world().setPlace(car, {to.x, to.y, World::ground + 0.6f}), world().extra(car).velocity = {}; };
+        const auto until = [&](int most, auto what) { for (int i = 0; i < most && !what(); i++) r.frames(1); return CHECK(what()); };
+        world().last[Fact::WaypointSet] = {}, world().waypoint = {};
+        const auto pickUp = [&](int stars) {
+            if (!until(900, [&] { return world().waypoint.has_value(); })) return;
+            const V to = *world().waypoint;
+            CHECK(std::hypot(to.x - world().place(car).x, to.y - world().place(car).y) > 140 && robbers().empty());
+            rideTo({to.x, to.y + 60}), until(300, [&] { return static_cast<long>(robbers().size()) == all; });
+            CHECK(world().stars == 0);
+            rideTo(to);
+            until(900, [&] { return inside() == all; });
+            until(300, [&] { return world().stars == stars && !world().waypoint; });
+            r.frames(120), CHECK(r.shows("YOUR SHARE")); // the stars are looked at once more
+        };
+        const auto deliver = [&] {
+            world().stars = 0;
+            if (!until(900, [&] { return world().waypoint.has_value(); })) return;
+            const int before = world().calls[Fact::MoneyGive];
+            rideTo(*world().waypoint);
+            until(900, [&] { return world().calls[Fact::MoneyGive] > before; });
+            r.frames(10), CHECK(robbers().empty() && inside() == 0 && !world().waypoint && world().blips.empty());
+        };
+        r.open(), r.to({"Games and jobs", "Getaway driver", "Getaway job"});
+        for (const int stars : {2, 3, 4, 5, 5}) world().hasBackDoors = stars != 3, pickUp(stars), deliver();
+        CHECK(!world().pulledOut);
+        // The police are there again on the way to the hideout.
+        pickUp(5), world().stars = 0, until(900, [&] { return world().waypoint.has_value(); });
+        world().stars = 2, r.frames(10), CHECK(!world().waypoint && r.shows("not with the police"));
+        // Another vehicle on the way: they come along.
+        const Handle other = r.traffic(world().place(car).x + 5, world().place(car).y);
+        world().sit(world().player, {}), r.frames(30), CHECK(r.shows("BACK TO THE ROBBERS"));
+        world().sit(world().player, other), car = other;
+        until(900, [&] { return inside() == all; });
+        // A hit costs money. One dies, and the others go on.
+        world().extra(car).velocity = {0, 30, 0}, r.frames(5), world().extra(car).velocity = {}, r.frames(5);
+        if (all > 1) world().extra(robbers().at(0)).isDead = true, r.frames(5), CHECK(r.shows("one of them is dead") && inside() == all - 1);
+        deliver();
+        // All of them die: it begins again with few stars.
+        pickUp(5);
+        for (const Handle h : robbers()) world().extra(h).isDead = true;
+        r.frames(5), CHECK(robbers().empty() && r.shows("nobody is left"));
+        world().stars = 0;
+        // Left alone for too long.
+        pickUp(2), world().sit(world().player, {}), r.frames(2600), CHECK(robbers().empty());
+        world().stars = 0, world().sit(world().player, car);
+        // As many stars as were chosen. Then it is over in the middle of it.
+        r.set("Police", 3), pickUp(4);
+        r.to({"Getaway job"}), r.frames(5);
+        CHECK(robbers().empty() && !world().waypoint && world().blips.empty());
+        world().stars = 0, r.frames(300);
+        // One job at a time.
+        r.to({"Getaway job"}), r.back(), r.to({"Taxi", "Taxi job"}), r.frames(10), r.back(), r.to({"Getaway driver"});
+        CHECK(r.shows("start") && !r.shows("$0"));
+    });
+    CHECK(r.kept().moreRecords[1] > 3000);
+}
+
 void lockedDoors() {
     Run r;
     r.play([&] {
@@ -5188,7 +5260,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

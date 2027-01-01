@@ -20,6 +20,7 @@ class Job {
 public:
     void begin(const Now& n) {
         if (n.inMission) return say("Taxi", "not during a mission");
+        if (isGetaway()) getaway(); // one job at a time
         lead_.begin();
         step_ = Step::Looking, tries_ = earned_ = 0, next_ = 0;
         say("Taxi", n.isDriving ? "looking for somebody" : "sit at the wheel, somebody will want a ride");
