@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstring>
 
 namespace chancla {
@@ -11,11 +12,14 @@ namespace {
 constexpr int second = 1000, minute = 60 * second;
 constexpr int readWrite = 3;
 
-// Of 8 bytes of code only the 4 that differ are written, so that a thread sees the old or the new target of a call.
-bool writeHalf(Console& console, int pid, uint64_t at, uint64_t from, uint64_t to) {
-    const bool isUpper = static_cast<uint32_t>(from) == static_cast<uint32_t>(to);
-    const auto half = static_cast<uint32_t>(isUpper ? to >> 32 : to);
-    return console.writeCode(pid, at + (isUpper ? 4 : 0), &half, 4) && console.value<uint64_t>(pid, at) == to;
+// Of 8 bytes of code only the 4 of the distance are written, wherever among them they are, so that a thread sees the old or the
+// new target of a call.
+bool writeDistance(Console& console, int pid, uint64_t at, uint64_t from, uint64_t to) {
+    const uint64_t changed = from ^ to;
+    if (!changed) return true;
+    const int first = std::min(std::countr_zero(changed) / 8, 4), last = 7 - std::countl_zero(changed) / 8;
+    const auto distance = static_cast<uint32_t>(to >> (8 * first));
+    return last < first + 4 && console.writeCode(pid, at + static_cast<uint64_t>(first), &distance, 4) && console.value<uint64_t>(pid, at) == to;
 }
 
 void set(uint64_t& at, Wish wish) { __atomic_store_n(&at, static_cast<uint64_t>(wish), __ATOMIC_RELEASE); }
@@ -427,7 +431,7 @@ bool Session::plant(HookId hook, Fact fact) {
     l.plantedFor(hook) = p;
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
     console_.log(std::string("hook: ") + nameOf(fact) + " " + hex(p.original) + " -> " + hex(p.ours));
-    const bool isIn = row.kind == Kind::Call ? writeHalf(console_, game_.pid, p.at, p.original, p.ours) : console_.write(game_.pid, at, entry);
+    const bool isIn = row.kind == Kind::Call ? writeDistance(console_, game_.pid, p.at, p.original, p.ours) : console_.write(game_.pid, at, entry);
     if (isIn) l.plantedBits |= 1u << hook;
     else console_.log("hook: refused");
     return isIn;
@@ -442,7 +446,7 @@ bool Session::putBack(int pid, const Planted& p) {
     bool isBack = false;
     // Looks again before each try: a game that closed in the meantime must not be written to.
     for (int tries = 0; now == p.ours && !isBack && tries < 8; tries++) {
-        isBack = isCode ? writeHalf(console_, pid, p.at, p.ours, p.original) : console_.write(pid, p.at, p.original);
+        isBack = isCode ? writeDistance(console_, pid, p.at, p.ours, p.original) : console_.write(pid, p.at, p.original);
         if (isBack) break;
         console_.sleep(25);
         now = console_.isAlive(pid) ? console_.value<uint64_t>(pid, p.at) : std::nullopt;
