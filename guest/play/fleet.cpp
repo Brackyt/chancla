@@ -30,7 +30,7 @@ bool isAlone() { return chosen > 0 && chosen <= count; }
 bool hasAny() {
     forgetLost();
     shownUntil = nowMs() + 6000;
-    return count > 0 || (say("Your vehicles", "bring one first"), false);
+    return count > 0 || (say("Spawned vehicles", "bring one first"), false);
 }
 Car& first() { return fleet[isAlone() ? chosen - 1 : count - 1]; } // the newest when all are meant
 template <class Do> void each(Do what) {
@@ -48,7 +48,7 @@ void frame(const Now& n) {
 
 }
 
-const Power fleetPower = {"Your vehicles", [] { return count > 0; }, frame, [] {
+const Power fleetPower = {"Spawned vehicles", [] { return count > 0; }, frame, [] {
                               // They stay in the world, as they always did. Only what we hold is given back.
                               for (int i = 0; i < count; i++)
                                   if (exists(fleet[i].h)) {
@@ -82,7 +82,7 @@ void cars::chooseCar() {
     const Now& n = powers::now();
     forgetLost();
     const Handle h = lookedAt(n, Kind::Car, 120);
-    if (!h) return say("Your vehicles", "look at one");
+    if (!h) return say("Spawned vehicles", "look at one");
     int i = 0;
     while (i < count && fleet[i].h != h) i++;
     if (i == count) keep(h), addToFleet(h), i = count - 1;

@@ -75,7 +75,7 @@ constexpr Page rewindPage("Rewind", Icon::Rewind, rewindRows);
 constexpr Row echoRows[] = {
     slot("Record, stop", Icon::Ghost, [](int) { echo(); }, tellEcho, 0, "Drive something. A solid copy repeats it for ever, and you do the next one beside it"),
     act("All together", Icon::Play, echoTogether, "Every copy starts from the beginning"),
-    act("Take them away", Icon::Box, echoClear, "All copies"),
+    act("Delete", Icon::Box, echoClear, "All copies"),
 };
 constexpr Page echoPage("Echo", Icon::Ghost, echoRows);
 
@@ -83,7 +83,7 @@ constexpr Row dominoRows[] = {
     act("Build", Icon::Car, buildDominoes, "Stands vehicles on their tails in a line ahead of you"),
     act("Tip the first", Icon::Play, tipDominoes, "And watch"),
     dial("How many", Icon::Plus, dominoes, 6, 24, 2, "", "More takes longer to build"),
-    act("Take them away", Icon::Box, clearDominoes, ""),
+    act("Delete", Icon::Box, clearDominoes, ""),
 };
 constexpr Page dominoPage("Dominoes", Icon::Dice, dominoRows);
 
@@ -91,7 +91,7 @@ constexpr Row hugeRows[] = {
     act("Put it in front of me", Icon::Ramp, hugeRamp, "Again: it moves to where you look now"),
     pick("Size", Icon::Up, hugeSize, hugeSizes, "For the next one. Bigger is steeper at the end"),
     dial("Speed on it", Icon::Bolt, hugeSpeed, 0, 400, 50, " km/h", "It pulls you up to this. 0: only what you bring").needs(with<Fact::SetVelocity>),
-    act("Take it away", Icon::Box, hugeAway, ""),
+    act("Delete", Icon::Box, hugeAway, ""),
     fact("Longest jump", Icon::Flag, tellRamp, bestJump, "Your record"),
 };
 constexpr Page hugePage("Huge ramp", Icon::Ramp, hugeRows);
@@ -102,7 +102,7 @@ constexpr Row loopRows[] = {
     dial("Speed in it", Icon::Bolt, loopSpeed, 60, 300, 10, " km/h", "It pulls you up to this").needs(with<Fact::SetVelocity>),
     flip("Lead me through", Icon::Chain, loopLeads, "Off: only your speed and the physics of the game"),
     flip("Film it", Icon::Camera, loopFilm, "From the side, until you are out"),
-    act("Take it away", Icon::Box, loopAway, ""),
+    act("Delete", Icon::Box, loopAway, ""),
 };
 constexpr Page loopPage("Looping", Icon::Rewind, loopRows);
 
@@ -124,7 +124,7 @@ constexpr Page stormPage("Tornado", Icon::Wave, stormRows);
 
 constexpr Row bowlRows[] = {
     act("Set up the pins", Icon::Dice, bowl, "Ten cars in front of you. Drive into them, or throw one with the gravity gun"),
-    act("Take them away", Icon::Box, bowlAway, ""),
+    act("Delete", Icon::Box, bowlAway, ""),
     fact("Best game", Icon::Flag, tellRamp, bestBowling, "Ten rounds of two throws, 300 is the most"),
 };
 constexpr Page bowlPage("Car bowling", Icon::Dice, bowlRows);
@@ -134,7 +134,7 @@ constexpr Row portalRows[] = {
     slot("Blue portal here", Icon::Pin, portalHere, nullptr, 1, "The other end. Go in at one, come out of the other, as fast as before"),
     flip("Portal gun", Icon::Gun, portalGun, "Every shot opens one, pink and blue in turn").needs(with<Fact::IsShooting, Fact::Ray>),
     pick("Size", Icon::Up, portalSize, portalSizes, "For the next one"),
-    act("Take them away", Icon::Box, portalsAway, ""),
+    act("Delete", Icon::Box, portalsAway, ""),
 };
 constexpr Page portalPage("Portals", Icon::Globe, portalRows);
 
@@ -183,7 +183,7 @@ constexpr auto canMove = with<Fact::SetPlace, Fact::SetVelocity, Fact::CameraAhe
 constexpr Row setRows[] = {
     HERO("The flying one", Icon::Up, 0, "God mode, flying, super punch, high jumps"),
     HERO("The fast one", Icon::Bolt, 1, "Runs at 1200 %, also up walls"),
-    HERO("The wall climber", Icon::Ramp, 2, "Up walls, jumps in the air, wingsuit"),
+    HERO("The wall climber", Icon::Ramp, 2, "Up walls, extra jumps, wingsuit"),
     HERO("The brute", Icon::Fire, 3, "Large, God mode, ground slam, the strongest punch"),
     HERO("The ghost", Icon::Ghost, 4, "Hardly to be seen, and nobody cares"),
     HERO("The rocket man", Icon::Fire, 5, "Jetpack, wingsuit, heat vision, God mode"),
@@ -209,28 +209,28 @@ constexpr Page heroPage("Superpowers", Icon::Bolt, heroRows);
 
 constexpr Row moveRows_[] = {
     dial("Super jump", Icon::Up, jump, 0, 30, 2, " m", "How high a jump goes").needs(with<Fact::IsJumping, Fact::SetVelocity>),
-    dial("Jumps in the air", Icon::Plus, airJumps, 0, 5, 1, "", "Press Cross again while you are up, with the menu closed"),
+    dial("Extra jumps", Icon::Plus, airJumps, 0, 5, 1, "", "Press Cross again while you are up, with the menu closed"),
     flip("Ground slam", Icon::Bolt, slam, "Jump high, then Circle in the air: everything around you flies").told("close the menu, jump, then Circle"),
     flip("No fall damage", Icon::Down, noFallDamage, "Land from any height").needs(with<Fact::PersonFlag>),
-    dial("Run", Icon::Person, run, 100, 1500, 50, " %", "How fast you run").under("Speed"),
-    dial("Swim", Icon::Drop, swim, 100, 500, 25, " %", "How fast you swim"),
-    flip("Endless stamina", Icon::Heart, stamina, "Never out of breath").needs(with<Fact::PersonFlag>).under("Body"),
-    flip("Endless air", Icon::Drop, lungs, "Stay under water as long as you like").needs(with<Fact::Breath>),
-    flip("Never falls over", Icon::Person, standing, "Nothing knocks you down").needs(with<Fact::MayFall>),
+    dial("Run speed", Icon::Person, run, 100, 1500, 50, " %", "How fast you run").under("Speed"),
+    dial("Swim speed", Icon::Drop, swim, 100, 500, 25, " %", "How fast you swim"),
+    flip("Unlimited stamina", Icon::Heart, stamina, "Never out of breath").needs(with<Fact::PersonFlag>).under("Body"),
+    flip("Unlimited oxygen", Icon::Drop, lungs, "Stay under water as long as you like").needs(with<Fact::Breath>),
+    flip("No ragdoll", Icon::Person, standing, "Nothing knocks you down").needs(with<Fact::MayFall>),
 };
-constexpr Page movePage_("Run and jump", Icon::Person, moveRows_);
+constexpr Page movePage_("Movement", Icon::Person, moveRows_);
 
 // ---------------------------------------------------------------- vehicles
 constexpr const char* const spawnColours[] = {"As it is", "Red", "Orange", "Yellow", "Lime", "Green", "Turquoise", "Cyan", "Sky blue", "Blue", "Purple", "Magenta", "Hot pink", "Black", "Dark grey",
                                               "Grey", "Silver", "White"};
 constexpr Row bringRows[] = {
-    flip("Sit inside", Icon::Person, opt(option::spawnInside), "Off: it comes in front of you").then(saveNow),
-    flip("Replace the last", Icon::Rewind, opt(option::spawnReplace), "The one before goes away").then(saveNow),
-    flip("Fully tuned", Icon::Wrench, opt(option::spawnMaxed), "Brakes, turbo, gearbox and nitro").then(saveNow),
+    flip("Spawn inside it", Icon::Person, opt(option::spawnInside), "Off: it comes in front of you").then(saveNow),
+    flip("Delete the previous one", Icon::Rewind, opt(option::spawnReplace), "The one before goes away").then(saveNow),
+    flip("Max upgrades", Icon::Wrench, opt(option::spawnMaxed), "Brakes, turbo, gearbox and nitro").then(saveNow),
     pick("Colour", Icon::Paint, opt(option::spawnColour), spawnColours, "What it is painted when it comes").then(saveNow),
     flip("Aircraft in the air", Icon::Up, opt(option::spawnAir), "Planes and helicopters come 100 m up").then(saveNow),
 };
-constexpr Page bringPage("How it comes", Icon::Gear, bringRows);
+constexpr Page bringPage("Spawn options", Icon::Gear, bringRows);
 
 #define CAR_SLOT(n, i) slot(n, Icon::Key, onSlot<cars::fetch, cars::store, chancla_link.saved.car>, cars::tellStored, i, "Free: keeps the vehicle you are in. Kept: brings it back as it was")
 constexpr Row storedRows[] = {SLOT_MODE, CAR_SLOT("Car 1", 0),   CAR_SLOT("Car 2", 1),   CAR_SLOT("Car 3", 2),   CAR_SLOT("Car 4", 3),   CAR_SLOT("Car 5", 4),   CAR_SLOT("Car 6", 5),
@@ -244,23 +244,23 @@ constexpr Row fleetRows[] = {
     act("Get in", Icon::Person, cars::getIn, "Wherever it is"),
     act("Into the last one", Icon::Person, cars::walkToLast, "Sit in your last vehicle, wherever it is"),
     act("Repair", Icon::Wrench, cars::repairIt, "").needs(with<Fact::CarFix>).under("Its state"),
-    spin("God mode for it", Icon::Shield, cars::spinStrong, cars::tellStrong, 0, "").needs(with<Fact::SetInvincible>),
+    spin("Vehicle god mode", Icon::Shield, cars::spinStrong, cars::tellStrong, 0, "").needs(with<Fact::SetInvincible>),
     spin("Doors", Icon::Key, cars::spinDoors, cars::tellDoors, 0, "").needs(with<Fact::CarDoorOpen>),
     spin("Lock", Icon::Key, cars::spinLock, cars::tellLock, 0, "").needs(with<Fact::CarLock>),
-    spin("Stands still", Icon::Pin, cars::spinStill, cars::tellStill, 0, "Nothing moves it").needs(with<Fact::Freeze>),
+    spin("Freeze", Icon::Pin, cars::spinStill, cars::tellStill, 0, "Nothing moves it").needs(with<Fact::Freeze>),
     act("Blow it up", Icon::Fire, cars::blowUp, "").needs(with<Fact::CarExplode>).under("Away with it"),
-    act("Take it away", Icon::Box, cars::removeIt, "The chosen one, or all").needs(with<Fact::CarDelete>),
-    act("Take the last one away", Icon::Box, cars::removeLast, "The last one that you brought"),
-    act("Take this one away", Icon::Box, cars::removeCurrent, "The one you sit in").when(inCar, "Sit in a vehicle first"),
+    act("Delete", Icon::Box, cars::removeIt, "The chosen one, or all").needs(with<Fact::CarDelete>),
+    act("Delete the last one", Icon::Box, cars::removeLast, "The last one that you brought"),
+    act("Delete this one", Icon::Box, cars::removeCurrent, "The one you sit in").when(inCar, "Sit in a vehicle first"),
 };
-constexpr Page fleetPage("Your vehicles", Icon::Car, fleetRows);
+constexpr Page fleetPage("Spawned vehicles", Icon::Car, fleetRows);
 
 constexpr Row convoyRows[] = {
     act("Call the convoy", Icon::Plus, cars::callConvoy, "They drive behind you, wherever you go").needs(with<Fact::CarMake, Fact::PersonMake, Fact::DriveTo, Fact::SeatIn>),
     pick("Which", Icon::Car, cars::convoyKind, cars::convoyNames, ""),
     dial("How many", Icon::Plus, cars::convoySize, 1, 6, 1, "", "Six is the most, with the police"),
     act("Police backup", Icon::Star, cars::callPolice, "Two police trucks. The SWAT in them are under Your people").needs(with<Fact::CarMake, Fact::PersonMake, Fact::DriveTo, Fact::SeatIn>),
-    act("Take them away", Icon::Box, cars::endConvoy, "The convoy, and the police"),
+    act("Delete", Icon::Box, cars::endConvoy, "The convoy, and the police"),
 };
 constexpr Page convoyPage("Convoy", Icon::Chain, convoyRows);
 
@@ -272,11 +272,11 @@ constexpr Row garageRows[] = {
     browse("Favourites", Icon::Star, vehicles, wayFavourites, "Hold the button on a vehicle to add it").needs(carsReady),
     browse("Last used", Icon::Clock, vehicles, wayRecent, "The last 16").needs(carsReady),
     folder("My garage", Icon::Key, storedPage, "Vehicles kept with everything on them").under("Yours"),
-    folder("Your vehicles", Icon::Car, fleetPage, "Every one you brought: bring it here, repair it, blow it up"),
+    folder("Spawned vehicles", Icon::Car, fleetPage, "Every one you brought: bring it here, repair it, blow it up"),
     folder("Convoy", Icon::Chain, convoyPage, "Vehicles with drivers that come along, police too"),
-    folder("How it comes", Icon::Gear, bringPage, "Inside, in front, tuned, painted").under(""),
+    folder("Spawn options", Icon::Gear, bringPage, "Inside, in front, tuned, painted").under(""),
 };
-constexpr Page garagePage("Get a vehicle", Icon::Key, garageRows);
+constexpr Page garagePage("Spawn a vehicle", Icon::Key, garageRows);
 
 constexpr Row paintRows[] = {
     pick("Main colour", Icon::Paint, cars::colour1, cars::colourNames, "28 colours").then(cars::colourChanged).reads(cars::tellPaint, 0),
@@ -304,7 +304,7 @@ constexpr Row workRows[] = {
     spin("Kind", Icon::Folder, cars::spinWork, cars::tellWork, 0, "Bumpers, bonnet, spoiler, rims and more. Only what this vehicle has").needs(with<Fact::CarPartOn>),
     spin("Part", Icon::Wrench, cars::spinWorkPart, cars::tellWorkPart, 0, "Left and right: the next one, at once on your vehicle").needs(with<Fact::CarPartOn>),
     act("Take it off", Icon::Down, cars::takeWorkOff, "Back to what it is without").needs(with<Fact::CarPartOff>),
-    act("Fully tuned", Icon::Bolt, cars::fullyTuned, "Brakes, turbo, gearbox and nitro").needs(with<Fact::CarPartOn>),
+    act("Max upgrades", Icon::Bolt, cars::fullyTuned, "Brakes, turbo, gearbox and nitro").needs(with<Fact::CarPartOn>),
     folder("Paint and lights", Icon::Paint, paintPage, "Colours, finish, neon, plate").under("Looks"),
     folder("Stance", Icon::Wheel, stancePage, "Height and wheels"),
     act("Undo all changes", Icon::Rewind, cars::undoWork, "Parts, paint and stance, as it was before the first change").needs(with<Fact::CarPartOff>).under(""),
@@ -389,24 +389,24 @@ constexpr Row powerRows[] = {
     dial("Grip", Icon::Wheel, cars::grip, 30, 300, 10, " %", "Low slides, high sticks").needs(with<Fact::Handling, Fact::WheelSection>),
     dial("Brakes", Icon::Down, cars::brakes, 25, 500, 25, " %", "High stops sooner").needs(with<Fact::Handling, Fact::WheelSection>),
     flip("Drift", Icon::Wheel, cars::drift, "The rear comes round").needs(with<Fact::Handling, Fact::WheelSection>).under("On the road"),
-    flip("Glued to the road", Icon::Down, cars::glue, "No more flying over every bump").needs(with<Fact::HeightAbove>),
+    flip("Stick to the road", Icon::Down, cars::glue, "No more flying over every bump").needs(with<Fact::HeightAbove>),
     pick("Gravity", Icon::Moon, cars::pull, cars::pullNames, "Only for your vehicle").needs(with<Fact::HeightAbove>),
     dial("Boost on L3", Icon::Fire, cars::boost, 0, 80, 10, "", "Hold L3 and hold on").needs(with<Fact::SetVelocity>).under("With L3"),
-    dial("Hop on L3", Icon::Up, cars::hop, 0, 20, 2, " m/s", "Tap L3 to jump").needs(with<Fact::SetVelocity>),
+    dial("Vehicle jump (L3)", Icon::Up, cars::hop, 0, 20, 2, " m/s", "Tap L3 to jump").needs(with<Fact::SetVelocity>),
 };
-constexpr Page powerPage("Power and grip", Icon::Bolt, powerRows);
+constexpr Page powerPage("Handling", Icon::Bolt, powerRows);
 
 constexpr Row driveRows[] = {
     act("Repair", Icon::Wrench, cars::repair, "Body, tyres, engine, and washed").needs(with<Fact::CarFix>).when(inCar, "Sit in a vehicle first"),
-    act("On its wheels", Icon::Rewind, cars::flip, "When it lies on its roof").when(inCar, "Sit in a vehicle first"),
-    flip("God mode for it", Icon::Shield, cars::safe, "No damage, no dents, no flat tyres. For any vehicle you drive").needs(with<Fact::SetInvincible>).under("Always"),
-    flip("Endless fuel", Icon::Drop, cars::fuel, "Always full").needs(with<Fact::CarFuel>),
-    flip("Endless nitro", Icon::Fire, cars::nitro, "Always full. Vehicles without it get some").needs(with<Fact::NitroThere, Fact::NitroFill, Fact::CarPartOn>),
+    act("Flip upright", Icon::Rewind, cars::flip, "When it lies on its roof").when(inCar, "Sit in a vehicle first"),
+    flip("Vehicle god mode", Icon::Shield, cars::safe, "No damage, no dents, no flat tyres. For any vehicle you drive").needs(with<Fact::SetInvincible>).under("Always"),
+    flip("Unlimited fuel", Icon::Drop, cars::fuel, "Always full").needs(with<Fact::CarFuel>),
+    flip("Unlimited nitro", Icon::Fire, cars::nitro, "Always full. Vehicles without it get some").needs(with<Fact::NitroThere, Fact::NitroFill, Fact::CarPartOn>),
     flip("Always clean", Icon::Drop, cars::clean, "No dirt on it"),
     flip("Never falls off a bike", Icon::Person, onBike, "Whatever you crash into").needs(with<Fact::StaySeated>),
     pick("Speedometer", Icon::Clock, cars::speedometer, cars::speedometerNames, "At the lower right, while the menu is closed"),
     folder("Car workshop", Icon::Wrench, workPage, "Parts, paint and stance, with a camera on them").when(inCar, "Sit in a vehicle first").under("Change it"),
-    folder("Power and grip", Icon::Bolt, powerPage, "Engine, top speed, brakes, drift, boost, hop"),
+    folder("Handling", Icon::Bolt, powerPage, "Engine, top speed, brakes, drift, boost, hop"),
     folder("Doors and switches", Icon::Key, controlPage, "Doors, seats, lights, siren, alarm, engine").when(inCar, "Sit in a vehicle first"),
     folder("Autopilot", Icon::Pin, pilotPage, "It drives itself, calm or reckless").under("Where it drives"),
     flip("Drives on water", Icon::Wave, cars::onWater, "The sea is a road: gas, brakes and steering").needs(with<Fact::WaterHeight, Fact::SetVelocity, Fact::SetSpin>),
@@ -421,8 +421,8 @@ constexpr Row loadRows[] = {SLOT_MODE, GUNS("Loadout 1", 0), GUNS("Loadout 2", 1
 constexpr Page loadPage("Loadouts", Icon::Key, loadRows);
 
 constexpr Row aimRows[] = {
-    pick("Aim help", Icon::Eye, homing, homingNames, "Hold L2: one person, until you let go or push the stick").needs(with<Fact::IsShooting, Fact::Ray, Fact::Bullet, Fact::WeaponHeld>),
-    pick("Auto fire", Icon::Gun, trigger, triggerNames, "While you aim with L2 at somebody").needs(with<Fact::Ray, Fact::WeaponHeld, Fact::InCombat>),
+    pick("Aimbot", Icon::Eye, homing, homingNames, "Hold L2: one person, until you let go or push the stick").needs(with<Fact::IsShooting, Fact::Ray, Fact::Bullet, Fact::WeaponHeld>),
+    pick("Triggerbot", Icon::Gun, trigger, triggerNames, "While you aim with L2 at somebody").needs(with<Fact::Ray, Fact::WeaponHeld, Fact::InCombat>),
     flip("No recoil", Icon::Down, noRecoil, "Your aim does not climb. Whoever has the same weapon gets it too").needs(with<Fact::Recoil>),
     flip("No spread", Icon::Pin, noSpread, "Every bullet goes to the middle. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
     pick("Rapid fire", Icon::Bolt, rapid, rapidNames, "Less time from one shot to the next. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
@@ -430,11 +430,11 @@ constexpr Row aimRows[] = {
 };
 constexpr Page aimPage("Aim", Icon::Eye, aimRows);
 constexpr Row shotRows[] = {
-    pick("Rounds", Icon::Fire, rounds, roundNames, "What happens where a shot lands").needs(with<Fact::IsShooting, Fact::Ray, Fact::Explode>),
+    pick("Ammo type", Icon::Fire, rounds, roundNames, "What happens where a shot lands").needs(with<Fact::IsShooting, Fact::Ray, Fact::Explode>),
     pick("Each shot also", Icon::Bolt, special, specialNames, "To whatever you hit, or to where you hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
     dial("Push", Icon::Bolt, force, 0, 60, 5, " m/s", "Shots throw what they hit").needs(with<Fact::IsShooting, Fact::Ray, Fact::SetVelocity>),
 };
-constexpr Page shotPage("Special shots", Icon::Fire, shotRows);
+constexpr Page shotPage("Special ammo", Icon::Fire, shotRows);
 constexpr auto smithReady = with<Fact::GunBegin, Fact::GunAdd, Fact::GunCommit, Fact::GunUse, Fact::ItemCatalog, Fact::Inventory, Fact::GiveFailed, Fact::WeaponHeld>;
 constexpr Row smithRows[] = {
     spin("Kind", Icon::Folder, spinGunKind, tellGunKind, 0, "Sight, muzzle, magazine, camo, colours. Only what this gun has").needs(smithReady),
@@ -445,17 +445,17 @@ constexpr Row smithRows[] = {
 };
 constexpr Page smithPage("Gun workshop", Icon::Wrench, smithRows);
 constexpr Row gunRows[] = {
-    browse("By kind", Icon::Folder, weapons, wayGroups, "Pistols, rifles, melee and more").needs(gunsReady),
+    browse("Categories", Icon::Folder, weapons, wayGroups, "Pistols, rifles, melee and more").needs(gunsReady),
     browse("Search", Icon::Search, weapons, waySearch, "Type a part of the name").needs(gunsReady),
     browse("Favourites", Icon::Star, weapons, wayFavourites, "Hold the button on a weapon to add it").needs(gunsReady),
     browse("Last used", Icon::Clock, weapons, wayRecent, "").needs(gunsReady),
-    act("Take all of them", Icon::Plus, allWeapons, "One by one, takes about half a minute").needs(gunsReady),
+    act("Give all weapons", Icon::Plus, allWeapons, "One by one, takes about half a minute").needs(gunsReady),
     folder("Loadouts", Icon::Key, loadPage, "Four sets of weapons"),
-    flip("Endless ammo", Icon::Gun, endlessAmmo, "").needs(with<Fact::AmmoEndless>).under("Ammo"),
+    flip("Unlimited ammo", Icon::Gun, endlessAmmo, "").needs(with<Fact::AmmoEndless>).under("Ammo"),
     flip("No reload", Icon::Rewind, noReload, "").needs(with<Fact::ClipEndless>),
     folder("Gun workshop", Icon::Wrench, smithPage, "Sights, muzzles, magazines, camos and colours for the gun in your hands").under("The gun in your hands"),
-    folder("Aim", Icon::Eye, aimPage, "Aim help, auto fire, no recoil, no spread"),
-    folder("Special shots", Icon::Fire, shotPage, "What a shot does where it lands, and to whom"),
+    folder("Aim", Icon::Eye, aimPage, "Aimbot, triggerbot, no recoil, no spread"),
+    folder("Special ammo", Icon::Fire, shotPage, "What a shot does where it lands, and to whom"),
 };
 constexpr Page gunPage("Weapons", Icon::Gun, gunRows);
 
@@ -472,10 +472,10 @@ constexpr Row manageRows[] = {
     spin("Job", Icon::Gear, cast::spinJob, cast::tellJob, 0, "What they do for you"),
     browse("Weapon", Icon::Gun, cast::armoury, wayGroups, "Any of them. Their ammo never ends").needs(gunsReady).under("Weapons"),
     act("The weapon I hold", Icon::Gun, cast::armLikeMe, "The same one for them").needs(with<Fact::WeaponGive, Fact::Inventory, Fact::WeaponHeld>),
-    act("Put weapons away", Icon::Down, cast::disarm, "They put it away").needs(with<Fact::WeaponEquipB>),
+    act("Holster weapons", Icon::Down, cast::disarm, "They put it away").needs(with<Fact::WeaponEquipB>),
     act("Attack who I look at", Icon::Bolt, cast::attackLooked, "Whatever their job is").needs(with<Fact::Attack>),
     act("Stop fighting", Icon::Shield, cast::standDown, "Back to their job"),
-    spin("God mode for them", Icon::Shield, cast::spinSafe, cast::tellSafe, 0, "").needs(with<Fact::SetInvincible>).under("Health"),
+    spin("God mode", Icon::Shield, cast::spinSafe, cast::tellSafe, 0, "").needs(with<Fact::SetInvincible>).under("Health"),
     act("Heal, get up again", Icon::Heart, cast::getUp, "Also those who are dead").needs(with<Fact::Resurrect, Fact::SetHealth>),
     act("Come here", Icon::Pin, cast::comeHere, "At once, in front of you").under("Where they are"),
     act("Into my vehicle", Icon::Car, cast::intoCar, "At once. Friends and bodyguards also get in by themselves").needs(with<Fact::SeatIn, Fact::CarSeatFree>),
@@ -485,8 +485,8 @@ constexpr Row manageRows[] = {
     browse("Any animation", Icon::Play, cast::theirMoves, wayGroups, "235 of them.").needs(with<Fact::ClipPlay>),
     act("Copy them", Icon::Ghost, cast::copyThem, "One more of the same, with clothes and weapon").needs(with<Fact::PersonClone>),
     act("Let them go", Icon::Paw, cast::letGo, "They walk away and live on").under("Away with them"),
-    act("Take them away", Icon::Box, cast::takeAway, "Whoever is from the street only walks away"),
-    act("Take everybody away", Icon::Box, allHome, "Friends, bodyguards, and the convoy too"),
+    act("Remove", Icon::Box, cast::takeAway, "Whoever is from the street only walks away"),
+    act("Remove everybody", Icon::Box, allHome, "Friends, bodyguards, and the convoy too"),
 };
 constexpr Page managePage("Your people", Icon::Crowd, manageRows);
 
@@ -498,7 +498,7 @@ constexpr Row guardRows[] = {
     act("Copy myself", Icon::Ghost, cast::cloneMe, "With your clothes and your weapon, as a bodyguard").needs(with<Fact::PersonClone>),
     pick("They fight", Icon::Bolt, cast::fights, cast::fightNames, "Aim: hold L2 on somebody").needs(with<Fact::Attack, Fact::InCombat>).under("Fighting"),
     flip("The police too", Icon::Star, cast::fightsPolice, "Off: they let the police be").when(isOn_<cast::fights>, "They fight nobody right now"),
-    flip("God mode for them", Icon::Shield, cast::guardSafe, "For the next ones that come"),
+    flip("God mode", Icon::Shield, cast::guardSafe, "For the next ones that come"),
     pick("Where they walk", Icon::LeftRight, cast::guardForm, cast::formNames, "Around you, behind you, in front, side by side").under(""),
 };
 constexpr Page guardPage("Bodyguards", Icon::Shield, guardRows);
@@ -518,7 +518,7 @@ constexpr Row shopRows[] = {
     spin("Colour", Icon::Paint, cast::spinColour, cast::tellColour, 0, "Every colour the game has of it").needs(shopReady),
     act("Take it off", Icon::Down, cast::takeOffKind, "Everything of this kind").needs(shopReady),
     pick("Camera", Icon::Camera, cast::shopCamera, cast::shopCameras, "Shows you while you choose"),
-    browse("By kind", Icon::Folder, garments, wayGroups, "Lists of all pieces. Once more takes it off").needs(shopReady).under("Lists"),
+    browse("Categories", Icon::Folder, garments, wayGroups, "Lists of all pieces. Once more takes it off").needs(shopReady).under("Lists"),
     browse("Search", Icon::Search, garments, waySearch, "Type a name or a colour").needs(shopReady),
     browse("Favourites", Icon::Star, garments, wayFavourites, "Hold the button on a piece to add it").needs(shopReady),
     browse("Last used", Icon::Clock, garments, wayRecent, "").needs(shopReady),
@@ -537,7 +537,7 @@ constexpr Page clothesPage("Clothes", Icon::Shirt, clothesRows);
 
 constexpr auto clipsReady = with<Fact::ClipPlay, Fact::ClipAsk, Fact::ClipLoaded>;
 constexpr Row actRows[] = {
-    browse("By kind", Icon::Folder, moves, wayGroups, "Dances, sport, sitting, working").needs(clipsReady),
+    browse("Categories", Icon::Folder, moves, wayGroups, "Dances, sport, sitting, working").needs(clipsReady),
     browse("Search", Icon::Search, moves, waySearch, "Among 235 animations").needs(clipsReady),
     browse("Favourites", Icon::Star, moves, wayFavourites, "Hold the button on one to add it").needs(clipsReady),
     browse("Last used", Icon::Clock, moves, wayRecent, "").needs(clipsReady),
@@ -546,11 +546,11 @@ constexpr Row actRows[] = {
 constexpr Page actPage("Animations", Icon::Play, actRows);
 
 constexpr Row bodyRows[] = {
-    act("Be who I look at", Icon::Eye, cast::becomeLooked, "Anybody on foot, animals too. Your own body waits").needs(with<Fact::Become, Fact::CameraAhead, Fact::Ray>),
+    act("Possess who I look at", Icon::Eye, cast::becomeLooked, "Anybody on foot, animals too. Your own body waits").needs(with<Fact::Become, Fact::CameraAhead, Fact::Ray>),
     act("Attack who I look at", Icon::Paw, cast::biteLooked, "Your body does it by itself. Made for animals").needs(with<Fact::Attack, Fact::CameraAhead, Fact::Ray>),
     act("Leap", Icon::Up, player::leap, "Also for a body that cannot jump. As high as Super jump says, or 6 m").needs(with<Fact::SetPlace, Fact::SetVelocity>),
 };
-constexpr Page bodyPage("Take over a body", Icon::Paw, bodyRows);
+constexpr Page bodyPage("Possess someone", Icon::Paw, bodyRows);
 
 constexpr auto thingsReady = with<Fact::ThingMake, Fact::ThingQueue, Fact::ModelAsk>;
 #define BUILD(n, i) slot(n, Icon::Box, onSlot<cast::useBuild, cast::keepBuild, chancla_link.saved.build>, cast::tellBuild, i, "Free: keeps all your things. Kept: brings them back")
@@ -559,7 +559,7 @@ constexpr Row buildRows[] = {
     pick("Bring it", Icon::Pin, cast::buildHere, cast::buildPlaces, "Where it was needs you to be near that place"),
     BUILD("Build 1", 0), BUILD("Build 2", 1), BUILD("Build 3", 2), BUILD("Build 4", 3), BUILD("Build 5", 4), BUILD("Build 6", 5),
 };
-constexpr Page buildPage("Kept builds", Icon::Key, buildRows);
+constexpr Page buildPage("Saved builds", Icon::Key, buildRows);
 
 constexpr auto canTurn = with<Fact::SetRotation, Fact::SetPlace>;
 constexpr Row editRows[] = {
@@ -578,30 +578,30 @@ constexpr Row editRows[] = {
     act("Straight", Icon::Up, cast::upright, "No tilt, no lean"),
     act("Copy it", Icon::Plus, cast::copyThing, "One more right beside it").needs(thingsReady).under("The thing"),
     act("Copy what I look at", Icon::Eye, cast::copyLooked, "Any thing in the world, also one that is in no list").needs(thingsReady),
-    spin("Stays put", Icon::Pin, cast::spinHeld, cast::tellHeld, 0, "Off: it rolls and falls"),
+    spin("Freeze", Icon::Pin, cast::spinHeld, cast::tellHeld, 0, "Off: it rolls and falls"),
     spin("Solid", Icon::Shield, cast::spinSolid, cast::tellSolid, 0, "Off: you walk through it"),
-    act("Take it away", Icon::Box, cast::removeThing, ""),
+    act("Delete", Icon::Box, cast::removeThing, ""),
 };
 constexpr Page editPage("Move and copy", Icon::Wrench, editRows);
 
 constexpr Row thingRows[] = {
-    browse("By kind", Icon::Folder, objects, wayGroups, "77 ramps, and everything else").needs(thingsReady),
+    browse("Categories", Icon::Folder, objects, wayGroups, "77 ramps, and everything else").needs(thingsReady),
     browse("Search", Icon::Search, objects, waySearch, "Among 10,721 things").needs(thingsReady),
     browse("Favourites", Icon::Star, objects, wayFavourites, "").needs(thingsReady),
     browse("Last used", Icon::Clock, objects, wayRecent, "").needs(thingsReady),
     folder("Move and copy", Icon::Wrench, editPage, "Each thing you put down, one by one").under("What you put down"),
-    folder("Kept builds", Icon::Key, buildPage, "Everything you put down, for another day"),
-    flip("They stay put", Icon::Pin, cast::objectsStay, "Off: they roll and fall. For the next ones"),
-    act("Take the last one away", Icon::Box, cast::removeLastObject, ""),
-    act("Take all away", Icon::Box, [] { if (sure("Objects", "press again, and all of them go")) cast::removeObjects(); }, "Everything that you put down"),
+    folder("Saved builds", Icon::Key, buildPage, "Everything you put down, for another day"),
+    flip("Freeze new objects", Icon::Pin, cast::objectsStay, "Off: they roll and fall. For the next ones"),
+    act("Delete the last one", Icon::Box, cast::removeLastObject, ""),
+    act("Delete all", Icon::Box, [] { if (sure("Objects", "press again, and all of them go")) cast::removeObjects(); }, "Everything that you put down"),
 };
 constexpr Page thingPage("Build", Icon::Box, thingRows);
 
 // ---------------------------------------------------------------- places
 constexpr Row travelRows[] = {
     act("Teleport to the waypoint", Icon::Pin, travel::toWaypoint, "Set one on the map first").needs(with<Fact::Waypoint, Fact::SetPlace>),
-    flip("Take the vehicle", Icon::Car, travel::withCar, "Off: you go alone"),
-    act("Back", Icon::Rewind, travel::back, "To where the last trip began"),
+    flip("Teleport with my vehicle", Icon::Car, travel::withCar, "Off: you go alone"),
+    act("Go back", Icon::Rewind, travel::back, "To where the last trip began"),
     act("Unstuck", Icon::Up, travel::up, "3 m up and ahead"),
     browse("Places", Icon::Folder, places, wayGroups, "397 of them, by kind").under("Places"),
     browse("Search", Icon::Search, places, waySearch, "Type a part of the name"),
@@ -623,8 +623,8 @@ constexpr Row skyRows[] = {
     act("Lightning", Icon::Bolt, world::lightning, "Right ahead of you").needs(with<Fact::Explode>),
     dial("Hour", Icon::Clock, world::hour, 0, 23, 1, " h", "").then(world::timeChanged).needs(with<Fact::ClockSet>).under("Time of day"),
     dial("Minute", Icon::Clock, world::minute, 0, 59, 5, " min", "").then(world::timeChanged).needs(with<Fact::ClockSet>),
-    flip("Stop the clock", Icon::Clock, world::stopClock, "The light stays as it is").needs(with<Fact::ClockSpeed>),
-    pick("Speed of the day", Icon::Moon, world::timeSpeed, world::timeSpeedNames, "Watch the shadows run").needs(with<Fact::ClockSpeed>).when([] { return !world::stopClock; }, "The clock is stopped"),
+    flip("Freeze time", Icon::Clock, world::stopClock, "The light stays as it is").needs(with<Fact::ClockSpeed>),
+    pick("Time speed", Icon::Moon, world::timeSpeed, world::timeSpeedNames, "Watch the shadows run").needs(with<Fact::ClockSpeed>).when([] { return !world::stopClock; }, "The clock is stopped"),
     dial("Sea level", Icon::Wave, world::water, -30, 60, 2, " m", "Low tide, or a flood").then(world::waterChanged).needs(with<Fact::WaterLevel>).under("Sea and city"),
     flip("Blackout", Icon::Moon, world::blackout, "The lights of the city go out").needs(with<Fact::CityLightsOff>),
 };
@@ -636,7 +636,7 @@ constexpr Row streetRows[] = {
     fact("Around you now", Icon::Eye, world::tellStreet, 0, "People and vehicles of the street, 100 m around you"),
     flip("Calm city", Icon::Sun, world::calm, "Nobody gets upset").needs(with<Fact::NoAlarmNow>).under("How they behave"),
     flip("Everybody runs", Icon::Person, world::panic, "Everybody around you, drivers too. Not the police, nor your friends").needs(with<Fact::Flee>),
-    flip("No patrols", Icon::Star, world::noPolice, "Fewer police on the road").needs(with<Fact::Patrols>),
+    flip("No police patrols", Icon::Star, world::noPolice, "Fewer police on the road").needs(with<Fact::Patrols>),
     act("Clear the road", Icon::Box, world::clearStreet, "Takes the vehicles around you away").needs(with<Fact::CarDelete>).under("At once"),
     act("Fill the street", Icon::Plus, world::callCrowd, "People come at once").needs(with<Fact::PeopleFill>),
 };
@@ -660,7 +660,7 @@ constexpr Row funRows[] = {
     flip("Parade", Icon::Crowd, parade, "Whoever you walk past marches behind you. Stand still and they dance").needs(with<Fact::GoTo, Fact::ClipPlay>),
     flip("Raining bicycles", Icon::Wheel, world::carRain, "Look up").needs(carsReady),
     flip("Raining animals", Icon::Paw, world::animalRain, "Dogs, cats, flamingos, a tiger. They land well").needs(bodiesReady),
-    flip("Cars near me fly up", Icon::Shield, world::launchPad, "Whoever comes too close").needs(with<Fact::SetVelocity>),
+    flip("Vehicle force field", Icon::Shield, world::launchPad, "Cars that come too close fly up").needs(with<Fact::SetVelocity>),
     flip("Drunk", Icon::Drop, drunk, "Without the drinks").needs(with<Fact::Drunk>),
 };
 constexpr Page funPage("Fun", Icon::Dice, funRows);
@@ -674,7 +674,7 @@ constexpr Row chaosRows[] = {
     pick("Earthquake", Icon::Wave, world::quake, world::quakeNames, "Vehicles jump, people fall, the lights flicker").needs(with<Fact::SetVelocity, Fact::CamShake>).under("Disasters"),
     flip("Hurricane", Icon::Drop, world::hurricane, "The wind takes vehicles and people along").needs(with<Fact::WeatherSet, Fact::Wind, Fact::SetVelocity>),
     flip("No gravity", Icon::Up, world::floating, "Vehicles and people float away").needs(with<Fact::SetVelocity, Fact::HeightAbove>),
-    pick("Pulls everything in", Icon::Moon, world::hole, world::holeNames, "Off: it all flies apart. The magnet is your vehicle, or you").needs(with<Fact::SetVelocity, Fact::SetSpin>),
+    pick("Black hole / magnet", Icon::Moon, world::hole, world::holeNames, "Off: it all flies apart. The magnet is your vehicle, or you").needs(with<Fact::SetVelocity, Fact::SetSpin>),
     folder("All at once", Icon::Bolt, oncePage, "Launch, burn or blow up whatever is around you").under("More"),
     folder("Fun", Icon::Dice, funPage, "Fireworks, money rain, parade, party lights, raining animals"),
 };
@@ -684,7 +684,7 @@ constexpr Row enemyRows[] = {
     act("Send a squad", Icon::Gun, world::callSquad, "They come for you from all sides").needs(with<Fact::PersonMake, Fact::Attack, Fact::WeaponGive>),
     pick("Who", Icon::Person, world::squadKind, world::squadNames, ""),
     dial("How many", Icon::Crowd, world::squadSize, 1, 12, 1, "", ""),
-    act("Take them away", Icon::Box, world::endSquad, ""),
+    act("Remove", Icon::Box, world::endSquad, ""),
 };
 constexpr Page enemyPage("Enemies", Icon::Gun, enemyRows);
 
@@ -705,15 +705,15 @@ constexpr Page worldPage("World and time", Icon::Globe, worldRows);
 
 // ---------------------------------------------------------------- the pages of the first level that take in all others
 constexpr Row castRows[] = {
-    pick("Who I pick becomes", Icon::Gear, cast::asFriend, cast::asNames, "Me: you turn into them. All others are under Your people afterwards"),
-    browse("By kind", Icon::Folder, people, wayGroups, "Story, beach, police, animals and more").needs(bodiesReady),
+    pick("Spawn as", Icon::Gear, cast::asFriend, cast::asNames, "Me: you turn into them. All others are under Your people afterwards"),
+    browse("Categories", Icon::Folder, people, wayGroups, "Story, beach, police, animals and more").needs(bodiesReady),
     browse("Search", Icon::Search, people, waySearch, "Among 2,474 people and animals").needs(bodiesReady),
     browse("Favourites", Icon::Star, people, wayFavourites, "Hold the button on somebody to add them").needs(bodiesReady),
     browse("Last used", Icon::Clock, people, wayRecent, "").needs(bodiesReady),
     folder("Your people", Icon::Crowd, managePage, "Everybody you brought: weapons, jobs, one by one or all").under("With you"),
     folder("Bodyguards", Icon::Shield, guardPage, "They walk with you and fight for you"),
     folder("Enemies", Icon::Gun, enemyPage, "Squads that come for you").under("Against you"),
-    folder("Take over a body", Icon::Paw, bodyPage, "Be anybody on the street, or the dog").under("Be somebody else"),
+    folder("Possess someone", Icon::Paw, bodyPage, "Be anybody on the street, or the dog").under("Be somebody else"),
     act("Back to myself", Icon::Person, cast::backToMyself, "Jason or Lucia again").needs(bodiesReady),
 };
 constexpr Page castPage("People", Icon::Crowd, castRows);
@@ -743,19 +743,19 @@ constexpr Page trainPage("Training", Icon::Fire, trainRows);
 
 constexpr Row meRows[] = {
     flip("God mode", Icon::Shield, godMode, "Nothing hurts you").needs(with<Fact::SetInvincible, Fact::GetProofs, Fact::SetProofs, Fact::DamageScale>),
-    flip("Endless focus", Icon::Eye, endlessFocus, "Unlimited: the bar never runs out").needs(with<Fact::FocusAmount, Fact::FocusMeter>),
+    flip("Unlimited focus", Icon::Eye, endlessFocus, "The bar never runs out").needs(with<Fact::FocusAmount, Fact::FocusMeter>),
     act("Heal", Icon::Heart, heal, "Health, stamina and focus").needs(with<Fact::SetHealth, Fact::MostHealth>),
     act("Armour", Icon::Shield, armour, "Puts a vest on you if you have none, and fills it").needs(with<Fact::PlateSet>),
     act("Get $10,000", Icon::Plus, cash, "In cash, up to $20,000 in the wallet").needs(with<Fact::MoneyGive, Fact::Inventory, Fact::MoneyClass, Fact::MoneyCount>),
     flip("Never wanted", Icon::Star, neverWanted, "Stars that are there go at once, and none come back").needs(with<Fact::WantedLevel, Fact::WantedClear, Fact::CrimesForget, Fact::ChaseEnd, Fact::WantedLimit>).under("Police"),
-    dial("Stars", Icon::Star, stars, 0, 6, 1, "", "The police need 20 to 40 s").then(starsChanged).needs(with<Fact::WantedSet, Fact::WantedMost, Fact::WantedLimit, Fact::PoliceSaw>),
-    flip("Keep the stars", Icon::Star, holdStars, "The police do not give up").needs(with<Fact::WantedSet>),
+    dial("Wanted level", Icon::Star, stars, 0, 6, 1, "", "The police need 20 to 40 s").then(starsChanged).needs(with<Fact::WantedSet, Fact::WantedMost, Fact::WantedLimit, Fact::PoliceSaw>),
+    flip("Lock wanted level", Icon::Star, holdStars, "The police do not give up").needs(with<Fact::WantedSet>),
     folder("Criminal profile", Icon::Person, profilePage, "Professional to Irredeemable, for Jason and for Lucia"),
     folder("Superpowers", Icon::Bolt, heroPage, "Fly, no clip, jetpack, super punch, heat vision").under("Powers"),
-    folder("Run and jump", Icon::Person, movePage_, "Super jump, fast run, ground slam, no fall damage"),
+    folder("Movement", Icon::Person, movePage_, "Super jump, fast run, ground slam, no fall damage"),
     folder("Training", Icon::Fire, trainPage, "Strength, cardio, focus, weight, never hungry"),
     pick("Invisible", Icon::Eye, unseen, unseenNames, "People still notice you").needs(with<Fact::Alpha>),
-    flip("Ignored by all", Icon::Crowd, ignoredByAll, "Nobody cares what you do").needs(with<Fact::Ignored>),
+    flip("Everyone ignores you", Icon::Crowd, ignoredByAll, "Nobody cares what you do").needs(with<Fact::Ignored>),
     folder("Clothes", Icon::Shirt, clothesPage, "Single pieces, whole outfits, hair, tattoos, your looks").under("Looks"),
     folder("Animations", Icon::Play, actPage, "Dance, sit, work, train: 235 things to do"),
     flip("Always clean", Icon::Drop, player::clean, "No blood, no dirt"),
@@ -838,10 +838,10 @@ constexpr Page lookPage_("Picture", Icon::Eye, lookRows);
 constexpr auto cameraReady = with<Fact::CamMake, Fact::CamPlace, Fact::CamTurn, Fact::CamShow, Fact::CamDestroy>;
 constexpr Row cameraRows[] = {
     pick("Camera", Icon::Camera, world::camera, world::cameraNames, "Seven of our own. You go on playing under all but the last").needs(cameraReady),
-    act("Take me to the camera", Icon::Pin, world::toCamera, "You are where it is").needs(with<Fact::SetPlace>).when([] { return world::camera == size(world::cameraNames) - 1; }, "Only in Free flight, the last camera"),
+    act("Teleport to the camera", Icon::Pin, world::toCamera, "You are where it is").needs(with<Fact::SetPlace>).when([] { return world::camera == size(world::cameraNames) - 1; }, "Only in Free flight, the last camera"),
     dial("Distance", Icon::Search, world::distance, 3, 40, 1, " m", "Of our cameras").when(isOn_<world::camera>, "Choose one of our cameras first"),
-    dial("View angle", Icon::Eye, world::viewAngle, 20, 110, 5, " deg", "Small is a telescope, large is an action camera").when(isOn_<world::camera>, "Choose one of our cameras first"),
-    dial("Shaking hand", Icon::Person, world::shake, 0, 50, 5, "", "As if somebody was filming").needs(with<Fact::CamShake>),
+    dial("Field of view", Icon::Eye, world::viewAngle, 20, 110, 5, " deg", "Small is a telescope, large is an action camera").when(isOn_<world::camera>, "Choose one of our cameras first"),
+    dial("Camera shake", Icon::Person, world::shake, 0, 50, 5, "", "As if somebody was filming").needs(with<Fact::CamShake>),
     flip("First person", Icon::Eye, world::firstPerson, "Through your own eyes").then(world::firstPersonChanged).needs(with<Fact::CamFirst>).under(""),
     folder("Picture", Icon::Paint, lookPage_, "Colours, glow, effects"),
 };
@@ -855,7 +855,7 @@ constexpr const char* const languageNames[] = {"English", "Fran\xc3\xa7" "ais"};
 constexpr const char* const openingNames[] = {"R1 + D-pad Down", "D-pad Down, twice", "L1 + D-pad Down"};
 
 void allOff() {
-    if (!sure("Everything off", "press again, people and things go too")) return;
+    if (!sure("Turn everything off", "press again, people and things go too")) return;
     powers::switchOff();
     say("Everything", "off");
 }
@@ -880,7 +880,7 @@ constexpr Row infoRows[] = {
     fact("Chancla", Icon::Slipper, [](int, Text& out) { out << link().build; }),
     fact("Time per frame, menu", Icon::Clock, [](int, Text& out) { microseconds(out, link().worstTick); }, 0, "Our longest time in one frame of the game"),
     fact("Time per frame, drawing", Icon::Clock, [](int, Text& out) { microseconds(out, link().worstRender); }, 0, "The same for what you see"),
-    act("Take the menu out", Icon::Box, [] { if (sure("Chancla", "press again, and it leaves the game")) post(link().askedLeave, 1u); }, "Undoes everything and leaves the game"),
+    act("Unload the menu", Icon::Box, [] { if (sure("Chancla", "press again, and it leaves the game")) post(link().askedLeave, 1u); }, "Undoes everything and leaves the game"),
 };
 constexpr Page infoPage("About", Icon::Gear, infoRows);
 
@@ -901,7 +901,7 @@ constexpr Row wheelRows[] = {
 constexpr Page wheelPage("Quick wheel", Icon::Wheel, wheelRows);
 
 constexpr Row buttonRows[] = {
-    pick("Opens with", Icon::Key, opt(option::opensWith), openingNames, "The menu opens and closes with it").then(saveNow),
+    pick("Menu button", Icon::Key, opt(option::opensWith), openingNames, "The menu opens and closes with it").then(saveNow),
     folder("Quick buttons", Icon::Bolt, quickPage, "What works while the menu is closed"),
     folder("Quick wheel", Icon::Wheel, wheelPage, "Eight things around the right stick"),
     flip("D-pad only", Icon::UpDown, opt(option::padOnly), "Cross and Circle stay with the game too. The arrows do everything").then(saveNow),
@@ -922,7 +922,7 @@ constexpr Row helpRows[] = {
     folder("Last problems", Icon::Flag, problemPage, "What did not work, with its code. The newest is on top"),
     folder("Log of last time", Icon::Rewind, beforePage, "The last lines before the menu or the game ended"),
     folder("Log of now", Icon::Play, nowPage, "The last lines of this time"),
-    folder("About", Icon::Gear, infoPage, "Version, times, take the menu out"),
+    folder("About", Icon::Gear, infoPage, "Version, times, unload the menu"),
 };
 constexpr Page helpPage("Help and problems", Icon::Flag, helpRows);
 
@@ -949,8 +949,8 @@ constexpr Row settingRows[] = {
     flip("Pictures", Icon::Camera, opt(option::pictures_), "Of vehicles and weapons").then(saveNow),
     flip("Counters", Icon::Flag, opt(option::scores), "Numbers of the toys on the screen").then(saveNow),
     folder("Buttons", Icon::Key, buttonPage, "How it opens, quick buttons, D-pad only, touch pad").under("Controls"),
-    flip("Keep my switches", Icon::Key, opt(option::keepOn), "God mode, stars, run and jump, car power, ammo, ramp, rewind").then(saveNow),
-    act("Everything off", Icon::Box, allOff, "Every switch. Your people and your things go too"),
+    flip("Save my settings", Icon::Key, opt(option::keepOn), "God mode, wanted level, movement, car power, ammo, ramp, rewind").then(saveNow),
+    act("Turn everything off", Icon::Box, allOff, "Every switch. Your people and your things go too"),
     folder("Updates", Icon::Down, updatePage, "Whether there is a newer version, and how to get it").reads(update::tell).under("Chancla"),
     folder("Help and problems", Icon::Flag, helpPage, "The buttons explained, what went wrong, version"),
 };
@@ -961,7 +961,7 @@ constexpr Row tabRows[] = {
     folder("Chaos", Icon::Fire, chaosPage, "Zombies, riot, earthquake, purge night, fireworks"),
     folder("Games and jobs", Icon::Flag, gamePage, "Race, survival, taxi, getaway, bowling, drift and stunt points"),
     folder("Me", Icon::Person, mePage, "God mode, police, superpowers, clothes, money").under(""),
-    folder("Get a vehicle", Icon::Key, garagePage, "All of them, your garage, a convoy"),
+    folder("Spawn a vehicle", Icon::Key, garagePage, "All of them, your garage, a convoy"),
     folder("My vehicle", Icon::Car, drivePage, "The one you drive: repair, workshop, power, autopilot"),
     folder("Weapons", Icon::Gun, gunPage, "All of them, ammo, aim, gun workshop"),
     folder("People", Icon::Crowd, castPage, "Friends, bodyguards, enemies, be somebody else"),
@@ -971,7 +971,7 @@ constexpr Row tabRows[] = {
     folder("Settings", Icon::Gear, settingPage, "Look, language, buttons, updates, help"),
 };
 
-// What "Keep my switches" remembers: plain helpers only, nothing that changes a mission or throws things around.
+// What "Save my settings" remembers: plain helpers only, nothing that changes a mission or throws things around.
 constexpr int* kept[] = {&godMode, &neverWanted, &jump, &airJumps, &run, &swim, &stamina, &lungs, &standing, &noFallDamage, &ignoredByAll, &player::clean, &cars::safe, &cars::fuel, &cars::clean,
                          &cars::enginePower, &cars::topSpeed, &cars::grip, &cars::brakes, &cars::boost, &cars::hop, &endlessAmmo, &noReload, &noRecoil, &rampAngle, &rampForce, &rampSlow, &rampCamera,
                          &rampTurned, &rewindReady, &rewindSpeed, &rampWay, &rampSide, &noSpread, &endlessFocus, &onBike, &cars::nitro, &cars::speedometer, &staysFit, &staysFed, &rapid, &world::seesPeople};

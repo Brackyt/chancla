@@ -12,7 +12,7 @@ namespace chancla {
 int player::endlessAmmo, player::noReload, player::rounds, player::noRecoil, player::noSpread, player::rapid, player::force, player::homing, player::trigger, player::special;
 constexpr const char* const player::homingNames[] = {"Off", "Near the middle", "Anywhere in sight"};
 constexpr const char* const player::triggerNames[] = {"Off", "Who attacks me", "Everybody"};
-constexpr const char* const player::specialNames[] = {"Nothing more", "Take me there", "Throw a car", "Kill at once", "Take it away", "Lift it up"};
+constexpr const char* const player::specialNames[] = {"Nothing more", "Take me there", "Throw a car", "Kill at once", "Delete", "Lift it up"};
 constexpr const char* const player::rapidNames[] = {"Off", "Twice as fast", "Three times", "Five times"};
 constexpr const char* const player::roundNames[] = {"Normal", "Explosive", "Fire", "Fireworks", "Lightning", "Water", "Foam", "Paint"};
 

@@ -138,7 +138,7 @@ const Power travelPower = {"Teleport", [] { return trip.isOn(); }, [](const Now&
 bool travel::go(const char* name, const Vec& to, float heading, How how, void (*arrived)()) { return trip.begin(name, to, heading, how, arrived); }
 bool travel::isBusy() { return trip.isBusy(); }
 void travel::back() {
-    if (!trip.goBack()) say("Back", "you did not travel yet");
+    if (!trip.goBack()) say("Go back", "you did not travel yet");
 }
 
 void travel::toWaypoint() {

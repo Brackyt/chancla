@@ -64,7 +64,7 @@ constexpr Happening all[] = {
     {"You are tiny", &toys::sizeMe, toys::usualSize, 40, 14, nullptr, nullptr},
     {"Everybody is a giant", &toys::sizePeople, toys::usualSize, 200, 14, nullptr, nullptr},
     {"Tiny traffic", &toys::sizeCars, toys::usualSize, 40, 14, nullptr, nullptr},
-    {"Cars near me fly up", &launchPad, 0, 1, 12, nullptr, with<Fact::SetVelocity>},
+    {"Vehicle force field", &launchPad, 0, 1, 12, nullptr, with<Fact::SetVelocity>},
     {"Rainbow", &cars::rainbow, 0, 1, 12, nullptr, drives},
     {"Slippery", &cars::drift, 0, 1, 10, nullptr, drives},
     {"Moon jumps", &player::jump, 0, 20, 14, nullptr, walks},

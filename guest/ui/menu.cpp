@@ -773,7 +773,7 @@ void menu::frame(Sheet& sheet) {
     const float hold = inSince ? clamp((static_cast<float>(now - inSince) - 180) / static_cast<float>(longPress - 180), 0, 1) : 0;
     const Scene scene = {path, depth, countOf(here()), openness, glide, speed, turning, direction, punch, hold, isEditing, isUsual(), keyboard::isOpen(),
                          static_cast<float>((now - startMs) % 3600000) / 1000, speaks ? said : nullptr, saidValue, age, saidFor, scores, scoreCount, onBar};
-    // With "Keep my switches", what was changed is written down when the menu closes.
+    // With "Save my settings", what was changed is written down when the menu closes.
     static bool wasOpen;
     if (wasOpen && !opened && option::of(option::keepOn)) option::save();
     wasOpen = opened;

@@ -145,19 +145,19 @@ private:
     void arrived(const Now& n) {
         step_ = Step::Idle;
         report("stars: now ", "", stars);
-        if (stars == 0) return calls_ = false, say("Stars", "all gone");
+        if (stars == 0) return calls_ = false, say("Wanted level", "all gone");
         calls_ = true, callsSince_ = n.ms, nextCall_ = 0;
-        if (stars > usualMost && !openSixth()) return say("Stars", "6 stars. The game sends no police at 6");
-        say("Stars", static_cast<int64_t>(stars), stars == 1 ? " star. The police are on the way" : " stars. The police are on the way");
+        if (stars > usualMost && !openSixth()) return say("Wanted level", "6 stars. The game sends no police at 6");
+        say("Wanted level", static_cast<int64_t>(stars), stars == 1 ? " star. The police are on the way" : " stars. The police are on the way");
     }
 
     void tell(const Now& n) {
         const int now = level(n.player);
-        if (native<bool>(Fact::WantedIsOff, n.player)) return problem("S1", "Stars", "the story allows none right now");
-        if (now == 0) return problem("S2", "Stars", "the game gave none. Try at another place");
+        if (native<bool>(Fact::WantedIsOff, n.player)) return problem("S1", "Wanted level", "the story allows none right now");
+        if (now == 0) return problem("S2", "Wanted level", "the game gave none. Try at another place");
         char text[48];
         Text(text) << "asked " << stars << ", the game gave " << now;
-        problem("S3", "Stars", text);
+        problem("S3", "Wanted level", text);
         calls_ = now > 0, callsSince_ = n.ms;
     }
 
@@ -196,7 +196,7 @@ void frame(const Now& n) {
 
 }
 
-const Power pardonPower = {"Stars", isOn, frame, [] {
+const Power pardonPower = {"Wanted level", isOn, frame, [] {
                                neverWanted = holdStars = stars = 0;
                                wish_.forget(), never.end(), six.end();
                                return true;
