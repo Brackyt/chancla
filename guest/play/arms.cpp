@@ -108,7 +108,7 @@ uint32_t inHand(Handle who) {
 // Where the bullets go. Both are numbers of a kind of weapon, so whoever holds the same one gets them too, and the old ones come back.
 //   spread: how far a bullet strays, and how much wider that gets with each shot
 //   recoil: boxes with a lowest and a highest push, one of which is drawn for each shot
-//   rate:   the time from one shot to the next
+//   rate:   the least time from one shot to the next. Each shot reads it anew (what comes 0x10 behind it is only for barrels that spin)
 class Steady {
 public:
     void frame(const Now& n) {
@@ -122,7 +122,7 @@ public:
             if (const uint64_t sheet = sheetOf(weapon, spreadSheet)) still(sheet + 0x20, 1, weapon), still(sheet + 0x4c, 1, weapon);
         constexpr float parts[] = {1, 1 / 2.0f, 1 / 3.0f, 1 / 5.0f};
         if (rapid && known(Fact::WeaponSheet))
-            if (const uint64_t sheet = sheetOf(weapon, rateSheet)) still(sheet + 0x170, 1, weapon, parts[rapid]);
+            if (const uint64_t sheet = sheetOf(weapon, rateSheet)) still(sheet + 0x160, 1, weapon, parts[rapid]);
         if (noRecoil && have<Fact::PersonPart, Fact::HeldItem, Fact::RecoilBox>() && !n.car) boxes(n);
     }
     void giveBack(bool keepsSpread = false, bool keepsRecoil = false, bool keepsRate = false) {
@@ -164,7 +164,7 @@ private:
         }
         kept_[count_++] = k;
         for (int i = 0; i < count; i++) putAt(place + 4ull * i, k.was[i] * part);
-        if (isRate) report("rapid fire: ms from shot to shot, before: ", "", static_cast<int64_t>(k.was[0] * 1000));
+        if (isRate) report("rapid fire: ms from shot to shot, before: ", "", static_cast<int64_t>(k.was[0] * 1000)), report("rapid fire: and now: ", "", static_cast<int64_t>(at<float>(place) * 1000));
     }
     void boxes(const Now& n) {
         const Calling calling(Fact::HeldItem);

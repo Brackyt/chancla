@@ -427,6 +427,7 @@ constexpr Row aimRows[] = {
     flip("No spread", Icon::Pin, noSpread, "Every bullet goes to the middle. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
     pick("Rapid fire", Icon::Bolt, rapid, rapidNames, "Less time from one shot to the next. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
     flip("People through walls", Icon::Crowd, world::seesPeople, "A frame around everybody within 150 m. Red: they fight you, blue: police, green: yours").needs(with<Fact::ScreenPlace, Fact::CameraAhead>),
+    pick("Timing of the frames", Icon::Clock, world::framesAhead, world::framesAheadNames, "While you turn: which one stays on the people?").needs(with<Fact::ScreenPlace, Fact::CameraAhead>),
 };
 constexpr Page aimPage("Aim", Icon::Eye, aimRows);
 constexpr Row shotRows[] = {
@@ -730,13 +731,14 @@ constexpr Row trainRows[] = {
     pick("Who", Icon::Person, fitWho, fitNames, ""),
     spin("Strength", Icon::Fire, spinSkill, tellSkill, 0, "The muscles, and ten more health with each level").needs(canTrain).under("Training"),
     spin("Cardio", Icon::Heart, spinSkill, tellSkill, 1, "Ten more stamina with each level").needs(canTrain),
-    spin("Focus", Icon::Eye, spinSkill, tellSkill, 2, "").needs(canTrain),
+    spin("Focus", Icon::Eye, spinSkill, tellSkill, 2, "A longer bar with each level").needs(canTrain),
     act("Everything to the top", Icon::Up, trainAll, "All three, for the one chosen above").needs(canTrain),
     flip("Training never fades", Icon::Clock, staysFit, "Strength and cardio stay without the gym. For both").needs(with<Fact::FitnessMemory, Fact::FitnessRules>),
     spin("Weight", Icon::Stone, spinWeight, tellWeight, 0, "").needs(canTrain).under("Body"),
     act("Show my new body", Icon::Rewind, showBody, "After a new strength or weight. The camera leaves for a moment").needs(with<Fact::FitnessMemory, Fact::SwitchStart, Fact::SwitchGoes, Fact::SwitchStage>),
     spin("Most health", Icon::Heart, spinMost, tellMost, 0, "How much fits in. Heal fills it").needs(canTrain),
     spin("Most stamina", Icon::Wave, spinMost, tellMost, 1, "").needs(canTrain),
+    spin("Most focus", Icon::Eye, spinMost, tellMost, 2, "How long the bar is").needs(canTrain),
     flip("Never hungry", Icon::Dice, staysFed, "As if they had just eaten. For both").needs(with<Fact::FitnessMemory>),
 };
 constexpr Page trainPage("Training", Icon::Fire, trainRows);

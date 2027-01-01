@@ -1,4 +1,5 @@
 // The render thread: finds the HUD's movie, puts our objects into it once, and shows the newest sheet in every render.
+#include "eye.h"
 #include "icons.h"
 #include "maths.h"
 #include "movie.h"
@@ -274,6 +275,7 @@ private:
             Layer& to = layer_[n];
             const Sheet::Layer& from = sheet.layer[n];
             movie_.call(to.pen, "clear");
+            if (n == 0 && sheet.sticks) drawSticks(sheet, to.pen);
             for (int i = 0; i < from.figures; i++) pen_.draw(movie_, to.pen, from.figure[i]);
             for (int i = 0; i < from.texts; i++) write(to.text[i], from.words[i]);
             for (int i = from.texts; i < to.lit; i++) movie_.set(to.text[i], "visible", false);
@@ -281,6 +283,13 @@ private:
         }
         movie_.set(ours_, "visible", true);
         shown_ = true;
+    }
+
+    void drawSticks(const Sheet& sheet, const Item& pen) {
+        const Eye eye = eyeAhead(sheet.picturesAhead);
+        Figure both[2];
+        for (int i = 0; eye.isGood && i < sheet.sticks; i++)
+            for (int k = 0, count = drawStick(sheet, sheet.stick[i], eye, both); k < count; k++) pen_.draw(movie_, pen, both[k]);
     }
 
     void write(const Item& field, const Words& w) {

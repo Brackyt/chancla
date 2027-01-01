@@ -155,6 +155,9 @@ public:
     bool isShaking = false;
     float focus[2] = {60, 80}; // of 80
     float focusMost[2] = {80, 80};
+    int focusRank = 27; // which number of a body makes the bar of the first one long
+    V eye{};            // where turnCamera() last put it
+    void turnCamera(V ahead);
     bool isMetric = true; // the game's own setting
     bool isFocusEndless[2] = {false, false};
     // The scripts' own memory with how fit the two are, as the game has it: the one who is asked for has an object, that has the record.

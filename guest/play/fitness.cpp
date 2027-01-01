@@ -21,7 +21,7 @@ constexpr Skill skills[] = {{"Strength", 0x14, 0xba36579a, 1, 1}, {"Cardio", 0x2
 constexpr int strength = 0, cardio = 1, usualTop = 3; // levels count from 0
 constexpr int topOf(int who, int skill) { return who == lucia && skill == strength ? 4 : usualTop; } // she has one more
 enum Place : uint32_t { bodyType = 4, weightTier = 8 };       // of the record
-enum Rank : int { health, stamina, weight = 14, muscles = 29, mostHealth, mostStamina }; // the game's numbers
+enum Rank : int { health, stamina, focusNow = 3, weight = 14, mostFocus = 27, moreFocus, muscles, mostHealth, mostStamina }; // the game's numbers
 constexpr const char* weightNames[] = {"Slim", "Normal", "Heavy", "Very heavy"};
 constexpr uint32_t hour = 3600, redress = 6, meal = 9;
 
@@ -127,7 +127,7 @@ void setRank(int who, int which, int to) {
 }
 // The most there can be. What was missing from it before is missing from the new one too, as the game does it.
 bool setMost(int who, int which, int to) {
-    const int under = which == mostHealth ? health : stamina, id = native<int>(Fact::CharacterId, people[who].owner);
+    const int under = which == mostHealth ? health : which == mostStamina ? stamina : focusNow, id = native<int>(Fact::CharacterId, people[who].owner);
     const Handle me = powers::now().player;
     const bool isMe = who == playedNow();
     const int before = rankOf(who, which), filled = rankOf(who, under), ownBefore = isMe ? native<int>(Fact::BodyRank, me, which) : 0, ownFilled = isMe ? native<int>(Fact::BodyRank, me, under) : 0;
@@ -140,6 +140,64 @@ bool setMost(int who, int which, int to) {
     return is != before;
 }
 
+// ---- the bar of focus: a level makes it longer, as with stamina. Two numbers of the character belong to it, and which of them
+// is its length shows on the bar itself.
+int barRank = mostFocus;
+struct Bar { uint64_t since; int who, from, to; float before; bool isSecond; };
+Bar bar;
+float barLength() {
+    if (!have<Fact::FocusAmount, Fact::FocusMeter>()) return 0;
+    const Handle me = powers::now().player;
+    float longest = 0;
+    for (int i = 0; i < 2; i++) native(Fact::FocusMeter, me, i, 1.0f), longest = most(longest, native<float>(Fact::FocusAmount, me, i));
+    return longest;
+}
+void setBar(int who, int by) {
+    constexpr int usual = 100;
+    const bool isMe = who == playedNow();
+    if (bar.since && isMe) { // pressed again before the bar was looked at
+        bar.to = least(500, most(10, bar.to + by));
+        setMost(who, barRank, bar.to);
+        return;
+    }
+    const int from = rankOf(who, barRank), to = by > 0 ? from + by : least(from, most(usual, from + by));
+    const float before = isMe ? barLength() : 0;
+    if (to == from || !setMost(who, barRank, to) || !isMe) return;
+    bar = {powers::now().ms, who, from, to, before, false};
+}
+void watchBar(const Now& n) {
+    if (!bar.since || n.ms - bar.since < 600) return;
+    const float after = barLength();
+    const bool isMoved = size(after - bar.before) > 0.01f * bar.before, isSame = bar.who == playedNow();
+    char room[80];
+    Text t(room);
+    t << "number " << barRank << " from " << bar.from << " to " << bar.to << ", the bar from ";
+    t.tenths(bar.before) << " to ";
+    t.tenths(after);
+    report("training: focus, ", t.c_str());
+    if (!isMoved && isSame && !bar.isSecond) {
+        setMost(bar.who, barRank, bar.from);
+        const int by = bar.to - bar.from;
+        barRank = barRank == mostFocus ? moreFocus : mostFocus;
+        const int from = rankOf(bar.who, barRank), to = from + by;
+        if (to >= 10 && setMost(bar.who, barRank, to)) return void(bar = {n.ms, bar.who, from, to, bar.before, true});
+    }
+    if (isMoved) {
+        char both[32];
+        Text b(both);
+        b.tenths(bar.before) << " > ";
+        b.tenths(after);
+        say("Focus bar", b.c_str());
+    } else if (isSame) {
+        if (bar.isSecond) setMost(bar.who, barRank, bar.from), barRank = mostFocus;
+        say("Focus bar", "did not change");
+    }
+    bar = {};
+}
+
+constexpr int weightOf(int tier) { return 40 + 20 * tier; }
+bool hasOneBody(const Record& r) { return r.who() == lucia && r.level(strength) > usualTop; } // whatever she weighs
+
 void setLevel(const Record& r, int skill, int to) {
     const Skill& s = skills[skill];
     const int who = r.who(), from = r.level(skill);
@@ -151,10 +209,12 @@ void setLevel(const Record& r, int skill, int to) {
         constexpr int look[] = {40, 60, 80, 90, 100};
         r.set(bodyType, least(16, 4 * to + r.get(weightTier)));
         setRank(who, muscles, who != lucia && to == usualTop ? 100 : look[to]);
+        if (who == lucia && (from > usualTop) != (to > usualTop)) setRank(who, weight, weightOf(hasOneBody(r) ? 0 : r.get(weightTier)));
     }
     // Each level of these two comes with ten more, except her special one.
     const int steps = least(to, usualTop) - least(from, usualTop), which = skill == strength ? mostHealth : mostStamina;
-    if (s.timer >= 0 && steps) setMost(who, which, static_cast<int>(clamp(static_cast<float>(rankOf(who, which) + 10 * steps), 10, 1000)));
+    if (s.timer < 0) setBar(who, 10 * steps);
+    else if (steps) setMost(who, which, static_cast<int>(clamp(static_cast<float>(rankOf(who, which) + 10 * steps), 10, 1000)));
     char room[64];
     Text t(room);
     t << people[who].name << ", " << s.name << " from " << from + 1 << " to " << to + 1;
@@ -199,6 +259,7 @@ void change(const Now& n) {
 uint64_t next_;
 void frame(const Now& n) {
     search(n.ms);
+    watchBar(n);
     if (changing) change(n);
     if (n.ms < next_ || n.isDead) return;
     next_ = n.ms + 1000;
@@ -212,7 +273,7 @@ void frame(const Now& n) {
 
 }
 
-const Power fitnessPower = {"Training", [] { return staysFit || staysFed || changing || (askedAt && powers::now().ms - askedAt < 1000); }, frame, [] { return staysFit = staysFed = 0, true; }};
+const Power fitnessPower = {"Training", [] { return staysFit || staysFed || changing || bar.since || (askedAt && powers::now().ms - askedAt < 1000); }, frame, [] { return staysFit = staysFed = 0, bar = {}, true; }};
 
 void player::spinSkill(int skill, int by) {
     const Record r = look();
@@ -231,16 +292,19 @@ void player::spinWeight(int, int by) {
     const int to = r.get(weightTier) + by;
     if (to < 0 || to >= size(weightNames)) return;
     r.set(weightTier, to), r.set(bodyType, least(16, 4 * r.level(strength) + to));
-    setRank(r.who(), weight, 40 + 20 * to);
+    setRank(r.who(), weight, weightOf(hasOneBody(r) ? 0 : to));
+    if (hasOneBody(r)) say("Weight", "no change with Strength 5");
     report("training: weight of ", people[r.who()].name, to + 1);
 }
 void player::tellWeight(int, Text& out) {
     const Record r = look();
     out << (r ? tr(weightNames[r.get(weightTier)]) : "-");
 }
+static int mostOf(int which) { return which == 0 ? mostHealth : which == 1 ? mostStamina : barRank; }
 void player::spinMost(int which, int by) {
-    const char* const what = which ? "Most stamina" : "Most health";
-    const int who = chosen(), rank = which ? mostStamina : mostHealth;
+    constexpr const char* names[] = {"Most health", "Most stamina", "Most focus"};
+    const char* const what = names[which];
+    const int who = chosen(), rank = mostOf(which);
     if (who == nobody) return say(what, whyNot());
     const int now = rankOf(who, rank), to = now / 10 * 10 + 10 * by;
     if (to < 10 || to > 500) return;
@@ -249,7 +313,7 @@ void player::spinMost(int which, int by) {
 void player::tellMost(int which, Text& out) {
     const int who = chosen();
     if (who == nobody) return void(out << '-');
-    out << rankOf(who, which ? mostStamina : mostHealth);
+    out << rankOf(who, mostOf(which));
 }
 void player::trainAll() {
     const Record r = look();
@@ -274,6 +338,7 @@ void player::showBody() {
     s = {n.place, n.place, n.body.model(), 0, 2 * pi, 0, 0}; // a whole turn: no heading of its own
     native(Fact::SwitchStart, reinterpret_cast<uint32_t*>(&s));
     changing = n.ms, isStopped = false;
+    report("training: a new body, its number: ", people[who].name, r.get(bodyType));
     say(what, "one moment");
 }
 

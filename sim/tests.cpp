@@ -3088,6 +3088,32 @@ void training() {
         w.makeFit(), r.frames(300), r.press(right), r.frames(3);
         CHECK(jason.number(0x20) == 1);
     });
+    // Focus: the number that makes the bar longer is found by looking at the bar, whichever it is.
+    for (const int which : {27, 28}) {
+        Run b;
+        b.play([&] {
+            World& w = world();
+            w.focusRank = which, w.focusMost[0] = w.focus[0] = 80;
+            const auto rank = [&](int number) { return w.ranks[{71, number}]; };
+            b.open(), b.to({"Me", "Training"}), b.frames(60), b.find("Focus"), b.press(right), b.frames(90);
+            CHECK(std::abs(w.focusMost[0] - 88) < 0.1f && b.shows("80.0 &gt; 88.0") && w.fit.one[0].number(0x2c) == 1);
+            CHECK(w.bodyRanks[which] == 110 && rank(which) == 110 && w.bodyRanks[55 - which] == 100 && rank(55 - which) == 100);
+            b.press(right), b.press(right), b.frames(90), CHECK(w.bodyRanks[which] == 130 && std::abs(w.focusMost[0] - 104) < 0.1f);
+            b.press(left), b.frames(90), CHECK(w.bodyRanks[which] == 120);
+            b.set("Most focus", 2), CHECK(w.bodyRanks[which] == 140 && b.shows("140"));
+        });
+        CHECK(b.console.logHas("training: focus, number"));
+    }
+    {
+        Run b;
+        b.play([&] {
+            World& w = world();
+            w.focusRank = -1; // neither
+            const auto rank = [&](int number) { return w.ranks[{71, number}]; };
+            b.open(), b.to({"Me", "Training"}), b.frames(60), b.find("Focus"), b.press(right), b.frames(120);
+            CHECK(b.shows("did not change") && w.bodyRanks[27] == 100 && w.bodyRanks[28] == 100 && rank(27) == 100 && rank(28) == 100);
+        });
+    }
     for (const char* line : {"training: found Jason", "training: found Lucia", "training: Jason, Strength from 1 to 2", "training: the new body is there"}) CHECK(r.console.logHas(line));
 }
 
@@ -3131,7 +3157,8 @@ void rapidFire() {
     Run r;
     r.play([&] {
         World& w = world();
-        float& rate = *reinterpret_cast<float*>(w.weaponRate + 0x170);
+        float& rate = *reinterpret_cast<float*>(w.weaponRate + 0x160);
+        *reinterpret_cast<float*>(w.weaponRate + 0x170) = 0.5f; // how long a barrel spins
         rate = 0.3f, w.sheet[8] = 2.5f, r.me().inHand = 0x362c337e;
         r.open(), r.to({"Weapons", "Aim"}), r.set("Rapid fire", 1), r.frames(30);
         CHECK(std::abs(rate - 0.15f) < 0.001f && w.sheet[8] == 2.5f);
@@ -3142,22 +3169,46 @@ void rapidFire() {
         rate = 1e9f, r.set("Rapid fire", 1), r.frames(30), CHECK(rate == 1e9f); // that is no time
         rate = 0.3f, r.frames(30), CHECK(std::abs(rate - 0.15f) < 0.001f);
     });
-    CHECK(*reinterpret_cast<float*>(world().weaponRate + 0x170) == 0.3f);
+    CHECK(*reinterpret_cast<float*>(world().weaponRate + 0x160) == 0.3f && *reinterpret_cast<float*>(world().weaponRate + 0x170) == 0.5f);
 }
 
+// The middle of the first figure on the screen, from the left, of 3840.
+double middleOfFigure() {
+    const std::string all = world().svg("");
+    const size_t from = all.find("<path d='M");
+    double x, y, wide;
+    return from != std::string::npos && sscanf(all.c_str() + from, "<path d='M%lf %lfh%lf", &x, &y, &wide) == 3 ? x + wide / 2 : -1;
+}
 // Who stands ahead gets a frame, who stands behind gets none. And the whole map.
 void throughWalls() {
     Run r;
     r.play([&] {
         World& w = world();
-        w.var<V>(Fact::CameraAhead) = {0, 1, 0, 0};
         const V at = w.place(w.player);
+        w.turnCamera({0, 1, 0, 0});
         for (const Handle h : w.all(3)) if (!(h == w.player)) w.setPlace(h, {at.x, at.y - 60, at.z});
         r.open(), r.to({"Weapons", "Aim", "People through walls"}), r.back(3), r.frames(60);
         CHECK(r.shownNothing());
         const Handle a = w.make(3, 0x1234567890ull, {at.x + 2, at.y + 20, at.z}, 0), b = w.make(3, 0x1234567890ull, {at.x - 30, at.y + 90, at.z}, 0);
         r.frames(5), CHECK(w.shownFigures() == 4);
         std::ofstream("build/pictures/through-walls.svg") << w.svg("<rect width='1920' height='1080' fill='#556'/>");
+        // While the camera turns evenly, the frame is where the person is seen in the next picture, and not where it was.
+        w.setPlace(b, {at.x, at.y - 60, at.z});
+        r.open(), r.to({"Weapons", "Aim"});
+        for (const int pictures : {0, 1, 2}) {
+            if (pictures) r.set("Timing of the frames", 1);
+            else r.set("Timing of the frames", -1);
+            r.back(3), r.frames(30);
+            const auto turnTo = [&](float angle) { w.turnCamera({std::sin(angle), std::cos(angle), 0, 0}); };
+            float angle = -0.1f;
+            for (int i = 0; i < 20; i++) turnTo(angle += 0.01f), r.frames(1);
+            const float seen = angle + 0.01f * static_cast<float>(pictures), side = 2 * std::cos(seen) - 20 * std::sin(seen), along = 2 * std::sin(seen) + 20 * std::cos(seen);
+            const float want = (0.5f + 0.5f * side / along) * 3840, is = middleOfFigure();
+            if (!CHECK(std::abs(is - want) < 6)) printf("    %d ahead: at %.1f, wanted %.1f\n", pictures, is, want);
+            turnTo(angle = 0), r.frames(10), CHECK(std::abs(middleOfFigure() - (0.5f + 0.5f * 2 / 20) * 3840) < 6); // still again
+            r.open(), r.to({"Weapons", "Aim"});
+        }
+        r.back(3), r.frames(20), w.setPlace(b, {at.x - 30, at.y + 90, at.z});
         w.extra(a).isDead = true, r.frames(5), CHECK(w.shownFigures() <= 4);
         w.setPlace(b, {at.x, at.y + 400, at.z}), w.setPlace(a, {at.x, at.y - 9, at.z}), r.frames(5), CHECK(r.shownNothing());
         r.open(), r.to({"Weapons", "Aim", "People through walls"}), r.back(2), r.to({"World and time", "Reveal the whole map"});

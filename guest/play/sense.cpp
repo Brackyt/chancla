@@ -9,41 +9,70 @@
 
 namespace chancla {
 
-int world::seesPeople;
+int world::seesPeople, world::framesAhead = 1;
+constexpr const char* const world::framesAheadNames[] = {"As it is", "One picture ahead", "Two pictures ahead"};
 
 namespace {
 
 using namespace world;
 
-struct Frame { float x, y, w, h; uint32_t rgb; float alpha; };
-constinit Frame frames[24] = {};
+constinit Stick sticks[Sheet::mostSticks] = {};
 int count;
+float wideness, highness; // how wide the camera sees
+bool isTold;
 
-// Where a place is on the screen, in the sheet's own numbers. false: beside it.
 bool onScreen(const Vec& place, float& x, float& y) {
     alignas(16) static float out[8];
     out[0] = out[4] = -1;
     if (native<int>(Fact::ScreenPlace, place, &out[0], &out[4]) != 0) return false;
-    x = out[0] * 1920, y = out[4] * 1080;
-    return out[0] > 0.005f && out[0] < 0.995f && out[4] > 0.005f && out[4] < 0.995f;
+    x = out[0], y = out[4];
+    return true;
+}
+// The game says where four places close to the middle are on the screen. How far apart they are gives the width.
+bool measure(const Eye& e) {
+    constexpr float far = 10, off = 0.5f;
+    const Vec middle = e.place + e.ahead * far, right = e.ahead.cross(e.up) * off, up = e.up * off;
+    float x1, x2, y1, y2, aside;
+    if (!onScreen(middle - right, x1, aside) || !onScreen(middle + right, x2, aside) || !onScreen(middle - up, aside, y1) || !onScreen(middle + up, aside, y2)) return wideness > 0;
+    const float wide = (x2 - x1) * far / (2 * off), high = (y1 - y2) * far / (2 * off);
+    if (!(wide > 0.1f && wide < 50 && high > 0.1f && high < 50)) return wideness > 0;
+    wideness = wide, highness = high;
+    if (!isTold) {
+        isTold = true;
+        char room[90];
+        Text t(room);
+        t.tenths(wide * 100) << " and ";
+        t.tenths(high * 100) << ", the middle off by ";
+        t.tenths(size((x1 + x2) / 2 - 0.5f) * 1920) << " and ";
+        t.tenths(size((y1 + y2) / 2 - 0.5f) * 1080);
+        report("frames: how wide the camera sees: ", t.c_str());
+    }
+    return true;
 }
 
 void look(const Now& n) {
-    constexpr float reach = 150, tall = 1.9f;
+    constexpr float reach = 150, tall = 1.9f, half = 0.95f;
     count = 0;
-    const Look l = lookNow(n);
-    static Near near[size(frames)];
+    const Eye eye = eyeNow();
+    if (!eye.isGood || !measure(eye)) {
+        static bool isSaid;
+        if (!isSaid) isSaid = true, report("frames: the camera cannot be read"), say("People through walls", "not in this version");
+        return;
+    }
+    static Near near[size(sticks)];
     const int most_ = menu::isOpen() ? 10 : size(near); // the menu needs room on the sheet
-    const int found = nearest(Kind::Person, n.place, reach, near, most_, [&](Thing t) { return t != n.body && t.isOut() && (t.place() - l.eye).dot(l.ahead) > 1.5f; });
+    const float edge = 0.5f / wideness + 0.4f; // those a little beside the screen too: the camera may be on its way to them
+    const Vec right = eye.ahead.cross(eye.up);
+    const int found = nearest(Kind::Person, n.place, reach, near, most_, [&](Thing t) {
+        const Vec way = t.place() - eye.place;
+        const float far = way.dot(eye.ahead);
+        return t != n.body && t.isOut() && far > 1.5f && size(way.dot(right)) < far * edge;
+    });
     for (int i = 0; i < found; i++) {
         const Handle h = handleOf(near[i].thing, false);
         if (h && native<bool>(Fact::IsDead, h, true)) continue;
-        float x, top, bottom, x2;
-        if (!onScreen(near[i].place + Vec{0, 0, 0.95f}, x, top) || !onScreen(near[i].place + Vec{0, 0, 0.95f - tall}, x2, bottom)) continue;
-        const float high = most(bottom - top, 7.0f), wide = high * 0.46f;
-        if (high > 1000) continue;
         const uint32_t rgb = h && (cast::isOurs(h) || cars::isEscort(h)) ? 0x5be08a : h && native<bool>(Fact::InCombat, h, n.player) ? 0xff4b4b : cast::isPolice(near[i].thing) ? 0x5aa2ff : 0xffffff;
-        frames[count++] = {(x + x2) / 2 - wide / 2, top, wide, high, rgb, 1 - 0.55f * near[i].distance / reach};
+        sticks[count++] = {near[i].place + Vec{0, 0, half}, near[i].place + Vec{0, 0, half - tall}, {rgb, 1 - 0.55f * near[i].distance / reach}};
     }
 }
 
@@ -76,12 +105,8 @@ void world::uncoverMap() {
 }
 
 void world::paintPeople(Sheet& sheet) {
-    sheet.useLayer(0);
-    for (int i = 0; i < count; i++) {
-        const Frame& f = frames[i];
-        sheet.box(f.x, f.y, f.w, f.h, {f.rgb, 0.22f * f.alpha}, least(8.0f, f.w / 3));
-        sheet.box(f.x, f.y - 5, f.w, 3, {f.rgb, f.alpha}, 1);
-    }
+    for (int i = 0; i < count; i++) sheet.stick[i] = sticks[i];
+    sheet.sticks = count, sheet.across = wideness, sheet.upright = highness, sheet.picturesAhead = framesAhead;
 }
 
 }

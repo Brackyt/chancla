@@ -187,7 +187,11 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::CharacterRank] = [](Call* c) { answer(c, w().ranks[{static_cast<int>(c->in[0]), static_cast<int>(c->in[1])}]); };
     h[Fact::CharacterRankSet] = [](Call* c) { w().ranks[{static_cast<int>(c->in[0]), static_cast<int>(c->in[1])}] = static_cast<int>(c->in[2]); };
     h[Fact::BodyRank] = [](Call* c) { answer(c, w().bodyRanks[static_cast<int>(c->in[2])]); };
-    h[Fact::BodyRankSet] = [](Call* c) { w().bodyRanks[static_cast<int>(c->in[2])] = static_cast<int>(c->in[3]); };
+    h[Fact::BodyRankSet] = [](Call* c) {
+        const int which = static_cast<int>(c->in[2]);
+        w().bodyRanks[which] = static_cast<int>(c->in[3]);
+        if (which == w().focusRank) w().focusMost[0] = 0.8f * static_cast<float>(w().bodyRanks[which]);
+    };
     h[Fact::SwitchStart] = [](Call* c) {
         const auto* p = reinterpret_cast<const uint8_t*>(c->in[0]);
         V from, to;
@@ -208,7 +212,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::MapRedraw] = [](Call*) { w().redrawn++; };
     // A simple eye: what is ahead of it, as wide as it is far.
     h[Fact::ScreenPlace] = [](Call* c) {
-        const V p = vectorAt(c, 0), ahead = w().var<V>(Fact::CameraAhead), eye = w().place(w().player);
+        const V p = vectorAt(c, 0), ahead = w().var<V>(Fact::CameraAhead), eye = w().eye;
         const float x = p.x - eye.x, y = p.y - eye.y, flat = std::hypot(ahead.x, ahead.y), along = (x * ahead.x + y * ahead.y) / flat, side = (x * ahead.y - y * ahead.x) / flat;
         float* const to[] = {reinterpret_cast<float*>(c->in[2]), reinterpret_cast<float*>(c->in[3])};
         *to[0] = along > 0 ? 0.5f + side / along * 0.5f : 1, *to[1] = along > 0 ? 0.5f - (p.z - eye.z) / along * 0.9f : 1;
@@ -1275,7 +1279,7 @@ void World::makeFit() {
         put(o.list, 8, static_cast<const void*>(o.room)), put(o.list, 0x10, 2u), put(o.room, 8, 16u);
         const uint32_t times[] = {1000500, 1, 900000, 9}; // strength soon falls, the last meal was 28 hours ago
         std::memcpy(o.room + 0x28, times, sizeof times);
-        for (const auto& [which, v] : {std::pair{0, 90}, {1, 80}, {14, 60}, {29, 40}, {30, 100}, {31, 100}}) ranks[{71 + i, which}] = v, bodyRanks[which] = v;
+        for (const auto& [which, v] : {std::pair{0, 90}, {1, 80}, {3, 90}, {14, 60}, {27, 100}, {28, 100}, {29, 40}, {30, 100}, {31, 100}}) ranks[{71 + i, which}] = v, bodyRanks[which] = v;
     }
     uint8_t* const at = &var<uint8_t>(Fact::FitnessMemory);
     put(at, 0, static_cast<const void*>(&fit)), put(at, 0x38, static_cast<uint64_t>(sizeof fit));
@@ -1808,6 +1812,15 @@ void World::fleeFrame() {
     if (!fleeing) return void(mind = mind == fleeMind ? nullptr : mind);
     const int style = fleeStyle(1) | 0x40000000, next = style | 0x40000;
     std::memcpy(fleeTask[2] + 0x140, &style, 4), std::memcpy(fleeTask[3] + 0x140, &next, 4), std::memcpy(fleeTask[2] + 0x1d4, fleeTask[1] + 0x1d4, 4);
+}
+// The camera as the game keeps it: ahead, up, and a place that counts from the middle of a square of 32 m. Here it is where the player is.
+void World::turnCamera(V ahead) {
+    V* const at = &var<V>(Fact::CameraAhead);
+    const float flat = std::hypot(ahead.x, ahead.y);
+    eye = place(player);
+    const int16_t square[2] = {static_cast<int16_t>(std::lround(eye.x / 32)), static_cast<int16_t>(std::lround(eye.y / 32))};
+    at[0] = ahead, at[1] = {-ahead.x / flat * ahead.z, -ahead.y / flat * ahead.z, flat, 0}, at[2] = {eye.x - 32.0f * square[0], eye.y - 32.0f * square[1], eye.z, 0};
+    std::memcpy(&at[2].w, square, sizeof square);
 }
 void World::frame() {
     fleeFrame();

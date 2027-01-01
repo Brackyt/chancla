@@ -2,6 +2,7 @@
 // newest. Places and sizes are for a screen of 1920 x 1080, whatever the console sends to the TV.
 #pragma once
 #include "base.h"
+#include "maths.h"
 
 namespace chancla {
 
@@ -44,6 +45,20 @@ enum class Icon : uint8_t {
     Play, Plus, Fire, Crowd, Paw, Sun, Eye, Dice, Key, Chain, Stone, Split, Moon, Shirt, Wrench, Box, Up, Down, Left, Right, Cross, Circle, UpDown, LeftRight, Slipper, count
 };
 
+// Where the camera is and how it looks. Not good while the game has none.
+struct Eye {
+    Vec place, ahead, up;
+    bool isGood = false;
+};
+Eye eyeNow(); // eye.cpp. Only reads, on any thread
+
+// A frame around something that stands in the world. Its place on the screen is worked out when the picture is made: the
+// camera has moved on since the sheet was written.
+struct Stick {
+    Vec top, bottom;
+    Color color;
+};
+
 // Everything in the upper layer covers everything in the lower one. In a layer, texts are over figures.
 class Sheet {
 public:
@@ -57,7 +72,7 @@ public:
 
     void clear() {
         for (Layer& l : layer) l.figures = l.texts = 0;
-        upper_ = 0;
+        upper_ = sticks = 0;
     }
     void useLayer(int n) { upper_ = n; }
     void box(float x, float y, float w, float h, Color color, float round = 0) { add({Shape::Box, false, x, y, w, h, round, 0, color, {}}); }
@@ -72,9 +87,13 @@ public:
     void fit(const char* text, float x, float y, float w, float size, Color color, Side side = Side::Left, Font font = Font::Menu);
     // On two lines when it does not fit on one.
     void lines(const char* text, float x, float y, float w, float size, Color color);
-    bool empty() const { return layer[0].figures + layer[0].texts + layer[1].figures + layer[1].texts == 0; }
+    bool empty() const { return layer[0].figures + layer[0].texts + layer[1].figures + layer[1].texts + sticks == 0; }
 
     Layer layer[layers];
+    static constexpr int mostSticks = 24;
+    Stick stick[mostSticks];
+    int sticks = 0, picturesAhead = 0;
+    float across = 0, upright = 0; // how much of the screen something takes that is as big as it is far away
 
 private:
     void add(const Figure& f);
