@@ -175,7 +175,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas("287 of 287"));
+        CHECK(r.console.logHas("294 of 294"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -1801,7 +1801,7 @@ void french() {
             const auto save = [](const std::string& name) { std::ofstream("build/pictures/" + name + ".svg") << world().svg("<use href='#scene'/>"); };
             const int more = look == Run::deck ? right : down;
             r.press(static_cast<uint32_t>(more)), r.press(cross), r.frames(20);
-            for (int i = 0; i < 6; i++) r.press(static_cast<uint32_t>(more)), r.frames(6);
+            for (int i = 0; i < 7; i++) r.press(static_cast<uint32_t>(more)), r.frames(6);
             r.press(cross), r.frames(40), save("french-" + std::to_string(look));
             r.back(2);
             for (int i = 0; i < 1; i++) r.press(static_cast<uint32_t>(look == Run::deck ? left : up)), r.frames(6);
@@ -3916,6 +3916,146 @@ void lockedDoors() {
     });
 }
 
+// A gate that no list has, 5 m wide: one stands at its far end. And one that is told to open.
+void gatesOfTheGame() {
+    Run r;
+    bool isKnown = false;
+    r.play([&] {
+        World& w = world();
+        if (!w.version.rows[static_cast<int>(Fact::DoorPart)].address) return;
+        isKnown = true;
+        w.setPlace(w.player, {100, 200, World::ground + 1});
+        const Handle gate = w.make(4, 0x7777777777777777, {107.5f, 199, World::ground}, 1.5708f, 3), wall = w.make(4, 0x7777777777777778, {100, 203, World::ground}, 0, 3);
+        w.gates[0xabc0abc0abc0] = {.thing = gate, .side = -1};
+        w.setPlace(w.player, {103.2f, 199, World::ground + 1});
+        r.open(), r.to({"Travel", "Walk through doors"}), r.frames(40);
+        CHECK(!w.extra(gate).hasCollision && w.extra(wall).hasCollision);
+        w.extra(gate).hasCollision = true, r.frames(40); // the game does that
+        CHECK(!w.extra(gate).hasCollision);
+        w.setPlace(w.player, {80, 199, World::ground + 1}), r.frames(40);
+        CHECK(w.extra(gate).hasCollision && w.extra(gate).alpha == 255);
+        r.to({"Walk through doors"}), r.to({"Open a door or gate"}), r.frames(5);
+        CHECK(r.shows("none within 15 m"));
+        w.setPlace(w.player, {100, 199, World::ground + 1}), r.press(cross), r.frames(250);
+        CHECK(w.gates[0xabc0abc0abc0].isOpen && !w.gates[0xabc0abc0abc0].isLocked && w.calls[Fact::DoorOpen] == 2);
+        r.press(cross), r.frames(5);
+        CHECK(r.shows("is open already") && w.calls[Fact::DoorOpen] == 2);
+    });
+    for (const char* line : {"door: near: 7777777777777777, a door", "door: near: 7777777777777778, no door", "door: was solid again: 7777777777777777"}) CHECK(!isKnown || r.console.logHas(line));
+}
+
+// The levels lie where the game's data has them, and the number is as before after they were looked for.
+void criminalProfile() {
+    Run r;
+    r.play([&] {
+        World& w = world();
+        auto &jason = w.profiles[World::jasonRecord], &lucia = w.profiles[World::luciaRecord];
+        jason = {-90, 1}, lucia = {-5, 0};
+        r.open(), r.to({"Me", "Criminal profile"}), r.find("Profile"), r.frames(5);
+        CHECK(r.shows("Violent") && jason.number == -90);
+        const auto spin = [&](uint32_t to) { r.press(to), r.frames(5); };
+        spin(right);
+        CHECK(r.shows("Psycho") && jason.number == -130 && jason.stage == 1);
+        spin(right);
+        CHECK(r.shows("Irredeemable") && jason.number == -130 && jason.stage == 3);
+        spin(right);
+        CHECK(r.shows("Irredeemable") && jason.stage == 3);
+        spin(left);
+        CHECK(r.shows("Psycho") && jason.stage == 0);
+        spin(left), spin(left), spin(left);
+        CHECK(r.shows("Professional") && jason.number == 0);
+        spin(left);
+        CHECK(r.shows("Professional") && jason.number == 0 && jason.stage == 0);
+        spin(right);
+        CHECK(r.shows("Hardened") && jason.number < -20 && jason.number > -61 && lucia.number == -5);
+        // The one without a way back.
+        jason = {-150, 3}, r.frames(5);
+        CHECK(r.shows("Irredeemable"));
+        spin(left);
+        CHECK(r.shows("Psycho") && jason.stage == 0 && jason.number == -130);
+        spin(left);
+        CHECK(r.shows("Violent") && jason.stage == 0 && jason.number > -130 && jason.number <= -61);
+        // It never gets worse, but better. For each of the two by themselves.
+        r.to({"It never gets worse"}), r.frames(5);
+        const float kept = jason.number;
+        jason.number -= 30, jason.stage = 3, r.frames(5);
+        CHECK(jason.number == kept && jason.stage == 0);
+        jason.number = -40, r.frames(5), jason.number = -50, r.frames(5);
+        CHECK(jason.number == -40);
+        w.character = 0xd058819f, r.frames(5);
+        CHECK(lucia.number == -5 && jason.number == -40);
+        lucia.number = -25, r.frames(5);
+        CHECK(lucia.number == -5);
+        r.find("Profile"), spin(right);
+        CHECK(r.shows("Hardened") && lucia.number < -20 && jason.number == -40);
+        r.to({"It never gets worse"}), lucia.number = -25, r.frames(5);
+        CHECK(lucia.number == -25);
+        w.character = 0, r.find("Profile"), spin(right);
+        CHECK(r.shows("only as Jason or Lucia") && lucia.number == -25 && jason.number == -40);
+    });
+    CHECK(!r.console.logHas("C1") && !r.console.logHas("C2") && r.console.logHas("profile: kept from getting worse"));
+}
+
+// A new profile is told by the game itself: by one of its plain deeds, over the edge of the level and no further than one.
+// While it must not get worse, the bad ones do not count, and so nothing of them is shown.
+void profileIsTold() {
+    Run r;
+    bool isKnown = false;
+    r.play([&] {
+        World& w = world();
+        isKnown = w.version.rows[static_cast<uint32_t>(Fact::ProfileData)].address != 0;
+        auto& jason = w.profiles[World::jasonRecord];
+        r.open(), r.to({"Me", "Criminal profile"}), r.find("Profile"), r.frames(5);
+        const auto spin = [&](uint32_t to) { w.told.clear(), r.press(to), r.frames(5), CHECK(w.told.empty()), r.frames(90); };
+        const auto wasTold = [&](uint32_t deed, int before, int after, int stage) {
+            return isKnown ? w.told.size() == 1 && w.told[0].who == World::jasonRecord && w.told[0].deed == deed && w.told[0].before == before && w.told[0].after == after && w.told[0].stage == stage : w.told.empty();
+        };
+        constexpr uint32_t bad = 0x105, good = 0x106;
+        spin(right), CHECK(wasTold(bad, 7, 5, 0) && r.shows("Hardened"));
+        spin(right), CHECK(wasTold(bad, 5, 4, 0) && r.shows("Violent"));
+        spin(right), CHECK(wasTold(bad, 4, 2, 0) && r.shows("Psycho"));
+        spin(right), CHECK(wasTold(bad, 2, 2, 3) && r.shows("Irredeemable"));
+        spin(left), CHECK(wasTold(bad, 4, 2, 0) && r.shows("Psycho") && jason.number == -130);
+        spin(left), CHECK(wasTold(good, 2, 4, 0) && r.shows("Violent"));
+        spin(left), CHECK(wasTold(good, 4, 5, 0) && r.shows("Hardened"));
+        spin(left), CHECK(wasTold(good, 5, 7, 0) && r.shows("Professional") && jason.number == 0);
+        spin(left), CHECK(w.told.empty());
+        // Several quick ones are told once. There and back again: not at all.
+        const auto quick = [&](uint32_t to, int times) { for (int i = 0; i < times; i++) r.press(to), r.frames(5); };
+        w.told.clear(), quick(right, 3), r.frames(90), CHECK(wasTold(bad, 4, 2, 0) && r.shows("Psycho") && jason.number == -130);
+        w.told.clear(), quick(left, 3), r.frames(90), CHECK(wasTold(good, 5, 7, 0) && r.shows("Professional") && jason.number == 0);
+        w.told.clear(), quick(right, 2), quick(left, 2), r.frames(90), CHECK(w.told.empty() && jason.number == 0);
+        // Somebody else by then: nothing is told, and nothing of theirs changes.
+        const float hers = w.profiles[World::luciaRecord].number;
+        const uint32_t him = w.character;
+        w.told.clear(), quick(right, 1), w.character = 0xd058819f, r.frames(90), CHECK(w.told.empty() && w.profiles[World::luciaRecord].number == hers);
+        w.character = him, r.frames(5), spin(left);
+        spin(right);
+        const auto before = std::vector<uint8_t>(&w.allDeeds[0][0], &w.allDeeds[0][0] + sizeof w.allDeeds);
+        const auto isAsBefore = [&] { return std::equal(before.begin(), before.end(), &w.allDeeds[0][0]); };
+        const float number = jason.number;
+        r.to({"It never gets worse"}), r.frames(5), w.told.clear();
+        if (isKnown) {
+            CHECK(!isAsBefore());
+            for (const uint32_t deed : {0x101u, 0x102u, 0x103u, 0x104u, 0x105u}) w.doDeed(World::jasonRecord, deed);
+            CHECK(w.told.empty() && jason.number == number);
+            w.doDeed(World::jasonRecord, good), r.frames(5);
+            CHECK(w.told.size() == 1 && jason.number == number + 4);
+            w.makeDeeds(), r.frames(90), w.told.clear(), w.doDeed(World::jasonRecord, bad); // loaded anew
+            CHECK(w.told.empty());
+        }
+        r.find("Profile"), spin(right), CHECK(wasTold(bad, 5, 4, 0) && r.shows("Violent")); // by hand it still does
+        w.told.clear(), r.frames(5);
+        if (isKnown) w.doDeed(World::jasonRecord, bad), CHECK(w.told.empty());
+        r.to({"It never gets worse"}), r.frames(5);
+        CHECK(isAsBefore());
+        if (isKnown) w.doDeed(World::jasonRecord, bad), CHECK(w.told.size() == 1);
+        r.to({"It never gets worse"}), r.frames(5);
+        CHECK(isAsBefore() != isKnown);
+    });
+    CHECK(!r.console.logHas("C1") && !r.console.logHas("C2") && r.console.logHas("profile: told with") == isKnown);
+}
+
 void meteorCars() {
     Run r;
     r.play([&] {
@@ -4906,7 +5046,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

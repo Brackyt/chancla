@@ -13,7 +13,7 @@ constexpr const Power* all[] = {&shieldPower, &pardonPower, &bodyPower, &movesPo
                                 &tailPower, &timeStopPower, &echoPower, &dominoPower, &partingPower, &stonePower, &leadPower, &picturePower, &moneyPower, &launchPower,
                                 &loopPower, &grabPower, &stormPower, &bowlPower, &flyPower, &meteorPower, &editorPower, &fleetPower, &heroPower, &actsPower, &controlsPower, &convoyPower, &ufoPower, &chaosPower, &wavesPower,
                                 &marksPower, &passagePower, &gamesPower, &shopPower, &watcherPower, &gunsmithPower, &limitsPower,
-                                &sizesPower, &portalsPower, &disastersPower, &mayhemPower, &heroSetsPower, &taxiPower};
+                                &sizesPower, &portalsPower, &disastersPower, &mayhemPower, &heroSetsPower, &taxiPower, &profilePower};
 constexpr int powerCount = size(all);
 static_assert(powerCount <= 32 * 8);
 

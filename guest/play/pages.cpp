@@ -511,6 +511,7 @@ constexpr Row clothesRows[] = {
     folder("My looks", Icon::Star, dressPage, "Twelve of them, with hair and tattoos"),
     act("Undo all changes", Icon::Rewind, cast::asBefore, "What you wore before the first single piece").needs(shopReady),
     flip("Keep my clothes on", Icon::Shield, cast::keepsClothes, "Puts your pieces on again when the story changed them").needs(shopReady),
+    act("Clean up", Icon::Drop, player::wash, "Blood, dirt and water off, once"),
 };
 constexpr Page clothesPage("Clothes", Icon::Shirt, clothesRows);
 
@@ -585,7 +586,8 @@ constexpr Row travelRows[] = {
     browse("Last used", Icon::Clock, places, wayRecent, ""),
     act("Back", Icon::Rewind, travel::back, "To where the last trip began"),
     act("Unstuck", Icon::Up, travel::up, "3 m up and ahead"),
-    flip("Walk through doors", Icon::Key, world::openDoors, "And drive through gates, also when they are locked").needs(with<Fact::Collision, Fact::Alpha>),
+    flip("Walk through doors", Icon::Key, world::openDoors, "And drive through gates, also when they are locked").then(world::openDoorsChanged).needs(with<Fact::Collision, Fact::Alpha>),
+    act("Open a door or gate", Icon::Key, world::openDoor, "The nearest one that is shut, within 15 m. Unlocks it first").needs(with<Fact::DoorPart, Fact::DoorOf, Fact::DoorOpen, Fact::DoorLock, Fact::DoorClosed>),
     act("Open the bank vault", Icon::Key, world::openVault, "The nearest one within 25 m. It is unlocked, and swings open").needs(with<Fact::DoorOf, Fact::DoorOpen, Fact::DoorLock, Fact::DoorClosed>),
     flip("No restricted areas", Icon::Shield, world::noLimits, "Weapons and car theft also where the game forbids them").needs(with<Fact::LimitsOff>),
     flip("Take the vehicle", Icon::Car, travel::withCar, "Off: you go alone"),
@@ -687,11 +689,19 @@ constexpr Row castRows[] = {
 };
 constexpr Page castPage("People", Icon::Crowd, castRows);
 
+constexpr auto profileReady = with<Fact::ProfileOfNow, Fact::ProfileSet, Fact::ProfileNumber, Fact::ProfileLevel, Fact::ProfileStage, Fact::ProfileToStage>;
+constexpr Row profileRows[] = {
+    spin("Profile", Icon::Person, spinProfile, tellProfile, 0, "Of whom you play now. Saved with your game").needs(profileReady),
+    flip("It never gets worse", Icon::Shield, keepProfile, "Whatever you do").needs(profileReady),
+};
+constexpr Page profilePage("Criminal profile", Icon::Person, profileRows);
+
 constexpr Row meRows[] = {
     flip("God mode", Icon::Shield, godMode, "Nothing hurts you").needs(with<Fact::SetInvincible, Fact::GetProofs, Fact::SetProofs, Fact::DamageScale>),
     flip("Never wanted", Icon::Star, neverWanted, "Stars that are there go at once, and none come back").needs(with<Fact::WantedLevel, Fact::WantedClear, Fact::CrimesForget, Fact::ChaseEnd, Fact::WantedLimit>),
     dial("Stars", Icon::Star, stars, 0, 6, 1, "", "The police need 20 to 40 s").then(starsChanged).needs(with<Fact::WantedSet, Fact::WantedMost, Fact::WantedLimit, Fact::PoliceSaw>),
     flip("Keep the stars", Icon::Star, holdStars, "The police do not give up").needs(with<Fact::WantedSet>),
+    folder("Criminal profile", Icon::Person, profilePage, "Professional to Irredeemable, for Jason and for Lucia"),
     act("Heal", Icon::Heart, heal, "Health, stamina and focus").needs(with<Fact::SetHealth, Fact::MostHealth>),
     act("Armour", Icon::Shield, armour, "All six plates, when you wear a vest").needs(with<Fact::PlateSet>),
     folder("Run and jump", Icon::Person, movePage_, "Super jump, fast run, ground slam, no fall damage"),
@@ -701,7 +711,6 @@ constexpr Row meRows[] = {
     pick("Invisible", Icon::Eye, unseen, unseenNames, "People still notice you").needs(with<Fact::Alpha>),
     flip("Ignored by all", Icon::Crowd, ignoredByAll, "Nobody cares what you do").needs(with<Fact::Ignored>),
     flip("Always clean", Icon::Drop, player::clean, "No blood, no dirt"),
-    act("Clean up", Icon::Drop, player::wash, "Blood, dirt and water off, once"),
     act("$10,000", Icon::Plus, cash, "In cash, up to $20,000 in the wallet. Saved with your game").needs(with<Fact::MoneyGive, Fact::Inventory, Fact::MoneyClass, Fact::MoneyCount>),
 };
 constexpr Page mePage("Me", Icon::Person, meRows);

@@ -53,7 +53,7 @@ void unmark(int mark);
 bool waypointAt(Vec& where); // the one on the map, by the player or by us. Without its height
 // ---- passage.cpp: doors and gates that are no obstacle
 extern int openDoors;
-void openVault();
+void openDoorsChanged(), openDoor(), openVault();
 extern int noLimits; // limits.cpp
 void toCamera(); // camera.cpp
 void jolt(float strength); // a blow that the camera feels, for a moment

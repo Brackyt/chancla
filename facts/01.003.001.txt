@@ -422,3 +422,15 @@ native  person_free      option 0x6e8dea0 0xc9ab631cda6a22bd p
 native  variation_fits   option 0x70bbd20 0xd6aebf3b054e328c ki>b
 native  variation_whole  option 0x70cb560 0x6926dc255aace5be i>b
 routine car_seating      option 0x410570
+# the criminal profile of Jason or of Lucia: a number, its level, and how near it is to the one without a way back
+native  profile_of_now   option 0x6f9f6c0 0x726ffb7950d1eb82 >i
+native  profile_set      option 0x6fc8af0 0x4fa3a918d3a62600 if
+native  profile_number   option 0x6fccaf0 0xdbc5fd94e329b1b7 i>f
+native  profile_level    option 0x6fcc820 0x6fd083ffcf8d1155 i>i
+native  profile_stage    option 0x6fccb60 0x8e7e5529d775cc9f i>i
+native  profile_to_stage option 0x6fccbc0 0xb99ba0e3611effbb ii
+# one of the game's own deeds, by its number: the profile moves and the game tells it. And where its list of them is
+native  profile_deed     option 0x6fcaba0 0x708516b9c4a33070 iih
+datum   profile_data     option 0xc682b30
+# what the game keeps about an object that is a door or a gate, by its id. Nothing for all others
+routine door_part        option 0x5535c0

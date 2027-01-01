@@ -14,6 +14,9 @@ void starsChanged(), watchStars(const Now& now);
 // ---- sixth.cpp: police at six stars
 bool openSixth(); // whether police come then
 void closeSixth(), holdSixth(const Now& n);
+// ---- profile.cpp: the criminal profile
+extern int keepProfile;
+void spinProfile(int, int by), tellProfile(int, Text& out);
 // ---- money.cpp
 void cash();
 bool pay(int dollars); // as far as the wallet has room

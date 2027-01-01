@@ -195,6 +195,17 @@ public:
     bool isOnline = false, isOnlineAlways = false;
     float wallAt = 1e9f, wallTop = 0; // one across the way north
     std::set<int> blips;
+    // A door or a gate that the game knows as one: its lock, and the side that it opens to.
+    struct Gate { Handle thing; bool isLocked = true, isOpen = false; int side = 1; alignas(16) uint8_t part[0x80] = {}, state[0x110] = {}; };
+    std::map<uint64_t, Gate> gates; // by its key
+    static constexpr uint32_t jasonRecord = 0x11110001, luciaRecord = 0x11110002; // made up
+    struct Profile { float number = 0; int stage = 0; };
+    struct Told { uint32_t who, deed; int before, after, stage; };
+    std::vector<Told> told; // what the game showed of it
+    uint8_t otherDeeds[0x1d0], allDeeds[2][0x1d0];
+    void makeDeeds(), doDeed(uint32_t who, uint32_t deed);
+    std::map<uint32_t, Profile> profiles = {{jasonRecord, {}}, {luciaRecord, {}}}; // filed under another code than `character`
+    uint32_t character = 0x072b3ff4; // Jason
     std::optional<V> waypoint; // set by us
     bool hasBackSeats = true;
     bool knowsVariations = true;

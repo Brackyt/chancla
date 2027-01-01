@@ -346,10 +346,14 @@ std::map<Fact, Handler> makeHandlers() {
         E(0).isAuto = w().autopilotWorks, E(0).autoMode = mode;
         if (mode == 4 && w().autopilotWorks) w().flee(static_cast<int>(c->in[6]), f(c->in[5]));
     };
-    h[Fact::DoorOf] = [](Call* c) { c->out[0] = w().modelOf(handleAt(c, 0)) == 0x88f8e77793317ce0 ? 0xd00d0000d00d : 0; };
-    h[Fact::DoorClosed] = [](Call* c) { answer(c, !w().isVaultOpen); };
-    h[Fact::DoorLock] = [](Call* c) { if (c->in[4] & 1) w().vaultLocks[c->in[1] ? 8 : 7] = 0; };
+    h[Fact::DoorOf] = [](Call* c) {
+        for (const auto& [key, g] : w().gates) if (g.thing == handleAt(c, 0)) return void(c->out[0] = key);
+        c->out[0] = w().modelOf(handleAt(c, 0)) == 0x88f8e77793317ce0 ? 0xd00d0000d00d : 0;
+    };
+    h[Fact::DoorClosed] = [](Call* c) { const auto g = w().gates.find(c->in[0]); answer(c, g == w().gates.end() ? !w().isVaultOpen : !g->second.isOpen); };
+    h[Fact::DoorLock] = [](Call* c) { if (!w().gates.contains(c->in[0]) && (c->in[4] & 1)) w().vaultLocks[c->in[1] ? 8 : 7] = 0; };
     h[Fact::DoorOpen] = [](Call* c) {
+        if (const auto g = w().gates.find(c->in[0]); g != w().gates.end()) return void(g->second.isOpen = g->second.isOpen || (!g->second.isLocked && f(c->in[1]) * static_cast<float>(g->second.side) > 0));
         if (c->in[0] != 0xd00d0000d00d) return broken("opens a door that is none");
         bool isLocked = false;
         for (const uint8_t l : w().vaultLocks) isLocked = isLocked || l;
@@ -438,7 +442,15 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::CamPlayerShown] = [](Call* c) { answer(c, true); };
     h[Fact::InScene] = [](Call* c) { answer(c, w().isInScene); };
     h[Fact::FxLoaded] = [](Call* c) { answer(c, w().calls[Fact::FxLoad] > 0); };
-    h[Fact::CharacterNow] = [](Call* c) { answer(c, 0x072b3ff4); };
+    h[Fact::CharacterNow] = [](Call* c) { answer(c, static_cast<int>(w().character)); };
+    h[Fact::ProfileOfNow] = [](Call* c) { answer(c, static_cast<int>(w().character == 0x072b3ff4 ? World::jasonRecord : w().character == 0xd058819f ? World::luciaRecord : 0)); };
+    const auto profile = [](Call* c) { const auto p = w().profiles.find(static_cast<uint32_t>(c->in[0])); return p == w().profiles.end() ? nullptr : &p->second; };
+    h[Fact::ProfileSet] = [profile](Call* c) { if (auto* p = profile(c)) p->number = f(c->in[1]); };
+    h[Fact::ProfileNumber] = [profile](Call* c) { const auto* p = profile(c); answer(c, p ? p->number : 0.0f); };
+    h[Fact::ProfileLevel] = [profile](Call* c) { const auto* p = profile(c); answer(c, !p ? 6 : p->number <= -130 ? 2 : p->number <= -61 ? 4 : p->number <= -20 ? 5 : 7); };
+    h[Fact::ProfileDeed] = [](Call* c) { w().doDeed(static_cast<uint32_t>(c->in[0]), static_cast<uint32_t>(c->in[1])); };
+    h[Fact::ProfileStage] = [profile](Call* c) { const auto* p = profile(c); answer(c, p ? p->stage : 0); };
+    h[Fact::ProfileToStage] = [profile](Call* c) { if (auto* p = profile(c)) p->stage = static_cast<int>(c->in[1]); };
     h[Fact::PictureLoaded] = [](Call* c) { answer(c, w().askedPictures[c->in[0]] > 0); };
     h[Fact::Sprite] = [](Call* c) {
         const uint32_t which = w().var<uint32_t>(Fact::FrameFlip) & 1;
@@ -728,9 +740,19 @@ uint64_t heldItem(uint64_t who, int place) {
     return reinterpret_cast<uint64_t>(item);
 }
 // The door of a vault: eleven layers may lock it, and it opens to one side only.
-uint64_t doorState(uint64_t door) { return door == 0xd00d0000d00d ? reinterpret_cast<uint64_t>(w().vaultLocks) : 0; }
+uint64_t doorState(uint64_t door) {
+    if (const auto g = w().gates.find(door); g != w().gates.end()) return reinterpret_cast<uint64_t>(g->second.state);
+    return door == 0xd00d0000d00d ? reinterpret_cast<uint64_t>(w().vaultLocks) : 0;
+}
+uint64_t doorPart(uint32_t id) {
+    for (auto& [key, g] : w().gates)
+        if (w().idOf(g.thing) == id) return put(g.part, 0x40, static_cast<const void*>(g.state)), put(g.state, 0x34, g.isLocked ? 1u : 0u), reinterpret_cast<uint64_t>(g.part);
+    return 0;
+}
 void doorLayer(uint64_t state, uint32_t layer, const uint32_t* v, uint32_t) {
     if (locks < 1) broken("door: without the lock");
+    for (auto& [key, g] : w().gates)
+        if (state == reinterpret_cast<uint64_t>(g.state)) return void(g.isLocked = g.isLocked && !(v[2] & 1));
     if (state != reinterpret_cast<uint64_t>(w().vaultLocks) || layer > 11) return broken("door: which layer?");
     if (v[2] & 1) w().vaultLocks[layer] = 0;
 }
@@ -999,7 +1021,7 @@ const std::map<Fact, const void*> routines = {
     {Fact::HandleThing, (void*)handleThing}, {Fact::CarMake, (void*)carMake}, {Fact::CarDelete, (void*)removeThing}, {Fact::ThingDelete, (void*)removeThing},
     {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree}, {Fact::DraftLoad, (void*)draftLoad}, {Fact::PersonLook, (void*)personLook},
     {Fact::PersonMake, (void*)personMake}, {Fact::PersonClone, (void*)personClone}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
-    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::CarSeating, (void*)carSeating}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::Inventory, (void*)inventory},
+    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::CarSeating, (void*)carSeating}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::DoorPart, (void*)doorPart}, {Fact::Inventory, (void*)inventory},
     {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}, {Fact::PlayerRecord, (void*)recordOf}};
 
 }
@@ -1172,6 +1194,40 @@ bool isTrue(const uint8_t* r, int stars) {
         if (isTrue(inner[i], stars) != isAll) return !isAll;
     return isAll;
 }
+}
+// The list of deeds: one group for somebody else, one for everybody, as the game lays them out.
+void World::makeDeeds() {
+    using chancla::Fact;
+    if (!version.rows[static_cast<int>(Fact::ProfileData)].address) return;
+    static uint8_t all[0x1c0], data[0x80], kinds[0x190];
+    auto &others = otherDeeds; auto &deeds = allDeeds;
+    std::memset(all, 0, sizeof all), std::memset(data, 0, sizeof data), std::memset(kinds, 0x80, sizeof kinds), std::memset(others, 0x80, sizeof others), std::memset(deeds, 0x80, sizeof deeds);
+    const auto deed = [](uint8_t* group, int i, uint32_t id, float amount, uint32_t up, uint32_t text, uint32_t flags, uint8_t isOff = 0) {
+        uint8_t* const p = group + 16 + i * 0x1c;
+        group[i] = id & 0x7f, put(p, 0, id), put(p, 4, amount), put(p, 8, up), put(p, 12, 0u), put(p, 16, text), put(p, 20, flags), put(p, 24, isOff);
+    };
+    const auto kind = [](int i, uint32_t id, uint32_t groups, uint8_t* first) {
+        uint8_t* const p = kinds + 16 + i * 0x18;
+        kinds[i] = id & 0x7f, put(p, 0, id), put(p, 8, groups), put(p, 16, static_cast<const void*>(first));
+    };
+    deed(others, 2, 0x900, -1, 0, 1, 0);
+    deed(deeds[0], 1, 0x101, -30, 0, 7, 0), deed(deeds[0], 5, 0x102, -2, 0, 0, 0), deed(deeds[0], 9, 0x103, -3, 0, 7, 0x200000), deed(deeds[0], 15, 0x104, -1, 0, 7, 0, 1);
+    deed(deeds[1], 0, 0x105, -5, 0, 7, 4), deed(deeds[1], 3, 0x106, 4, 0, 7, 0), deed(deeds[1], 4, 0x107, 2, 1, 7, 0), deed(deeds[1], 15, 0x108, 1.5f, 0, 7, 0x1000);
+    kind(3, 0x12345678, 1, others), kind(11, 0xe4df46d5, 2, deeds[0]);
+    put(data, 0, 1u), put(data, 8, static_cast<const void*>(kinds)), put(all, 0x140, static_cast<const void*>(data)), put(all, 0x178, 0x1000u);
+    var<uint8_t*>(Fact::ProfileData) = all;
+}
+// As the game does it: a deed that is switched off is as if it had not happened, and every other one is shown.
+void World::doDeed(uint32_t who, uint32_t deed) {
+    const auto p = profiles.find(who);
+    const auto level = [&] { const float n = p->second.number; return n <= -130 ? 2 : n <= -61 ? 4 : n <= -20 ? 5 : 7; };
+    for (int i = 0; i < 32 && p != profiles.end(); i++) {
+        const uint8_t* const at = allDeeds[i / 16] + 16 + i % 16 * 0x1c;
+        if (allDeeds[i / 16][i % 16] & 0x80 || get<uint32_t>(at, 0) != deed || get<uint8_t>(at, 24) & 1) continue;
+        const int before = level();
+        if (p->second.stage != 3) p->second.number += get<float>(at, 4);
+        told.push_back({who, deed, before, level(), p->second.stage});
+    }
 }
 bool World::hasPoliceList() const { return version.rows[static_cast<int>(chancla::Fact::PoliceAnswers)].address != 0; }
 void World::makePoliceList() {
@@ -1388,7 +1444,7 @@ void World::reset() {
     lucia = make(3, 0x6b13b6b43f959856, {130, 200, ground + 1}, 0, 7);
     isOnline = isOnlineAlways = false, scoreMost = 17010, rampsAreTurned = rampsHaveNoShape = false, leansOnHeld = 0, fleeingWorks = walkingWorks = true, passes.clear(), pushed.clear();
     stars = starsNeed = refuseObjects = policeKnow = police = starsBefore = 0, starsAllowed = 5;
-    makePoliceList();
+    makePoliceList(), makeDeeds();
     starsForbidden = searchGoesOn = starsOff = false, tellsJumps = true;
     chaseEnded = crimesForgotten = policeCleared = false;
     broken.clear(), typed.clear();
