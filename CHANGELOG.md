@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0, 2 January 2027
+
+- **A new look, Panel**: calmer, with the rows of each page in groups and a shorter way to most of them. The ones from before are still there: Settings, Look.
+- **The names everybody knows**: No ragdoll, Wanted level, Unlimited stamina, Spawn a vehicle, No clip and about fifty more. Quick buttons that you have set keep working.
+- **Drone**, under Toys: fly it, drop bombs, watermelons, fireworks or burning cars, and pick up people and vehicles and let them go somewhere else.
+- **Getaway driver**, under Games and jobs: robbers jump in, you lose the police and bring them to their hideout. Each job after that is hotter and pays more.
+- **Training**, under Me: strength, cardio and focus for Jason and for Lucia, weight, the most health, stamina and focus, never hungry, and training that never fades. The body changes with it. Lucia's fifth strength is the body of the steroids.
+- **Rapid fire**, under Weapons, Aim: two, three or five times as fast, with pistols too. Not in game version 01.002.001 yet.
+- **People through walls**, under Weapons, Aim: a frame around everybody within 150 m, red for those who fight you, blue for the police, green for yours.
+- **My vehicle**: unlimited nitro, a speedometer in km/h or mph as in the game's settings, and never falling off a bike.
+- **Me**: unlimited focus. Armour puts a vest on when you have none, and fills it.
+- **Reveal the whole map**, under World and time.
+- People hang limp when the gravity gun, the drone, the tornado, the UFO or the chaos carries them.
+- Whoever comes along gets in by their own door now, and pulls nobody out of their seat.
+
 ## 1.2.0, 1 January 2027
 
 - **Updates from inside the menu**: a few seconds after it is ready, Chancla asks GitHub whether there is a newer version, and tells you in a popup. Hold D-pad Right and it is fetched, checked and started, and the game goes on. It also replaces the file you start, in PS5 Payload Manager or on the console. A file that you send from a PC or phone you replace yourself. Settings, Updates has all of it, and the switch to turn it off.

@@ -2,19 +2,21 @@
 
 ![Chancla, a mod menu for the story mode of GTA VI on PS5](pictures/banner.png)
 
-A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing while it is open.
+A mod menu for the story mode of GTA VI on a jailbroken PS5.
 
-![The menu, as a list beside the game](pictures/list.png)
+![The menu, as a panel beside the game](pictures/panel.png)
 
 - **Ramp car**: a solid ramp in front of your car, at the back, or both. The traffic drives up on it, and the game's own physics does the rest.
 - **Huge ramp**: up to 90 m of ramp in front of you, whenever you want. And a **looping**, up to 40 m high.
+- **Drone**: fly it, drop bombs or burning cars, pick up people and vehicles.
 - **Flying car, UFO with a beam, gravity gun, tornado, meteor cars, car bowling.**
 - **Superpowers**, one by one or as seven hero sets: fly, no clip, jetpack, wingsuit, run up walls, super punch, heat vision, a shout that clears the street.
 - **Chaos**: a chaos mode with something new every few seconds, zombies, a riot, an earthquake, a hurricane, a purge night, a black hole, no gravity, raining animals, squads that come for you.
 - **Portals**, with a gun for them, and **giant or tiny**: you, your car, everybody.
-- **Games**: taxi job, checkpoint race, survival in waves, drift and stunt points, top speed, with your records.
+- **Games and jobs**: getaway driver, taxi, checkpoint race, survival in waves, drift and stunt points, top speed, with your records.
 - **Toys**: rewind the last 20 seconds, stop time, keep a moment and come back to it, a snake of cars, copies of what you just drove, dominoes, a skipping stone, a parade.
 - **Your people**: bodyguards who fight for you, copies of yourself, and everybody else you bring, managed one by one or all together: weapon, job, clothes, 235 animations. Or take over anybody on the street, animals too.
+- **Training**: strength, cardio, focus and weight of Jason and Lucia, seen on their bodies, never hungry, and it never fades if you like.
 - **Clothes shop**: 6,312 single pieces, from hats to tattoos, hair and beards, in every colour, with a camera on you while you choose.
 - **Gun workshop**: sights, magazines, camos, colours and more for the gun in your hands.
 - **Car workshop**: every part that fits your vehicle, seen on it at once, with paint, neon and stance.
@@ -22,10 +24,10 @@ A mod menu for the story mode of GTA VI on a jailbroken PS5. You go on playing w
 - **Building**: 10,721 objects to put down, move, turn and copy, and up to six kept builds.
 - **Autopilot**: to your waypoint or just around, calm, or reckless through the traffic. Or your own driver, with a tuner for everything it can be told.
 - **Criminal profile**: from Professional to Irredeemable and back, for Jason and for Lucia, and it never gets worse if you like.
-- **The usual**: god mode, up to six stars with police that keep coming, jumps, 325 vehicles by class and make with search and favourites, a garage, doors and switches, driving under water, weapons with aim help, no recoil, no spread and special shots, loadouts, twelve looks of your own, 397 places, no restricted areas, doors and gates, weather, time, cameras.
+- **The usual**: god mode, unlimited focus and stamina, up to six stars with police that keep coming, jumps, 325 vehicles by class and make with search and favourites, a garage, unlimited nitro, a speedometer, doors and switches, driving under water, weapons with aimbot, rapid fire, no recoil, no spread and special shots, people seen through walls, loadouts, twelve looks of your own, 397 places, no restricted areas, doors and gates, the whole map revealed, weather, time, cameras.
 - **Search** over the whole menu, and a **quick wheel** for eight things while you play.
 - **Updates from inside the menu**: it says when there is a newer version, gets it from GitHub and replaces the file you start.
-- **Three looks**: List, [Deck](pictures/deck.png) at the bottom of the screen, and [Classic](pictures/classic.png), in five colours.
+- **Three looks**: Panel, [List](pictures/list.png), and [Deck](pictures/deck.png) at the bottom of the screen, in five colours.
 
 **[Download the newest build](https://github.com/Brackyt/chancla/releases/latest)**. The menu speaks English and French: Settings, Language.
 
@@ -70,13 +72,13 @@ Chancla is in its list from then on, and a new version shows up there as an upda
 **Updates from inside the menu**: a few seconds after each start Chancla asks GitHub once which version is the newest. It sends nothing about you or your console, but GitHub sees the address you come from, as with every page. When there is a newer one, hold D-pad Right in the popup, or go to Settings, Updates. The same page has the switch to turn it off. What comes is compared with its checksum before it is started, and your file is replaced only once the new menu runs. A file that you send from a PC or phone you have to replace yourself. 1.1.0 and older do not have this yet: get 1.2.0 by hand once.
 
 - **A newer build** can be sent while an older Chancla runs. That one takes itself out first.
-- **Taking it out**: Settings, Help and problems, About, Take the menu out. Or send `Chancla-leave.elf`.
+- **Taking it out**: Settings, Help and problems, About, Unload the menu. Or send `Chancla-leave.elf`.
 - After a restart of the game, send it again. Your settings, favourites and garage stay: they are in `/data/chancla/settings.bin` on the console.
 - Do not use it together with another menu. It stops when it finds one.
 
 ## Controls
 
-| | List and Classic | Deck |
+| | Panel and List | Deck |
 |---|---|---|
 | Open, close | R1 + D-pad Down | the same |
 | Another row | Up, Down | Left, Right |
@@ -86,7 +88,7 @@ Chancla is in its list from then on, and a new version shows up there as an upda
 | Ten at once in a long list | Left, Right | Up, Down |
 | Favourite | hold Cross in a list | the same |
 | Quick button, quick wheel | hold Cross on a switch or an action | the same |
-| Search everything | Up from the first row | Left from the first card, or Up |
+| Search everything | Up from the first row. In Panel: of the main menu | Left from the first card, or Up |
 
 **Quick buttons** work while the menu is closed. Hold Cross on a switch or an action and it goes to R1 + D-pad Up; hold again for Right, then Left, then the quick wheel. Settings, Buttons shows them.
 
@@ -100,6 +102,7 @@ Everything else stays with the game, also while the menu is open. With "D-pad on
 
 - **Six stars**: as many police come as at five, not more. In game version 01.002.001 nobody comes at six.
 - **Reckless is not perfect.** It drives like your partner in a chase, and still gets stuck or hits somebody now and then. In game version 01.002.001 it goes to a waypoint with a plainer driver.
+- **Rapid fire** does not work in game version 01.002.001 yet.
 - **Giant and tiny is only for the eye**: hits, doors and roads keep their size.
 - Single clothes, hair and tattoos are for Jason and Lucia only. Everybody else has whole outfits.
 - One console, one player: the big things were seen working there, but not every single row. The bank vault and big gates, such as that of the impound lot, have not been reported yet. If a row does nothing, that is worth a report.
