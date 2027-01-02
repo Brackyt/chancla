@@ -286,7 +286,7 @@ private:
     }
 
     void drawSticks(const Sheet& sheet, const Item& pen) {
-        const Eye eye = eyeAhead(sheet.picturesAhead);
+        const Eye eye = eyeNow();
         Figure both[2];
         for (int i = 0; eye.isGood && i < sheet.sticks; i++)
             for (int k = 0, count = drawStick(sheet, sheet.stick[i], eye, both); k < count; k++) pen_.draw(movie_, pen, both[k]);

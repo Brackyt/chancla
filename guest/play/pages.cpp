@@ -425,9 +425,8 @@ constexpr Row aimRows[] = {
     pick("Triggerbot", Icon::Gun, trigger, triggerNames, "While you aim with L2 at somebody").needs(with<Fact::Ray, Fact::WeaponHeld, Fact::InCombat>),
     flip("No recoil", Icon::Down, noRecoil, "Your aim does not climb. Whoever has the same weapon gets it too").needs(with<Fact::Recoil>),
     flip("No spread", Icon::Pin, noSpread, "Every bullet goes to the middle. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
-    pick("Rapid fire", Icon::Bolt, rapid, rapidNames, "Less time from one shot to the next. Whoever has the same weapon gets it too").needs(with<Fact::WeaponSheet>),
+    pick("Rapid fire", Icon::Bolt, rapid, rapidNames, "Hold R2, with pistols too. Whoever has the same class of gun gets it too").needs(with<Fact::PersonHands, Fact::HeldThings, Fact::ThingGun, Fact::MoveTime, Fact::IsShooting>),
     flip("People through walls", Icon::Crowd, world::seesPeople, "A frame around everybody within 150 m. Red: they fight you, blue: police, green: yours").needs(with<Fact::ScreenPlace, Fact::CameraAhead>),
-    pick("Timing of the frames", Icon::Clock, world::framesAhead, world::framesAheadNames, "While you turn: which one stays on the people?").needs(with<Fact::ScreenPlace, Fact::CameraAhead>),
 };
 constexpr Page aimPage("Aim", Icon::Eye, aimRows);
 constexpr Row shotRows[] = {

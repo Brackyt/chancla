@@ -21,8 +21,6 @@ void slow(float speed, uint32_t ms); // for a short moment, by a toy
 // ---- sense.cpp
 extern int seesPeople;
 void uncoverMap(), paintPeople(Sheet& sheet);
-extern int framesAhead; // for how many pictures the frames around people run ahead of the camera
-extern const char* const framesAheadNames[3];
 // ---- street.cpp
 extern int people, traffic, calm, panic, noPolice;
 void clearStreet(), callCrowd(), tellStreet(int, Text& out);

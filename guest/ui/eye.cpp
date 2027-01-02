@@ -26,29 +26,6 @@ bool see(const Eye& eye, float across, float upright, const Vec& place, float& x
     return true;
 }
 
-Eye eyeAhead(int pictures) {
-    static Eye now, step;
-    static uint64_t changed;
-    const Eye e = eyeNow();
-    if (!e.isGood) return now = {}, e;
-    const uint64_t turn = peek(link().frames); // one for each picture of the game
-    const Vec moved = e.place - now.place, turned = e.ahead - now.ahead, tilted = e.up - now.up;
-    if (moved.size() + turned.size() + tilted.size() > 0.000001f) {
-        // A cut to somewhere else is no movement, and neither is a first look.
-        const bool goesOn = now.isGood && turn - changed <= 2 && moved.size() < 5 && turned.size() < 0.5f && tilted.size() < 0.5f;
-        step = goesOn ? Eye{moved, turned, tilted, true} : Eye{};
-        now = e, changed = turn;
-    } else if (turn - changed > 1) {
-        step = {};
-    }
-    if (!step.isGood || pictures <= 0) return e;
-    const auto by = static_cast<float>(pictures);
-    Eye next = {e.place + step.place * by, (e.ahead + step.ahead * by).unit(), {}, true};
-    const Vec up = e.up + step.up * by;
-    next.up = (up - next.ahead * up.dot(next.ahead)).unit();
-    return next;
-}
-
 int drawStick(const Sheet& sheet, const Stick& s, const Eye& eye, Figure* out) {
     float x, top, x2, bottom;
     if (!see(eye, sheet.across, sheet.upright, s.top, x, top) || !see(eye, sheet.across, sheet.upright, s.bottom, x2, bottom)) return 0;

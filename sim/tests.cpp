@@ -3088,32 +3088,22 @@ void training() {
         w.makeFit(), r.frames(300), r.press(right), r.frames(3);
         CHECK(jason.number(0x20) == 1);
     });
-    // Focus: the number that makes the bar longer is found by looking at the bar, whichever it is.
-    for (const int which : {27, 28}) {
-        Run b;
-        b.play([&] {
-            World& w = world();
-            w.focusRank = which, w.focusMost[0] = w.focus[0] = 80;
-            const auto rank = [&](int number) { return w.ranks[{71, number}]; };
-            b.open(), b.to({"Me", "Training"}), b.frames(60), b.find("Focus"), b.press(right), b.frames(90);
-            CHECK(std::abs(w.focusMost[0] - 88) < 0.1f && b.shows("80.0 &gt; 88.0") && w.fit.one[0].number(0x2c) == 1);
-            CHECK(w.bodyRanks[which] == 110 && rank(which) == 110 && w.bodyRanks[55 - which] == 100 && rank(55 - which) == 100);
-            b.press(right), b.press(right), b.frames(90), CHECK(w.bodyRanks[which] == 130 && std::abs(w.focusMost[0] - 104) < 0.1f);
-            b.press(left), b.frames(90), CHECK(w.bodyRanks[which] == 120);
-            b.set("Most focus", 2), CHECK(w.bodyRanks[which] == 140 && b.shows("140"));
-        });
-        CHECK(b.console.logHas("training: focus, number"));
-    }
-    {
-        Run b;
-        b.play([&] {
-            World& w = world();
-            w.focusRank = -1; // neither
-            const auto rank = [&](int number) { return w.ranks[{71, number}]; };
-            b.open(), b.to({"Me", "Training"}), b.frames(60), b.find("Focus"), b.press(right), b.frames(120);
-            CHECK(b.shows("did not change") && w.bodyRanks[27] == 100 && w.bodyRanks[28] == 100 && rank(27) == 100 && rank(28) == 100);
-        });
-    }
+    // Focus: ten more of its most with each level, and the bar is looked at. What a test build took away comes back.
+    Run b;
+    b.play([&] {
+        World& w = world();
+        w.focusMost[0] = w.focus[0] = 80, w.ranks[{71, 3}] = w.bodyRanks[3] = 20;
+        const auto rank = [&](int number) { return w.ranks[{71, number}]; };
+        b.open(), b.to({"Me", "Training"}), b.frames(60), CHECK(rank(3) == 100 && w.bodyRanks[3] == 100);
+        b.find("Focus"), b.press(right), b.frames(90);
+        CHECK(std::abs(w.focusMost[0] - 88) < 0.1f && b.shows("80.0 &gt; 88.0") && w.fit.one[0].number(0x2c) == 1);
+        CHECK(w.bodyRanks[33] == 110 && rank(33) == 110 && w.bodyRanks[3] == 110 && rank(3) == 110 && w.bodyRanks[27] == 100 && rank(27) == 100 && rank(28) == 100);
+        b.press(right), b.press(right), b.frames(90), CHECK(rank(33) == 130 && b.shows("88.0 &gt; 104.0"));
+        b.press(left), b.frames(90), CHECK(w.bodyRanks[33] == 120 && rank(3) == 120);
+        b.set("Most focus", 2), CHECK(w.bodyRanks[33] == 140 && b.shows("140")), b.frames(90), CHECK(b.shows("96.0 &gt; 112.0"));
+        w.ranks[{71, 33}] = w.bodyRanks[33] = 0, b.press(right), CHECK(rank(33) == 10 && rank(3) == 10);
+    });
+    CHECK(b.console.logHas("training: most focus and the bar 80.0 > 88.0") && b.console.logHas("training: focus was filled up to"));
     for (const char* line : {"training: found Jason", "training: found Lucia", "training: Jason, Strength from 1 to 2", "training: the new body is there"}) CHECK(r.console.logHas(line));
 }
 
@@ -3152,24 +3142,49 @@ void nitroBikeAndSpeed() {
     }
 }
 
-// The time between two shots, which is the game's own again when it is over.
+// The time from shot to shot in the table of the gun, which is the game's own again when it is over. And a new pull after each shot.
 void rapidFire() {
     Run r;
+    const auto is = [](float usual, float other) { return std::abs(world().waits[0].seconds - usual) < 0.0005f && std::abs(world().waits[1].seconds - other) < 0.0005f; };
+    const bool isKnown = world().version.rows[static_cast<int>(Fact::HeldThings)].address != 0;
     r.play([&] {
         World& w = world();
-        float& rate = *reinterpret_cast<float*>(w.weaponRate + 0x160);
-        *reinterpret_cast<float*>(w.weaponRate + 0x170) = 0.5f; // how long a barrel spins
-        rate = 0.3f, w.sheet[8] = 2.5f, r.me().inHand = 0x362c337e;
+        w.waits[0].seconds = 0.1f, w.waits[1].seconds = 0.06f, w.waits[2].seconds = 77; // the last is no time
         r.open(), r.to({"Weapons", "Aim"}), r.set("Rapid fire", 1), r.frames(30);
-        CHECK(std::abs(rate - 0.15f) < 0.001f && w.sheet[8] == 2.5f);
-        r.set("Rapid fire", 2), r.frames(30), CHECK(std::abs(rate - 0.06f) < 0.001f);
-        r.to({"No spread"}), r.frames(30), CHECK(w.sheet[8] == 0 && std::abs(rate - 0.06f) < 0.001f);
-        r.to({"No spread"}), r.frames(30), CHECK(w.sheet[8] == 2.5f && std::abs(rate - 0.06f) < 0.001f);
-        r.set("Rapid fire", -3), r.frames(30), CHECK(rate == 0.3f);
-        rate = 1e9f, r.set("Rapid fire", 1), r.frames(30), CHECK(rate == 1e9f); // that is no time
-        rate = 0.3f, r.frames(30), CHECK(std::abs(rate - 0.15f) < 0.001f);
+        CHECK(is(0.1f, 0.06f)); // nothing in the hand
+        if (!isKnown) return;
+        w.heldGun = w.make(4, 0x77, {0, 0, World::ground}, 0), r.frames(30);
+        CHECK(is(0.05f, 0.03f) && w.waits[2].seconds == 77 && r.shows("100 &gt; 50 ms"));
+        r.set("Rapid fire", 2), r.frames(30), CHECK(is(0.02f, 0.012f));
+        w.waits[0].seconds = 0.2f, r.frames(30), CHECK(is(0.04f, 0.012f)); // the game wrote it anew
+        r.set("Rapid fire", -3), r.frames(30), CHECK(is(0.2f, 0.06f));
+        w.waits[0].seconds = 0.1f, r.set("Rapid fire", 3), r.frames(30), CHECK(is(0.02f, 0.012f));
+        // A pull for each shot, as long as R2 is held, and none before the first.
+        r.back(3), r.frames(20);
+        int pulls = 0;
+        bool was = false;
+        const auto hold = [&](int frames, bool shoots) {
+            pulls = 0;
+            for (int i = 0; i < frames; i++) {
+                w.buttons = r2;
+                r.frames(1);
+                const bool sees = w.seenByGame & r2;
+                r.me().flags[-2] = shoots && sees && !was;
+                pulls += sees && !was, was = sees;
+            }
+        };
+        hold(60, false), CHECK(pulls == 1);
+        w.buttons = 0, r.frames(10), was = false;
+        hold(120, true), CHECK(pulls >= 10);
+        for (int i = 0; i < 60; i++) w.buttons = r2, r.me().flags[-2] = true, r.frames(1), CHECK(i < 5 || (w.seenByGame & r2)); // this one goes on by itself
+        w.buttons = 0, r.me().flags[-2] = false, r.frames(10);
+        w.buttons = r2, r.frames(3), CHECK(w.seenByGame & r2), w.buttons = 0, r.frames(5);
+        w.hasWait = false, r.open(), r.to({"Weapons", "Aim"}), r.set("Rapid fire", -1), r.frames(30);
+        CHECK(r.shows("not with this weapon") && is(0.1f, 0.06f));
+        w.hasWait = true, r.frames(30), CHECK(is(0.1f / 3, 0.02f));
     });
-    CHECK(*reinterpret_cast<float*>(world().weaponRate + 0x160) == 0.3f && *reinterpret_cast<float*>(world().weaponRate + 0x170) == 0.5f);
+    CHECK(is(0.1f, 0.06f));
+    if (isKnown) CHECK(r.console.logHas("rapid fire: from shot to shot 100 > 50 ms"));
 }
 
 // The middle of the first figure on the screen, from the left, of 3840.
@@ -3192,23 +3207,15 @@ void throughWalls() {
         const Handle a = w.make(3, 0x1234567890ull, {at.x + 2, at.y + 20, at.z}, 0), b = w.make(3, 0x1234567890ull, {at.x - 30, at.y + 90, at.z}, 0);
         r.frames(5), CHECK(w.shownFigures() == 4);
         std::ofstream("build/pictures/through-walls.svg") << w.svg("<rect width='1920' height='1080' fill='#556'/>");
-        // While the camera turns evenly, the frame is where the person is seen in the next picture, and not where it was.
+        // While the camera turns, the frame is where the person is seen in this very picture.
         w.setPlace(b, {at.x, at.y - 60, at.z});
-        r.open(), r.to({"Weapons", "Aim"});
-        for (const int pictures : {0, 1, 2}) {
-            if (pictures) r.set("Timing of the frames", 1);
-            else r.set("Timing of the frames", -1);
-            r.back(3), r.frames(30);
-            const auto turnTo = [&](float angle) { w.turnCamera({std::sin(angle), std::cos(angle), 0, 0}); };
-            float angle = -0.1f;
-            for (int i = 0; i < 20; i++) turnTo(angle += 0.01f), r.frames(1);
-            const float seen = angle + 0.01f * static_cast<float>(pictures), side = 2 * std::cos(seen) - 20 * std::sin(seen), along = 2 * std::sin(seen) + 20 * std::cos(seen);
-            const float want = (0.5f + 0.5f * side / along) * 3840, is = middleOfFigure();
-            if (!CHECK(std::abs(is - want) < 6)) printf("    %d ahead: at %.1f, wanted %.1f\n", pictures, is, want);
-            turnTo(angle = 0), r.frames(10), CHECK(std::abs(middleOfFigure() - (0.5f + 0.5f * 2 / 20) * 3840) < 6); // still again
-            r.open(), r.to({"Weapons", "Aim"});
-        }
-        r.back(3), r.frames(20), w.setPlace(b, {at.x - 30, at.y + 90, at.z});
+        const auto turnTo = [&](float angle) { w.turnCamera({std::sin(angle), std::cos(angle), 0, 0}); };
+        float angle = -0.1f;
+        for (int i = 0; i < 20; i++) turnTo(angle += 0.01f), r.frames(1);
+        const float side = 2 * std::cos(angle) - 20 * std::sin(angle), along = 2 * std::sin(angle) + 20 * std::cos(angle);
+        CHECK(std::abs(middleOfFigure() - (0.5f + 0.5f * side / along) * 3840) < 6);
+        turnTo(0), r.frames(10), CHECK(std::abs(middleOfFigure() - (0.5f + 0.5f * 2 / 20) * 3840) < 6); // still again
+        r.frames(20), w.setPlace(b, {at.x - 30, at.y + 90, at.z});
         w.extra(a).isDead = true, r.frames(5), CHECK(w.shownFigures() <= 4);
         w.setPlace(b, {at.x, at.y + 400, at.z}), w.setPlace(a, {at.x, at.y - 9, at.z}), r.frames(5), CHECK(r.shownNothing());
         r.open(), r.to({"Weapons", "Aim", "People through walls"}), r.back(2), r.to({"World and time", "Reveal the whole map"});

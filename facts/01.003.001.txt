@@ -386,6 +386,10 @@ native  door_lock        option 0x6e32e10 0x395269f19e3f424e kbiii
 native  door_closed      option 0x6e320e0 0xeeba5eb63ace1175 k>b
 routine clip_set         option 0x482f0a0
 routine weapon_sheet     option 0x7638b0
+routine person_hands     option 0x75b6e0
+routine thing_gun        option 0x75a810
+routine move_time        option 0x271f010
+datum   held_things      option 0xe008000
 routine person_part      option 0x759f90
 routine held_item        option 0x720300
 routine door_state       option 0x654ba0

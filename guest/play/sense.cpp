@@ -9,8 +9,7 @@
 
 namespace chancla {
 
-int world::seesPeople, world::framesAhead = 1;
-constexpr const char* const world::framesAheadNames[] = {"As it is", "One picture ahead", "Two pictures ahead"};
+int world::seesPeople;
 
 namespace {
 
@@ -106,7 +105,7 @@ void world::uncoverMap() {
 
 void world::paintPeople(Sheet& sheet) {
     for (int i = 0; i < count; i++) sheet.stick[i] = sticks[i];
-    sheet.sticks = count, sheet.across = wideness, sheet.upright = highness, sheet.picturesAhead = framesAhead;
+    sheet.sticks = count, sheet.across = wideness, sheet.upright = highness;
 }
 
 }

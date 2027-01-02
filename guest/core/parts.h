@@ -50,6 +50,8 @@ void keepForToy(uint32_t buttons, int toy = 0);
 void keepUntilReleased(uint32_t buttons);
 // The game believes that these are held, as long as this says so.
 void pushForGame(uint32_t buttons);
+// And that these are not, for a moment and with a finger on them: the next moment is a new press.
+void liftForGame(uint32_t buttons);
 // The game believes that the right stick is there. The player's own hand is stronger.
 void steerForGame(bool on, float x, float y);
 // The game does not see the right stick, so the camera stands still.

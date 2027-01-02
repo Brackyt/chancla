@@ -92,7 +92,7 @@ public:
     Layer layer[layers];
     static constexpr int mostSticks = 24;
     Stick stick[mostSticks];
-    int sticks = 0, picturesAhead = 0;
+    int sticks = 0;
     float across = 0, upright = 0; // how much of the screen something takes that is as big as it is far away
 
 private:

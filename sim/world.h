@@ -155,7 +155,6 @@ public:
     bool isShaking = false;
     float focus[2] = {60, 80}; // of 80
     float focusMost[2] = {80, 80};
-    int focusRank = 27; // which number of a body makes the bar of the first one long
     V eye{};            // where turnCamera() last put it
     void turnCamera(V ahead);
     bool isMetric = true; // the game's own setting
@@ -176,7 +175,9 @@ public:
     bool nitroFits = true;
     int uncovered = 0, redrawn = 0;
     float eyeTurn = 0;
-    alignas(16) uint8_t weaponRate[0x180] = {};
+    Handle heldGun; // the thing in the player's hand
+    struct Wait { uint32_t mark = 0xe4df46d5; float seconds = 0; uint64_t unused[2] = {}; } waits[3]; // from shot to shot: the usual one, and two for single guns
+    bool hasWait = true;
     std::map<uint32_t, uint32_t> gun; // the parts of the gun, by slot
     std::set<uint32_t> gunUsed;
     bool gunRefuses = false;

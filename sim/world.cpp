@@ -190,7 +190,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::BodyRankSet] = [](Call* c) {
         const int which = static_cast<int>(c->in[2]);
         w().bodyRanks[which] = static_cast<int>(c->in[3]);
-        if (which == w().focusRank) w().focusMost[0] = 0.8f * static_cast<float>(w().bodyRanks[which]);
+        if (which == 33) w().focusMost[0] = 0.8f * static_cast<float>(w().bodyRanks[which]);
     };
     h[Fact::SwitchStart] = [](Call* c) {
         const auto* p = reinterpret_cast<const uint8_t*>(c->in[0]);
@@ -784,7 +784,7 @@ uint64_t clipSet(uint32_t name) {
 uint64_t weaponSheet(uint32_t id) {
     static uint64_t what[16], about[16];
     if (!id) return 0;
-    about[12] = reinterpret_cast<uint64_t>(w().sheet), about[2] = reinterpret_cast<uint64_t>(w().weaponRate), what[5] = reinterpret_cast<uint64_t>(about);
+    about[12] = reinterpret_cast<uint64_t>(w().sheet), what[5] = reinterpret_cast<uint64_t>(about);
     return reinterpret_cast<uint64_t>(what);
 }
 uint64_t somebody[8];
@@ -793,6 +793,30 @@ uint64_t personPart(uint32_t id) {
     if (id != w().idOf(w().player)) return 0;
     put(part, 0x1420, static_cast<const void*>(somebody)), put(part, 0x14c0, 3);
     return reinterpret_cast<uint64_t>(part);
+}
+// From the hands to the thing in them, to the gun it is, to the times of its moves.
+uint64_t personHands(uint32_t id) {
+    alignas(16) static uint8_t hands[0x100], held[0x40];
+    if (id != w().idOf(w().player)) return broken("asks for the hands of somebody else"), 0;
+    const uint32_t gun = w().heldGun.low ? w().idOf(w().heldGun) : 0x1ffff;
+    put(hands, 0x90, static_cast<const void*>(held)), put(held, 0x18, gun & 0x1ffff);
+    return reinterpret_cast<uint64_t>(hands);
+}
+uint64_t moveTable[4];
+uint64_t thingGun(uint32_t id) {
+    alignas(16) static uint8_t part[0x2000], gun[0x800], moves[0x80];
+    if (!w().heldGun.low || id != w().idOf(w().heldGun)) return broken("asks for the gun of something else"), 0;
+    put(part, 0x1f08, static_cast<const void*>(gun)), put(gun, 0x770, static_cast<const void*>(moves)), put(moves, 0x58, static_cast<const void*>(moveTable));
+    return reinterpret_cast<uint64_t>(part);
+}
+uint64_t moveTime(uint64_t table, uint32_t which) {
+    alignas(16) static uint8_t wait[0x20];
+    static const void* others[2];
+    if (table != reinterpret_cast<uint64_t>(moveTable) || which != 0x297a5e32) return broken("asks for another time"), 0;
+    if (!w().hasWait) return 0;
+    others[0] = &w().waits[1], others[1] = &w().waits[2];
+    put(wait, 8, static_cast<const void*>(&w().waits[0])), put(wait, 0x14, 2u), put(wait, 0x18, static_cast<const void*>(others));
+    return reinterpret_cast<uint64_t>(wait);
 }
 uint64_t heldItem(uint64_t who, int place) {
     alignas(16) static uint8_t weapon[0xc00], states[0x40], state[0x80], pattern[0x40], shots[0x30], item[0x80];
@@ -1089,7 +1113,7 @@ const std::map<Fact, const void*> routines = {
     {Fact::HandleThing, (void*)handleThing}, {Fact::CarMake, (void*)carMake}, {Fact::CarDelete, (void*)removeThing}, {Fact::ThingDelete, (void*)removeThing},
     {Fact::ThingMake, (void*)thingMake}, {Fact::OutfitFind, (void*)outfitFind}, {Fact::OutfitLoad, (void*)outfitLoad}, {Fact::OutfitFree, (void*)outfitFree}, {Fact::DraftLoad, (void*)draftLoad}, {Fact::PersonLook, (void*)personLook},
     {Fact::PersonMake, (void*)personMake}, {Fact::PersonClone, (void*)personClone}, {Fact::PersonPlace, (void*)personPlace}, {Fact::PictureAsk, (void*)pictureAsk}, {Fact::PictureFree, (void*)pictureFree},
-    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::CarSeating, (void*)carSeating}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::DoorPart, (void*)doorPart}, {Fact::Inventory, (void*)inventory},
+    {Fact::KeyboardOpen, (void*)keyboardOpen}, {Fact::WornParts, (void*)wornParts}, {Fact::CarSeating, (void*)carSeating}, {Fact::Handling, (void*)noPointer}, {Fact::CarMind, (void*)carMind}, {Fact::ClipSet, (void*)clipSet}, {Fact::WeaponSheet, (void*)weaponSheet}, {Fact::PersonPart, (void*)personPart}, {Fact::HeldItem, (void*)heldItem}, {Fact::PersonHands, (void*)personHands}, {Fact::ThingGun, (void*)thingGun}, {Fact::MoveTime, (void*)moveTime}, {Fact::DoorState, (void*)doorState}, {Fact::DoorLayer, (void*)doorLayer}, {Fact::DoorPart, (void*)doorPart}, {Fact::Inventory, (void*)inventory},
     {Fact::WeaponGive, (void*)weaponGive}, {Fact::MoneyGive, (void*)moneyGive}, {Fact::MoneyCount, (void*)moneyCount}, {Fact::PlayerRecord, (void*)recordOf}};
 
 }
@@ -1279,7 +1303,7 @@ void World::makeFit() {
         put(o.list, 8, static_cast<const void*>(o.room)), put(o.list, 0x10, 2u), put(o.room, 8, 16u);
         const uint32_t times[] = {1000500, 1, 900000, 9}; // strength soon falls, the last meal was 28 hours ago
         std::memcpy(o.room + 0x28, times, sizeof times);
-        for (const auto& [which, v] : {std::pair{0, 90}, {1, 80}, {3, 90}, {14, 60}, {27, 100}, {28, 100}, {29, 40}, {30, 100}, {31, 100}}) ranks[{71 + i, which}] = v, bodyRanks[which] = v;
+        for (const auto& [which, v] : {std::pair{0, 90}, {1, 80}, {3, 90}, {14, 60}, {27, 100}, {28, 100}, {29, 40}, {30, 100}, {31, 100}, {33, 100}}) ranks[{71 + i, which}] = v, bodyRanks[which] = v;
     }
     uint8_t* const at = &var<uint8_t>(Fact::FitnessMemory);
     put(at, 0, static_cast<const void*>(&fit)), put(at, 0x38, static_cast<uint64_t>(sizeof fit));
@@ -1501,6 +1525,7 @@ void World::reset() {
         std::memset(items[k], 0, 3200 * entitySize), std::memset(tags[k], 0, sizeof tags[k]), std::memset(lists[k], 0, sizeof lists[k]);
         put(lists[k], 0, items[k]), put(lists[k], 8, static_cast<uint32_t>(entitySize)), put(lists[k], 0xc, static_cast<uint32_t>(slotsEach[k])), put(lists[k], 0x20, &tags[k][0]), put(lists[k], 0x28, sound);
         *reinterpret_cast<uint8_t**>(real(live(Fact::Things)) + 8 * static_cast<uint64_t>(k)) = lists[k];
+        if (k == 4 && version.rows[static_cast<int>(Fact::HeldThings)].address) var<uint8_t*>(Fact::HeldThings) = lists[k];
     }
     std::memset(scriptBodies, 0, sizeof scriptBodies), std::memset(scriptPointers, 0, sizeof scriptPointers);
     for (uint32_t i = 0; i < 3; i++) {
