@@ -21,7 +21,7 @@ void spinProfile(int, int by), tellProfile(int, Text& out);
 extern int fitWho, staysFit, staysFed;
 extern const char* const fitNames[3];
 void spinSkill(int skill, int by), tellSkill(int skill, Text& out), spinWeight(int, int by), tellWeight(int, Text& out), spinMost(int which, int by), tellMost(int which, Text& out);
-void trainAll(), showBody();
+void trainAll(), showBody(), takeSteroids(int), tellSteroids(int, Text& out);
 // ---- money.cpp
 void cash();
 bool pay(int dollars); // as far as the wallet has room

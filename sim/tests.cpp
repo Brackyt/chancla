@@ -3078,6 +3078,21 @@ void training() {
         CHECK(w.switched == 1 && jason.time(6) != nullptr);
         *reinterpret_cast<uint32_t*>(jason.list + 0x10) -= 1, r.frames(120); // the game has seen to it
         CHECK(w.switching == 0);
+        // The body of the steroids is hers alone, and what she was before comes back.
+        r.find("Steroids"), r.press(cross), r.frames(5), CHECK(r.shows("only Lucia has this body") && jason.number(0x14) == 1);
+        r.set("Who", 2), r.find("Steroids"), r.press(cross), r.frames(5); // from "to the top"
+        CHECK(lucia.number(0x14) == 0 && lucia.number(4) == 1 && rank(luciaId, 29) == 40 && rank(luciaId, 14) == 60 && rank(luciaId, 30) == 100 && w.switched == 1);
+        r.press(cross), r.frames(5);
+        CHECK(lucia.number(0x14) == 4 && lucia.number(4) == 16 && rank(luciaId, 29) == 100 && rank(luciaId, 14) == 40 && rank(luciaId, 30) == 130 && w.switched == 1);
+        r.set("Who", -2);
+        const uint32_t jasonNow = w.character;
+        w.character = 0xd058819f, r.find("Steroids"), r.press(cross), r.frames(5); // as herself: seen at once
+        CHECK(lucia.number(0x14) == 0 && lucia.time(6) != nullptr && w.switched == 2 && w.bodyRanks[29] == 40);
+        r.press(cross), r.frames(5), CHECK(lucia.number(0x14) == 0 && w.switched == 2); // one after the other
+        *reinterpret_cast<uint32_t*>(lucia.list + 0x10) -= 1, r.frames(120);
+        r.press(cross), r.frames(5), CHECK(lucia.number(0x14) == 4 && w.switched == 3 && w.bodyRanks[29] == 100 && w.bodyRanks[14] == 40);
+        *reinterpret_cast<uint32_t*>(lucia.list + 0x10) -= 1, r.frames(120);
+        w.character = jasonNow;
         // As somebody else there is nobody to train. And another save has the two in other places.
         const uint32_t him = w.character;
         w.character = 0x1234, r.find("Cardio"), r.press(right), r.frames(3);
@@ -3104,7 +3119,8 @@ void training() {
         w.ranks[{71, 33}] = w.bodyRanks[33] = 0, b.press(right), CHECK(rank(33) == 10 && rank(3) == 10);
     });
     CHECK(b.console.logHas("training: most focus and the bar 80.0 > 88.0") && b.console.logHas("training: focus was filled up to"));
-    for (const char* line : {"training: found Jason", "training: found Lucia", "training: Jason, Strength from 1 to 2", "training: the new body is there"}) CHECK(r.console.logHas(line));
+    for (const char* line : {"training: found Jason", "training: found Lucia"}) CHECK(b.console.logHas(line)); // the log of the long run begins later
+    for (const char* line : {"training: Jason, Strength from 1 to 2", "training: the new body is there"}) CHECK(r.console.logHas(line));
 }
 
 // Nitro that never ends, also where there was none. Nobody falls off. And how fast it goes.
