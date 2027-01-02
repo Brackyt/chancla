@@ -188,7 +188,6 @@ void watchBar(const Now& n) {
 }
 
 constexpr int weightOf(int tier) { return 40 + 20 * tier; }
-int beforeSteroids = nobody; // the strength she had
 bool hasOneBody(const Record& r) { return r.who() == lucia && r.level(strength) > usualTop; } // whatever she weighs
 
 void setLevel(const Record& r, int skill, int to) {
@@ -201,7 +200,6 @@ void setLevel(const Record& r, int skill, int to) {
     if (skill == strength) {
         constexpr int look[] = {40, 60, 80, 90, 100};
         r.set(bodyType, least(16, 4 * to + r.get(weightTier)));
-        if (who == lucia) beforeSteroids = to > usualTop ? from : nobody;
         setRank(who, muscles, who != lucia && to == usualTop ? 100 : look[to]);
         if (who == lucia && (from > usualTop) != (to > usualTop)) setRank(who, weight, weightOf(hasOneBody(r) ? 0 : r.get(weightTier)));
     }
@@ -280,23 +278,8 @@ void player::spinSkill(int skill, int by) {
 void player::tellSkill(int skill, Text& out) {
     const Record r = look();
     if (!r) return void(out << '-');
+    if (skill == strength && hasOneBody(r)) return void(out << tr("5, steroids")); // the body that the game gives her with them
     out << r.level(skill) + 1 << tr(" of ") << topOf(r.who(), skill) + 1;
-}
-// Her special strength is the body that the game gives her with the steroids. Jason has none of that kind.
-void player::takeSteroids(int) {
-    constexpr const char* what = "Steroids";
-    const Record r = look();
-    if (chosen() != nobody && chosen() != lucia) return say(what, "only Lucia has this body");
-    if (!r) return say(what, whyNot());
-    if (changing) return say(what, "one moment");
-    const bool takes = !hasOneBody(r);
-    setLevel(r, strength, takes ? usualTop + 1 : beforeSteroids != nobody ? beforeSteroids : usualTop);
-    say(what, takes ? "on" : "off");
-    if (r.who() == playedNow()) showBody();
-}
-void player::tellSteroids(int, Text& out) {
-    const Record r = look();
-    out << (r.who() != lucia || !r ? "-" : hasOneBody(r) ? "On" : "Off");
 }
 void player::spinWeight(int, int by) {
     const Record r = look();

@@ -726,17 +726,15 @@ constexpr Row profileRows[] = {
 constexpr Page profilePage("Criminal profile", Icon::Person, profileRows);
 
 constexpr auto canTrain = with<Fact::FitnessMemory, Fact::FitnessTold, Fact::CharacterNow, Fact::CharacterId, Fact::CharacterRank, Fact::CharacterRankSet, Fact::BodyRank, Fact::BodyRankSet>;
-constexpr auto canShow = with<Fact::FitnessMemory, Fact::SwitchStart, Fact::SwitchGoes, Fact::SwitchStage>;
 constexpr Row trainRows[] = {
     pick("Who", Icon::Person, fitWho, fitNames, ""),
-    spin("Strength", Icon::Fire, spinSkill, tellSkill, 0, "The muscles, and ten more health with each level").needs(canTrain).under("Training"),
+    spin("Strength", Icon::Fire, spinSkill, tellSkill, 0, "Muscles, and ten more health with each level. Lucia has a fifth: steroids").needs(canTrain).under("Training"),
     spin("Cardio", Icon::Heart, spinSkill, tellSkill, 1, "Ten more stamina with each level").needs(canTrain),
     spin("Focus", Icon::Eye, spinSkill, tellSkill, 2, "A longer bar with each level").needs(canTrain),
     act("Everything to the top", Icon::Up, trainAll, "All three, for the one chosen above").needs(canTrain),
     flip("Training never fades", Icon::Clock, staysFit, "Strength and cardio stay without the gym. For both").needs(with<Fact::FitnessMemory, Fact::FitnessRules>),
     spin("Weight", Icon::Stone, spinWeight, tellWeight, 0, "").needs(canTrain).under("Body"),
-    slot("Steroids", Icon::Bolt, takeSteroids, tellSteroids, 0, "Lucia gets huge, as after the gym missions. Off: as she was before").needs([] { return canTrain() && canShow(); }),
-    act("Show my new body", Icon::Rewind, showBody, "After a new strength or weight. The camera leaves for a moment").needs(canShow),
+    act("Show my new body", Icon::Rewind, showBody, "After a new strength or weight. The camera leaves for a moment").needs(with<Fact::FitnessMemory, Fact::SwitchStart, Fact::SwitchGoes, Fact::SwitchStage>),
     spin("Most health", Icon::Heart, spinMost, tellMost, 0, "How much fits in. Heal fills it").needs(canTrain),
     spin("Most stamina", Icon::Wave, spinMost, tellMost, 1, "").needs(canTrain),
     spin("Most focus", Icon::Eye, spinMost, tellMost, 2, "How long the bar is").needs(canTrain),

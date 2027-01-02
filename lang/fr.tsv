@@ -1986,7 +1986,7 @@ As if you had been everywhere. Takes about half a minute	Comme si tu étais all�
 all of it is there	tout est là
 at work	en cours
 Rapid fire	Tir rapide
-Hold R2, with pistols too. Whoever has the same class of gun gets it too	Maintiens R2, aussi avec un pistolet. Ceux qui ont le même genre d'arme en profitent aussi
+Hold R#, with pistols too. Whoever has the same class of gun gets it too	Maintiens R#, aussi avec un pistolet. Ceux qui ont le même genre d'arme en profitent aussi
 not with this weapon	pas avec cette arme
 Twice as fast	Deux fois plus vite
 Three times	Trois fois
@@ -1997,7 +1997,7 @@ Training	Entraînement
 Strength, cardio, focus, weight, never hungry	Force, cardio, concentration, poids, jamais faim
 The one I play	Celui que je joue
 Strength	Force
-The muscles, and ten more health with each level	Les muscles, et dix de santé en plus par niveau
+Muscles, and ten more health with each level. Lucia has a fifth: steroids	Les muscles, et dix de santé en plus par niveau. Lucia en a un cinquième : stéroïdes
 Cardio	Cardio
 Ten more stamina with each level	Dix d'endurance en plus par niveau
 Focus	Concentration
@@ -2029,7 +2029,5 @@ Most focus	Concentration maximale
 How long the bar is	La longueur de la barre
 Focus bar	Barre de concentration
 no change with steroids	aucun effet avec les stéroïdes
-Steroids	Stéroïdes
-Lucia gets huge, as after the gym missions. Off: as she was before	Lucia devient énorme, comme après les missions de la salle. Non : comme avant
-only Lucia has this body	seule Lucia a ce corps
+#, steroids	#, stéroïdes
 not in this version	pas dans cette version

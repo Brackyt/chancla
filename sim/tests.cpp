@@ -3078,19 +3078,16 @@ void training() {
         CHECK(w.switched == 1 && jason.time(6) != nullptr);
         *reinterpret_cast<uint32_t*>(jason.list + 0x10) -= 1, r.frames(120); // the game has seen to it
         CHECK(w.switching == 0);
-        // The body of the steroids is hers alone, and what she was before comes back.
-        r.find("Steroids"), r.press(cross), r.frames(5), CHECK(r.shows("only Lucia has this body") && jason.number(0x14) == 1);
-        r.set("Who", 2), r.find("Steroids"), r.press(cross), r.frames(5); // from "to the top"
-        CHECK(lucia.number(0x14) == 0 && lucia.number(4) == 1 && rank(luciaId, 29) == 40 && rank(luciaId, 14) == 60 && rank(luciaId, 30) == 100 && w.switched == 1);
-        r.press(cross), r.frames(5);
-        CHECK(lucia.number(0x14) == 4 && lucia.number(4) == 16 && rank(luciaId, 29) == 100 && rank(luciaId, 14) == 40 && rank(luciaId, 30) == 130 && w.switched == 1);
-        r.set("Who", -2);
+        // Her fifth strength is the body of the steroids, whatever she weighs. One less, and she has her own weight again.
+        r.find("Strength"), CHECK(r.shows("2 of 4"));
         const uint32_t jasonNow = w.character;
-        w.character = 0xd058819f, r.find("Steroids"), r.press(cross), r.frames(5); // as herself: seen at once
-        CHECK(lucia.number(0x14) == 0 && lucia.time(6) != nullptr && w.switched == 2 && w.bodyRanks[29] == 40);
-        r.press(cross), r.frames(5), CHECK(lucia.number(0x14) == 0 && w.switched == 2); // one after the other
-        *reinterpret_cast<uint32_t*>(lucia.list + 0x10) -= 1, r.frames(120);
-        r.press(cross), r.frames(5), CHECK(lucia.number(0x14) == 4 && w.switched == 3 && w.bodyRanks[29] == 100 && w.bodyRanks[14] == 40);
+        w.character = 0xd058819f, r.frames(5), CHECK(r.shows("5, steroids"));
+        r.press(right), r.frames(3), CHECK(lucia.number(0x14) == 4);
+        r.press(left), r.frames(3);
+        CHECK(r.shows("4 of 5") && lucia.number(0x14) == 3 && lucia.number(4) == 13 && w.bodyRanks[29] == 90 && w.bodyRanks[14] == 60 && rank(luciaId, 30) == 130);
+        r.press(right), r.frames(3);
+        CHECK(r.shows("5, steroids") && lucia.number(4) == 16 && w.bodyRanks[29] == 100 && w.bodyRanks[14] == 40 && rank(luciaId, 30) == 130);
+        r.to({"Show my new body"}), r.frames(5), CHECK(w.switched == 2 && lucia.time(6) != nullptr);
         *reinterpret_cast<uint32_t*>(lucia.list + 0x10) -= 1, r.frames(120);
         w.character = jasonNow;
         // As somebody else there is nobody to train. And another save has the two in other places.
@@ -5160,15 +5157,15 @@ void versionNumbers() {
     CHECK(n(chancla::buildName));
 
     const auto file = program();
-    const std::string good = listOf("v1.3.0", file);
+    const std::string good = listOf("v9.0.0", file);
     const auto r = chancla::readList(good);
-    CHECK(r && r->version == "1.3.0" && r->url == "https://github.com/Brackyt/chancla/releases/download/v1.3.0/Chancla.elf" && r->sum == sumOf(file));
+    CHECK(r && r->version == "9.0.0" && r->url == "https://github.com/Brackyt/chancla/releases/download/v9.0.0/Chancla.elf" && r->sum == sumOf(file));
     for (size_t i = 0; i < good.size() - 2; i++) CHECK(!chancla::readList(good.substr(0, i))); // broke off anywhere
     const auto with = [&](const std::string& what, const std::string& now) { std::string s = good; const size_t at = s.find(what); if (at == std::string::npos) CHECK(false); else s.replace(at, what.size(), now); return chancla::readList(s); };
-    CHECK(!with("\"id\": \"chancla\"", "\"id\": \"other\"") && !with("\"version\": \"v1.3.0\"", "\"version\": \"new\"") && !with("\"version\": \"v1.3.0\"", "\"version\": 7"));
+    CHECK(!with("\"id\": \"chancla\"", "\"id\": \"other\"") && !with("\"version\": \"v9.0.0\"", "\"version\": \"new\"") && !with("\"version\": \"v9.0.0\"", "\"version\": 7"));
     CHECK(!with("\"checksum\": \"", "\"checksum\": \"0") && !with("\"checksum\": \"", "\"other\": \"") && !with("{\n", "[\n") && !with("}]}", "}]}}"));
-    for (const char* url : {"http://github.com/Brackyt/chancla/releases/download/v1.3.0/Chancla.elf", "https://github.com/Somebody/chancla/releases/download/v1.3.0/Chancla.elf", "https://github.com.evil.test/Brackyt/chancla/releases/download/x",
-                            "https://github.com/Brackyt/chancla/releases/download/../../../x/y", "https://github.com/Brackyt/chancla/releases/download/a b"}) CHECK(!chancla::readList(listOf("v1.3.0", file, url)));
+    for (const char* url : {"http://github.com/Brackyt/chancla/releases/download/v9.0.0/Chancla.elf", "https://github.com/Somebody/chancla/releases/download/v9.0.0/Chancla.elf", "https://github.com.evil.test/Brackyt/chancla/releases/download/x",
+                            "https://github.com/Brackyt/chancla/releases/download/../../../x/y", "https://github.com/Brackyt/chancla/releases/download/a b"}) CHECK(!chancla::readList(listOf("v9.0.0", file, url)));
     CHECK(!chancla::readList("") && !chancla::readList("<html>login</html>") && !chancla::readList("{}") && !chancla::readList("[]") && !chancla::readList(std::string(5000, '[')) && !chancla::readList(std::string("{\0}", 3)));
     std::mt19937 random(5);
     for (int i = 0; i < 3000; i++) { // any nonsense is read without harm
@@ -5183,31 +5180,31 @@ void versionNumbers() {
 void updating() {
     Run r;
     const auto file = program();
-    release(r.console, "v1.3.0", file), r.console.internetTakes = 3000;
+    release(r.console, "v9.0.0", file), r.console.internetTakes = 3000;
     r.console.at(looked - 2000, [&] { r.console.internetTakes = 9000; });
     std::vector<uint8_t> given;
     r.console.loader = [&](const std::vector<uint8_t>& f) { return given = f, r.console.at(r.console.now + 900, [&] { r.console.leaveAsked = true; }), Fetched{Trouble::None, "it took the file", {}}; };
     r.console.at(Run::ready, [&] { CHECK(r.console.noticeHas("Ready") && r.console.wanted.empty()); }); // nothing waits for the internet
     r.console.at(looked, [&] {
         CHECK(r.console.wanted.size() == 1 && r.console.wanted[0].most <= 64 << 10 && !r.console.wanted[0].mayMove);
-        r.frames(60), CHECK(r.shows("NEW VERSION OF CHANCLA") && r.shows(chancla::buildName) && r.shows("1.3.0") && r.shows("HOLD D-PAD RIGHT: UPDATE")), CHECK(r.console.files.empty());
+        r.frames(60), CHECK(r.shows("NEW VERSION OF CHANCLA") && r.shows(chancla::buildName) && r.shows("9.0.0") && r.shows("HOLD D-PAD RIGHT: UPDATE")), CHECK(r.console.files.empty());
         r.press(right, 12), r.frames(10); // a short press is not a yes
         CHECK(r.shows("HOLD D-PAD RIGHT: UPDATE"));
         r.press(right, 50), r.frames(5);
         CHECK(r.shows("Loading. Stay in the game") && !r.shows("HOLD D-PAD RIGHT: UPDATE"));
     });
-    r.console.at(looked + 6000, [&] { r.frames(2), CHECK(r.console.wanted.size() == 2 && r.console.wanted[1].url.ends_with("/v1.3.0/Chancla.elf") && r.console.wanted[1].mayMove && r.shows("Loading")); });
+    r.console.at(looked + 6000, [&] { r.frames(2), CHECK(r.console.wanted.size() == 2 && r.console.wanted[1].url.ends_with("/v9.0.0/Chancla.elf") && r.console.wanted[1].mayMove && r.shows("Loading")); });
     r.go();
     CHECK(r.outcome == Outcome::Left && r.isClean() && given == file);
     const auto note = noteOf(r.console);
-    CHECK(note && note->starts == 1 && !note->isGood && std::string(note->version) == "1.3.0" && r.console.files["Chancla.elf"] == file);
-    CHECK(r.console.logHas("the newest is 1.3.0"));
+    CHECK(note && note->starts == 1 && !note->isGood && std::string(note->version) == "9.0.0" && r.console.files["Chancla.elf"] == file);
+    CHECK(r.console.logHas("the newest is 9.0.0"));
 }
 
 // The popup only has its own buttons, asks once, and is never in the way.
 void updatePopup() {
     const auto file = program();
-    const auto start = [&](Run& r) { release(r.console, "v1.3.0", file); };
+    const auto start = [&](Run& r) { release(r.console, "v9.0.0", file); };
     const auto shows = [](Run& r) { return r.shows("NEW VERSION OF CHANCLA"); };
     { // Whoever runs and fights goes on with it, and has not said yes.
         Run r;
@@ -5222,7 +5219,7 @@ void updatePopup() {
             CHECK(!shows(r) && r.shows("it stays in Settings, Updates"));
             world().buttons = left, r.frames(3), CHECK(world().seenByGame & left);
             world().buttons = 0, r.frames(3000), CHECK(!shows(r) && r.shownNothing());
-            r.open(), r.to({"Settings", "Updates"}), CHECK(world().chosenRow() == "Update now" && r.shows("1.3.0"));
+            r.open(), r.to({"Settings", "Updates"}), CHECK(world().chosenRow() == "Update now" && r.shows("9.0.0"));
         }, looked);
         CHECK(r.console.wanted.size() == 1 && r.console.files.empty());
     }
@@ -5261,7 +5258,7 @@ void updatePopup() {
         std::memcpy(&s, r.disk.data(), sizeof s);
         s.option[19] = language, s.seal();
         std::memcpy(r.disk.data(), &s, sizeof s);
-        release(r.console, "v1.3.0", file, {Trouble::Cut, "", {}}), r.console.source = {chancla::Origin::Manager, {"/data/pldmgr/payloads/local/chancla/Chancla.elf"}};
+        release(r.console, "v9.0.0", file, {Trouble::Cut, "", {}}), r.console.source = {chancla::Origin::Manager, {"/data/pldmgr/payloads/local/chancla/Chancla.elf"}};
         const auto save = [&](const std::string& what) { std::ofstream("build/pictures/popup-" + what + (language ? "-fr" : "") + ".svg") << world().svg("<use href='#scene'/>"); };
         r.console.internetTakes = 4000;
         r.console.at(looked + 3000, [&] {
@@ -5282,7 +5279,7 @@ void updatesTheFile() {
     struct Old { Source told, found; const char* asks; };
     for (const Old& o : {Old{manager, {}, "Your file in Payload Manager is replaced too"}, Old{{}, folder, "The file that you start is replaced too"}, Old{device, {}, "You sent it from another device"}, Old{{}, {}, "The file that you start yourself stays the old one"}}) {
         Run r;
-        release(r.console, "v1.3.0", file), r.console.source = o.told, r.console.found = o.found;
+        release(r.console, "v9.0.0", file), r.console.source = o.told, r.console.found = o.found;
         r.console.store = [&](const Source&, const std::string&, const std::vector<uint8_t>&) { return CHECK(false), Fetched{}; }; // not before the new one has shown that it works here
         r.console.loader = [&](const std::vector<uint8_t>& f) { return CHECK(f == file), r.console.at(r.console.now + 900, [&] { r.console.leaveAsked = true; }), Fetched{Trouble::None, ""}; };
         r.console.at(looked, [&] { r.frames(60), CHECK(r.shows(o.asks)), r.press(right, 50); });
@@ -5343,7 +5340,7 @@ void quietLooks() {
         r.play([&] {
             r.frames(3);
             if (!CHECK(r.console.wanted.size() == 1 && r.shownNothing() && r.console.files.empty() && r.console.logHas("update: "))) printf("    %s\n", name);
-            r.go({"Settings"}), r.find("Updates"), CHECK(!r.shows("1.3.0"));
+            r.go({"Settings"}), r.find("Updates"), CHECK(!r.shows("9.0.0"));
         }, looked);
     }
     // Slow: the evening goes on meanwhile, and it can end.
@@ -5355,7 +5352,7 @@ void quietLooks() {
     chancla::Saved s = off.kept();
     s.isUpdateLookOff = 1, s.seal();
     std::memcpy(off.disk.data(), &s, sizeof s);
-    release(off.console, "v1.3.0", file);
+    release(off.console, "v9.0.0", file);
     off.play([&] { CHECK(off.console.wanted.empty() && off.shownNothing()); }, looked + 20000);
 }
 
@@ -5373,10 +5370,10 @@ void lookingByHand() {
             after(3000, [&] {
                 r.frames(3), CHECK(r.console.wanted.size() == 1);
                 CHECK(isOnline ? r.shows("you have the newest version") && r.shows("you have it") : r.shows("U1: no connection to GitHub"));
-                if (!isOnline) release(r.console, "v1.3.0", program()), r.to({"Look for an update"});
+                if (!isOnline) release(r.console, "v9.0.0", program()), r.to({"Look for an update"});
                 after(3000, [&] {
                     r.frames(3);
-                    if (!isOnline) CHECK(r.shows("&gt; 1.3.0") && r.shows("Update now") && !r.shows("HOLD D-PAD RIGHT: UPDATE"));
+                    if (!isOnline) CHECK(r.shows("&gt; 9.0.0") && r.shows("Update now") && !r.shows("HOLD D-PAD RIGHT: UPDATE"));
                     r.to({"Look at every start"}), r.back(4);
                     after(3000, [&] { r.console.leaveAsked = true; });
                 });
@@ -5401,7 +5398,7 @@ void updatesThatFail() {
         {"U9", {Trouble::None, "", {}}, file, 1, true},                {"U9", {Trouble::None, "", {}}, file, 2, true}};
     for (const Way& w : ways) {
         Run r;
-        release(r.console, "v1.3.0", w.listed, w.answer);
+        release(r.console, "v9.0.0", w.listed, w.answer);
         if (w.loader) r.console.loader = [&](const std::vector<uint8_t>&) { return w.loader == 1 ? Fetched{Trouble::NotStarted, "it says: Error", {}} : Fetched{Trouble::None, "it took the file", {}}; };
         r.console.at(looked, [&] { r.frames(60), r.press(right, 50); });
         r.console.at(looked + (w.loader == 2 ? 36000 : 8000), [&] { r.frames(20), CHECK(r.shows(std::string(w.code) + ": ") && r.shows("THE UPDATE DID NOT WORK") && r.shows("HOLD D-PAD RIGHT: TRY AGAIN")), r.press(left), r.frames(30), CHECK(r.shownNothing()); });
@@ -5409,7 +5406,7 @@ void updatesThatFail() {
         r.console.at(looked + 50000, [&] {
             if (!CHECK(r.console.files.contains("Chancla.elf") == w.isKept && r.console.files.contains("update.note") == w.isKept)) printf("    %s %s\n", w.code, w.answer.detail.c_str());
             // And again, now that it works. What is here already is not fetched once more.
-            release(r.console, "v1.3.0", file);
+            release(r.console, "v9.0.0", file);
             r.console.loader = [&](const std::vector<uint8_t>& f) { return CHECK(f == file), r.console.at(r.console.now + 900, [&] { r.console.leaveAsked = true; }), Fetched{Trouble::None, "", {}}; };
             if (w.listed != file) return void(r.console.leaveAsked = true);
             r.go({"Settings", "Updates", "Update now"});
@@ -5420,7 +5417,7 @@ void updatesThatFail() {
     // No room on the disk: it works for this time.
     Run full;
     full.console.diskIsFull = true;
-    release(full.console, "v1.3.0", file);
+    release(full.console, "v9.0.0", file);
     full.console.loader = [&](const std::vector<uint8_t>& f) { return CHECK(f == file), full.console.at(full.console.now + 900, [&] { full.console.leaveAsked = true; }), Fetched{Trouble::None, "", {}}; };
     full.console.at(looked, [&] { full.frames(60), full.press(right, 50); });
     full.go();
@@ -5431,13 +5428,13 @@ void updatesThatFail() {
 void updateStays() {
     Run r;
     const auto file = program();
-    release(r.console, "v1.3.0", file);
+    release(r.console, "v9.0.0", file);
     bool isGiven = false;
     r.console.loader = [&](const std::vector<uint8_t>& f) { return isGiven = f == file, r.console.at(r.console.now + 900, [&] { r.console.leaveAsked = true; }), Fetched{Trouble::None, ""}; };
     r.console.at(looked, [&] {
         r.console.internet = [&](const chancla::Wanted& w) { return w.url.ends_with(".json") ? bytes("<html>") : bytes(std::string(file.begin(), file.end())); };
         r.open(), r.to({"Settings", "Updates", "Look for an update"});
-        r.console.at(r.console.now + 4000, [&] { r.frames(3), CHECK(r.shows("U6") && r.shows("1.3.0")), r.to({"Update now"}); });
+        r.console.at(r.console.now + 4000, [&] { r.frames(3), CHECK(r.shows("U6") && r.shows("9.0.0")), r.to({"Update now"}); });
     });
     r.go();
     CHECK(r.outcome == Outcome::Left && isGiven && r.isClean());
@@ -5448,7 +5445,7 @@ void updateCutShort() {
     for (const int way : {0, 1, 2, 3}) {
         Run r;
         r.console.internetTakes = 5000;
-        release(r.console, "v1.3.0", program());
+        release(r.console, "v9.0.0", program());
         r.console.loader = [](const std::vector<uint8_t>&) { return Fetched{Trouble::None, "", {}}; };
         const auto stop = [&] { way % 2 ? r.console.die() : void(r.console.leaveAsked = true); };
         r.console.at(looked + 4000, [&] { r.frames(60), r.press(right, 50); });
@@ -5466,8 +5463,8 @@ void handingOver() {
     const std::string own = chancla::buildName;
     enum Loader { none, refuses, silent, starts };
     struct Way { const char* name; std::string version; uint32_t before; bool isGood; Loader loader; bool isOver; int after; }; // after: what the note says then, -1: there is none
-    const Way ways[] = {{"good", "1.3.0", 0, true, starts, true, 1},     {"failed once", "1.3.0", 1, true, starts, true, 2}, {"failed twice", "1.3.0", 2, true, starts, false, 2}, {"never good", "1.3.0", 1, false, starts, false, 1},
-                        {"no loader", "1.3.0", 0, true, none, false, 0}, {"refused", "1.3.0", 0, true, refuses, false, 1},  {"does not come", "1.3.0", 0, true, silent, false, 1}, {"older", "1.1.0", 0, true, starts, false, -1},
+    const Way ways[] = {{"good", "9.0.0", 0, true, starts, true, 1},     {"failed once", "9.0.0", 1, true, starts, true, 2}, {"failed twice", "9.0.0", 2, true, starts, false, 2}, {"never good", "9.0.0", 1, false, starts, false, 1},
+                        {"no loader", "9.0.0", 0, true, none, false, 0}, {"refused", "9.0.0", 0, true, refuses, false, 1},  {"does not come", "9.0.0", 0, true, silent, false, 1}, {"older", "1.1.0", 0, true, starts, false, -1},
                         {"this one, new", own, 1, false, starts, false, 0}, {"this one, again", own, 2, true, starts, false, 0}};
     for (const Way& w : ways) {
         Run r;
@@ -5488,13 +5485,13 @@ void handingOver() {
     }
     // A file that is not whole is never started.
     Run broken;
-    keep(broken.console, "1.3.0", file, 0, true), broken.console.files["Chancla.elf"][5000] ^= 1;
+    keep(broken.console, "9.0.0", file, 0, true), broken.console.files["Chancla.elf"][5000] ^= 1;
     broken.console.loader = [](const std::vector<uint8_t>&) { return CHECK(false), Fetched{}; };
     broken.play([&] { CHECK(broken.console.files.empty()); });
     // Somebody starts this older one while the new one runs: that is what he wants.
     for (const uint32_t before : {0u, 1u}) { // the newer one was only on its way: that was somebody who did not want to wait
         Run wanted_;
-        keep(wanted_.console, "1.3.0", file, before, true), wanted_.console.isLocked = true;
+        keep(wanted_.console, "9.0.0", file, before, true), wanted_.console.isLocked = true;
         wanted_.console.loader = [](const std::vector<uint8_t>&) { return CHECK(false), Fetched{}; };
         wanted_.console.at(1500, [&] { wanted_.console.isLocked = false; });
         wanted_.play([&] { CHECK(wanted_.console.askedOther == 1 && wanted_.console.files.empty() == !before); }, Run::ready + 3000);
