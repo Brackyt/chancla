@@ -203,6 +203,8 @@ constexpr Row heroRows[] = {
     flip("Run up walls", Icon::Ramp, wallRun, "Jump at a wall and keep the stick forward").needs(canMove),
     dial("Super punch", Icon::Bolt, punch, 0, 80, 5, " m/s", "Whoever you hit flies away").needs(with<Fact::Health, Fact::SetVelocity>).under("Fighting"),
     flip("Heat vision", Icon::Eye, heat, "On foot, hold L2: what you look at burns").needs(with<Fact::Burn, Fact::Ray, Fact::CameraAhead>),
+    pick("Revenge", Icon::Shield, revenge, revengeNames, "What happens to whoever attacks you").needs(with<Fact::InCombat, Fact::IsShooting, Fact::SetVelocity>),
+    pick("Revenge when", Icon::Clock, revengeWhen, revengeWhens, "").when(isOn_<revenge>, "Choose a revenge first"),
     act("Shout", Icon::Wave, shout, "Everything in front of you flies away. Good on a quick button").needs(with<Fact::SetVelocity, Fact::CameraAhead>),
 };
 constexpr Page heroPage("Superpowers", Icon::Bolt, heroRows);

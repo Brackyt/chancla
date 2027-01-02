@@ -140,6 +140,7 @@ public:
     void sit(Handle person, Handle car);
     uint32_t idOf(Handle h) const;
     uint64_t modelOf(Handle h) const;
+    Handle hurtBy; // the one who hurt the player, until it is forgotten
     std::vector<Handle> all(int kind) const;
 
     const chancla::Version& version;

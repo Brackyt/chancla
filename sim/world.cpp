@@ -450,6 +450,8 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::GoToThing] = [](Call* c) { E(0).fights = {}, E(0).follows = handleAt(c, 2), E(0).offset = {}, E(0).nearEnough = f(c->in[5]), E(0).pace = f(c->in[6]) < 0.1f ? 0 : f(c->in[6]); };
     h[Fact::Hurt] = [](Call* c) { E(0).health -= static_cast<int>(c->in[2]); };
     h[Fact::BonePlace] = [](Call* c) { V p = w().place(handleAt(c, 0)); p.z += 0.62f, answer(c, p); };
+    h[Fact::DamagedBy] = [](Call* c) { answer(c, handleAt(c, 0) == w().player && w().hurtBy.low && handleAt(c, 2) == w().hurtBy); };
+    h[Fact::DamageForget] = [](Call*) { w().hurtBy = {}; };
     h[Fact::Drunk] = [](Call* c) { E(0).isDrunk = c->in[2]; };
     h[Fact::BlipEntity] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };
     h[Fact::BlipAt] = [](Call* c) { w().blips.insert(++w().blipLast); answer(c, w().blipLast); };

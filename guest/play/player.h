@@ -33,6 +33,10 @@ extern int noClip, clipSpeed, flight, flightSpeed, flightPose, jetpack, glide, w
 extern const char* const poseNames[2];
 void shout();
 bool isFlying(); // until both feet are on the ground again
+// ---- revenge.cpp: whoever attacks gets it back
+extern int revenge, revengeWhen;
+extern const char* const revengeNames[6];
+extern const char* const revengeWhens[3];
 // ---- heroes.cpp: many of all these at once
 void beHero(int which), tellHero(int which, Text& out);
 // ---- gunsmith.cpp: the parts of the gun in your hands
