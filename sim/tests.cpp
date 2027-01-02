@@ -175,7 +175,7 @@ void waysIn() {
             CHECK(world().shownFigures() == 0);
         });
         for (const char* step : {"our code is passed through: good", "it counts frames: good", "it draws: good", "it reads the controller: good", "the menu runs: good"}) CHECK(r.console.logHas(step));
-        CHECK(r.console.logHas(world().version.name == std::string("01.002.001") ? "317 of 317" : "318 of 318"));
+        CHECK(r.console.logHas(world().version.name == std::string("01.002.001") ? "318 of 318" : "319 of 319"));
         r.frames(30); // life goes on without us
         CHECK(r.isClean());
     }
@@ -3302,6 +3302,7 @@ void aimLock() {
             r.set("Aimbot", -1), world().buttons = l2, r.frames(3), world().buttons = 0;
             CHECK(world().seenStick[2] == 128);
         });
+        CHECK(r.console.logHas("aim: the head is found"));
     }
 }
 
@@ -5593,6 +5594,52 @@ void revengeOn() {
     });
 }
 
+void wearing() {
+    Run r;
+    r.play([&] {
+        world().setPlace(world().player, {100, 200, World::ground + 1});
+        const auto things = [&] { return world().all(4); };
+        r.go({"Me", "Clothes", "Wear anything", "Ready-made", "Traffic cone"}), r.frames(60);
+        CHECK(things().size() == 1);
+        const Handle cone = things()[0];
+        CHECK(world().extra(cone).attachedTo == world().player && world().extra(cone).bone == 40);
+        // The pretended bone has up on its x, ahead on its y.
+        CHECK(world().extra(cone).offset.x > 0.1f && std::abs(world().extra(cone).offset.z) < 0.3f);
+        // Its front, the lower end of its y, looks where the body does: the y of the bone.
+        const auto front = [&](Handle h) {
+            const V t = world().extra(h).turned;
+            return -std::cos(t.z) * std::cos(t.x);
+        };
+        CHECK(front(cone) > 0.9f);
+        r.to({"Surfboard"}), r.frames(60);
+        CHECK(things().size() == 2);
+        r.to({"Traffic cone"}), r.frames(10); // once more: off
+        CHECK(things().size() == 1 && world().modelOf(things()[0]) == 0xc1114394a87fb245 && world().extra(things()[0]).bone == 12);
+        r.to({"Boombox"}), r.frames(60);
+        CHECK(things().size() == 2 && std::ranges::any_of(things(), [](Handle h) { return world().extra(h).bone == 61; }));
+        r.to({"Boombox"}), r.frames(10), CHECK(things().size() == 1);
+        r.back();
+        const V was = world().extra(things()[0]).offset;
+        r.set("Down, up", 5), r.frames(5);
+        CHECK(std::abs(world().extra(things()[0]).offset.x - was.x - 0.1f) < 0.01f);
+        r.set("Where", 1), r.frames(5);
+        CHECK(r.shows("Over the head") || r.shows("On the chest"));
+        // Another body: it goes along.
+        const Handle now = world().make(3, 0x3333333333333333, {103, 200, World::ground + 1}, 0, 3);
+        world().player = now, r.frames(60);
+        CHECK(world().extra(things()[0]).attachedTo == now);
+        // The game took it away: a new one comes.
+        world().destroy(things()[0]), r.frames(120);
+        CHECK(things().size() == 1 && world().extra(things()[0]).attachedTo == now);
+        r.to({"Take everything off"}), r.frames(10);
+        CHECK(things().empty());
+        r.to({"Ready-made", "Pumpkin head"}), r.frames(60);
+        CHECK(things().size() == 1);
+    });
+    CHECK(r.console.logHas("wear: On the head, bone 40, good, up 1 0 0") && !r.console.logHas(", not used"));
+    CHECK(world().count(4) == 0);
+}
+
 struct Test { std::string name; std::function<void()> run; };
 std::vector<Test> tests() {
     std::vector<Test> all = {
@@ -5603,7 +5650,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"armour", armourWithVest}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"endless focus", endlessFocus}, {"training", training}, {"nitro, bike, speed", nitroBikeAndSpeed}, {"rapid fire", rapidFire}, {"through walls", throughWalls}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"gadgets", gadgets}, {"vehicle guns", vehicleGuns}, {"revenge", revengeOn}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"gadgets", gadgets}, {"vehicle guns", vehicleGuns}, {"revenge", revengeOn}, {"wearing things", wearing}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

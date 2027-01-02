@@ -33,6 +33,12 @@ void forgetPieces(); // a whole outfit was put on, so single pieces are not put 
 void takeOverLooks();
 bool wearVest(); // with plates. false: it cannot be put on now, and the player was told why
 void useDress(int slot), keepDress(int slot), tellDress(int slot, Text& out);
+// ---- wear.cpp: any thing of the game, on the body
+extern int wearSpot;
+extern const char* const spotNames[7];
+void wearObject(int row), wearReady(int which), tellReady(int which, Text& out), wearLooked(), wearSpotChanged();
+void spinWorn(int, int by), tellWorn(int, Text& out), moveWorn(int way, int by), tellWornMove(int way, Text& out); // way: Way3
+void takeWornOff(), takeAllOff();
 // ---- acts.cpp: animations
 void act(int row), stopAct();
 void playClip(Handle who, uint32_t dictionary, uint32_t clip = joaat("base"), int ms = -1); // has to be loaded. ms: only once, for that long
@@ -74,7 +80,7 @@ extern const char* const fightNames[3];
 extern const char* const guardLooks[8];
 extern const char* const guardGuns[7];
 extern const char* const formNames[4];
-extern const Catalog armoury, theirMoves;
+extern const Catalog armoury, theirMoves, wearables;
 
 // ---- editor.cpp: the things we put down
 void useObject(int row);

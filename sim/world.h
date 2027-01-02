@@ -76,6 +76,7 @@ struct Extra {
     std::array<uint32_t, 3> looks = {}; // the variations it was ordered with
     bool isSolidWhenAttached = false, isFleeing = false, isCalm = false, isDrunk = false, stood = false, hasFallen = false, isBurning = false; // stood: on its tail
     Handle attachedTo, car, driver, crew;
+    int bone = -1; // of whom it hangs on
     V offset, turned;
     V goal;
     V driven; // how it moves with somebody else at the wheel

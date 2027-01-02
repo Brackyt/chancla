@@ -469,5 +469,6 @@ native  map_redraw         option 0x70304c0 0x0815ac2c9cd55ef4 bi
 native  screen_place       option 0x702b6d0 0x710ef4bd4c637e9d vpp>i
 # whether the player chose kilometres in the game's own settings. No: miles
 native  in_metric          option 0x6f17140 0x45adeef5a743238a >i
+native  bone_index         option 0x6f59560 0x41a551cec0bd72f7 hi>i
 native  damaged_by         option 0x6e91230 0xeebc537984918413 hhbb>b
 native  damage_forget      option 0x6e8f540 0xb23102f044e65382 h

@@ -537,11 +537,35 @@ constexpr Row shopRows[] = {
     browse("Last used", Icon::Clock, garments, wayRecent, "").needs(shopReady),
 };
 constexpr Page shopPage("Clothes shop", Icon::Shirt, shopRows);
+constexpr auto canWear = with<Fact::ThingMake, Fact::ThingQueue, Fact::ModelAsk, Fact::Attach, Fact::Detach>;
+#define READY(n, icon, i) slot(n, icon, cast::wearReady, cast::tellReady, i, "Once more takes it off").needs(canWear)
+constexpr Row readyRows[] = {READY("Traffic cone", Icon::Up, 0), READY("Pumpkin head", Icon::Person, 1), READY("Watermelon head", Icon::Person, 2), READY("TV head", Icon::Person, 3), READY("Bucket over the head", Icon::Person, 4),
+                             READY("Diving helmet", Icon::Person, 5), READY("Rubber duck", Icon::Up, 6), READY("Toilet", Icon::Up, 7), READY("Surfboard", Icon::Wave, 8), READY("Electric guitar", Icon::Bolt, 9), READY("Axe", Icon::Fire, 10),
+                             READY("Stuffed alligator", Icon::Paw, 11), READY("Flamingo float", Icon::Paw, 12), READY("Balloons", Icon::Up, 13), READY("Boombox", Icon::Box, 14)};
+constexpr Page readyPage("Ready-made", Icon::Star, readyRows);
+constexpr Row wearRows[] = {
+    folder("Ready-made", Icon::Star, readyPage, "Traffic cone, pumpkin head, surfboard and more"),
+    browse("Categories", Icon::Folder, cast::wearables, wayGroups, "10,721 things. Any of them").needs(canWear),
+    browse("Search", Icon::Search, cast::wearables, waySearch, "Type a part of the name").needs(canWear),
+    act("What I look at", Icon::Eye, cast::wearLooked, "The same as any thing in the world").needs(canWear),
+    pick("Where", Icon::Person, cast::wearSpot, cast::spotNames, "For the next one, and for the one chosen below").then(cast::wearSpotChanged),
+    spin("Which", Icon::Box, cast::spinWorn, cast::tellWorn, 0, "Of what you wear").under("What you wear"),
+    spin("Down, up", Icon::Up, cast::moveWorn, cast::tellWornMove, cast::downUp, ""),
+    spin("Back, ahead", Icon::UpDown, cast::moveWorn, cast::tellWornMove, cast::nearFar, ""),
+    spin("Left, right", Icon::LeftRight, cast::moveWorn, cast::tellWornMove, cast::leftRight, ""),
+    spin("Turn", Icon::Rewind, cast::moveWorn, cast::tellWornMove, cast::turnBy, ""),
+    spin("Tilt", Icon::Ramp, cast::moveWorn, cast::tellWornMove, cast::tiltBy, "Forward and back"),
+    spin("Lean", Icon::Wheel, cast::moveWorn, cast::tellWornMove, cast::leanBy, "To the sides"),
+    act("Take it off", Icon::Down, cast::takeWornOff, ""),
+    act("Take everything off", Icon::Box, cast::takeAllOff, ""),
+};
+constexpr Page wearPage("Wear anything", Icon::Box, wearRows);
 constexpr Row clothesRows[] = {
     folder("Single clothes", Icon::Shirt, shopPage, "Hats, tops, shoes, hair, beard, make-up, tattoos, one by one"),
     spin("Whole outfits", Icon::Shirt, cast::spinOutfit, cast::tellOutfit, 0, "Left and right: the next one the game has for you").needs(bodiesReady),
     folder("My looks", Icon::Star, dressPage, "Twelve of them, with hair and tattoos"),
     folder("What I wear", Icon::Person, wornPage, "Piece by piece, and off with it"),
+    folder("Wear anything", Icon::Box, wearPage, "A traffic cone on your head, a surfboard on your back"),
     flip("Keep my clothes on", Icon::Shield, cast::keepsClothes, "Puts your pieces on again when the story changed them").needs(shopReady).under(""),
     act("Clean up", Icon::Drop, player::wash, "Blood, dirt and water off, once"),
     act("Undo all changes", Icon::Rewind, cast::asBefore, "What you wore before the first single piece").needs(shopReady),

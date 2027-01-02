@@ -210,9 +210,9 @@ Handle victim(const Now& n, float widest, float farthest, bool onlyEnemies) {
     return best;
 }
 
-// Where somebody's head is. The bone is asked for by the number it had in the game before, so the answer has to make sense.
+// Where somebody's head is. Without such a bone the game gives the middle of the body, so the answer has to make sense.
 Vec headOf(Handle h) {
-    constexpr int head = 31086;
+    constexpr uint32_t head = joaat("SKEL_Head");
     const Vec middle = placeOf(h), bone = native<Vec>(Fact::BonePlace, h, head, Vec{});
     const Vec d = bone - middle;
     static bool isTold;

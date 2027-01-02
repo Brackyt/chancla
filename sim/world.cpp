@@ -237,7 +237,7 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::IsFleeing] = [](Call* c) { answer(c, E(0).isFleeing); };
     h[Fact::TasksStop] = [](Call* c) { if (E(0).car.low && !(handleAt(c, 0) == w().player)) w().extras[E(0).car].pace = 0; E(0).isFleeing = false, E(0).pace = 0, E(0).fights = {}, E(0).follows = {}, E(0).entering = {}, E(0).pullsOut = false, E(0).climbs = 0; };
     h[Fact::CalmPerson] = [](Call* c) { E(0).isCalm = c->in[2]; };
-    h[Fact::Attach] = [](Call* c) { Extra& e = E(0); e.isSolidWhenAttached = c->in[11]; e.attachedTo = handleAt(c, 2), e.offset = vectorAt(c, 5), e.turned = vectorAt(c, 7); };
+    h[Fact::Attach] = [](Call* c) { Extra& e = E(0); e.isSolidWhenAttached = c->in[11]; e.attachedTo = handleAt(c, 2), e.bone = static_cast<int>(c->in[4]), e.offset = vectorAt(c, 5), e.turned = vectorAt(c, 7); };
     h[Fact::Detach] = [](Call* c) { E(0).attachedTo = {}; };
     h[Fact::KeepEntity] = [](Call* c) { E(0).isKept = true; };
     h[Fact::Wake] = [](Call* c) { E(0).isAwake = true; };
@@ -449,7 +449,19 @@ std::map<Fact, Handler> makeHandlers() {
     h[Fact::SideFeel] = [](Call* c) { if (c->in[0] > 5) broken("feels more than hate"); };
     h[Fact::GoToThing] = [](Call* c) { E(0).fights = {}, E(0).follows = handleAt(c, 2), E(0).offset = {}, E(0).nearEnough = f(c->in[5]), E(0).pace = f(c->in[6]) < 0.1f ? 0 : f(c->in[6]); };
     h[Fact::Hurt] = [](Call* c) { E(0).health -= static_cast<int>(c->in[2]); };
-    h[Fact::BonePlace] = [](Call* c) { V p = w().place(handleAt(c, 0)); p.z += 0.62f, answer(c, p); };
+    // Bones with up on their x and ahead on their y, which the game says nowhere. One it does not know is the middle of the body.
+    struct Bone { uint32_t name; int index; float side, up; };
+    static constexpr Bone bones[] = {{0x34c53e77, 40, 0, 0.62f}, {0xfa0cc6e4, 12, 0, 0.3f}, {0x8133de19, 1, 0, 0.02f}, {0xb35aba83, 60, 0.3f, -0.1f}, {0xa49bbd43, 61, -0.3f, -0.1f}, {0xb409b89d, 58, 0.3f, 0.15f}, {0x052ea8fa, 59, -0.3f, 0.15f}};
+    static const auto boneOf = [](uint64_t name) { const auto b = std::ranges::find(bones, static_cast<uint32_t>(name), &Bone::name); return b == std::end(bones) ? nullptr : b; };
+    h[Fact::BonePlace] = [](Call* c) {
+        V p = w().place(handleAt(c, 0));
+        const Bone* const b = boneOf(c->in[2]);
+        const V off = vectorAt(c, 3), a = E(0).angles;
+        const float s = std::sin(a.z), k = std::cos(a.z);
+        if (b) p.z += b->up, p.x += k * b->side, p.y += s * b->side;
+        p.z += off.x, p.x += -s * off.y - k * off.z, p.y += k * off.y - s * off.z, answer(c, p);
+    };
+    h[Fact::BoneIndex] = [](Call* c) { const Bone* const b = boneOf(c->in[2]); answer(c, b ? b->index : -1); };
     h[Fact::DamagedBy] = [](Call* c) { answer(c, handleAt(c, 0) == w().player && w().hurtBy.low && handleAt(c, 2) == w().hurtBy); };
     h[Fact::DamageForget] = [](Call*) { w().hurtBy = {}; };
     h[Fact::Drunk] = [](Call* c) { E(0).isDrunk = c->in[2]; };
