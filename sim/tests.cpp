@@ -5508,6 +5508,64 @@ void handingOver() {
     CHECK(dies.outcome == Outcome::GameClosed && noteOf(dies.console)->starts == 1);
 }
 
+void gadgets() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive(), other = r.traffic(100, 212);
+        r.go({"My vehicle", "Gadgets"});
+        r.set("Invisible vehicle", 2), r.frames(30);
+        CHECK(world().extra(car).alpha == 0);
+        r.set("Invisible vehicle", -1), r.frames(30);
+        CHECK(world().extra(car).alpha == 60);
+        r.set("Invisible vehicle", -1), r.frames(5);
+        CHECK(world().extra(car).alpha == 255);
+
+        r.set("No collisions", 1), r.frames(20);
+        CHECK(world().passes.contains({other, car}));
+        const Handle poor = world().make(3, 0x3333333333333333, {102, 208, World::ground + 1}, 0, 3);
+        r.frames(20);
+        CHECK(!world().passes.contains({poor, car}));
+        r.set("No collisions", 1), r.frames(20);
+        CHECK(world().passes.contains({poor, car}) && world().passes.contains({other, car}));
+        r.set("No collisions", -2), r.frames(5);
+        CHECK(world().passes.empty());
+        r.set("No collisions", 1), r.frames(20);
+        world().setPlace(other, {100, 900, World::ground + 0.6f}), r.frames(100);
+        CHECK(!world().passes.contains({other, car})); // far away it is solid again
+    });
+    CHECK(world().passes.empty());
+}
+
+void vehicleGuns() {
+    Run r;
+    r.play([&] {
+        const Handle car = r.drive();
+        world().extra(car).velocity = {};
+        r.go({"My vehicle", "Gadgets"});
+        r.set("Vehicle guns", 1), r.back(4), r.frames(20);
+        const auto hold = [&](uint32_t b, int n) { world().buttons = b, r.frames(n), world().buttons = 0, r.frames(3); };
+        const int before = world().calls[Fact::Bullet];
+        hold(l3, 30);
+        CHECK(world().calls[Fact::Bullet] - before >= 5);
+        const int after = world().calls[Fact::Bullet];
+        hold(r1, 30);
+        CHECK(world().calls[Fact::Bullet] == after);
+        for (int kind = 2; kind <= 6; kind++) {
+            r.go({"My vehicle", "Gadgets"}), r.set("Vehicle guns", 1), r.back(4), r.frames(120);
+            const int blows = world().calls[Fact::Explode];
+            hold(l3, 60), r.frames(400);
+            CHECK(world().calls[Fact::Explode] > blows);
+        }
+        r.go({"My vehicle", "Gadgets"}), r.set("Button", 1), r.set("Aim", 2), r.back(4), r.frames(20);
+        const int blows = world().calls[Fact::Explode];
+        hold(l3, 60), r.frames(400);
+        CHECK(world().calls[Fact::Explode] == blows);
+        hold(r1, 60), r.frames(400);
+        CHECK(world().calls[Fact::Explode] > blows);
+    });
+    CHECK(world().count(4) == 0);
+}
+
 struct Test { std::string name; std::function<void()> run; };
 std::vector<Test> tests() {
     std::vector<Test> all = {
@@ -5518,7 +5576,7 @@ std::vector<Test> tests() {
     const std::vector<Test> both = {{"many threads", manyThreads}, {"page tables", pageTables}, {"search bar", searchBar}, {"quick wheel", quickWheel}, {"giant and tiny", giantAndTiny}, {"portals", throughPortals}, {"disasters", disasters}, {"chaos mode", chaosMode}, {"hero sets", heroSets}, {"usual controls", usualControls}, {"usual controls in the Deck", usualDeck}, {"usual controls in the List", usualList}, {"D-pad only in the List", padOnlyList}, {"everybody runs", everybodyRuns}, {"six stars", sixStars}, {"police at six", policeAtSix}, {"quick buttons", quickButtons}, {"story mode only", storyModeOnly}, {"ramp at the back", rampAtTheBack}, {"ramp that is not solid", hollowRamp}, {"D-pad only", padOnlyControls}, {"last problems", lastProblems}, {"money", money}, {"stars", starsAndPolice}, {"moves", moves}, {"other ways to open", otherWaysToOpen}, {"pause", pauseHidesAndGivesBack},
         {"another save", anotherSaveIsLoaded}, {"refused objects", engineRefusesObjects}, {"settings stay", settingsStay}, {"browsing", browsing}, {"body", body},
         {"stars that need more", starsThatNeedMore}, {"vehicles", vehicles}, {"weapons", weapons}, {"special shots", specialShots}, {"people and things", peopleAndThings}, {"bodyguards", bodyguards}, {"copies", copies}, {"other bodies", otherBodies}, {"armour", armourWithVest}, {"clothes shop", clothesShop}, {"moving things", movingThings}, {"older settings", olderSettings}, {"french", french}, {"your vehicles", yourVehicles}, {"travelling", travelling}, {"shakes and focus", shakesAndFocus}, {"endless focus", endlessFocus}, {"training", training}, {"nitro, bike, speed", nitroBikeAndSpeed}, {"rapid fire", rapidFire}, {"through walls", throughWalls}, {"the world", theWorld},
-        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
+        {"ramp car", rampCar}, {"other toys", otherToys}, {"dominoes", dominoes}, {"snake", snake}, {"huge ramp", hugeRamp}, {"looping", looping}, {"gravity gun", gravityGun}, {"tornado", tornado}, {"bowling rules", bowlingRules}, {"bowling", bowling}, {"bowling by hand", bowlingByHand}, {"flying car", flyingCar}, {"superpowers", superpowers}, {"convoy", convoy}, {"autopilot", autopilot}, {"driving tuner", drivingTuner}, {"how they drive", howTheyDrive}, {"aim lock", aimLock}, {"aim picks", aimPicks}, {"amounts", amounts}, {"rewind twice", rewindTwice}, {"fights our way", fightsOurWay}, {"real zombies", realZombies}, {"strikes", strikes}, {"steady aim", steadyAim}, {"bank vault", bankVault}, {"restricted areas", restrictedAreas}, {"car workshop", carWorkshop}, {"gun workshop", gunWorkshop}, {"doors and switches", doorsAndSwitches}, {"under water", underWater}, {"ufo", ufo}, {"chaos", chaos}, {"enemies", enemies}, {"powers that meet", powersThatMeet}, {"moved rows", movedRows}, {"new look once", newLookOnce}, {"all off", allOff}, {"cancelled in time", cancelledInTime}, {"nobody there", nobodyThere}, {"settings are kept", settingsAreKept}, {"two from the garage", twoFromTheGarage}, {"behind the dead", behindTheDead}, {"games", games}, {"taxi", taxiJob}, {"getaway", getawayJob}, {"guards in a two-seater", guardsInTwoSeater}, {"locked doors", lockedDoors}, {"gates of the game", gatesOfTheGame}, {"criminal profile", criminalProfile}, {"profile is told", profileIsTold}, {"meteor cars", meteorCars}, {"drone", droneFlies}, {"gadgets", gadgets}, {"vehicle guns", vehicleGuns}, {"quick button", quickButton}, {"a long session", longSession}, {"pictures", pictures}};
     all.insert(all.end(), both.begin(), both.end());
     for (int i = 0; i < 8; i++) all.push_back({"breaks anywhere " + std::to_string(i), [i] { breaksAnywhere(i, 8); }});
     const char* const evenings = getenv("EVENINGS"); // how many, for more than the usual ones

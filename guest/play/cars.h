@@ -33,6 +33,15 @@ void controlChanged(), spinDoor(int which, int by), tellDoor(int which, Text& ou
 enum class Seat : uint8_t { Unknown, Inside, Outside };
 Seat seatKind(Handle car, int seat); // seat: as the game counts, -1 at the wheel
 
+// ---- gadgets.cpp: not to be seen, not to be stopped
+extern int hidden, passing;
+extern const char* const passNames[4];
+// ---- carguns.cpp
+extern int guns, gunButton, gunAim;
+extern const char* const gunNames[7];
+extern const char* const gunButtons[4];
+extern const char* const gunAims[3];
+
 // ---- convoy.cpp: vehicles with drivers that come along
 extern int convoyKind, convoySize;
 extern const char* const convoyNames[5];

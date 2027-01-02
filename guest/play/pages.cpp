@@ -396,6 +396,16 @@ constexpr Row powerRows[] = {
 };
 constexpr Page powerPage("Handling", Icon::Bolt, powerRows);
 
+constexpr const char* const seenNames[] = {"No", "Like a ghost", "Completely"};
+constexpr Row gadgetRows[] = {
+    pick("Invisible vehicle", Icon::Ghost, cars::hidden, seenNames, "Only you float along the road").needs(with<Fact::Alpha, Fact::AlphaEnd>),
+    pick("No collisions", Icon::Split, cars::passing, cars::passNames, "You drive through them. Walls and the road stay solid").needs(with<Fact::PassThrough, Fact::PassEnd>),
+    pick("Vehicle guns", Icon::Gun, cars::guns, cars::gunNames, "On any vehicle. Hold the button below to shoot").needs(with<Fact::Bullet, Fact::Explode, Fact::Ray>).under("Vehicle guns"),
+    pick("Button", Icon::Key, cars::gunButton, cars::gunButtons, "L3 is the boost and the nitro too"),
+    pick("Aim", Icon::Eye, cars::gunAim, cars::gunAims, ""),
+};
+constexpr Page gadgetPage("Gadgets", Icon::Bolt, gadgetRows);
+
 constexpr Row driveRows[] = {
     act("Repair", Icon::Wrench, cars::repair, "Body, tyres, engine, and washed").needs(with<Fact::CarFix>).when(inCar, "Sit in a vehicle first"),
     act("Flip upright", Icon::Rewind, cars::flip, "When it lies on its roof").when(inCar, "Sit in a vehicle first"),
@@ -408,6 +418,7 @@ constexpr Row driveRows[] = {
     folder("Car workshop", Icon::Wrench, workPage, "Parts, paint and stance, with a camera on them").when(inCar, "Sit in a vehicle first").under("Change it"),
     folder("Handling", Icon::Bolt, powerPage, "Engine, top speed, brakes, drift, boost, hop"),
     folder("Doors and switches", Icon::Key, controlPage, "Doors, seats, lights, siren, alarm, engine").when(inCar, "Sit in a vehicle first"),
+    folder("Gadgets", Icon::Bolt, gadgetPage, "Guns, invisible vehicle, no collisions"),
     folder("Autopilot", Icon::Pin, pilotPage, "It drives itself, calm or reckless").under("Where it drives"),
     flip("Drives on water", Icon::Wave, cars::onWater, "The sea is a road: gas, brakes and steering").needs(with<Fact::WaterHeight, Fact::SetVelocity, Fact::SetSpin>),
     pick("Under water", Icon::Drop, cars::underWater, cars::underNames, "The engine and you survive down there").needs(with<Fact::WaterHeight, Fact::SetVelocity, Fact::SetSpin>),
